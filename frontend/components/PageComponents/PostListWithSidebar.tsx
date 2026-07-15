@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import NextImage from 'next/image';
 import SafeImage from '../UI/SafeImage';
 import HtmlContent from '@/helpers/content';
 import { getPublicImageUrl } from '@/helpers/media';

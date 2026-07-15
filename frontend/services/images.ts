@@ -217,8 +217,8 @@ export const deleteImage = async (
       throw new Error('Image deletion failed');
     }
 
-    // 2. Delete from Supabase Storage if path is provided
-    if (supabasePath) {
+    // 2. Delete from Supabase Storage if path is provided and supabase is initialized
+    if (supabasePath && supabase) {
       const { error } = await supabase.storage
         .from(`${contentType}s`)
         .remove([`${objectId}/${supabasePath}`]);

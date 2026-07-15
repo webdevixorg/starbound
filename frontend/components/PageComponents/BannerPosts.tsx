@@ -8,7 +8,6 @@ import { fetchPostsByCategory } from '@/services/api';
 import { getOptimizedImageUrl } from '@/services/images';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
-import HtmlContent from '@/helpers/content';
 
 interface BannerPostsProps {
   categoryId: number;
@@ -52,15 +51,14 @@ const BannerPosts: React.FC<BannerPostsProps> = ({
           {/* Large Banner Section */}
           <div className="lg:col-span-8 relative group overflow-hidden rounded-3xl shadow-2xl min-h-[500px]">
             <img
-              src="/images/banner/hot-3.png"
+              src={bannerImage}
               alt="Promotion"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-black/40 flex flex-col justify-center p-12">
               <div className="max-w-lg">
                 <h2 className="text-5xl md:text-7xl font-black text-white uppercase leading-tight mb-6 tracking-tighter">
-                  Save up <br />
-                  <span className="text-red-600">50%</span> off
+                  {bannerTitle}
                 </h2>
                 <p className="text-xl md:text-2xl text-white font-medium mb-10 opacity-90">
                   {bannerSubtitle}

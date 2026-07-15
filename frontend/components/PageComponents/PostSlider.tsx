@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Splide, SplideSlide } from '@splidejs/react-splide';
-import LoadingSpinner from '@/components/Common/Loading';
 import HtmlContent from '@/helpers/content';
 import SafeImage from '../UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';

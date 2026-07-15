@@ -37,7 +37,7 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
   }, [filter, count]);
 
   if (loadingPosts) {
-    return <HeroSkeleton count={count} />;
+    return <HeroSkeleton />;
   }
 
   if (error || posts.length === 0) {
@@ -142,7 +142,7 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
   );
 };
 
-const HeroSkeleton: React.FC<{ count: number }> = ({ count }) => (
+const HeroSkeleton: React.FC = () => (
   <div className="container mx-auto px-4 py-8">
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-auto md:h-[600px]">
       <div className="md:col-span-8 rounded-3xl overflow-hidden min-h-[400px]">

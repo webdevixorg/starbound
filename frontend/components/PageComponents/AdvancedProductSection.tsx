@@ -67,7 +67,7 @@ const CountdownTimer: React.FC<{ targetDate: string }> = ({ targetDate }) => {
 const AdvancedProductSection: React.FC<{
   categoryId: number;
   count: number;
-}> = ({ categoryId, count }) => {
+}> = ({ categoryId: _categoryId, count }) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 

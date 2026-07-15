@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchCategories } from '@/services/api';
 import { fetchLocations } from '@/services/apiProducts';
@@ -332,4 +332,12 @@ const ProductsContent: React.FC = () => {
   );
 };
 
-export default ProductsContent;
+const ShopPage: React.FC = () => {
+  return (
+    <Suspense fallback={<ShopPageSkeleton />}>
+      <ProductsContent />
+    </Suspense>
+  );
+};
+
+export default ShopPage;
