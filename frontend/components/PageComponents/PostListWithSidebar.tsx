@@ -53,7 +53,7 @@ const PostListWithSidebar: React.FC<{
     .map((news) => news);
 
   return (
-    <div className="container mx-auto flex flex-row flex-wrap mb-10">
+    <div className="container mx-auto px-4 flex flex-row flex-wrap mb-10">
       <div className="flex-shrink max-w-full w-full lg:w-2/3 order-first lg:pr-8 lg:pb-8">
         <div className="border-b flex justify-between items-end mb-8 pb-6">
           <h2 className="text-gray-800 text-3xl">{title}</h2>

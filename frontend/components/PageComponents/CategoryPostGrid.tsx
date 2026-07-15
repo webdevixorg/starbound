@@ -36,7 +36,7 @@ const CategoryPostGrid: React.FC<{
   }, [categoryId, count]);
 
   return (
-    <div className="container mx-auto mb-16">
+    <div className="container mx-auto px-4 mb-16">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
         <div>
