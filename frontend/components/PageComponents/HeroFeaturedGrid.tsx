@@ -45,27 +45,30 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-auto md:h-[600px]">
         {/* Main Large Banner Tile */}
         <div className="md:col-span-8 relative group overflow-hidden rounded-3xl shadow-2xl min-h-[400px]">
           <img
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[6000ms] ease-out group-hover:scale-105"
             src="/images/banner/au_slide_3.jpg"
             alt="Hero Banner"
           />
-          <div className="absolute inset-0 bg-black/40 flex flex-col items-start justify-center p-8 md:p-16 text-white z-10">
+          <div className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/40 to-transparent flex flex-col items-start justify-center p-8 md:p-16 text-white z-10">
             <div className="text-left max-w-xl">
-              <h2 className="text-4xl md:text-7xl font-black uppercase leading-tight mb-4 md:mb-6 tracking-tighter">
-                Save up <br />
+              <span className="text-[10px] md:text-xs font-black uppercase text-red-500 tracking-[0.3em] mb-4 block">
+                Performance Focus
+              </span>
+              <h2 className="text-4xl md:text-6xl font-black uppercase leading-[1.1] mb-6 tracking-tighter text-white">
+                Save up to <br />
                 <span className="text-red-500">50%</span> off
               </h2>
-              <p className="text-lg md:text-2xl text-gray-100 mb-8 md:mb-12 font-medium opacity-90">
-                The right tools for the job!
+              <p className="text-sm md:text-base text-zinc-300 mb-10 max-w-sm font-medium leading-relaxed opacity-95">
+                Equip your garage with professional-grade automotive tools, designed for precision and durability.
               </p>
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-3 px-8 py-3 md:px-10 md:py-4 bg-white text-black font-bold uppercase text-xs md:text-sm rounded shadow-lg transition-all duration-300 hover:bg-black hover:text-white group/btn"
+                className="inline-flex items-center gap-3 px-8 py-3.5 md:px-10 md:py-4.5 bg-red-600 text-white font-bold uppercase text-xs tracking-[0.2em] rounded-full shadow-lg shadow-red-600/20 hover:bg-white hover:text-black transition-all duration-300 hover:scale-105 group/btn"
               >
                 shop now
                 <svg
@@ -78,7 +81,7 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
                 >
                   <path
                     d="M7.46484 6.28516C7.72005 6.59505 7.72005 6.90495 7.46484 7.21484L2.21484 12.4648C1.90495 12.7201 1.59505 12.7201 1.28516 12.4648C1.02995 12.1549 1.02995 11.8451 1.28516 11.5352L6.07031 6.75L1.28516 1.96484C1.02995 1.65495 1.02995 1.34505 1.28516 1.03516C1.59505 0.779948 1.90495 0.779948 2.21484 1.03516L7.46484 6.28516Z"
-                    fill="#EC2324"
+                    fill="currentColor"
                   ></path>
                 </svg>
               </Link>
@@ -91,11 +94,11 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
           {posts.slice(0, 2).map((post) => (
             <div
               key={post.id}
-              className="relative group overflow-hidden rounded-2xl shadow-lg h-full min-h-[250px]"
+              className="relative group overflow-hidden rounded-3xl shadow-xl h-full min-h-[250px]"
             >
               <SafeImage
                 alt={post.title}
-                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+                className="object-cover w-full h-full transition-transform duration-700 ease-out group-hover:scale-105"
                 images={[
                   {
                     image_path: getOptimizedImageUrl(
@@ -108,31 +111,38 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
                 ]}
                 fill
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-6">
-                <Link href={`/posts/${post.slug}`}>
-                  <h3 className="text-lg font-bold text-white mb-2 line-clamp-2 hover:underline">
-                    {post.title}
-                  </h3>
-                </Link>
-                <Link
-                  href={`/posts/${post.slug}`}
-                  className="text-white/80 text-sm font-medium hover:text-white transition-colors flex items-center gap-2 group/read"
-                >
-                  Read More
-                  <svg
-                    className="w-4 h-4 transition-transform group-hover/read:translate-x-1"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex flex-col justify-end p-4 md:p-6">
+                <div className="bg-black/35 backdrop-blur-md border border-white/10 rounded-2xl p-5 transform translate-y-3 group-hover:translate-y-0 opacity-95 group-hover:opacity-100 transition-all duration-500">
+                  {post.categories?.[0] && (
+                    <span className="text-[9px] font-black uppercase text-red-500 tracking-[0.2em] mb-1.5 block">
+                      {post.categories[0].name}
+                    </span>
+                  )}
+                  <Link href={`/posts/${post.slug}`}>
+                    <h3 className="text-sm md:text-base font-extrabold text-white mb-3 line-clamp-2 hover:text-red-500 transition-colors leading-snug">
+                      {post.title}
+                    </h3>
+                  </Link>
+                  <Link
+                    href={`/posts/${post.slug}`}
+                    className="text-white/80 text-[10px] font-bold uppercase tracking-widest hover:text-white transition-colors flex items-center gap-2 group/read"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </Link>
+                    Read Story
+                    <svg
+                      className="w-3 h-3 transition-transform group-hover/read:translate-x-1"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={3}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
@@ -143,7 +153,7 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
 };
 
 const HeroSkeleton: React.FC = () => (
-  <div className="container mx-auto px-4 py-8">
+  <div className="container mx-auto px-4">
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-auto md:h-[600px]">
       <div className="md:col-span-8 rounded-3xl overflow-hidden min-h-[400px]">
         <Skeleton height="100%" />

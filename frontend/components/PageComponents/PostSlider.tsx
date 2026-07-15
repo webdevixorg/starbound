@@ -243,13 +243,18 @@ const SliderNews: React.FC<SliderNewsProps> = ({
   }
 
   return (
-    <div className="relative mb-16 container mx-auto px-4">
+    <div className="relative container mx-auto px-4">
       {/* Title */}
-      <div className="my-10">
-        <h2 className="text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight uppercase">
-          <span className="inline-block h-8 border-l-4 border-red-600 mr-4" />
-          {title}
-        </h2>
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-6 border-b border-gray-100">
+        <div>
+          <span className="text-[10px] md:text-xs font-black uppercase text-red-600 tracking-[0.25em] mb-2 block">
+            Fast Lane
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight uppercase">
+            {title}
+          </h2>
+          <div className="w-12 h-1 bg-red-600 mt-3 rounded-full"></div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">

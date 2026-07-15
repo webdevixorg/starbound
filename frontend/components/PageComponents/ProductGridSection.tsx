@@ -8,9 +8,10 @@ import ProductCardGrid, { ProductCardGridSkeleton } from './ProdutctCardGrid';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
-const ProductGridSection: React.FC<{ filter: string; count: number }> = ({
+const ProductGridSection: React.FC<{ filter: string; count: number; title?: string }> = ({
   filter,
   count,
+  title = 'Featured Products',
 }) => {
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
@@ -36,23 +37,22 @@ const ProductGridSection: React.FC<{ filter: string; count: number }> = ({
   }, [filter, count]);
 
   return (
-    <section className="py-16 bg-white-50 mb-10">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+    <div className="w-full">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-6 border-b border-gray-100">
         <div>
-          <h2 className="text-3xl md:text-4xl text-gray-900 tracking-tight">
-            <span className="font-light">Featured</span>{' '}
-            <span className="font-bold">Products</span>
+          <span className="text-[10px] md:text-xs font-black uppercase text-red-600 tracking-[0.25em] mb-2 block">
+            Curated Selection
+          </span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight uppercase">
+            {title}
           </h2>
-          <p className="text-gray-500 mt-2 max-w-2xl">
-            Explore our latest arrivals and top-rated automotive essentials,
-            handpicked for quality and performance.
-          </p>
+          <div className="w-12 h-1 bg-red-600 mt-3 rounded-full"></div>
         </div>
         <Link
           href="/shop"
-          className="text-blue-600 font-semibold flex items-center gap-2 hover:text-blue-800 transition-colors group"
+          className="text-gray-900 font-bold uppercase text-xs tracking-widest flex items-center gap-2 hover:text-red-600 transition-colors group"
         >
-          View All Collection
+          View Collection
           <svg
             className="w-4 h-4 transition-transform group-hover:translate-x-1"
             fill="none"
@@ -62,7 +62,7 @@ const ProductGridSection: React.FC<{ filter: string; count: number }> = ({
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={2}
+              strokeWidth={3}
               d="M9 5l7 7-7 7"
             />
           </svg>
@@ -162,7 +162,7 @@ const ProductGridSection: React.FC<{ filter: string; count: number }> = ({
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 };
 

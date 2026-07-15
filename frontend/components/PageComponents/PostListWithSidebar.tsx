@@ -53,16 +53,37 @@ const PostListWithSidebar: React.FC<{
     .map((news) => news);
 
   return (
-    <div className="container mx-auto px-4 flex flex-row flex-wrap mb-10">
+    <div className="container mx-auto px-4 flex flex-row flex-wrap">
       <div className="flex-shrink max-w-full w-full lg:w-2/3 order-first lg:pr-8 lg:pb-8">
-        <div className="border-b flex justify-between items-end mb-8 pb-6">
-          <h2 className="text-gray-800 text-3xl">{title}</h2>
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-6 border-b border-gray-100">
+          <div>
+            <span className="text-[10px] md:text-xs font-black uppercase text-red-600 tracking-[0.25em] mb-2 block">
+              Knowledge Base
+            </span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight uppercase">
+              {title}
+            </h2>
+            <div className="w-12 h-1 bg-red-600 mt-3 rounded-full"></div>
+          </div>
           {!loadingPosts && posts.length > 0 && (
             <Link
-              className="text-blue-500 hover:text-blue-700 font-semibold capitalize"
+              className="text-gray-900 font-bold uppercase text-xs tracking-widest flex items-center gap-2 hover:text-red-600 transition-colors group"
               href={safeViewAllLink}
             >
               View All
+              <svg
+                className="w-4 h-4 transition-transform group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={3}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
             </Link>
           )}
         </div>

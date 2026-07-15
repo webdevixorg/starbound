@@ -78,7 +78,7 @@ const HeroSlider: React.FC = () => {
                 <img
                   src={slide.image}
                   alt={slide.subtitle}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-[8000ms] ease-out scale-100 [.is-active_&]:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/20 to-transparent" />
               </div>
