@@ -19,39 +19,43 @@ const LocationFilter = ({
   subLocations,
   filters,
   isOpen,
-  onToggle,
   onFilterChange,
   onBack,
 }: LocationFilterProps) => {
   return (
-    <CollapsibleSection title="Location" open={isOpen} setOpen={onToggle}>
-      <div className="max-h-96 overflow-y-auto rounded-md scrollbar-thin scrollbar-track-gray-100 scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 dark:scrollbar-track-gray-800 dark:scrollbar-thumb-gray-600 hover:dark:scrollbar-thumb-gray-500 transition-all duration-200">
-        <ul>
+    <div className="mb-6">
+      <h4 className="text-[14px] font-bold text-gray-900 uppercase tracking-wider mb-4">Location</h4>
+      <div className="max-h-64 overflow-y-auto scrollbar-thin scrollbar-track-gray-50 scrollbar-thumb-gray-200 pr-2">
+        <ul className="space-y-3">
           {filters.some((filter) => filter.type === 'locations') ? (
             <>
               <li>
                 <button
                   onClick={() => onBack('locations')}
-                  className="text-blue-500 hover:underline cursor-pointer"
+                  className="text-[13px] text-gray-500 hover:text-orange-600 transition-colors cursor-pointer flex items-center gap-2"
                 >
-                  Back to All Locations
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+                  Back to Locations
                 </button>
               </li>
               {filters
                 .filter((filter) => filter.type === 'locations')
                 .map((filterLocation) => (
                   <li key={filterLocation.id}>
-                    <span
-                      className="text-sm font-bold text-gray-800 cursor-pointer"
-                      onClick={() =>
-                        onFilterChange('locations', filterLocation.id)
-                      }
-                    >
-                      {
-                        locations.find((loc) => loc.id === filterLocation.id)
-                          ?.name
-                      }
-                    </span>
+                    <label className="flex items-center gap-3 cursor-pointer group">
+                      <input type="checkbox" readOnly checked className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500" />
+                      <span
+                        className="text-[13px] font-bold text-gray-900 group-hover:text-orange-600 transition-colors"
+                        onClick={() =>
+                          onFilterChange('locations', filterLocation.id)
+                        }
+                      >
+                        {
+                          locations.find((loc) => loc.id === filterLocation.id)
+                            ?.name
+                        }
+                      </span>
+                    </label>
                   </li>
                 ))}
 
@@ -60,14 +64,17 @@ const LocationFilter = ({
                   {filters
                     .filter((filter) => filter.type === 'sublocations')
                     .map((filterSubLocation) => (
-                      <li key={filterSubLocation.id}>
-                        <span className="flex text-sm ml-4 text-gray-800">
-                          {
-                            subLocations.find(
-                              (subloc) => subloc.id === filterSubLocation.id
-                            )?.name
-                          }
-                        </span>
+                      <li key={filterSubLocation.id} className="ml-6">
+                        <label className="flex items-center gap-3 cursor-pointer group">
+                          <input type="checkbox" readOnly checked className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500" />
+                          <span className="text-[13px] text-gray-900 group-hover:text-orange-600 transition-colors">
+                            {
+                              subLocations.find(
+                                (subloc) => subloc.id === filterSubLocation.id
+                              )?.name
+                            }
+                          </span>
+                        </label>
                       </li>
                     ))}
                 </>
@@ -75,14 +82,17 @@ const LocationFilter = ({
                 subLocations.map((subLocation) => (
                   <li
                     key={subLocation.id}
-                    className="mb-1"
+                    className="ml-6"
                     onClick={() =>
                       onFilterChange('sublocations', subLocation.id)
                     }
                   >
-                    <span className="flex text-sm ml-4 text-gray-800 cursor-pointer">
-                      {subLocation.name}
-                    </span>
+                    <label className="flex items-center gap-3 cursor-pointer group">
+                      <input type="checkbox" readOnly checked={false} className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500" />
+                      <span className="text-[13px] text-gray-600 group-hover:text-orange-600 transition-colors">
+                        {subLocation.name}
+                      </span>
+                    </label>
                   </li>
                 ))
               )}
@@ -91,18 +101,20 @@ const LocationFilter = ({
             locations.map((location) => (
               <li
                 key={location.id}
-                className="mb-1"
                 onClick={() => onFilterChange('locations', location.id)}
               >
-                <span className="flex text-sm text-gray-800 cursor-pointer">
-                  {location.name}
-                </span>
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <input type="checkbox" readOnly checked={false} className="w-4 h-4 text-orange-600 rounded border-gray-300 focus:ring-orange-500" />
+                  <span className="text-[13px] text-gray-600 group-hover:text-orange-600 transition-colors">
+                    {location.name}
+                  </span>
+                </label>
               </li>
             ))
           )}
         </ul>
       </div>
-    </CollapsibleSection>
+    </div>
   );
 };
 

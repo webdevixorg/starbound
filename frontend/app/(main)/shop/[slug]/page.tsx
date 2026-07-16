@@ -2,32 +2,15 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import ProductDetailView from '@/components/PageComponents/ProductDetailView';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
-import { useCart } from '@/context/CartContext';
-
-import PaymentMethods from '@/components/UI/Icons/PaymentMethods';
-import { formatCurrency } from '@/helpers/common';
-import TickSheildIcon from '@/components/UI/Icons/TickSheild';
 import { Product } from '@/types/types';
 import { mockProducts } from '@/helpers/mockProducts';
-import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
-import HtmlContent from '@/helpers/content';
-import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
-import HeartIcon from '@/components/UI/Icons/Heart';
-import Compare from '@/components/UI/Icons/Compare';
-import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import {
   fetchProductBySlug,
   fetchRelatedProducts,
 } from '@/services/apiProducts';
-import Rating from '@/components/Common/Rating';
-import ReviewsSystem from '@/components/PageComponents/Review';
-import ProductGallery from '@/components/PageComponents/ProductGallery';
-import ShareSection from '@/components/PageComponents/Share/ShareSection';
 import { createVisit } from '@/services/api';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -193,19 +176,10 @@ interface RouteParams {
 
 const ProductSingle: React.FC = () => {
   const { isAuthenticated } = useAuth();
-  const { state } = useCart();
-  const router = useRouter();
-
   const { slug } = useParams<RouteParams>();
   const [product, setProduct] = useState<Product | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState(0);
-  const [quantity, setQuantity] = useState<number>(1);
-
-  const handleTabChange = (index: number) => setActiveTab(index);
-  const handleIncrement = () => setQuantity((q) => q + 1);
-  const handleDecrement = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
 
   useEffect(() => {
     const fetchData = async () => {

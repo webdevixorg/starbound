@@ -6,7 +6,7 @@ export async function headerMenuItems() {
       direct: true,
     },
     {
-      label: 'Best Selling',
+      label: 'Shop',
       href: '/shop?filter=on_sale',
       direct: true,
     },

@@ -1,14 +1,11 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import SafeImage from '@/components/UI/SafeImage';
+import Image from 'next/image';
 import { Product } from '@/types/types';
 import { formatCurrency } from '@/helpers/common';
-import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
 import QuickViewModal from '@/components/Modals/QuickView';
-import QuickViewIcon from '@/components/UI/Icons/QuickView';
-import AddToWishlistButton from '@/components/UI/Buttons/AddToWishlistButton';
 import { getPublicImageUrl } from '@/helpers/media';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -166,12 +163,13 @@ const ProductCardGrid: React.FC<{
               const imgUrl = product.images[0]?.image_path || '';
               const isAbsolute = imgUrl.startsWith('http://') || imgUrl.startsWith('https://');
               const finalUrl = isAbsolute ? imgUrl : getPublicImageUrl('products', product.id, imgUrl + '_medium.webp');
-              
               return (
-                <img
+                <Image
                   src={finalUrl}
-                  alt={product.title}
-                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+                  alt={product.title || 'Product'}
+                  fill
+                  className="object-contain transition-transform duration-500 group-hover:scale-110"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               );
             })()}
@@ -216,7 +214,7 @@ const ProductCardGrid: React.FC<{
   return (
     <div
       key={product.id}
-      className={`product-card product-card-grid group/card h-full flex flex-col bg-white border border-gray-200 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 relative ${className}`}
+      className={`product-card product-card-grid group/card h-full flex flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden hover:border-orange-100 hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-500 relative ${className}`}
     >
       {/* Badges Container */}
       <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5 pointer-events-none select-none">
@@ -266,39 +264,69 @@ const ProductCardGrid: React.FC<{
       </div>
 
       {/* Image container */}
-      <Link href={`/shop/${product.slug}`} className="block relative w-full aspect-square overflow-hidden bg-white p-4">
-        {(() => {
-          const img1 = product.images[0]?.image_path || '';
-          const isAbs1 = img1.startsWith('http://') || img1.startsWith('https://');
-          const finalUrl1 = isAbs1 ? img1 : getPublicImageUrl('products', product.id, img1 + '_medium.webp');
+      <div className="relative w-full aspect-square overflow-hidden bg-white p-4">
+        <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
+          {(() => {
+            const img1 = product.images[0]?.image_path || '';
+            const isAbs1 = img1.startsWith('http://') || img1.startsWith('https://');
+            const finalUrl1 = isAbs1 ? img1 : getPublicImageUrl('products', product.id, img1 + '_medium.webp');
 
-          const img2 = product.images[1]?.image_path || '';
-          const isAbs2 = img2.startsWith('http://') || img2.startsWith('https://');
-          const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2 + '_medium.webp');
+            const img2 = product.images[1]?.image_path || '';
+            const isAbs2 = img2.startsWith('http://') || img2.startsWith('https://');
+            const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2 + '_medium.webp');
 
-          return (
-            <>
-              {hasSecondImage && (
-                <img
-                  src={finalUrl2}
-                  alt={`${product.title} - Alternate`}
-                  className="absolute inset-0 w-full h-full object-contain p-4 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+            return (
+              <>
+                {hasSecondImage && (
+                  <Image
+                    src={finalUrl2}
+                    alt={`${product.title} - Alternate`}
+                    fill
+                    className="object-contain p-4 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                )}
+                <Image
+                  src={finalUrl1}
+                  alt={product.title || 'Product'}
+                  fill
+                  className={`object-contain p-4 transition-opacity duration-500 ease-in-out ${
+                    hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
+                  }`}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
-              )}
-              <img
-                src={finalUrl1}
-                alt={product.title}
-                className={`absolute inset-0 w-full h-full object-contain p-4 transition-opacity duration-500 ease-in-out ${
-                  hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
-                }`}
-              />
-            </>
-          );
-        })()}
-      </Link>
+              </>
+            );
+          })()}
+        </Link>
+        {/* Mock Countdown Timer for Discounted Products */}
+        {discountPercent > 0 && (
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm shadow-md rounded-lg p-1.5 px-3 whitespace-nowrap z-20 pointer-events-none">
+             <div className="flex flex-col items-center justify-center min-w-[28px]">
+                <span className="text-[11px] font-black text-gray-900 leading-none">439</span>
+                <span className="text-[7px] font-bold uppercase text-gray-500 mt-0.5">Days</span>
+             </div>
+             <span className="text-gray-300 text-xs">:</span>
+             <div className="flex flex-col items-center justify-center min-w-[28px]">
+                <span className="text-[11px] font-black text-gray-900 leading-none">10</span>
+                <span className="text-[7px] font-bold uppercase text-gray-500 mt-0.5">Hrs</span>
+             </div>
+             <span className="text-gray-300 text-xs">:</span>
+             <div className="flex flex-col items-center justify-center min-w-[28px]">
+                <span className="text-[11px] font-black text-gray-900 leading-none">12</span>
+                <span className="text-[7px] font-bold uppercase text-gray-500 mt-0.5">Min</span>
+             </div>
+             <span className="text-gray-300 text-xs">:</span>
+             <div className="flex flex-col items-center justify-center min-w-[28px]">
+                <span className="text-[11px] font-black text-red-500 leading-none">36</span>
+                <span className="text-[7px] font-bold uppercase text-gray-500 mt-0.5">Sec</span>
+             </div>
+          </div>
+        )}
+      </div>
 
       {/* Product Content Block */}
-      <div className="product-inner p-4 flex flex-col flex-grow border-t border-gray-100 bg-white">
+      <div className="product-inner p-5 flex flex-col flex-grow bg-white z-10 relative">
         <div className="flex-grow">
           {/* Categories */}
           <div className="product-tags mb-1.5 flex flex-wrap gap-1">
@@ -321,7 +349,7 @@ const ProductCardGrid: React.FC<{
 
           {/* Title */}
           <Link href={`/shop/${product.slug}`} className="block mb-2">
-            <h2 className="text-sm font-black text-gray-900 uppercase line-clamp-2 hover:text-orange-600 transition-colors leading-tight min-h-[2.5rem]">
+            <h2 className="text-[13px] font-bold text-gray-800 line-clamp-2 hover:text-orange-500 transition-colors leading-relaxed min-h-[2.5rem]">
               {product.title}
             </h2>
           </Link>
@@ -345,12 +373,12 @@ const ProductCardGrid: React.FC<{
           </div>
 
           {/* Price */}
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="text-base font-black text-orange-600">
+          <div className="flex items-baseline gap-2 mb-4">
+            <span className="text-lg font-bold text-gray-900">
               {formatCurrency(product.price)}
             </span>
             {product.compare_price && (
-              <span className="text-xs text-gray-400 line-through">
+              <span className="text-[13px] text-gray-400 line-through">
                 {formatCurrency(product.compare_price)}
               </span>
             )}
@@ -361,12 +389,12 @@ const ProductCardGrid: React.FC<{
         <button
           type="button"
           onClick={handleAddToCart}
-          className="w-full bg-gray-50 text-gray-900 border border-gray-100 hover:bg-orange-600 hover:text-white transition-colors duration-300 font-extrabold uppercase text-[10px] tracking-wider py-3 rounded-xl flex items-center justify-center gap-1.5 mt-2"
+          className="w-full bg-black text-white hover:bg-orange-500 transition-colors duration-300 font-bold uppercase text-[11px] tracking-widest py-3.5 rounded-xl flex items-center justify-center gap-2 mt-auto opacity-90 group-hover/card:opacity-100"
         >
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
-          ADD TO CART
+          Add to Cart
         </button>
       </div>
 

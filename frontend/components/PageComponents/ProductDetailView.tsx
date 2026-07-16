@@ -6,7 +6,6 @@ import { Product } from '@/types/types';
 import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
 import useToast from '@/hooks/useToast';
-import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
 import ProductGallery from './ProductGallery';
 import ReviewsSystem from './Review';
 import ProductCardGrid from './ProdutctCardGrid';
@@ -36,20 +35,6 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
   const handleIncrement = () => setQuantity((q) => q + 1);
   const handleDecrement = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
-
-  const handleAddToCart = () => {
-    dispatch({
-      type: 'ADD_TO_CART',
-      payload: {
-        id: product.id,
-        name: product.title,
-        price: product.price,
-        quantity: quantity,
-        image: product.images?.[0]?.image_path || '',
-      },
-    });
-    showToast(`"${product.title}" added to cart!`, 'success');
-  };
 
   // Calculate discount percentage
   const discountPercent = product.compare_price 

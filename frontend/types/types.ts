@@ -186,6 +186,10 @@ export interface BaseProduct {
   sku: string;
   status: string;
   created_at: string;
+  updated_at?: string;
+  brand_id?: number;
+  regular_price?: number;
+  average_rating?: string | number;
   featured_image?: string;
 }
 
@@ -203,9 +207,9 @@ export interface Entity {
 // Product pricing and inventory
 export interface ProductPricing {
   price: number;
-  sale_price?: number;
-  compare_price?: number;
-  discount?: number;
+  sale_price?: number | null;
+  compare_price?: number | null;
+  discount?: number | null;
 }
 
 export interface ProductInventory {
@@ -238,8 +242,8 @@ export interface ProductLocation {
 }
 
 export interface ProductLocationDetails {
-  location_name: string;
-  sublocation_name: string;
+  location_name?: string;
+  sublocation_name?: string;
 }
 
 // Content management

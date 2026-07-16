@@ -89,7 +89,7 @@ const useFilters = ({
 
       // Update URL
       const newUrl = `/shop${params.toString() ? '?' + params.toString() : ''}`;
-      router.push(newUrl);
+      router.push(newUrl, { scroll: false });
     },
     [router, searchParams]
   );

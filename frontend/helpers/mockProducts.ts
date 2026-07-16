@@ -3294,6 +3294,2286 @@ export const mockProducts: Product[] = [
       "first_name": "Admin",
       "last_name": "User"
     }
+  },
+  {
+    "id": 20234,
+    "title": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+    "slug": "26-18-twin-pack-wiper-blades-honda-vezel",
+    "description": "Ensure crystal-clear visibility with this premium twin pack of 26-inch and 18-inch wiper blades, perfectly designed to fit the Honda Vezel. These durable, aerodynamic blades offer streak-free wiping in all weather conditions, reducing noise and improving your driving safety.",
+    "short_description": "Premium 26\" and 18\" aerodynamic wiper blades tailored for Honda Vezel.",
+    "additional_info": "",
+    "sku": "HONDA-20234",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.036Z",
+    "price": 35,
+    "compare_price": 42,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 13,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Accessories",
+        "slug": "accessories",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20334,
+        "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+        "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-1.jpg",
+        "object_id": 20234,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20334,
+          "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+          "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-1.jpg",
+          "object_id": 20234,
+          "order": 1
+        }
+      },
+      {
+        "id": 20335,
+        "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+        "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-2.jpg",
+        "object_id": 20234,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20335,
+          "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+          "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-2.jpg",
+          "object_id": 20234,
+          "order": 2
+        }
+      },
+      {
+        "id": 20336,
+        "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+        "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-3.jpg",
+        "object_id": 20234,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20336,
+          "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+          "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-3.jpg",
+          "object_id": 20234,
+          "order": 3
+        }
+      },
+      {
+        "id": 20337,
+        "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+        "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-4.jpg",
+        "object_id": 20234,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20337,
+          "alt": "26\" & 18\" Twin Pack Wiper Blades - Honda Vezel",
+          "image_path": "/images/products/honda/26-18-twin-pack-wiper-blades-honda-vezel-4.jpg",
+          "object_id": 20234,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20235,
+    "title": "Genuine Honda Cabin Air Filter",
+    "slug": "genuine-honda-cabin-air-filter",
+    "description": "Breathe clean and fresh air inside your vehicle with this genuine Honda cabin air filter. Designed to trap dust, pollen, and harmful pollutants, this high-efficiency filter ensures optimal HVAC performance and a comfortable cabin environment.",
+    "short_description": "High-efficiency cabin air filter for clean, pollen-free interior air.",
+    "additional_info": "",
+    "sku": "HONDA-20235",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.078Z",
+    "price": 25,
+    "compare_price": 30,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 4,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Filters",
+        "slug": "filters",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20335,
+        "alt": "Genuine Honda Cabin Air Filter",
+        "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-1.jpg",
+        "object_id": 20235,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20335,
+          "alt": "Genuine Honda Cabin Air Filter",
+          "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-1.jpg",
+          "object_id": 20235,
+          "order": 1
+        }
+      },
+      {
+        "id": 20336,
+        "alt": "Genuine Honda Cabin Air Filter",
+        "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-2.jpg",
+        "object_id": 20235,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20336,
+          "alt": "Genuine Honda Cabin Air Filter",
+          "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-2.jpg",
+          "object_id": 20235,
+          "order": 2
+        }
+      },
+      {
+        "id": 20337,
+        "alt": "Genuine Honda Cabin Air Filter",
+        "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-3.jpg",
+        "object_id": 20235,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20337,
+          "alt": "Genuine Honda Cabin Air Filter",
+          "image_path": "/images/products/honda/genuine-honda-cabin-air-filter-3.jpg",
+          "object_id": 20235,
+          "order": 3
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20236,
+    "title": "High-Performance Clutch Oil",
+    "slug": "high-performance-clutch-oil",
+    "description": "Keep your transmission shifting smoothly with this premium high-performance clutch fluid. Formulated to resist thermal breakdown and protect against wear, it ensures precise clutch engagement and an extended lifespan for your vehicle's transmission system.",
+    "short_description": "Premium clutch fluid for smooth shifting and optimal transmission health.",
+    "additional_info": "",
+    "sku": "HONDA-20236",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.088Z",
+    "price": 18,
+    "compare_price": 22,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 10,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Fluids",
+        "slug": "fluids",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20336,
+        "alt": "High-Performance Clutch Oil",
+        "image_path": "/images/products/honda/high-performance-clutch-oil-1.jpg",
+        "object_id": 20236,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20336,
+          "alt": "High-Performance Clutch Oil",
+          "image_path": "/images/products/honda/high-performance-clutch-oil-1.jpg",
+          "object_id": 20236,
+          "order": 1
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20237,
+    "title": "Clutch Release Bearing",
+    "slug": "clutch-release-bearing",
+    "description": "Restore your vehicle's smooth clutch operation with this durable clutch release bearing. Manufactured from high-grade steel, it reduces friction and noise during gear changes, ensuring reliable and long-lasting performance.",
+    "short_description": "Durable steel clutch release bearing for smooth gear changes.",
+    "additional_info": "",
+    "sku": "HONDA-20237",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.104Z",
+    "price": 45,
+    "compare_price": 54,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 9,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Transmission",
+        "slug": "transmission",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20337,
+        "alt": "Clutch Release Bearing",
+        "image_path": "/images/products/honda/clutch-release-bearing-1.jpg",
+        "object_id": 20237,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20337,
+          "alt": "Clutch Release Bearing",
+          "image_path": "/images/products/honda/clutch-release-bearing-1.jpg",
+          "object_id": 20237,
+          "order": 1
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20238,
+    "title": "Aerodynamic Door Visors - Full Set",
+    "slug": "aerodynamic-door-visors",
+    "description": "Upgrade your vehicle with this sleek set of aerodynamic door visors. They allow you to crack the windows for fresh air while keeping the rain out, reducing wind noise, and adding a stylish custom look to your car's exterior.",
+    "short_description": "Stylish door visors for all-weather ventilation and reduced wind noise.",
+    "additional_info": "",
+    "sku": "HONDA-20238",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.202Z",
+    "price": 60,
+    "compare_price": 72,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 13,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Accessories",
+        "slug": "accessories",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20338,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-1.jpg",
+        "object_id": 20238,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20338,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-1.jpg",
+          "object_id": 20238,
+          "order": 1
+        }
+      },
+      {
+        "id": 20339,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-2.jpg",
+        "object_id": 20238,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20339,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-2.jpg",
+          "object_id": 20238,
+          "order": 2
+        }
+      },
+      {
+        "id": 20340,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-3.jpg",
+        "object_id": 20238,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20340,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-3.jpg",
+          "object_id": 20238,
+          "order": 3
+        }
+      },
+      {
+        "id": 20341,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-4.jpg",
+        "object_id": 20238,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20341,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-4.jpg",
+          "object_id": 20238,
+          "order": 4
+        }
+      },
+      {
+        "id": 20342,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-5.jpg",
+        "object_id": 20238,
+        "order": 5,
+        "post": 0,
+        "image": {
+          "id": 20342,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-5.jpg",
+          "object_id": 20238,
+          "order": 5
+        }
+      },
+      {
+        "id": 20343,
+        "alt": "Aerodynamic Door Visors - Full Set",
+        "image_path": "/images/products/honda/aerodynamic-door-visors-6.jpg",
+        "object_id": 20238,
+        "order": 6,
+        "post": 0,
+        "image": {
+          "id": 20343,
+          "alt": "Aerodynamic Door Visors - Full Set",
+          "image_path": "/images/products/honda/aerodynamic-door-visors-6.jpg",
+          "object_id": 20238,
+          "order": 6
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20239,
+    "title": "Honda Dual Clutch Assembly",
+    "slug": "honda-dual-clutch-assembly",
+    "description": "Experience seamless shifting and restored power delivery with this genuine Honda dual clutch assembly. Engineered specifically for Honda's advanced DCT systems, it provides rapid gear changes, optimal fuel efficiency, and factory-level reliability.",
+    "short_description": "Genuine dual clutch assembly for smooth, rapid DCT gear changes.",
+    "additional_info": "",
+    "sku": "HONDA-20239",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.230Z",
+    "price": 450,
+    "compare_price": 540,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 18,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Transmission",
+        "slug": "transmission",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20339,
+        "alt": "Honda Dual Clutch Assembly",
+        "image_path": "/images/products/honda/honda-dual-clutch-assembly-1.jpeg",
+        "object_id": 20239,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20339,
+          "alt": "Honda Dual Clutch Assembly",
+          "image_path": "/images/products/honda/honda-dual-clutch-assembly-1.jpeg",
+          "object_id": 20239,
+          "order": 1
+        }
+      },
+      {
+        "id": 20340,
+        "alt": "Honda Dual Clutch Assembly",
+        "image_path": "/images/products/honda/honda-dual-clutch-assembly-2.jpg",
+        "object_id": 20239,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20340,
+          "alt": "Honda Dual Clutch Assembly",
+          "image_path": "/images/products/honda/honda-dual-clutch-assembly-2.jpg",
+          "object_id": 20239,
+          "order": 2
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20240,
+    "title": "Honda Replacement Engine Assembly",
+    "slug": "honda-replacement-engine-assembly",
+    "description": "A complete, high-quality replacement engine assembly designed to factory specifications. Offering exceptional reliability, power, and efficiency, this unit is rigorously tested to ensure a perfect fit and long-lasting performance for your Honda.",
+    "short_description": "Complete replacement engine assembly for reliable, factory-spec performance.",
+    "additional_info": "",
+    "sku": "HONDA-20240",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.241Z",
+    "price": 2500,
+    "compare_price": 3000,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 10,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Engine Parts",
+        "slug": "engine parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20340,
+        "alt": "Honda Replacement Engine Assembly",
+        "image_path": "/images/products/honda/honda-replacement-engine-assembly-1.jpg",
+        "object_id": 20240,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20340,
+          "alt": "Honda Replacement Engine Assembly",
+          "image_path": "/images/products/honda/honda-replacement-engine-assembly-1.jpg",
+          "object_id": 20240,
+          "order": 1
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20241,
+    "title": "High-Flow Engine Air Filter",
+    "slug": "high-flow-engine-air-filter",
+    "description": "Maximize your engine's performance and fuel efficiency with this high-flow engine air filter. Designed to block out dirt and debris while allowing maximum airflow, it protects vital engine components and keeps your Honda running smoothly.",
+    "short_description": "Premium engine air filter for maximum airflow and debris protection.",
+    "additional_info": "",
+    "sku": "HONDA-20241",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.318Z",
+    "price": 28,
+    "compare_price": 34,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 11,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Filters",
+        "slug": "filters",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20341,
+        "alt": "High-Flow Engine Air Filter",
+        "image_path": "/images/products/honda/high-flow-engine-air-filter-1.jpg",
+        "object_id": 20241,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20341,
+          "alt": "High-Flow Engine Air Filter",
+          "image_path": "/images/products/honda/high-flow-engine-air-filter-1.jpg",
+          "object_id": 20241,
+          "order": 1
+        }
+      },
+      {
+        "id": 20342,
+        "alt": "High-Flow Engine Air Filter",
+        "image_path": "/images/products/honda/high-flow-engine-air-filter-2.jpg",
+        "object_id": 20241,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20342,
+          "alt": "High-Flow Engine Air Filter",
+          "image_path": "/images/products/honda/high-flow-engine-air-filter-2.jpg",
+          "object_id": 20241,
+          "order": 2
+        }
+      },
+      {
+        "id": 20343,
+        "alt": "High-Flow Engine Air Filter",
+        "image_path": "/images/products/honda/high-flow-engine-air-filter-3.jpg",
+        "object_id": 20241,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20343,
+          "alt": "High-Flow Engine Air Filter",
+          "image_path": "/images/products/honda/high-flow-engine-air-filter-3.jpg",
+          "object_id": 20241,
+          "order": 3
+        }
+      },
+      {
+        "id": 20344,
+        "alt": "High-Flow Engine Air Filter",
+        "image_path": "/images/products/honda/high-flow-engine-air-filter-4.jpg",
+        "object_id": 20241,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20344,
+          "alt": "High-Flow Engine Air Filter",
+          "image_path": "/images/products/honda/high-flow-engine-air-filter-4.jpg",
+          "object_id": 20241,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20242,
+    "title": "Engine Bed Mount - Honda Vezel",
+    "slug": "engine-bed-mount-honda-vezel",
+    "description": "Eliminate excessive engine vibrations and restore a smooth ride with this heavy-duty engine bed mount for the Honda Vezel. Crafted with premium rubber and steel, it securely anchors the engine block and dampens operational noise.",
+    "short_description": "Heavy-duty engine mount to reduce vibrations and ensure a smooth ride.",
+    "additional_info": "",
+    "sku": "HONDA-20242",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.376Z",
+    "price": 85,
+    "compare_price": 102,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 12,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Engine Parts",
+        "slug": "engine parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20342,
+        "alt": "Engine Bed Mount - Honda Vezel",
+        "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-1.jpg",
+        "object_id": 20242,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20342,
+          "alt": "Engine Bed Mount - Honda Vezel",
+          "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-1.jpg",
+          "object_id": 20242,
+          "order": 1
+        }
+      },
+      {
+        "id": 20343,
+        "alt": "Engine Bed Mount - Honda Vezel",
+        "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-2.jpg",
+        "object_id": 20242,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20343,
+          "alt": "Engine Bed Mount - Honda Vezel",
+          "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-2.jpg",
+          "object_id": 20242,
+          "order": 2
+        }
+      },
+      {
+        "id": 20344,
+        "alt": "Engine Bed Mount - Honda Vezel",
+        "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-3.jpg",
+        "object_id": 20242,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20344,
+          "alt": "Engine Bed Mount - Honda Vezel",
+          "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-3.jpg",
+          "object_id": 20242,
+          "order": 3
+        }
+      },
+      {
+        "id": 20345,
+        "alt": "Engine Bed Mount - Honda Vezel",
+        "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-4.jpg",
+        "object_id": 20242,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20345,
+          "alt": "Engine Bed Mount - Honda Vezel",
+          "image_path": "/images/products/honda/engine-bed-mount-honda-vezel-4.jpg",
+          "object_id": 20242,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20243,
+    "title": "Synthetic Engine Oil 0W-20",
+    "slug": "synthetic-engine-oil-0w-20",
+    "description": "Top-tier full synthetic 0W-20 engine oil designed for exceptional fuel economy and superior engine protection. Advanced additives prevent sludge buildup, reduce friction, and ensure reliable starts in extreme cold weather.",
+    "short_description": "Full synthetic 0W-20 engine oil for superior protection and fuel economy.",
+    "additional_info": "",
+    "sku": "HONDA-20243",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.419Z",
+    "price": 40,
+    "compare_price": 48,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 16,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Fluids",
+        "slug": "fluids",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20343,
+        "alt": "Synthetic Engine Oil 0W-20",
+        "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-1.jpg",
+        "object_id": 20243,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20343,
+          "alt": "Synthetic Engine Oil 0W-20",
+          "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-1.jpg",
+          "object_id": 20243,
+          "order": 1
+        }
+      },
+      {
+        "id": 20344,
+        "alt": "Synthetic Engine Oil 0W-20",
+        "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-2.jpg",
+        "object_id": 20243,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20344,
+          "alt": "Synthetic Engine Oil 0W-20",
+          "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-2.jpg",
+          "object_id": 20243,
+          "order": 2
+        }
+      },
+      {
+        "id": 20345,
+        "alt": "Synthetic Engine Oil 0W-20",
+        "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-3.jpg",
+        "object_id": 20243,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20345,
+          "alt": "Synthetic Engine Oil 0W-20",
+          "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-3.jpg",
+          "object_id": 20243,
+          "order": 3
+        }
+      },
+      {
+        "id": 20346,
+        "alt": "Synthetic Engine Oil 0W-20",
+        "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-4.jpg",
+        "object_id": 20243,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20346,
+          "alt": "Synthetic Engine Oil 0W-20",
+          "image_path": "/images/products/honda/synthetic-engine-oil-0w-20-4.jpg",
+          "object_id": 20243,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20244,
+    "title": "Engine Under Guard Splash Shield - Honda Vezel",
+    "slug": "engine-under-guard-honda-vezel",
+    "description": "Protect your vehicle's engine and undercarriage from road debris, rocks, and water with this durable engine under guard splash shield. Custom-molded for the Honda Vezel, it installs easily and provides robust, long-lasting defense.",
+    "short_description": "Durable splash shield to protect the engine undercarriage from debris.",
+    "additional_info": "",
+    "sku": "HONDA-20244",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.511Z",
+    "price": 120,
+    "compare_price": 144,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 6,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Exterior Parts",
+        "slug": "exterior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20344,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-1.jpg",
+        "object_id": 20244,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20344,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-1.jpg",
+          "object_id": 20244,
+          "order": 1
+        }
+      },
+      {
+        "id": 20345,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-2.jpg",
+        "object_id": 20244,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20345,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-2.jpg",
+          "object_id": 20244,
+          "order": 2
+        }
+      },
+      {
+        "id": 20346,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-3.jpg",
+        "object_id": 20244,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20346,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-3.jpg",
+          "object_id": 20244,
+          "order": 3
+        }
+      },
+      {
+        "id": 20347,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-4.jpg",
+        "object_id": 20244,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20347,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-4.jpg",
+          "object_id": 20244,
+          "order": 4
+        }
+      },
+      {
+        "id": 20348,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-5.jpg",
+        "object_id": 20244,
+        "order": 5,
+        "post": 0,
+        "image": {
+          "id": 20348,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-5.jpg",
+          "object_id": 20244,
+          "order": 5
+        }
+      },
+      {
+        "id": 20349,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-6.jpg",
+        "object_id": 20244,
+        "order": 6,
+        "post": 0,
+        "image": {
+          "id": 20349,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-6.jpg",
+          "object_id": 20244,
+          "order": 6
+        }
+      },
+      {
+        "id": 20350,
+        "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+        "image_path": "/images/products/honda/engine-under-guard-honda-vezel-7.jpg",
+        "object_id": 20244,
+        "order": 7,
+        "post": 0,
+        "image": {
+          "id": 20350,
+          "alt": "Engine Under Guard Splash Shield - Honda Vezel",
+          "image_path": "/images/products/honda/engine-under-guard-honda-vezel-7.jpg",
+          "object_id": 20244,
+          "order": 7
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20245,
+    "title": "Hand Brake & Brake Hold Switch - Honda Vezel",
+    "slug": "hand-brake-hold-switch-honda-vezel",
+    "description": "Replace a faulty or worn switch with this genuine Honda Vezel electronic hand brake and brake hold switch assembly. Restores full functionality to your electronic parking brake system with factory-matched aesthetics and reliable tactile feedback.",
+    "short_description": "Genuine electronic hand brake and hold switch assembly for Honda Vezel.",
+    "additional_info": "",
+    "sku": "HONDA-20245",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.554Z",
+    "price": 65,
+    "compare_price": 78,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 7,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Interior Parts",
+        "slug": "interior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20345,
+        "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+        "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-1.jpg",
+        "object_id": 20245,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20345,
+          "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+          "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-1.jpg",
+          "object_id": 20245,
+          "order": 1
+        }
+      },
+      {
+        "id": 20346,
+        "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+        "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-2.jpg",
+        "object_id": 20245,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20346,
+          "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+          "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-2.jpg",
+          "object_id": 20245,
+          "order": 2
+        }
+      },
+      {
+        "id": 20347,
+        "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+        "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-3.jpg",
+        "object_id": 20245,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20347,
+          "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+          "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-3.jpg",
+          "object_id": 20245,
+          "order": 3
+        }
+      },
+      {
+        "id": 20348,
+        "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+        "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-4.jpg",
+        "object_id": 20245,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20348,
+          "alt": "Hand Brake & Brake Hold Switch - Honda Vezel",
+          "image_path": "/images/products/honda/hand-brake-hold-switch-honda-vezel-4.jpg",
+          "object_id": 20245,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20246,
+    "title": "Shock Absorber Mount - Vezel/Fit/Insight",
+    "slug": "shock-absorber-mount-vezel-fit",
+    "description": "Ensure precise suspension alignment and eliminate clunking noises with this premium shock absorber mount. Compatible with Honda Vezel, Fit (GP5), Insight, and N-WGN, it provides superior shock dampening and improves overall handling.",
+    "short_description": "Premium shock mount for improved handling and noise reduction.",
+    "additional_info": "",
+    "sku": "HONDA-20246",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.613Z",
+    "price": 45,
+    "compare_price": 54,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 13,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Suspension",
+        "slug": "suspension",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20346,
+        "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+        "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-1.jpg",
+        "object_id": 20246,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20346,
+          "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+          "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-1.jpg",
+          "object_id": 20246,
+          "order": 1
+        }
+      },
+      {
+        "id": 20347,
+        "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+        "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-2.jpg",
+        "object_id": 20246,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20347,
+          "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+          "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-2.jpg",
+          "object_id": 20246,
+          "order": 2
+        }
+      },
+      {
+        "id": 20348,
+        "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+        "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-3.jpg",
+        "object_id": 20246,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20348,
+          "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+          "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-3.jpg",
+          "object_id": 20246,
+          "order": 3
+        }
+      },
+      {
+        "id": 20349,
+        "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+        "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-4.jpg",
+        "object_id": 20246,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20349,
+          "alt": "Shock Absorber Mount - Vezel/Fit/Insight",
+          "image_path": "/images/products/honda/shock-absorber-mount-vezel-fit-4.jpg",
+          "object_id": 20246,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20247,
+    "title": "Genuine Honda Iridium Spark Plug",
+    "slug": "genuine-honda-iridium-spark-plug",
+    "description": "Maximize engine efficiency and ignition reliability with these genuine Honda Iridium spark plugs. Designed for the Vezel, Grace, and Fit, they deliver consistent sparks, better fuel economy, and have an exceptionally long service life.",
+    "short_description": "Genuine iridium spark plugs for efficient ignition and fuel economy.",
+    "additional_info": "",
+    "sku": "HONDA-20247",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.748Z",
+    "price": 22,
+    "compare_price": 26,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 1,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Ignition",
+        "slug": "ignition",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20347,
+        "alt": "Genuine Honda Iridium Spark Plug",
+        "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-1.jpg",
+        "object_id": 20247,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20347,
+          "alt": "Genuine Honda Iridium Spark Plug",
+          "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-1.jpg",
+          "object_id": 20247,
+          "order": 1
+        }
+      },
+      {
+        "id": 20348,
+        "alt": "Genuine Honda Iridium Spark Plug",
+        "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-2.jpg",
+        "object_id": 20247,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20348,
+          "alt": "Genuine Honda Iridium Spark Plug",
+          "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-2.jpg",
+          "object_id": 20247,
+          "order": 2
+        }
+      },
+      {
+        "id": 20349,
+        "alt": "Genuine Honda Iridium Spark Plug",
+        "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-3.jpg",
+        "object_id": 20247,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20349,
+          "alt": "Genuine Honda Iridium Spark Plug",
+          "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-3.jpg",
+          "object_id": 20247,
+          "order": 3
+        }
+      },
+      {
+        "id": 20350,
+        "alt": "Genuine Honda Iridium Spark Plug",
+        "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-4.jpg",
+        "object_id": 20247,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20350,
+          "alt": "Genuine Honda Iridium Spark Plug",
+          "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-4.jpg",
+          "object_id": 20247,
+          "order": 4
+        }
+      },
+      {
+        "id": 20351,
+        "alt": "Genuine Honda Iridium Spark Plug",
+        "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-5.jpg",
+        "object_id": 20247,
+        "order": 5,
+        "post": 0,
+        "image": {
+          "id": 20351,
+          "alt": "Genuine Honda Iridium Spark Plug",
+          "image_path": "/images/products/honda/genuine-honda-iridium-spark-plug-5.jpg",
+          "object_id": 20247,
+          "order": 5
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20248,
+    "title": "Bonnet Sound Insulator - Honda Vezel",
+    "slug": "bonnet-sound-insulator-honda-vezel",
+    "description": "Reduce engine noise and protect your hood's paint from excessive heat with this custom-fit bonnet insulator for the Honda Vezel. Made from high-density, fire-retardant materials, it provides excellent thermal and acoustic insulation.",
+    "short_description": "Thermal and acoustic hood insulator to reduce engine noise and heat.",
+    "additional_info": "",
+    "sku": "HONDA-20248",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.776Z",
+    "price": 75,
+    "compare_price": 90,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 16,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Exterior Parts",
+        "slug": "exterior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20348,
+        "alt": "Bonnet Sound Insulator - Honda Vezel",
+        "image_path": "/images/products/honda/bonnet-sound-insulator-honda-vezel-1.jpg",
+        "object_id": 20248,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20348,
+          "alt": "Bonnet Sound Insulator - Honda Vezel",
+          "image_path": "/images/products/honda/bonnet-sound-insulator-honda-vezel-1.jpg",
+          "object_id": 20248,
+          "order": 1
+        }
+      },
+      {
+        "id": 20349,
+        "alt": "Bonnet Sound Insulator - Honda Vezel",
+        "image_path": "/images/products/honda/bonnet-sound-insulator-honda-vezel-2.jpg",
+        "object_id": 20248,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20349,
+          "alt": "Bonnet Sound Insulator - Honda Vezel",
+          "image_path": "/images/products/honda/bonnet-sound-insulator-honda-vezel-2.jpg",
+          "object_id": 20248,
+          "order": 2
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20249,
+    "title": "Genuine Front Brake Pads - Honda Vezel",
+    "slug": "genuine-front-brake-pads-honda-vezel",
+    "description": "Ensure maximum stopping power and safety with these genuine Honda Vezel front brake pads. Formulated for a perfect balance of durability and low-dust performance, they provide smooth, fade-free braking under all conditions.",
+    "short_description": "Genuine front brake pads for reliable, low-dust stopping power.",
+    "additional_info": "",
+    "sku": "HONDA-20249",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.814Z",
+    "price": 85,
+    "compare_price": 102,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 9,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Brakes",
+        "slug": "brakes",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20349,
+        "alt": "Genuine Front Brake Pads - Honda Vezel",
+        "image_path": "/images/products/honda/genuine-front-brake-pads-honda-vezel-1.jpg",
+        "object_id": 20249,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20349,
+          "alt": "Genuine Front Brake Pads - Honda Vezel",
+          "image_path": "/images/products/honda/genuine-front-brake-pads-honda-vezel-1.jpg",
+          "object_id": 20249,
+          "order": 1
+        }
+      },
+      {
+        "id": 20350,
+        "alt": "Genuine Front Brake Pads - Honda Vezel",
+        "image_path": "/images/products/honda/genuine-front-brake-pads-honda-vezel-2.jpg",
+        "object_id": 20249,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20350,
+          "alt": "Genuine Front Brake Pads - Honda Vezel",
+          "image_path": "/images/products/honda/genuine-front-brake-pads-honda-vezel-2.jpg",
+          "object_id": 20249,
+          "order": 2
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20250,
+    "title": "Genuine Rear Brake Pads - Honda Vezel",
+    "slug": "genuine-rear-brake-pads-honda-vezel",
+    "description": "Maintain factory braking performance with these genuine Honda Vezel rear brake pads. Featuring a specialized friction compound, they minimize rotor wear, eliminate brake squeal, and deliver consistent braking force.",
+    "short_description": "Genuine rear brake pads for consistent, squeal-free braking performance.",
+    "additional_info": "",
+    "sku": "HONDA-20250",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.842Z",
+    "price": 75,
+    "compare_price": 90,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 15,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Brakes",
+        "slug": "brakes",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20350,
+        "alt": "Genuine Rear Brake Pads - Honda Vezel",
+        "image_path": "/images/products/honda/genuine-rear-brake-pads-honda-vezel-1.jpg",
+        "object_id": 20250,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20350,
+          "alt": "Genuine Rear Brake Pads - Honda Vezel",
+          "image_path": "/images/products/honda/genuine-rear-brake-pads-honda-vezel-1.jpg",
+          "object_id": 20250,
+          "order": 1
+        }
+      },
+      {
+        "id": 20351,
+        "alt": "Genuine Rear Brake Pads - Honda Vezel",
+        "image_path": "/images/products/honda/genuine-rear-brake-pads-honda-vezel-2.jpg",
+        "object_id": 20250,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20351,
+          "alt": "Genuine Rear Brake Pads - Honda Vezel",
+          "image_path": "/images/products/honda/genuine-rear-brake-pads-honda-vezel-2.jpg",
+          "object_id": 20250,
+          "order": 2
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20251,
+    "title": "Push Start Ignition Switch - Honda Vezel",
+    "slug": "push-start-ignition-switch-honda-vezel",
+    "description": "Replace a worn or unresponsive ignition button with this genuine Honda Vezel push-start switch. Features bright LED illumination, a crisp tactile click, and plug-and-play installation to get your vehicle starting smoothly again.",
+    "short_description": "Genuine push-start ignition button with crisp tactile feedback.",
+    "additional_info": "",
+    "sku": "HONDA-20251",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.887Z",
+    "price": 55,
+    "compare_price": 66,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 11,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Interior Parts",
+        "slug": "interior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20351,
+        "alt": "Push Start Ignition Switch - Honda Vezel",
+        "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-1.jpg",
+        "object_id": 20251,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20351,
+          "alt": "Push Start Ignition Switch - Honda Vezel",
+          "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-1.jpg",
+          "object_id": 20251,
+          "order": 1
+        }
+      },
+      {
+        "id": 20352,
+        "alt": "Push Start Ignition Switch - Honda Vezel",
+        "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-2.jpg",
+        "object_id": 20251,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20352,
+          "alt": "Push Start Ignition Switch - Honda Vezel",
+          "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-2.jpg",
+          "object_id": 20251,
+          "order": 2
+        }
+      },
+      {
+        "id": 20353,
+        "alt": "Push Start Ignition Switch - Honda Vezel",
+        "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-3.jpg",
+        "object_id": 20251,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20353,
+          "alt": "Push Start Ignition Switch - Honda Vezel",
+          "image_path": "/images/products/honda/push-start-ignition-switch-honda-vezel-3.jpg",
+          "object_id": 20251,
+          "order": 3
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20252,
+    "title": "Master Power Window Switch (LHD) - Honda Vezel",
+    "slug": "master-power-window-switch-lhd-honda-vezel",
+    "description": "Restore full control over your vehicle's windows and locks with this master power window switch assembly. Designed for Left Hand Drive (LHD) Honda Vezel models, it offers OEM fitment, durable buttons, and seamless electrical integration.",
+    "short_description": "Master power window switch assembly for Left Hand Drive Vezel models.",
+    "additional_info": "",
+    "sku": "HONDA-20252",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:07.958Z",
+    "price": 95,
+    "compare_price": 114,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 9,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Interior Parts",
+        "slug": "interior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20352,
+        "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+        "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-1.jpeg",
+        "object_id": 20252,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20352,
+          "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+          "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-1.jpeg",
+          "object_id": 20252,
+          "order": 1
+        }
+      },
+      {
+        "id": 20353,
+        "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+        "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-2.jpg",
+        "object_id": 20252,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20353,
+          "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+          "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-2.jpg",
+          "object_id": 20252,
+          "order": 2
+        }
+      },
+      {
+        "id": 20354,
+        "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+        "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-3.jpg",
+        "object_id": 20252,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20354,
+          "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+          "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-3.jpg",
+          "object_id": 20252,
+          "order": 3
+        }
+      },
+      {
+        "id": 20355,
+        "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+        "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-4.jpg",
+        "object_id": 20252,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20355,
+          "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+          "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-4.jpg",
+          "object_id": 20252,
+          "order": 4
+        }
+      },
+      {
+        "id": 20356,
+        "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+        "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-5.jpg",
+        "object_id": 20252,
+        "order": 5,
+        "post": 0,
+        "image": {
+          "id": 20356,
+          "alt": "Master Power Window Switch (LHD) - Honda Vezel",
+          "image_path": "/images/products/honda/master-power-window-switch-lhd-honda-vezel-5.jpg",
+          "object_id": 20252,
+          "order": 5
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20253,
+    "title": "Premium Engine Oil Filter",
+    "slug": "premium-engine-oil-filter",
+    "description": "Protect your engine from harmful contaminants and premature wear with this premium engine oil filter. Engineered with high-capacity filter media, it traps microscopic dirt and metal particles while maintaining excellent oil flow.",
+    "short_description": "High-capacity oil filter for superior engine protection and oil flow.",
+    "additional_info": "",
+    "sku": "HONDA-20253",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:08.099Z",
+    "price": 15,
+    "compare_price": 18,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 5,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Filters",
+        "slug": "filters",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20353,
+        "alt": "Premium Engine Oil Filter",
+        "image_path": "/images/products/honda/premium-engine-oil-filter-1.jpg",
+        "object_id": 20253,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20353,
+          "alt": "Premium Engine Oil Filter",
+          "image_path": "/images/products/honda/premium-engine-oil-filter-1.jpg",
+          "object_id": 20253,
+          "order": 1
+        }
+      },
+      {
+        "id": 20354,
+        "alt": "Premium Engine Oil Filter",
+        "image_path": "/images/products/honda/premium-engine-oil-filter-2.jpg",
+        "object_id": 20253,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20354,
+          "alt": "Premium Engine Oil Filter",
+          "image_path": "/images/products/honda/premium-engine-oil-filter-2.jpg",
+          "object_id": 20253,
+          "order": 2
+        }
+      },
+      {
+        "id": 20355,
+        "alt": "Premium Engine Oil Filter",
+        "image_path": "/images/products/honda/premium-engine-oil-filter-3.jpg",
+        "object_id": 20253,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20355,
+          "alt": "Premium Engine Oil Filter",
+          "image_path": "/images/products/honda/premium-engine-oil-filter-3.jpg",
+          "object_id": 20253,
+          "order": 3
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20254,
+    "title": "Power Steering Rack Assembly - Honda Vezel",
+    "slug": "power-steering-rack-honda-vezel",
+    "description": "Restore precise and effortless steering with this complete power steering rack assembly for the Honda Vezel. Manufactured to strict OEM standards, it eliminates steering play, leaks, and uneven assist for a confident driving experience.",
+    "short_description": "Complete power steering rack assembly for precise, effortless steering.",
+    "additional_info": "",
+    "sku": "HONDA-20254",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:08.176Z",
+    "price": 650,
+    "compare_price": 780,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 9,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Steering",
+        "slug": "steering",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20354,
+        "alt": "Power Steering Rack Assembly - Honda Vezel",
+        "image_path": "/images/products/honda/power-steering-rack-honda-vezel-1.jpg",
+        "object_id": 20254,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20354,
+          "alt": "Power Steering Rack Assembly - Honda Vezel",
+          "image_path": "/images/products/honda/power-steering-rack-honda-vezel-1.jpg",
+          "object_id": 20254,
+          "order": 1
+        }
+      },
+      {
+        "id": 20355,
+        "alt": "Power Steering Rack Assembly - Honda Vezel",
+        "image_path": "/images/products/honda/power-steering-rack-honda-vezel-2.jpg",
+        "object_id": 20254,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20355,
+          "alt": "Power Steering Rack Assembly - Honda Vezel",
+          "image_path": "/images/products/honda/power-steering-rack-honda-vezel-2.jpg",
+          "object_id": 20254,
+          "order": 2
+        }
+      },
+      {
+        "id": 20356,
+        "alt": "Power Steering Rack Assembly - Honda Vezel",
+        "image_path": "/images/products/honda/power-steering-rack-honda-vezel-3.jpg",
+        "object_id": 20254,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20356,
+          "alt": "Power Steering Rack Assembly - Honda Vezel",
+          "image_path": "/images/products/honda/power-steering-rack-honda-vezel-3.jpg",
+          "object_id": 20254,
+          "order": 3
+        }
+      },
+      {
+        "id": 20357,
+        "alt": "Power Steering Rack Assembly - Honda Vezel",
+        "image_path": "/images/products/honda/power-steering-rack-honda-vezel-4.jpg",
+        "object_id": 20254,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20357,
+          "alt": "Power Steering Rack Assembly - Honda Vezel",
+          "image_path": "/images/products/honda/power-steering-rack-honda-vezel-4.jpg",
+          "object_id": 20254,
+          "order": 4
+        }
+      },
+      {
+        "id": 20358,
+        "alt": "Power Steering Rack Assembly - Honda Vezel",
+        "image_path": "/images/products/honda/power-steering-rack-honda-vezel-5.jpg",
+        "object_id": 20254,
+        "order": 5,
+        "post": 0,
+        "image": {
+          "id": 20358,
+          "alt": "Power Steering Rack Assembly - Honda Vezel",
+          "image_path": "/images/products/honda/power-steering-rack-honda-vezel-5.jpg",
+          "object_id": 20254,
+          "order": 5
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20255,
+    "title": "Radiator Top Cover Sight Shield - Honda Vezel",
+    "slug": "radiator-top-cover-honda-vezel",
+    "description": "Keep your engine bay looking neat and protect your radiator with this genuine replacement top cover sight shield. Made from heat-resistant ABS plastic, it fits perfectly on the Honda Vezel and channels air efficiently into the cooling system.",
+    "short_description": "Heat-resistant radiator top cover for a neat, protected engine bay.",
+    "additional_info": "",
+    "sku": "HONDA-20255",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:08.186Z",
+    "price": 45,
+    "compare_price": 54,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 14,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Exterior Parts",
+        "slug": "exterior parts",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20355,
+        "alt": "Radiator Top Cover Sight Shield - Honda Vezel",
+        "image_path": "/images/products/honda/radiator-top-cover-honda-vezel-1.jpg",
+        "object_id": 20255,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20355,
+          "alt": "Radiator Top Cover Sight Shield - Honda Vezel",
+          "image_path": "/images/products/honda/radiator-top-cover-honda-vezel-1.jpg",
+          "object_id": 20255,
+          "order": 1
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20256,
+    "title": "Rear Wheel Bearing Hub Assembly",
+    "slug": "rear-wheel-bearing-hub-assembly",
+    "description": "Eliminate wheel noise and vibrations with this high-quality rear wheel bearing and hub assembly. Pre-lubricated with synthetic grease and sealed for life, it ensures smooth wheel rotation, better fuel economy, and safe handling.",
+    "short_description": "Sealed rear wheel bearing hub assembly for smooth, quiet rotation.",
+    "additional_info": "",
+    "sku": "HONDA-20256",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:08.238Z",
+    "price": 110,
+    "compare_price": 132,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 7,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Suspension",
+        "slug": "suspension",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20356,
+        "alt": "Rear Wheel Bearing Hub Assembly",
+        "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-1.jpg",
+        "object_id": 20256,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20356,
+          "alt": "Rear Wheel Bearing Hub Assembly",
+          "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-1.jpg",
+          "object_id": 20256,
+          "order": 1
+        }
+      },
+      {
+        "id": 20357,
+        "alt": "Rear Wheel Bearing Hub Assembly",
+        "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-2.jpg",
+        "object_id": 20256,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20357,
+          "alt": "Rear Wheel Bearing Hub Assembly",
+          "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-2.jpg",
+          "object_id": 20256,
+          "order": 2
+        }
+      },
+      {
+        "id": 20358,
+        "alt": "Rear Wheel Bearing Hub Assembly",
+        "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-3.jpg",
+        "object_id": 20256,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20358,
+          "alt": "Rear Wheel Bearing Hub Assembly",
+          "image_path": "/images/products/honda/rear-wheel-bearing-hub-assembly-3.jpg",
+          "object_id": 20256,
+          "order": 3
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
+  },
+  {
+    "id": 20257,
+    "title": "Front Shock Absorber Strut - Honda Vezel",
+    "slug": "front-shock-absorber-honda-vezel",
+    "description": "Restore factory ride quality and handling with this premium front shock absorber strut for the Honda Vezel. Engineered with advanced valving, it provides excellent bump absorption, reduces body roll, and maximizes tire contact with the road.",
+    "short_description": "Premium front shock absorber for restored ride quality and handling.",
+    "additional_info": "",
+    "sku": "HONDA-20257",
+    "status": "Published",
+    "created_at": "2026-07-16T16:41:08.305Z",
+    "price": 130,
+    "compare_price": 156,
+    "stock_quantity": 50,
+    "in_stock": true,
+    "location_name": "Honda Warehouse",
+    "sublocation_name": "Aisle A",
+    "rating": 5,
+    "reviews_count": 17,
+    "brand_name": "Honda Genuine",
+    "model_name": "Vezel OEM",
+    "full_model_name": "Honda OEM Part",
+    "categories": [
+      {
+        "id": 20,
+        "name": "Suspension",
+        "slug": "suspension",
+        "description": "",
+        "parent": 0,
+        "content_type_id": "product",
+        "children": []
+      }
+    ],
+    "images": [
+      {
+        "id": 20357,
+        "alt": "Front Shock Absorber Strut - Honda Vezel",
+        "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-1.jpg",
+        "object_id": 20257,
+        "order": 1,
+        "post": 0,
+        "image": {
+          "id": 20357,
+          "alt": "Front Shock Absorber Strut - Honda Vezel",
+          "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-1.jpg",
+          "object_id": 20257,
+          "order": 1
+        }
+      },
+      {
+        "id": 20358,
+        "alt": "Front Shock Absorber Strut - Honda Vezel",
+        "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-2.jpg",
+        "object_id": 20257,
+        "order": 2,
+        "post": 0,
+        "image": {
+          "id": 20358,
+          "alt": "Front Shock Absorber Strut - Honda Vezel",
+          "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-2.jpg",
+          "object_id": 20257,
+          "order": 2
+        }
+      },
+      {
+        "id": 20359,
+        "alt": "Front Shock Absorber Strut - Honda Vezel",
+        "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-3.jpg",
+        "object_id": 20257,
+        "order": 3,
+        "post": 0,
+        "image": {
+          "id": 20359,
+          "alt": "Front Shock Absorber Strut - Honda Vezel",
+          "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-3.jpg",
+          "object_id": 20257,
+          "order": 3
+        }
+      },
+      {
+        "id": 20360,
+        "alt": "Front Shock Absorber Strut - Honda Vezel",
+        "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-4.jpg",
+        "object_id": 20257,
+        "order": 4,
+        "post": 0,
+        "image": {
+          "id": 20360,
+          "alt": "Front Shock Absorber Strut - Honda Vezel",
+          "image_path": "/images/products/honda/front-shock-absorber-honda-vezel-4.jpg",
+          "object_id": 20257,
+          "order": 4
+        }
+      }
+    ],
+    "author": {
+      "profile": {
+        "image_path": "",
+        "bio": ""
+      },
+      "id": 1,
+      "email": "admin@starbound.com",
+      "first_name": "Admin",
+      "last_name": "User"
+    }
   }
-];
 
+];

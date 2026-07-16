@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
+import ProductCardGrid, { ProductCardGridSkeleton } from '@/components/PageComponents/ProdutctCardGrid';
 import ProductCardList from '@/components/PageComponents/ProdutctCardList';
 import PaginationControls from '@/components/Navigation/Pagination';
 import { Product } from '@/types/types';
@@ -23,30 +23,33 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
   page,
   totalPosts,
   pageSize,
+  loading,
   onPageChange,
 }) => {
   return (
     <main className="col-span-12 ms-col-span-12 md:col-span-12 lg:col-span-9">
       {/* Product Display */}
       <div>
-        {viewType === 'list' ? (
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <ProductCardGridSkeleton count={8} />
+          </div>
+        ) : viewType === 'list' ? (
           <ul className="space-y-4">
             {products.map((product: Product) => (
               <ProductCardList key={product.id} product={product} />
             ))}
           </ul>
         ) : (
-          <div className="col-span-12 md:col-span-8 lg:col-span-8 xl:col-span-9">
-            <div className="container grid grid-cols-12 gap-5">
-              {products.map((product, index) => (
-                <ProductCardGrid
-                  key={product.id}
-                  product={product}
-                  imageHeight={''}
-                  index={index}
-                />
-              ))}
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            {products.map((product, index) => (
+              <ProductCardGrid
+                key={product.id}
+                product={product}
+                imageHeight={''}
+                index={index}
+              />
+            ))}
           </div>
         )}
       </div>
