@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -192,7 +192,7 @@ const ProductCardGrid: React.FC<{
                   key={i}
                   className={`text-[10px] ${i < (product.rating || 5) ? 'text-yellow-400' : 'text-gray-200'}`}
                 >
-                  ★
+                  Ôÿà
                 </span>
               ))}
             </div>

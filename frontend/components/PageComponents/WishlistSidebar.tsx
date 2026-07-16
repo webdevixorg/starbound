@@ -17,7 +17,7 @@ const WishlistSidebar: React.FC<WishlistSidebarProps> = ({
     <div
       className={`fixed top-0 right-0 h-full w-80 bg-white shadow-lg transform transition-transform ${
         isOpen ? 'translate-x-0' : 'translate-x-full'
-      } z-50`}
+      } z-[100]`}
     >
       <div className="flex justify-between items-center p-4 border-b">
         <h2 className="text-lg font-bold">Your Wishlist</h2>

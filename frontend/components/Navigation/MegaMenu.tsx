@@ -4,6 +4,7 @@ import FeaturedProductCard from '@/components/UI/Cards/FeaturedProductCard';
 import { Post, Product } from '@/types/types';
 import { fetchPosts } from '@/services/api';
 import { fetchFeaturedAds } from '@/services/apiProducts';
+import { mockProducts } from '@/helpers/mockProducts';
 
 interface SubItem {
   label: string;
@@ -56,10 +57,14 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
       try {
         setLoadingProducts(true);
         const data = await fetchFeaturedAds();
-        setFeaturedProducts(data.slice(0, 2));
+        if (data && data.length > 0) {
+          setFeaturedProducts(data.slice(0, 2));
+        } else {
+          setFeaturedProducts(mockProducts.slice(0, 2));
+        }
       } catch (err) {
-        console.error('Error fetching featured products:', err);
-        setError('Error fetching featured products');
+        console.error('Error fetching featured products, using fallback:', err);
+        setFeaturedProducts(mockProducts.slice(0, 2));
       } finally {
         setLoadingProducts(false);
       }
@@ -75,7 +80,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
     <div
       className={`${
         isOpen ? 'block' : 'invisible'
-      } sub-menu absolute inset-x-0 transform z-50`}
+      } sub-menu absolute inset-x-0 transform z-[100]`}
     >
       <div className="bg-white dark:bg-neutral-900 shadow-lg">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8">
@@ -153,7 +158,9 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
             )}
 
             {/* Featured Products Section */}
-            {label.toLowerCase() === 'categories' && (
+            {(label.toLowerCase() === 'categories' ||
+              label.toLowerCase() === 'product types' ||
+              label.toLowerCase() === 'new collection') && (
               <div className="w-[40%]">
                 <div className="mb-4">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-neutral-200">

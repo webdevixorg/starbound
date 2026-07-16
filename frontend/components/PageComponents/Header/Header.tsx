@@ -160,7 +160,7 @@ const Header: React.FC<HeaderProps> = ({
   }, [pathname]);
 
   const headerClasses = `
-    bg-white/95 backdrop-blur-md shadow-sm w-full z-40 transition-all duration-300
+    relative z-[99] bg-white/95 backdrop-blur-md shadow-sm w-full transition-all duration-300
     ${isScrolled ? 'shadow-md bg-white/98' : 'shadow-sm'}
     ${className}
   `.trim();

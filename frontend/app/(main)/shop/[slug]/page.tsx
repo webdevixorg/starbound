@@ -13,6 +13,7 @@ import PaymentMethods from '@/components/UI/Icons/PaymentMethods';
 import { formatCurrency } from '@/helpers/common';
 import TickSheildIcon from '@/components/UI/Icons/TickSheild';
 import { Product } from '@/types/types';
+import { mockProducts } from '@/helpers/mockProducts';
 import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
 import HtmlContent from '@/helpers/content';
 import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
@@ -214,10 +215,26 @@ const ProductSingle: React.FC = () => {
       try {
         const adData = await fetchProductBySlug(slug);
         setProduct(adData);
-        const relatedData = await fetchRelatedProducts(slug);
-        setRelatedProducts(relatedData);
+        try {
+          const relatedData = await fetchRelatedProducts(slug);
+          setRelatedProducts(relatedData || []);
+        } catch {
+          setRelatedProducts([]);
+        }
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching data from API, using mock fallback:', error);
+        // Fallback to mockProducts
+        const mockProduct = mockProducts.find((p) => p.slug === slug);
+        if (mockProduct) {
+          setProduct(mockProduct);
+          // Get some mock related products
+          const mockRelated = mockProducts
+            .filter((p) => p.slug !== slug)
+            .slice(0, 4);
+          setRelatedProducts(mockRelated);
+        } else {
+          setProduct(null);
+        }
       } finally {
         setIsLoading(false);
       }

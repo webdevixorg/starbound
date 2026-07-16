@@ -49,11 +49,13 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
               className="object-cover rounded-lg"
               images={[
                 {
-                  image_path: getPublicImageUrl(
-                    'products',
-                    product.id,
-                    selectedImage.image_path + '_full.webp'
-                  ),
+                  image_path: selectedImage.image_path.startsWith('http')
+                    ? selectedImage.image_path
+                    : getPublicImageUrl(
+                        'products',
+                        product.id,
+                        selectedImage.image_path + '_full.webp'
+                      ),
                 },
               ]}
               fill={true}
@@ -82,11 +84,13 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                   className="w-full h-full object-cover cursor-pointer"
                   images={[
                     {
-                      image_path: getPublicImageUrl(
-                        'products',
-                        product.id,
-                        image.image_path + '_thumb.webp'
-                      ),
+                      image_path: image.image_path.startsWith('http')
+                        ? image.image_path
+                        : getPublicImageUrl(
+                            'products',
+                            product.id,
+                            image.image_path + '_thumb.webp'
+                          ),
                     },
                   ]}
                   alt={`${product.title} - Thumbnail ${image.order}`}

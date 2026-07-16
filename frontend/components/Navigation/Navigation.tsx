@@ -60,7 +60,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
   return (
     <Popover
       as="li"
-      className={`menu-item`}
+      className={`menu-item ${item.subItems ? 'relative' : ''}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -95,7 +95,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
               leaveFrom="opacity-100 translate-y-0"
               leaveTo="opacity-0 translate-y-2"
             >
-              <Popover.Panel className="absolute py-5">
+              <Popover.Panel className="absolute py-5 z-[100]">
                 <ul className="py-2 bg-white z-20 shadow w-48">
                   {item.subItems.map((subItem) => (
                     <li key={subItem.href} className="px-1 py-1">
