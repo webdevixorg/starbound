@@ -107,16 +107,11 @@ const ProductListSidebar: React.FC<ProductListSidebarProps> = ({
 
   return (
     <div
-      className={`bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 shadow-sm overflow-hidden ${className}`}
+      className={`bg-white border border-gray-100 rounded-xl overflow-hidden ${className}`}
     >
       {/* Header */}
-      <div className="px-6 py-4 bg-gradient-to-r from-emerald-50/50 to-green-100/30 border-b border-gray-200/50">
-        <h3 className="text-lg font-semibold text-gray-900 tracking-tight flex items-center gap-2">
-          <div className="w-6 h-6 bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg flex items-center justify-center">
-            {getFilterIcon()}
-          </div>
-          {title}
-        </h3>
+      <div className="bg-gray-100 px-5 py-3 font-bold text-gray-900 text-[14px] uppercase tracking-wider mb-0">
+        {title}
       </div>
 
       {/* Products List */}
