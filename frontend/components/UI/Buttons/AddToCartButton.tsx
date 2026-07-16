@@ -7,10 +7,10 @@ import CartIcon from '@/components/UI/Icons/Cart';
 
 interface AddToCartButtonProps {
   product: Product;
-  variant?: 'icon' | 'full'; // Kept for compatibility, but ignored for visual consistency
+  quantity?: number; // optional, defaults to 1
 }
 
-const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product }) => {
+const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product, quantity = 1 }) => {
   const { dispatch } = useCart();
   const { showToast } = useToast();
 
@@ -23,7 +23,7 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product }) => {
         id: product.id,
         name: product.title,
         price: product.price,
-        quantity: 1,
+        quantity: quantity,
         image: product.images[0]?.image_path || '',
       },
     });
