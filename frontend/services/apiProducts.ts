@@ -100,8 +100,8 @@ export const fetchProductsForSections = async (
     });
     return response.data;
   } catch (error) {
-    console.error('Error fetching posts:', error);
-    throw error;
+    console.error('Error fetching products for section:', error);
+    return { results: [] };
   }
 };
 

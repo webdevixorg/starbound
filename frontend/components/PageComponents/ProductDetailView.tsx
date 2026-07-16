@@ -269,8 +269,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
           <div className="p-6 md:p-8">
             {activeTab === 'description' && (
               <div className="prose max-w-none text-sm text-gray-600 leading-relaxed">
-                <p className="mb-4">{product.description || 'No detailed description available.'}</p>
-                {product.additional_info && <p>{product.additional_info}</p>}
+                {product.description ? (
+                  <div className="mb-4" dangerouslySetInnerHTML={{ __html: product.description }} />
+                ) : (
+                  <p className="mb-4">No detailed description available.</p>
+                )}
+                {product.additional_info && (
+                  <div dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                )}
               </div>
             )}
 
