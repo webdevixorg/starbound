@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import CollapsibleSection from '@/components/PageComponents/Sidebar/ProfileSidebar/CollapsibleSection';
 import { Location, SubLocation, Filter } from '@/types/types';
 
 interface LocationFilterProps {
@@ -18,7 +17,7 @@ const LocationFilter = ({
   locations,
   subLocations,
   filters,
-  isOpen,
+  isOpen: _isOpen,
   onFilterChange,
   onBack,
 }: LocationFilterProps) => {

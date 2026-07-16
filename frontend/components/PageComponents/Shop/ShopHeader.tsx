@@ -1,7 +1,6 @@
 import React from 'react';
 import { Filter } from '@/types/types';
 import CloseIcon from '@mui/icons-material/Close';
-import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 
 interface ShopHeaderProps {
   query: string;
@@ -25,8 +24,6 @@ interface ShopHeaderProps {
 
 const ShopHeader: React.FC<ShopHeaderProps> = ({
   query,
-  start,
-  end,
   totalPosts,
   filters,
   filterList,

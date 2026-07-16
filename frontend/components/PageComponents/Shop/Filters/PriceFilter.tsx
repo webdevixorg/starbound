@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import CollapsibleSection from '@/components/PageComponents/Sidebar/ProfileSidebar/CollapsibleSection';
 
 interface PriceFilterProps {
   minPrice: number;
@@ -16,7 +15,7 @@ interface PriceFilterProps {
 const PriceFilter = ({
   minPrice,
   maxPrice,
-  isOpen, // We can ignore isOpen since it's just a block now
+  isOpen: _isOpen,
   onMinPriceChange,
   onMaxPriceChange,
   onApply,

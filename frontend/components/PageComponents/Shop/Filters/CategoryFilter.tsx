@@ -17,7 +17,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   categories,
   subCategories,
   filters,
-  isOpen, // We can ignore isOpen if we don't want it collapsible, or use it. Let's just render the list.
+  isOpen: _isOpen,
   onFilterChange,
   onBack,
 }) => {

@@ -10,8 +10,6 @@ import PriceFilter from './Filters/PriceFilter';
 import {
   Category,
   SubCategory,
-  Location,
-  SubLocation,
   Filter,
 } from '@/types/types';
 

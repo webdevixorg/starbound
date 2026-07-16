@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchCategories } from '@/services/api';
 import { fetchLocations } from '@/services/apiProducts';
@@ -43,7 +44,6 @@ const ShopClient: React.FC = () => {
   const [minPrice, setMinPrice] = useState(0);
   const [maxPrice, setMaxPrice] = useState(100000);
 
-  const [locationOpen, setLocationOpen] = useState(true);
   const [categoryOpen, setCategoryOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
 
@@ -340,10 +340,10 @@ const ShopClient: React.FC = () => {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
             <div className="relative w-full h-[280px] rounded-2xl overflow-hidden bg-gray-100 group">
-               <img src="/img/banners/mechanic1.jpg" alt="Mechanic" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" onError={(e) => (e.currentTarget.src = 'https://prestashop.codezeel.com/PRS23/PRS230554/img/cms/cms-1.jpg')} />
+               <Image src="/img/banners/mechanic1.jpg" alt="Mechanic" fill className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
             </div>
             <div className="relative w-full h-[280px] rounded-2xl overflow-hidden bg-gray-100 group">
-               <img src="/img/banners/mechanic2.jpg" alt="Mechanic" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" onError={(e) => (e.currentTarget.src = 'https://prestashop.codezeel.com/PRS23/PRS230554/img/cms/cms-2.jpg')} />
+               <Image src="/img/banners/mechanic2.jpg" alt="Mechanic" fill className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
             </div>
           </div>
           <p className="text-gray-500 text-[14px] leading-relaxed mb-5">

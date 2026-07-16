@@ -40,7 +40,7 @@ const ProductListSidebar: React.FC<ProductListSidebarProps> = ({
     loadProducts();
   }, [filter, count]);
 
-  const getFilterIcon = () => {
+  const _getFilterIcon = () => {
     switch (filter) {
       case 'latest':
         return (
