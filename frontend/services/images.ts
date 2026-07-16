@@ -219,14 +219,19 @@ export const deleteImage = async (
 
     // 2. Delete from Supabase Storage if path is provided and supabase is initialized
     if (supabasePath && supabase) {
-      const { error } = await supabase.storage
-        .from(`${contentType}s`)
-        .remove([`${objectId}/${supabasePath}`]);
-      console.log('Test delete error:', error);
+      try {
+        const { error } = await supabase.storage
+          .from(`${contentType}s`)
+          .remove([`${objectId}/${supabasePath}`]);
+        console.log('Test delete error:', error);
 
-      if (error) {
-        console.error('Error deleting image from Supabase:', error.message);
-        // Optionally, throw error or handle gracefully
+        if (error) {
+          console.error('Error deleting image from Supabase:', error.message);
+          // Optionally, throw error or handle gracefully
+        }
+      } catch (supabaseError: any) {
+        console.error('Error communicating with Supabase:', supabaseError.message || supabaseError);
+        // Do not throw so that the Django deletion still registers as successful on the frontend
       }
     }
 

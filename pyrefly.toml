@@ -1,0 +1,12 @@
+# Pyrefly type checker configuration
+# Tells Pyrefly where to find third-party packages and project modules
+
+search_path = [
+    "backend",
+    "backend/.venv/Lib/site-packages",
+]
+
+project_includes = ["backend"]
+project_excludes = ["**/node_modules/**", "**/.venv/**", "**/venv/**", "**/migrations/**"]
+
+python_version = "3.12"

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Product } from '@/types/types';
 import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import useToast from '@/hooks/useToast';
 import ProductGallery from './ProductGallery';
 import ReviewsSystem from './Review';
@@ -19,6 +20,7 @@ interface ProductDetailViewProps {
 const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedProducts }) => {
   const { dispatch } = useCart();
   const { showToast } = useToast();
+  const { role } = useAuth();
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
 
@@ -61,9 +63,20 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
           {/* Right Column: Product Buy Box (7 columns) */}
           <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-lg p-0 md:p-4">
             
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              {product.title}
-            </h1>
+            <div className="flex justify-between items-start mb-2">
+              <h1 className="text-2xl font-bold text-gray-900">
+                {product.title}
+              </h1>
+              {role === 'admin' && (
+                <Link
+                  href={`/profile/products/add-product?slug=${product.slug}`}
+                  className="text-sm font-medium text-[#e05c0b] hover:underline flex items-center gap-1 shrink-0"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                  Edit Product
+                </Link>
+              )}
+            </div>
             
             {/* Ratings and Reviews Count */}
             <div className="flex items-center gap-2 mb-4">

@@ -82,7 +82,7 @@ export default function HomePage() {
       try {
         setLoading(true);
         // Attempt to fetch from API, default to mocks if database is empty or fails
-        const trendingRes = await fetchProductsForSections('trending', 8).catch(() => null);
+        const trendingRes = await fetchProductsForSections('popular', 8).catch(() => null);
         const bestRes = await fetchProductsForSections('featured', 8).catch(() => null);
         const newRes = await fetchProductsForSections('latest', 8).catch(() => null);
 
