@@ -262,15 +262,12 @@ const ShopClient: React.FC = () => {
   }
   return (
     <div className="bg-white min-h-screen pb-12">
-      {/* 1. Full Width Top Area: Title & Breadcrumbs */}
-      <div className="bg-gray-50/50 border-b border-gray-100 py-10 mb-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-[32px] font-extrabold text-gray-900 mb-3 capitalize">Shop</h1>
-          <div className="flex justify-center items-center gap-2 text-[13px] text-gray-500 font-bold uppercase tracking-wider">
-            <Link href="/" className="hover:text-orange-600 transition-colors">Home</Link>
-            <span className="text-gray-300">/</span>
-            <span className="text-gray-900">Shop</span>
-          </div>
+      {/* 1. Top Breadcrumbs */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-8">
+        <div className="flex items-center gap-2 text-[14px] text-gray-500 font-medium">
+          <Link href="/" className="hover:text-[#e05c0b] transition-colors">Home</Link>
+          <span className="text-gray-400">/</span>
+          <span className="text-gray-900">Shop</span>
         </div>
       </div>
 
