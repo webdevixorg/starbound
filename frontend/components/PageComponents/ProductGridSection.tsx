@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -38,34 +38,15 @@ const ProductGridSection: React.FC<{ filter: string; count: number; title?: stri
 
   return (
     <div className="w-full">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 pb-6 border-b border-gray-100">
-        <div>
-          <span className="text-[10px] md:text-xs font-black uppercase text-red-600 tracking-[0.25em] mb-2 block">
-            Curated Selection
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight uppercase">
-            {title}
-          </h2>
-          <div className="w-12 h-1 bg-red-600 mt-3 rounded-full"></div>
-        </div>
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-3 border-b border-gray-200">
+        <h2 className="text-[18px] md:text-[20px] font-bold text-[#111111] uppercase tracking-wide">
+          {title}
+        </h2>
         <Link
           href="/shop"
-          className="text-gray-900 font-bold uppercase text-xs tracking-widest flex items-center gap-2 hover:text-red-600 transition-colors group"
+          className="text-[#555555] text-[13px] font-medium hover:text-[#e05c0b] transition-colors underline underline-offset-4"
         >
-          View Collection
-          <svg
-            className="w-4 h-4 transition-transform group-hover:translate-x-1"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={3}
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          Browse all products
         </Link>
       </div>
 
