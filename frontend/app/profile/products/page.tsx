@@ -50,6 +50,8 @@ const ProductsListPage: React.FC = () => {
       deleted: 0,
     }
   );
+  // Selected IDs for bulk actions in Trash
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const matchedContentType = useMemo(() => {
     if (Array.isArray(contentTypes)) {
@@ -227,6 +229,49 @@ const ProductsListPage: React.FC = () => {
     } catch (error) {
       console.error('Error changing product status:', error);
       setError('Error changing product status');
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    try {
+      const posts = products.deleted;
+      // Permanently delete all trashed products
+      await Promise.all(
+        posts.map((post) => deletePost(post.slug, contentType))
+      );
+      // Refresh state
+      setProducts((prev) => ({ ...prev, deleted: [] }));
+      setProductCounts((prev) => ({ ...prev, deleted: 0 }));
+      // Clear selections
+      setSelectedIds([]);
+      // Reload counts and list
+      // Note: In a production app, consider triggering a full refetch or proper state management
+    } catch (error) {
+      console.error('Error emptying trash:', error);
+      setError('Error emptying trash');
+    }
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedIds.length === 0) return;
+    try {
+      await Promise.all(
+        selectedIds.map((slug) => deletePost(slug, contentType))
+      );
+      // Remove deleted items from state
+      setProducts((prev) => ({
+        ...prev,
+        deleted: prev.deleted.filter((p) => !selectedIds.includes(p.slug)),
+      }));
+      // Update counts
+      setProductCounts((prev) => ({
+        ...prev,
+        deleted: prev.deleted - selectedIds.length,
+      }));
+      setSelectedIds([]);
+    } catch (error) {
+      console.error('Error deleting selected items:', error);
+      setError('Error deleting selected items');
     }
   };
 
@@ -489,6 +534,24 @@ const ProductsListPage: React.FC = () => {
           </div>
 
           {/* Content */}
+          {activeTab === 'deleted' && posts.length > 0 && (
+            <div className="flex justify-start mb-4 pt-4 pr-6 space-x-2">
+              <button
+                onClick={handleDeleteSelected}
+                disabled={selectedIds.length === 0}
+                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50"
+              >
+                Delete Selected
+              </button>
+              <Link
+                href="#"
+                onClick={(e) => { e.preventDefault(); handleEmptyTrash(); }}
+                className="text-red-600 hover:text-red-700 font-medium transition-colors"
+              >
+                Empty Trash
+              </Link>
+            </div>
+          )}
           <div className="p-6">
             {posts && posts.length === 0 ? (
               <div className="text-center py-12">
@@ -539,6 +602,19 @@ const ProductsListPage: React.FC = () => {
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
+                        {activeTab === 'deleted' && (
+                          <th className="px-6 py-3 text-left">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.length === posts.length && posts.length > 0}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setSelectedIds(checked ? posts.map((p) => p.slug) : []);
+                              }}
+                              className="form-checkbox h-4 w-4 text-blue-600"
+                            />
+                          </th>
+                        )}
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                           Product
                         </th>
@@ -562,6 +638,23 @@ const ProductsListPage: React.FC = () => {
                     <tbody className="bg-white divide-y divide-gray-200">
                       {posts.map((post) => (
                         <tr key={post.id} className="hover:bg-gray-50">
+                          {activeTab === 'deleted' && (
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <input
+                                type="checkbox"
+                                checked={selectedIds.includes(post.slug)}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setSelectedIds((prev) =>
+                                    checked
+                                      ? [...prev, post.slug]
+                                      : prev.filter((id) => id !== post.slug)
+                                  );
+                                }}
+                                className="form-checkbox h-4 w-4 text-blue-600"
+                              />
+                            </td>
+                          )}
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
                               <div className="flex-shrink-0 h-10 w-10">
@@ -587,7 +680,7 @@ const ProductsListPage: React.FC = () => {
                                 <div className="text-sm font-medium text-gray-900">
                                   <Link
                                     href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
-                                    className="hover:text-blue-600"
+                                    className="hover:text-blue-600 whitespace-normal break-words"
                                   >
                                     {post.title}
                                   </Link>

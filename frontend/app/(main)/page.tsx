@@ -4,8 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Splide as SplideOriginal, SplideSlide as SplideSlideOriginal } from '@splidejs/react-splide';
 
-const Splide = SplideOriginal as any;
-const SplideSlide = SplideSlideOriginal as any;
+const Splide = SplideOriginal;
+const SplideSlide = SplideSlideOriginal;
 import '@splidejs/react-splide/css';
 import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
 import { fetchBrands } from '@/services/apiEntities';

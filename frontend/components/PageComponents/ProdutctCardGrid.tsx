@@ -278,28 +278,29 @@ const ProductCardGrid: React.FC<{
               const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2);
               
               return (
-              <>
-                {hasSecondImage && (
+                <>
+                  {hasSecondImage && (
+                    <Image
+                      src={finalUrl2}
+                      alt={`${product.title} - Alternate`}
+                      fill
+                      className="object-contain p-4 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  )}
                   <Image
-                    src={finalUrl2}
-                    alt={`${product.title} - Alternate`}
+                    src={finalUrl1}
+                    alt={product.title || 'Product'}
                     fill
-                    className="object-contain p-4 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                    className={`object-contain p-4 transition-opacity duration-500 ease-in-out ${
+                      hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
+                    }`}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
-                )}
-                <Image
-                  src={finalUrl1}
-                  alt={product.title || 'Product'}
-                  fill
-                  className={`object-contain p-4 transition-opacity duration-500 ease-in-out ${
-                    hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
-                  }`}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              </>
-            );
-          })()}
+                </>
+              );
+            })()
+          ) : null}
         </Link>
         {/* Mock Countdown Timer for Discounted Products */}
         {discountPercent > 0 && (
