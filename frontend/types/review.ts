@@ -9,6 +9,7 @@ export interface Review {
   Name: string;
   Email: string;
   ProfileImage?: string;
+  Role?: string;
   product?: {
     id: number;
     title: string;

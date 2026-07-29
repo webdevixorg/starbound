@@ -4,7 +4,6 @@ import FeaturedProductCard from '@/components/UI/Cards/FeaturedProductCard';
 import { Post, Product } from '@/types/types';
 import { fetchPosts } from '@/services/api';
 import { fetchFeaturedAds } from '@/services/apiProducts';
-import { mockProducts } from '@/helpers/mockProducts';
 
 interface SubItem {
   label: string;
@@ -60,11 +59,11 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
         if (data && data.length > 0) {
           setFeaturedProducts(data.slice(0, 2));
         } else {
-          setFeaturedProducts(mockProducts.slice(0, 2));
+          setFeaturedProducts([]);
         }
       } catch (err) {
         console.error('Error fetching featured products, using fallback:', err);
-        setFeaturedProducts(mockProducts.slice(0, 2));
+        setFeaturedProducts([]);
       } finally {
         setLoadingProducts(false);
       }

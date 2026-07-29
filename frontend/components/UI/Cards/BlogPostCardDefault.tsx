@@ -38,7 +38,7 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
                   image_path: getPublicImageUrl(
                     'posts',
                     post.id,
-                    post.images?.[0]?.image_path + '_medium.webp'
+                    post.images?.[0]?.image_path
                   ),
                 },
               ]}

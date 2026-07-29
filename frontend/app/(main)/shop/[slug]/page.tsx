@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import ProductDetailView from '@/components/PageComponents/ProductDetailView';
 import { useAuth } from '@/context/AuthContext';
 import { Product } from '@/types/types';
-import { mockProducts } from '@/helpers/mockProducts';
 import {
   fetchProductBySlug,
   fetchRelatedProducts,
@@ -196,19 +195,9 @@ const ProductSingle: React.FC = () => {
           setRelatedProducts([]);
         }
       } catch (error) {
-        console.error('Error fetching data from API, using mock fallback:', error);
-        // Fallback to mockProducts
-        const mockProduct = mockProducts.find((p) => p.slug === slug);
-        if (mockProduct) {
-          setProduct(mockProduct);
-          // Get some mock related products
-          const mockRelated = mockProducts
-            .filter((p) => p.slug !== slug)
-            .slice(0, 4);
-          setRelatedProducts(mockRelated);
-        } else {
-          setProduct(null);
-        }
+        console.error('Error fetching data from API:', error);
+        setProduct(null);
+        setRelatedProducts([]);
       } finally {
         setIsLoading(false);
       }

@@ -140,6 +140,7 @@ export interface Category {
   parent: number;
   content_type_id: string;
   children: Category[]; // Ensure this matches the expected type
+  images?: Images[]; // Images for this category
 }
 
 interface CommonParams {

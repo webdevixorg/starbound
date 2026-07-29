@@ -159,20 +159,21 @@ const ProductCardGrid: React.FC<{
       >
         <div className="relative w-1/3 min-w-[80px] bg-white group rounded-2xl overflow-hidden">
           <Link href={`/shop/${product.slug}`} className="block h-full">
-            {(() => {
-              const imgUrl = product.images[0]?.image_path || '';
-              const isAbsolute = imgUrl.startsWith('http://') || imgUrl.startsWith('https://');
-              const finalUrl = isAbsolute ? imgUrl : getPublicImageUrl('products', product.id, imgUrl + '_medium.webp');
-              return (
-                <Image
+            {product.images && product.images.length > 0 ? (
+              (() => {
+                const imgUrl = product.images[0].image_path;
+                const isAbsolute = imgUrl.startsWith('http://') || imgUrl.startsWith('https://') || imgUrl.startsWith('/');
+                const finalUrl = isAbsolute ? imgUrl : getPublicImageUrl('products', product.id, imgUrl);
+                
+                return (<Image
                   src={finalUrl}
                   alt={product.title || 'Product'}
                   fill
                   className="object-contain transition-transform duration-500 group-hover:scale-110"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />
-              );
-            })()}
+                />);
+              })()
+            ) : null}
           </Link>
         </div>
 
@@ -266,16 +267,17 @@ const ProductCardGrid: React.FC<{
       {/* Image container */}
       <div className="relative w-full aspect-square overflow-hidden bg-white p-4">
         <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
-          {(() => {
-            const img1 = product.images[0]?.image_path || '';
-            const isAbs1 = img1.startsWith('http://') || img1.startsWith('https://');
-            const finalUrl1 = isAbs1 ? img1 : getPublicImageUrl('products', product.id, img1 + '_medium.webp');
-
-            const img2 = product.images[1]?.image_path || '';
-            const isAbs2 = img2.startsWith('http://') || img2.startsWith('https://');
-            const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2 + '_medium.webp');
-
-            return (
+          {product.images && product.images.length > 1 ? (
+            (() => {
+              const img1 = product.images[0].image_path;
+              const isAbs1 = img1.startsWith('http://') || img1.startsWith('https://') || img1.startsWith('/');
+              const finalUrl1 = isAbs1 ? img1 : getPublicImageUrl('products', product.id, img1);
+              
+              const img2 = product.images[1].image_path;
+              const isAbs2 = img2.startsWith('http://') || img2.startsWith('https://') || img2.startsWith('/');
+              const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2);
+              
+              return (
               <>
                 {hasSecondImage && (
                   <Image

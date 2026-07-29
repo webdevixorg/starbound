@@ -98,7 +98,12 @@ export const fetchProductsForSections = async (
     const response = await axiosInstanceNoAuth.get(`/products/f/${filter}/`, {
       params: { count },
     });
-    return response.data;
+    const data = response.data;
+    // Handle both paginated {results: [...]} and plain array [...] responses
+    if (Array.isArray(data)) {
+      return { results: data };
+    }
+    return data;
   } catch (error) {
     console.error('Error fetching products for section:', error);
     return { results: [] };
@@ -176,12 +181,7 @@ export const createProduct = async (data: ProductData): Promise<Product> => {
     const formData = convertToFormData(data);
     const response = await axiosInstance.post(
       `/${data.contentType}s/p/`,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
+      formData
     );
     return response.data;
   } catch (error) {
@@ -229,12 +229,7 @@ export const updateProduct = async (
     // Send the formData to the backend
     const response = await axiosInstance.put(
       `/${data.contentType}s/p/${slug}/`,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
+      formData
     );
     return response.data;
   } catch (error) {

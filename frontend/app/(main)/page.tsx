@@ -2,12 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Splide, SplideSlide } from '@splidejs/react-splide';
+import { Splide as SplideOriginal, SplideSlide as SplideSlideOriginal } from '@splidejs/react-splide';
+
+const Splide = SplideOriginal as any;
+const SplideSlide = SplideSlideOriginal as any;
 import '@splidejs/react-splide/css';
 import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
-import { mockProducts } from '@/helpers/mockProducts';
-import { fetchProductsForSections } from '@/services/apiProducts';
+import { fetchBrands } from '@/services/apiEntities';
+import { reviewService } from '@/services/reviewService';
+import { fetchPosts, fetchCategories } from '@/services/api';
+import { getPublicImageUrl } from '@/helpers/media';
 import { Product } from '@/types/types';
+import { fetchProductsForSections } from '@/services/apiProducts';
+import { fetchBanners, Banner } from '@/services/apiBanners';
 
 // Types for structural items
 interface BrandLogo {
@@ -39,6 +46,13 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   
+  // Brand, Testimonials, and Blogs states
+  const [brandLogos, setBrandLogos] = useState<BrandLogo[]>([]);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [blogArticles, setBlogArticles] = useState<BlogArticle[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
+
   // Loading states
   const [activeTab, setActiveTab] = useState<'trending' | 'bestsellers' | 'newarrivals'>('trending');
   const [loading, setLoading] = useState(true);
@@ -50,7 +64,7 @@ export default function HomePage() {
     minutes: 0,
     seconds: 0,
   });
-  const dealProduct = mockProducts.find(p => p.id === 1011) as Product;
+  const [dealProduct, setDealProduct] = useState<Product | null>(null);
 
   // Calculate target date (7 days from load)
   useEffect(() => {
@@ -76,106 +90,135 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Load products (fallback to mock products)
+  // Load products, brands, testimonials, and blog posts
   useEffect(() => {
-    const loadAllProducts = async () => {
+    const loadAllData = async () => {
       try {
         setLoading(true);
-        // Attempt to fetch from API, default to mocks if database is empty or fails
+        
+        // Helper to get media host
+        const mediaHost = process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api$/, '') : 'http://localhost:8000';
+
         const trendingRes = await fetchProductsForSections('popular', 8).catch(() => null);
         const bestRes = await fetchProductsForSections('featured', 8).catch(() => null);
         const newRes = await fetchProductsForSections('latest', 8).catch(() => null);
 
-        setTrendingProducts(trendingRes?.results?.length ? trendingRes.results : mockProducts.slice(0, 8));
-        setBestSellers(bestRes?.results?.length ? bestRes.results : mockProducts.slice(4, 12));
-        setNewArrivals(newRes?.results?.length ? newRes.results : mockProducts.slice(8, 16));
-      } catch (err) {
-        console.error('Error fetching backend products, loading mocks:', err);
-        // Fallback directly to mock lists
-        setTrendingProducts(mockProducts.slice(0, 8));
-        setBestSellers(mockProducts.slice(4, 12));
-        setNewArrivals(mockProducts.slice(8, 16));
+        setTrendingProducts(trendingRes?.results?.length ? trendingRes.results : []);
+        setBestSellers(bestRes?.results?.length ? bestRes.results : []);
+        setNewArrivals(newRes?.results?.length ? newRes.results : []);
+        
+        if (trendingRes?.results?.length) {
+           setDealProduct(trendingRes.results[0]);
+        }
+
+        // 2. Fetch brands
+        const fetchedBrands = await fetchBrands().catch(() => []);
+        if (fetchedBrands && fetchedBrands.length > 0) {
+          const mappedBrands = fetchedBrands.map((b) => {
+            return {
+              id: b.id,
+              name: b.name,
+              image: b.image_url ? getPublicImageUrl('brands', b.id, b.image_url) : ''
+            };
+          });
+          setBrandLogos(mappedBrands);
+        } else {
+          setBrandLogos([]);
+        }
+
+        // 3. Fetch testimonials
+        const fetchedReviews = await reviewService.fetchTestimonials().catch(() => []);
+        if (fetchedReviews && fetchedReviews.length > 0) {
+          const mappedTestimonials = fetchedReviews.map((r) => {
+            const name = r.Name || 'Client';
+            const role = r.Role || 'Verified Buyer';
+            const avatarPath = r.ProfileImage;
+            const userId = typeof r.user === 'object' && r.user !== null ? r.user.id : (r.user || r.id);
+            const avatar = avatarPath ? getPublicImageUrl('users', userId as number, avatarPath) : '';
+            
+            return {
+              id: r.id,
+              name: name,
+              role: role,
+              text: r.comment,
+              avatar: avatar,
+              rating: r.rating
+            };
+          });
+          setTestimonials(mappedTestimonials);
+        } else {
+          setTestimonials([]);
+        }
+
+        // 4. Fetch blog posts
+        const postsRes = await fetchPosts(1, 3, 'published', 'post', 17).catch(() => null);
+        if (postsRes && postsRes.results && postsRes.results.length > 0) {
+          const mappedArticles = postsRes.results.map((post) => {
+            const postImg = post.images && post.images.length > 0 ? post.images[0].image_path : '';
+            const imageUrl = postImg ? getPublicImageUrl('posts', post.id, postImg) : '';
+            
+            let formattedDate = '';
+            if (post.created_at) {
+              try {
+                const dateObj = new Date(post.created_at);
+                formattedDate = dateObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+              } catch(e) {}
+            }
+
+            return {
+              id: post.id,
+              title: post.title,
+              date: formattedDate,
+              desc: post.description || '',
+              image: imageUrl
+            };
+          });
+          setBlogArticles(mappedArticles);
+        } else {
+          setBlogArticles([]);
+        }
+
+        // 5. Fetch top-level product categories (content_type_id=19 = Product model)
+        const catsRes = await fetchCategories(1, 100, 19).catch(() => null);
+        const catsData = catsRes?.results || (Array.isArray(catsRes) ? catsRes : []);
+        if (catsData.length > 0) {
+          const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || 'https://aoietcpdxtssvenorbqi.supabase.co/storage/v1/object/public/starbound-media';
+          const mappedCats = catsData.map((c: any) => {
+            const catImg = c.images && c.images.length > 0 ? c.images[0].image_path : '';
+            let imageUrl = catImg;
+            if (catImg && !catImg.startsWith('http')) {
+              imageUrl = `${baseUrl}/categories/${catImg}`;
+            }
+            return {
+              name: c.name,
+              slug: c.slug,
+              count: c.description || '0 Items',
+              image: imageUrl || 'https://via.placeholder.com/150'
+            };
+          });
+          setCategories(mappedCats);
+        } else {
+          setCategories([]);
+        }
+
+        // 6. Fetch Banners
+        const fetchedBanners = await fetchBanners().catch(() => []);
+        setBanners(fetchedBanners);
+
+      } catch (error) {
+        console.error('Error loading homepage data:', error);
+        setBrandLogos([]);
+        setTestimonials([]);
+        setBlogArticles([]);
       } finally {
         setLoading(false);
       }
     };
 
-    loadAllProducts();
+    loadAllData();
   }, []);
 
-  // Category list definitions
-  const categories = [
-    { name: 'Seat Covers', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-1.jpg', slug: 'seat-covers', count: '12 Items' },
-    { name: 'Steering Wheels', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-2.jpg', slug: 'steering-wheels', count: '9 Items' },
-    { name: 'Gear Shifters', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-3.jpg', slug: 'gear-shifters', count: '15 Items' },
-    { name: 'Wheel Covers', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-4.jpg', slug: 'wheel-covers', count: '22 Items' },
-    { name: 'Lighting', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-5.jpg', slug: 'lighting', count: '30 Items' },
-    { name: 'Engine Oil', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/cat-6.jpg', slug: 'engine-oil', count: '18 Items' },
-  ];
-
-  // Brand logos definitions
-  const brandLogos: BrandLogo[] = [
-    { id: 1, name: 'Bosch', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/1.jpg' },
-    { id: 2, name: 'OMP', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/2.jpg' },
-    { id: 3, name: 'Motul', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/3.jpg' },
-    { id: 4, name: 'Thrustmaster', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/4.jpg' },
-    { id: 5, name: 'Pennzoil', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/5.jpg' },
-    { id: 6, name: 'Firestone', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/6.jpg' },
-    { id: 7, name: 'SUPAREE', image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/m/7.jpg' },
-  ];
-
-  // Testimonials definitions
-  const testimonials: Testimonial[] = [
-    {
-      id: 1,
-      name: 'John Doe',
-      role: 'Automotive Blogger',
-      text: '"Outstanding quality! The seat covers fit my sedan perfectly and the red trim details look amazing. Shipping was fast and the customer support answered all my questions within minutes."',
-      avatar: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/author-1.png',
-      rating: 5,
-    },
-    {
-      id: 2,
-      name: 'Sarah Connor',
-      role: 'Head Mechanic',
-      text: '"Highly recommend this store. I purchased the Bosch alternator and the engine filter. Both are top-notch OEM quality. Saved over $50 compared to local auto parts shops."',
-      avatar: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/author-2.png',
-      rating: 5,
-    },
-    {
-      id: 3,
-      name: 'Mike Tyson',
-      role: 'Pro Racing Sim Driver',
-      text: '"Superb customer service and high-performance racing gear. The Thrustmaster shifter has completed my gaming rig setup. Incredible feedback and fast shipping!"',
-      avatar: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/author-3.png',
-      rating: 4,
-    },
-  ];
-
-  // Blog articles definitions
-  const blogArticles: BlogArticle[] = [
-    {
-      id: 1,
-      title: 'The Ultimate Guide to Selecting All-Season Performance Tires',
-      date: 'July 15, 2026',
-      desc: 'Tires are the only contact point between your vehicle and the road. Learn how all-season treads handle wet, dry, and light snow conditions.',
-      image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/blog-01.jpg',
-    },
-    {
-      id: 2,
-      title: 'How Fully Synthetic Engine Oil Enhances High-Mileage Durability',
-      date: 'June 28, 2026',
-      desc: 'High-mileage engines require specific wear protection. Discover how synthetic blends and thermal stabilizers extend the life of older vehicles.',
-      image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/blog-02.jpg',
-    },
-    {
-      id: 3,
-      title: 'Upgrading Car Projector Headlights for Maximum Night Visibility',
-      date: 'May 12, 2026',
-      desc: 'Poor headlights are a major hazard. Rebuilding your front headlights with LED project housings drastically increases luminous output.',
-      image: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/blog-03.jpg',
-    },
-  ];
+  // Categories are now fetched from API via state
 
   // Active products selection based on tab
   const getActiveProducts = () => {
@@ -280,34 +323,32 @@ export default function HomePage() {
 
           {/* Right Banner promos (3 Columns on large screens) */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
-            <div className="relative flex-1 group rounded-3xl overflow-hidden min-h-[210px] shadow-sm">
-              <img
-                src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/sub-banner-1.jpg"
-                alt="Promo 1"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 p-6 flex flex-col justify-center bg-black/5">
-                <span className="text-xs font-black uppercase text-[#e05c0b]">From $149</span>
-                <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight">Pro Wheel <br/>Black Rhino</h3>
-                <Link href="/shop" className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
-                  Shop Now
-                </Link>
-              </div>
-            </div>
-            <div className="relative flex-1 group rounded-3xl overflow-hidden min-h-[210px] shadow-sm">
-              <img
-                src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/sub-banner-2.jpg"
-                alt="Promo 2"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 p-6 flex flex-col justify-center bg-black/5">
-                <span className="text-xs font-black uppercase text-[#e05c0b]">From $240</span>
-                <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight">Buy Brake <br/>Spin-On Lube</h3>
-                <Link href="/shop" className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
-                  Shop Now
-                </Link>
-              </div>
-            </div>
+            {['home_right_top', 'home_right_bottom'].map((pos) => {
+              const banner = banners.find(b => b.position === pos);
+              if (!banner) return null;
+              
+              const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
+              const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+              
+              return (
+                <div key={pos} className="relative flex-1 group rounded-3xl overflow-hidden min-h-[210px] shadow-sm">
+                  {imgUrl && (
+                    <img
+                      src={imgUrl}
+                      alt={banner.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 p-6 flex flex-col justify-center bg-black/5">
+                    {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b]">{banner.subtitle}</span>}
+                    {banner.title && <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                    <Link href={banner.link || '#'} className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
+                      Shop Now
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -359,11 +400,17 @@ export default function HomePage() {
               className="bg-white border border-gray-100 rounded-3xl p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
             >
               <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
-                />
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
+                  />
+                ) : (
+                  <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 10h16M4 14h8" />
+                  </svg>
+                )}
               </div>
               <h3 className="text-xs font-black uppercase text-gray-900 group-hover:text-[#e05c0b] transition-colors leading-tight">
                 {cat.name}
@@ -440,50 +487,32 @@ export default function HomePage() {
       {/* 5. TRIPLE PROMO BANNERS */}
       <section className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
-            <img
-              src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/sub-banner-3.jpg"
-              alt="Sub Promo 3"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-              <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">From $240</span>
-              <h3 className="text-xl font-black uppercase mt-2 leading-tight">Disc Brake <br/>For Any Vehicle</h3>
-              <Link href="/shop" className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors">
-                Shop Collection
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
-            <img
-              src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/sub-banner-4.jpg"
-              alt="Sub Promo 4"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-              <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">From $150</span>
-              <h3 className="text-xl font-black uppercase mt-2 leading-tight">Rear Shock <br/>Templehorse 280mm</h3>
-              <Link href="/shop" className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors">
-                Shop Collection
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
-            <img
-              src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/sub-banner-5.jpg"
-              alt="Sub Promo 5"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-              <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">From $199</span>
-              <h3 className="text-xl font-black uppercase mt-2 leading-tight">Blue Wheel <br/>XP/Ranger 900</h3>
-              <Link href="/shop" className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors">
-                Shop Collection
-              </Link>
-            </div>
-          </div>
+          {['home_triple_1', 'home_triple_2', 'home_triple_3'].map((pos) => {
+            const banner = banners.find(b => b.position === pos);
+            if (!banner) return null;
+            
+            const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
+            const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+            
+            return (
+              <div key={pos} className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
+                {imgUrl && (
+                  <img
+                    src={imgUrl}
+                    alt={banner.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
+                <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
+                  {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
+                  {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                  <Link href={banner.link || '#'} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors">
+                    Shop Collection
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -498,27 +527,36 @@ export default function HomePage() {
         <div className="grid grid-cols-12 gap-6">
           {/* Vertical Banner Sidebar (Left, 3 columns) */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3">
-            <div className="relative h-full min-h-[400px] rounded-3xl overflow-hidden group shadow-md">
-              <img
-                src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/producst-banner-1.jpg"
-                alt="Products Vertical Promo"
-                className="w-full h-full object-cover transition-transform duration-[8000ms] ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 p-8 flex flex-col justify-between bg-gradient-to-t from-black/80 via-black/20 to-black/30 text-white">
-                <div>
-                  <span className="text-xs font-black uppercase text-[#e05c0b]">New Collection</span>
-                  <h3 className="text-2xl font-black uppercase mt-2 leading-tight">Rubber Tubeless <br/>Tyres For Cars</h3>
+            {(() => {
+              const banner = banners.find(b => b.position === 'home_sidebar');
+              if (!banner) return (
+                <div className="bg-gray-100 rounded-3xl h-full min-h-[400px] flex items-center justify-center">
+                  <span className="text-gray-400 font-bold uppercase">Sidebar Banner</span>
                 </div>
-                <div>
-                  <p className="text-gray-300 text-sm font-medium mb-4">
-                    Grab up to 30% discount on first-class performance tires.
-                  </p>
-                  <Link href="/shop" className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-xs tracking-wider px-6 py-3 rounded-xl transition-all">
-                    Shop Now
-                  </Link>
+              );
+              
+              const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
+              const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+              
+              return (
+                <div className="relative group rounded-3xl overflow-hidden h-full min-h-[400px] shadow-sm">
+                  {imgUrl && (
+                    <img
+                      src={imgUrl}
+                      alt={banner.title}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white z-10">
+                    {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max mb-2">{banner.subtitle}</span>}
+                    {banner.title && <h3 className="text-2xl font-black uppercase leading-tight mb-4" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                    <Link href={banner.link || '#'} className="inline-flex items-center justify-center w-full bg-[#e05c0b] text-white px-6 py-3 rounded-full text-sm font-black uppercase tracking-wider hover:bg-gray-900 transition-colors">
+                      Shop Now
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* Latest Products Grid (Right, 9 columns) - Limit to 1 row */}
@@ -593,6 +631,7 @@ export default function HomePage() {
       </section>
 
       {/* 8. DEAL OF THE WEEK (COUNTDOWN BANNER) */}
+      {dealProduct && (
       <section className="container mx-auto px-4 py-8">
         <div className="bg-[#1a1a1a] rounded-[2.5rem] overflow-hidden shadow-lg grid grid-cols-12">
           {/* Left Deal Text & Timer (6 Columns) */}
@@ -606,7 +645,7 @@ export default function HomePage() {
                 {dealProduct.title}
               </h2>
             <p className="text-gray-400 text-sm mt-4 max-w-md font-medium">
-                {dealProduct.short_description}
+                {dealProduct.short_description || dealProduct.description?.substring(0, 100)}
               </p>
 
             {/* Countdown timers */}
@@ -630,8 +669,8 @@ export default function HomePage() {
             </div>
 
             <div className="mt-8 flex items-center gap-4">
-              <span className="text-2xl font-black text-[#e05c0b]">${dealProduct.price.toFixed(2)}</span>
-                <span className="text-sm text-gray-500 line-through font-bold">{dealProduct.compare_price ? `$${dealProduct.compare_price.toFixed(2)}` : ''}</span>
+              <span className="text-2xl font-black text-[#e05c0b]">${dealProduct.price ? Number(dealProduct.price).toFixed(2) : '0.00'}</span>
+                <span className="text-sm text-gray-500 line-through font-bold">{dealProduct.compare_price ? `$${Number(dealProduct.compare_price).toFixed(2)}` : ''}</span>
             </div>
           </div>
 
@@ -639,14 +678,17 @@ export default function HomePage() {
           <div className="col-span-12 lg:col-span-6 relative min-h-[350px] bg-gradient-to-r from-orange-600 to-[#e05c0b] flex items-center justify-center p-8">
             {/* Background pattern */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
+            {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
             <img
-              src={dealProduct.images[0].image_path}
+              src={dealProduct.images[0].image_path || undefined}
                 alt={dealProduct.title}
                 className="max-h-[320px] object-contain rounded-3xl shadow-2xl hover:scale-105 transition-transform duration-500 bg-white p-4"
             />
+            )}
           </div>
         </div>
       </section>
+      )}
 
       {/* 9. TESTIMONIALS SLIDER */}
       <section className="container mx-auto px-4 py-12">
@@ -688,11 +730,17 @@ export default function HomePage() {
                     {test.text}
                   </p>
                   <div className="mt-6 flex items-center gap-3">
-                    <img
-                      src={test.avatar}
-                      alt={test.name}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-gray-100 shadow-sm"
-                    />
+                    {test.avatar ? (
+                      <img
+                        src={test.avatar}
+                        alt={test.name}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-gray-100 shadow-sm"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-[#e05c0b] flex items-center justify-center text-white font-black text-sm border-2 border-gray-100 shadow-sm flex-shrink-0">
+                        {test.name?.charAt(0)?.toUpperCase() || '?'}
+                      </div>
+                    )}
                     <div className="text-left">
                       <h4 className="text-xs font-black uppercase text-gray-900 leading-tight">{test.name}</h4>
                       <span className="text-[10px] text-gray-400 font-bold">{test.role}</span>
@@ -719,12 +767,20 @@ export default function HomePage() {
               key={art.id}
               className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
             >
-              <div className="relative aspect-video w-full overflow-hidden">
-                <img
-                  src={art.image}
-                  alt={art.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+              <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
+                {art.image ? (
+                  <img
+                    src={art.image}
+                    alt={art.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                    <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                )}
                 <div className="absolute top-4 left-4 bg-[#e05c0b] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded shadow-sm">
                   {art.date}
                 </div>

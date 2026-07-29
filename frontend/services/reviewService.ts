@@ -8,8 +8,20 @@ import {
   updateReviewApproval,
 } from './apiProducts';
 import axiosInstance from './AxiosInstance';
+import axiosInstanceNoAuth from './AxiosInstanceNoAuth';
 
 export const reviewService = {
+  // ✅ Fetch general approved testimonials
+  async fetchTestimonials(): Promise<Review[]> {
+    try {
+      const response = await axiosInstanceNoAuth.get('/reviews/testimonials/');
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching testimonials:', error);
+      throw error;
+    }
+  },
+
   // ✅ Use existing function from apiProducts
   createReview,
 

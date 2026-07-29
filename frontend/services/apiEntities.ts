@@ -6,6 +6,7 @@ export interface Entity {
   name: string;
   slug: string;
   description?: string;
+  image_url?: string;
   type: 'brand' | 'model' | 'variant' | 'other';
   parent?: number;
   children?: Entity[];

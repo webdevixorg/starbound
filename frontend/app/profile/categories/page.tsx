@@ -43,6 +43,7 @@ const CategoriesPage: React.FC = () => {
     description: string;
     parent: number | null | Category | null;
     content_type_id?: number;
+    image?: File | null;
   }>({
     name: '',
     description: '',
@@ -133,10 +134,28 @@ const CategoriesPage: React.FC = () => {
       setError(null);
 
       try {
-        const categoryData = {
-          ...newCategory,
+        let categoryData: any = {
+          name: newCategory.name,
+          slug: newCategory.slug,
+          description: newCategory.description,
+          parent: newCategory.parent,
           content_type_id: contentTypeId ?? 0,
         };
+
+        if (newCategory.image || currentContentType === 'product') {
+          const formData = new FormData();
+          formData.append('name', newCategory.name);
+          formData.append('slug', newCategory.slug);
+          formData.append('description', newCategory.description);
+          if (newCategory.parent) {
+            formData.append('parent', String(newCategory.parent));
+          }
+          formData.append('content_type_id', String(contentTypeId ?? 0));
+          if (newCategory.image) {
+            formData.append('images', newCategory.image);
+          }
+          categoryData = formData;
+        }
 
         const result = editMode
           ? await updateCategory(newCategory.oldSlug!, categoryData)
@@ -149,7 +168,7 @@ const CategoriesPage: React.FC = () => {
         setCategories(updatedCategories);
         setShowAddForm(false);
         setEditMode(false);
-        setNewCategory({ name: '', slug: '', description: '', parent: null });
+        setNewCategory({ name: '', slug: '', description: '', parent: null, image: null });
       } catch (err) {
         console.error('Error saving category:', err);
         setError('Error saving category.');
@@ -171,6 +190,7 @@ const CategoriesPage: React.FC = () => {
         description: cat.description ?? '',
         parent: cat.parent ?? null,
         content_type_id: contentTypeId,
+        image: null,
       });
       setShowAddForm(true);
       setEditMode(true);
@@ -214,6 +234,15 @@ const CategoriesPage: React.FC = () => {
               <span className="text-gray-400">{'— '.repeat(level)}</span>
               <span className="text-gray-900">{cat.name}</span>
             </td>
+            {currentContentType === 'product' && (
+              <td className="py-3 px-4 border-b border-gray-200">
+                {cat.images && cat.images.length > 0 ? (
+                  <img src={cat.images[0].image_path.startsWith('http') ? cat.images[0].image_path : `http://localhost:8000${cat.images[0].image_path}`} alt={cat.name} className="w-10 h-10 object-cover rounded shadow-sm border border-gray-100" />
+                ) : (
+                  <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-[10px] font-bold uppercase">No Img</div>
+                )}
+              </td>
+            )}
             <td className="py-3 px-4 border-b border-gray-200">
               <code className="text-sm bg-gray-100 px-2 py-1 rounded">
                 {cat.slug}
@@ -376,6 +405,7 @@ const CategoriesPage: React.FC = () => {
                       slug: '',
                       description: '',
                       parent: null,
+                      image: null,
                     });
                   }}
                   className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
@@ -501,6 +531,23 @@ const CategoriesPage: React.FC = () => {
                       ))}
                     </select>
                   </div>
+                  
+                  {currentContentType === 'product' && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Category Image
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          setNewCategory((prev) => ({ ...prev, image: file }));
+                        }}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      />
+                    </div>
+                  )}
 
                   <div className="flex gap-3">
                     <button
@@ -580,6 +627,11 @@ const CategoriesPage: React.FC = () => {
                         <th className="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
                           Name
                         </th>
+                        {currentContentType === 'product' && (
+                          <th className="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
+                            Image
+                          </th>
+                        )}
                         <th className="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider">
                           Slug
                         </th>

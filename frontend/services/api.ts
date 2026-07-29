@@ -159,7 +159,8 @@ export const fetchPosts = async (
   page: number = 1,
   pageSize: number = 10,
   filter: string = '',
-  modelName: string
+  modelName: string,
+  contentTypeId?: number
 ): Promise<{
   page_size: number;
   results: Post[];
@@ -172,9 +173,16 @@ export const fetchPosts = async (
       page,
       pageSize,
     };
+    // Pass content_type_id as a query param if provided (e.g. 17 = blog posts)
+    if (contentTypeId) {
+      params.content_type_id = contentTypeId;
+    }
 
+    // The filter was previously appended to the URL path (e.g. /posts/f/published)
+    // which the backend treated as a slug lookup. The list endpoint is just /posts/f/
+    // and the backend already returns only published posts by default.
     const response: AxiosResponse = await axiosInstanceNoAuth.get(
-      `/${modelName}s/f/${filter}`,
+      `/${modelName}s/f/`,
       { params }
     );
     return response.data;
@@ -276,12 +284,7 @@ export const createPost = async (data: PostData): Promise<Post> => {
     // Send the formData to the backend
     const response = await axiosInstance.post(
       `/${data.contentType}s/p/`,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
+      formData
     );
     return response.data;
   } catch (error) {
@@ -316,12 +319,7 @@ export const updatePost = async (
     // Send the formData to the backend
     const response = await axiosInstance.put(
       `/${data.contentType}s/p/${slug}/`,
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      }
+      formData
     );
     return response.data;
   } catch (error) {
@@ -593,11 +591,7 @@ export const fetchContentTypes = async () => {
   }
 };
 
-export const addCategory = async (category: {
-  name: string;
-  description: string;
-  content_type_id: number; // Add content_type_id to the category type
-}) => {
+export const addCategory = async (category: any | FormData) => {
   try {
     const response = await axiosInstance.post('/categories/', category);
     return response.data;
@@ -646,7 +640,7 @@ export const getCategoryNameById = async (id: string): Promise<string> => {
   }
 };
 
-export const updateCategory = async (slug: string, category: any) => {
+export const updateCategory = async (slug: string, category: any | FormData) => {
   try {
     const response = await axiosInstance.put(`/categories/${slug}/`, category);
     return response.data;

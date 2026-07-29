@@ -64,7 +64,7 @@ const DraggableImage: React.FC<{
             : getPublicImageUrl(
                 contentType,
                 image.object_id,
-                image.image_path + '_medium.webp'
+                image.image_path
               )
         }
         alt={image.alt}
