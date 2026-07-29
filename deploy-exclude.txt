@@ -1,0 +1,16 @@
+node_modules
+.git
+.github
+venv
+.venv
+__pycache__
+backend/media
+frontend/.next
+frontend/build
+backend/.env
+frontend/.env.local
+frontend/public
+deploy_bundle.tar.gz
+deploy_chunk_*
+public_bundle.tar.gz
+public_chunk_*
