@@ -359,13 +359,15 @@ export default function HomePage() {
           <div className="flex items-center space-x-12 animate-marquee whitespace-nowrap">
             {/* Render double set of logos for infinite marquee scroll loop */}
             {[...brandLogos, ...brandLogos].map((brand, idx) => (
-              <div key={idx} className="inline-block w-40 flex-shrink-0 grayscale hover:grayscale-0 transition-all duration-300">
-                <img
-                  src={brand.image}
-                  alt={brand.name}
-                  className="mx-auto h-12 object-contain"
-                />
-              </div>
+              brand.image ? (
+                <div key={idx} className="inline-block w-40 flex-shrink-0 grayscale hover:grayscale-0 transition-all duration-300">
+                  <img
+                    src={brand.image}
+                    alt={brand.name}
+                    className="mx-auto h-12 object-contain"
+                  />
+                </div>
+              ) : null
             ))}
           </div>
         </div>
