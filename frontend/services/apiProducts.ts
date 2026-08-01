@@ -4,35 +4,7 @@ import axiosInstanceNoAuth from './AxiosInstanceNoAuth';
 import { Product, ProductData, Category } from '@/types/types'; // Adjust the import path as necessary
 import { fetchData } from './api';
 
-// Helper function to convert ProductData to FormData
-const convertToFormData = (data: ProductData): FormData => {
-  const formData = new FormData();
-  const appendToFormData = (key: string, value: any) => {
-    if (value === null || value === undefined) {
-      return; // Skip null/undefined values
-    }
-    if (Array.isArray(value)) {
-      value.forEach((item) => {
-        if (item !== null && item !== undefined) {
-          formData.append(key, item.toString());
-        }
-      });
-    } else {
-      formData.append(key, value.toString());
-    }
-  };
 
-  (Object.keys(data) as (keyof ProductData)[]).forEach((key) => {
-    // Handle categories mapping for Django serializer
-    if (key === 'categories') {
-      appendToFormData('categories_write', data[key]);
-    } else {
-      appendToFormData(key, data[key]);
-    }
-  });
-
-  return formData;
-};
 
 export const fetchProducts = async (
   orderBy: string,
@@ -178,10 +150,9 @@ export const fetchProductById = async (productId: number) => {
 
 export const createProduct = async (data: ProductData): Promise<Product> => {
   try {
-    const formData = convertToFormData(data);
     const response = await axiosInstance.post(
       `/${data.contentType}s/p/`,
-      formData
+      data
     );
     return response.data;
   } catch (error) {
@@ -200,36 +171,9 @@ export const updateProduct = async (
   data: ProductData
 ): Promise<Product> => {
   try {
-    // Convert PostData to FormData
-    const formData = new FormData();
-    const appendToFormData = (key: string, value: any) => {
-      if (value === null || value === undefined) {
-        return; // Skip null/undefined values
-      }
-      if (Array.isArray(value)) {
-        value.forEach((item) => {
-          if (item !== null && item !== undefined) {
-            formData.append(key, item.toString());
-          }
-        });
-      } else {
-        formData.append(key, value.toString());
-      }
-    };
-
-    (Object.keys(data) as (keyof ProductData)[]).forEach((key) => {
-      // Handle categories mapping for Django serializer
-      if (key === 'categories') {
-        appendToFormData('categories_write', data[key]);
-      } else {
-        appendToFormData(key, data[key]);
-      }
-    });
-
-    // Send the formData to the backend
     const response = await axiosInstance.put(
       `/${data.contentType}s/p/${slug}/`,
-      formData
+      data
     );
     return response.data;
   } catch (error) {

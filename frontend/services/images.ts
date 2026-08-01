@@ -35,10 +35,11 @@ export async function uploadImage(
     fileExt = mimeToExt[fileToUpload.type] || 'png';
   }
 
-  // Create a unique filename using timestamp + random string
+  // Create a unique filename using slug + timestamp + random string
   const timestamp = Date.now();
-  const randomString = Math.random().toString(36).substring(2, 8);
-  const fileName = `${timestamp}_${randomString}`;
+  const randomString = Math.random().toString(36).substring(2, 6);
+  const cleanSlug = title.replace(/[^a-z0-9-]/gi, '-').toLowerCase();
+  const fileName = `${cleanSlug}-${timestamp}-${randomString}`;
 
   // Convert file to base64 for Django
   const arrayBuffer = await fileToUpload.arrayBuffer();
@@ -63,13 +64,19 @@ export async function uploadImage(
     if (optimizeResponse.data.status === 'success') {
       const { uploaded_images } = optimizeResponse.data;
 
+      if (Object.keys(uploaded_images).length === 0) {
+        throw new Error('Failed to upload optimized images to storage backend');
+      }
+
       console.log(
         `Successfully uploaded ${Object.keys(uploaded_images).length} image versions:`,
         uploaded_images
       );
 
+      const fileNameWithExt = `${fileName}_full.webp`;
+
       return {
-        url: fileName, // Save without extension in database
+        url: fileNameWithExt, // Save only filename in database
         title,
         contentId,
         originalName: fileToUpload.name,
@@ -263,13 +270,22 @@ export const getOptimizedImageUrl = (
   contentType: string,
   contentId: number
 ): string => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!originalUrl) return '';
+  if (originalUrl.startsWith('http')) {
+    // If it is an absolute Supabase URL, we can swap the size suffix
+    if (originalUrl.includes('supabase.co')) {
+      return originalUrl.replace(/(_full|_medium|_thumb)\.webp$/, `_${size}.webp`);
+    }
+    return originalUrl; // Already absolute external URL
+  }
+
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || '';
   const bucketName = `${contentType}s`;
 
-  // Since originalUrl is now stored without extension, just add the suffix and .webp
+  // Since originalUrl might be stored without extension, just add the suffix and .webp
   const optimizedFilename = `${originalUrl}_${size}.webp`;
 
-  return `${supabaseUrl}/storage/v1/object/public/${bucketName}/${contentId}/${optimizedFilename}`;
+  return `${baseUrl}/${bucketName}/${contentId}/${optimizedFilename}`;
 };
 
 /**

@@ -169,7 +169,7 @@ const SinglePost: React.FC = () => {
                       image_path: getPublicImageUrl(
                         'posts',
                         post.id,
-                        post.images?.[0]?.image_path + '_full.webp'
+                        post.images?.[0]?.image_path
                       ),
                     },
                   ]}

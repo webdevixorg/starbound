@@ -62,7 +62,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                           : getPublicImageUrl(
                               'products',
                               product.id,
-                              image.image_path + '_thumb.webp'
+                              image.image_path.replace('_full.webp', '_thumb.webp')
                             ),
                       },
                     ]}
@@ -93,7 +93,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                     : getPublicImageUrl(
                         'products',
                         product.id,
-                        selectedImage.image_path + '_full.webp'
+                        selectedImage.image_path
                       ),
                 },
               ]}

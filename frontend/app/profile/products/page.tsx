@@ -666,8 +666,7 @@ const ProductsListPage: React.FC = () => {
                                       image_path: getPublicImageUrl(
                                         'products',
                                         post.id,
-                                        post.images[0]?.image_path +
-                                          '_thumb.webp'
+                                        post.images[0]?.image_path?.replace('_full.webp', '_thumb.webp') || ''
                                       ),
                                     },
                                   ]}

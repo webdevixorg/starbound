@@ -135,7 +135,7 @@ const ProductListSidebar: React.FC<ProductListSidebarProps> = ({
                       image_path: getPublicImageUrl(
                         'products',
                         product.id,
-                        product.images?.[0]?.image_path + '_thumb.webp'
+                        product.images?.[0]?.image_path.replace('_full.webp', '_thumb.webp')
                       ),
                     },
                   ]}

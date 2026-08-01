@@ -444,6 +444,7 @@ export default function AddProductPage() {
         sku?: string;
         location?: number;
         sublocation?: number;
+        categories_write?: number[];
       };
 
       let response;
@@ -473,6 +474,7 @@ export default function AddProductPage() {
         created_at: formatDateToISOString(date),
         status,
         categories: selectedCategories.map((category) => category.id),
+        categories_write: selectedCategories.map((category) => category.id),
         user: user ? user.id.toString() : '',
         contentType: contentType,
         content_type_id: contentTypeId ?? 0,
@@ -512,7 +514,7 @@ export default function AddProductPage() {
               try {
                 const uploadedImageData = await uploadImage(
                   file.file,
-                  title,
+                  slugToSave,
                   contentType,
                   newProductId
                 );
@@ -763,7 +765,7 @@ export default function AddProductPage() {
                       className="block text-sm font-medium text-gray-700 mb-2"
                       htmlFor="title"
                     >
-                      Product Title *
+                      Product Title <span className="text-red-500">*</span>
                     </label>
                     <input
                       id="title"
@@ -893,7 +895,7 @@ export default function AddProductPage() {
                       className="block text-sm font-medium text-gray-700 mb-2"
                       htmlFor="price"
                     >
-                      Price *
+                      Price <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
@@ -1011,7 +1013,7 @@ export default function AddProductPage() {
               {/* Description */}
               <div className="bg-white rounded-lg border p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-6">
-                  Product Description
+                  Product Description <span className="text-red-500">*</span>
                 </h2>
                 <div
                   className={`rounded-lg overflow-hidden ${
@@ -1238,7 +1240,7 @@ export default function AddProductPage() {
             {/* Categories */}
             <div className="bg-white rounded-lg border p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Categories *
+                Categories <span className="text-red-500">*</span>
               </h3>
 
               {categories.length > 0 ? (
