@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
     optimizeCss: false,
   },
 
+  // Turbopack configuration (empty to enable default behavior and avoid webpack warning)
+  turbopack: {},
+
   // Image optimization
   images: {
     unoptimized: true,

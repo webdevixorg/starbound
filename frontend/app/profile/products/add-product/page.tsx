@@ -256,7 +256,7 @@ export default function AddProductPage() {
         if (isEditing && slug) {
           const fetchedProduct = (await fetchProductBySlug(
             slug,
-            role === 'staff' || role === 'admin'
+            true // Always use authenticated endpoint in dashboard
           )) as unknown as ExtendedProduct;
 
           setTitle(fetchedProduct.title);

@@ -84,11 +84,11 @@ export const fetchProductsForSections = async (
 
 export const fetchProductBySlug = async (
   slug: string,
-  isStaff: boolean = false
+  isAuthenticated: boolean = false
 ): Promise<Product> => {
   try {
-    const axiosClient = isStaff ? axiosInstance : axiosInstanceNoAuth;
-    const endpoint = isStaff ? `/products/p/${slug}` : `/products/f/${slug}`;
+    const axiosClient = isAuthenticated ? axiosInstance : axiosInstanceNoAuth;
+    const endpoint = isAuthenticated ? `/products/p/${slug}/` : `/products/f/${slug}/`;
 
     const response = await axiosClient.get(endpoint);
     const productData = response.data;
