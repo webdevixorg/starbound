@@ -795,10 +795,31 @@ export default function HomePage() {
 
       {/* 10. LATEST BLOG POSTS */}
       <section className="container mx-auto px-4 py-10">
-        <div className="text-left mb-8">
-          <span className="text-xs font-extrabold uppercase text-[#e05c0b] tracking-[0.2em]">Our Blog</span>
-          <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">Latest Blog Posts</h2>
-          <div className="w-12 h-1 bg-[#e05c0b] mt-2.5 rounded-full"></div>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="text-left">
+            <span className="text-xs font-extrabold uppercase text-[#e05c0b] tracking-[0.2em]">Our Blog</span>
+            <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">Latest Blog Posts</h2>
+            <div className="w-12 h-1 bg-[#e05c0b] mt-2.5 rounded-full"></div>
+          </div>
+          <Link
+            href="/posts"
+            className="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide text-white transition-all duration-200 hover:from-blue-700 hover:to-indigo-800"
+          >
+            All Posts
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              />
+            </svg>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
