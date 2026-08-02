@@ -1,191 +1,93 @@
 # Starbound
 
-🌟 Starbound – A Modern eCommerce Web Application
-Starbound is a robust and scalable full-stack eCommerce platform built with a React frontend and a Django REST Framework backend. Designed for high performance, seamless user experience, and long-term maintainability, Starbound is ideal for launching and managing modern online stores or product-based content websites.
+Starbound is a full-stack eCommerce platform built with a Next.js frontend and a Django REST Framework backend. The project is structured as a modern monorepo: the frontend handles the UI and client-side state, while the backend exposes REST APIs for authentication, profiles, content, orders, chat, and user settings.
 
-Leveraging a modular architecture, responsive UI, and RESTful APIs, Starbound delivers a fast, interactive, and mobile-friendly shopping experience.
+## Stack
 
-## Features
+- Frontend: Next.js, React, TypeScript, Tailwind CSS
+- Backend: Django, Django REST Framework, JWT authentication
+- Database: PostgreSQL by default
+- Deployment: Git Bash or WSL deployment script for Hostinger VPS targets
 
-- **User Authentication**: Secure sign in and sign up using JWT.
-- **Profile Management**: Users can update their profiles and view other users' profiles.
-- **Messaging System**: A chat application with real-time messaging.
-- **Updates**: Manage and display information.
-- **Help Center**: FAQs for assistance.
-- **Responsive Design**: Mobile-friendly layout for accessibility on all devices.
-
-## Technical Stack
-
-### Frontend
-
-- **React**: For building a dynamic and responsive user interface.
-- **Tailwind CSS**: For styling and ensuring a consistent design.
-- **React Router**: For managing navigation and routing.
-
-### Backend
-
-- **Django**: For handling server-side logic and database interactions.
-- **Django REST Framework**: For creating and managing API endpoints.
-- **MySQL**: For a robust and scalable database solution.
-
-### Project Structure
+## Repository Layout
 
 ```plaintext
 starbound/
-├── backend/
-│   ├── app/
-│   ├── authentication/
-│   ├── chatapp/
-│   ├── profile/
-│   └── systems
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       ├── context/
-│       ├── helpers/
-│       ├── layouts/
-│       ├── pages/
-│       ├── services/
-│       ├── styles/
-│       ├── types/
-│       └── assets/
-├── README.md
-├── LICENSE
-├── .gitattributes
-├── .gitignore
+├── backend/        Django project, apps, scripts, and API logic
+├── frontend/       Next.js app, components, services, and styles
+├── config/         Environment templates and deployment configs
+├── docs/           Implementation and deployment docs
+├── deploy.sh       Hostinger deployment script
+└── dev.ps1         Local Windows development helper
 ```
 
-##Getting Started
+## Getting Started
 
 ### Prerequisites
 
-- Node.js and npm
-- Python, pip and Django
-- MySQL
+- Node.js 18+ and npm
+- Python 3.11+ and pip
+- PostgreSQL available locally or through your deployment target
 
-Before installing the Python dependencies, ensure that the following system packages are installed:
+### Install
 
-```bash
-sudo apt-get update
-sudo apt-get install -y python3-dev default-libmysqlclient-dev build-essential
-```
-
-### Installation
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/elegantinspire/starbound.git
-   cd starbound
-   ```
-
-2. **Frontend Setup**:
+1. Install frontend dependencies:
 
    ```bash
    cd frontend
    npm install
-   npm start
    ```
 
-3. **Backend Setup**:
+2. Install backend dependencies:
 
    ```bash
-   cd ../backend
-   python3 -m venv venv
-   source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+   cd backend
+   python -m venv venv
+   .\venv\Scripts\activate
    pip install -r requirements.txt
-   python manage.py makemigrations
+   ```
+
+3. Configure environment files:
+
+   - `backend/.env` for Django settings, database credentials, and email configuration
+   - `frontend/.env.local` for public API and storage variables
+
+4. Run migrations and start the backend:
+
+   ```bash
+   cd backend
+   .\venv\Scripts\activate
    python manage.py migrate
-   python load_initial_data.py # Populate Database with Sample data
    python manage.py runserver
    ```
 
-4. **Database Configuration**:
+5. Start the frontend:
 
-   Update the `DATABASES` setting in `backend/starbound_backend/settings.py` to match your MySQL configuration:
-
-   ```python
-   DATABASES = {
-       'default': {
-           'ENGINE': 'django.db.backends.mysql',
-           'NAME': 'database_name',
-           'USER': 'your_db_user',
-           'PASSWORD': 'your_db_password',
-           'HOST': 'localhost',
-           'PORT': '3306',
-       }
-   }
+   ```bash
+   cd frontend
+   npm run dev
    ```
 
-5. **Environment Variables**:
+The frontend runs on `http://localhost:3000` and the backend runs on `http://localhost:8000` by default.
 
-   Create a `.env` file in the `backend` directory and add the necessary environment variables:
+## Useful Scripts
 
-   ```env
-   SECRET_KEY=your_secret_key
-   DEBUG=True
-   DATABASE_NAME=database_name
-   DATABASE_USER=your_db_user
-   DATABASE_PASSWORD=your_db_password
-   DATABASE_HOST=localhost
-   DATABASE_PORT=3306
-   ```
+- Frontend development: `cd frontend && npm run dev`
+- Frontend build: `cd frontend && npm run build`
+- Frontend lint: `cd frontend && npm run lint`
+- Backend development: `cd backend && python manage.py runserver`
+- Hostinger deployment: `bash deploy.sh`
 
-## Usage
+## Documentation
 
-### Running the Development Servers
-
-- **Frontend**: Navigate to the `frontend` directory and run:
-
-  ```bash
-  npm start
-  ```
-
-- **Backend**: Navigate to the `backend` directory and run:
-
-  ```bash
-  python manage.py runserver
-  ```
-
-The React frontend will be available at `http://localhost:3000`, and the Django backend will be available at `http://localhost:8000`.
-
-## 📚 Documentation & Scripts
-
-### Documentation
-
-Comprehensive documentation is available in the [`docs/`](./docs/) directory:
-
-- **[User Settings Implementation Guide](./docs/user-settings-implementation.md)** - Complete implementation details for the JSONB-based user settings system
-- **[Documentation Index](./docs/README.md)** - Full documentation overview and quick links
-
-### Utility Scripts
-
-Testing and utility scripts are organized in the [`scripts/`](./scripts/) directory:
-
-- **[Testing Scripts](./scripts/testing/)** - User settings tests and Django test runners
-- **[Scripts Overview](./scripts/README.md)** - Complete scripts documentation
+- [Hostinger deployment guide](docs/hostinger-deployment.md)
+- [User settings implementation guide](docs/user-settings-implementation.md)
+- [Documentation index](docs/README.md)
 
 ## Contributing
 
-Contributions are welcome! Please fork the repository and submit a pull request for any improvements or bug fixes.
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Make your changes.
-4. Commit your changes (`git commit -m 'Add some feature'`).
-5. Push to the branch (`git push origin feature-branch`).
-6. Open a pull request.
+Contributions are welcome. Keep changes focused, add tests when practical, and make sure frontend and backend commands still run cleanly before opening a pull request.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- Images: [Pexels](https://www.pexels.com/)
-- Tools: [create-react-app](https://github.com/facebook/create-react-app), [Django](https://www.djangoproject.com/)
-
----
-
-Starbound is designed to be a modern, scalable, and efficient solution for content websites. We welcome contributions and feedback from the community to improve and expand the project.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

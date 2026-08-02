@@ -4,9 +4,10 @@
   "description": "A full-stack Django and React application",
   "main": "index.js",
   "scripts": {
-    "start": "echo 'No start script defined'",
-    "build": "echo 'No build script defined'",
-    "lint": "eslint .",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "test": "npm --prefix frontend run test",
     "format": "prettier --write ."
   },
   "keywords": [],

@@ -4,8 +4,8 @@ This repository uses a direct SSH deploy script for Hostinger VPS deployments.
 
 ## Script
 
-- File: [deploy.ps1](../deploy.ps1)
-- Run it from the project root on Windows PowerShell with SSH access to your Hostinger server.
+- File: [deploy.sh](../deploy.sh)
+- Run it from the project root in Git Bash or WSL with SSH access to your Hostinger server.
 
 ## Git Bash Run Command
 
@@ -18,14 +18,10 @@ Before running it, create `config/hostinger.env` with your Hostinger values.
 ## Windows Run Command
 
 ```powershell
-$env:HOSTINGER_HOST = 'your-server-ip-or-hostname'
-$env:HOSTINGER_USER = 'your-ssh-user'
-$env:HOSTINGER_APP_PATH = '/var/www/starbound'
-$env:HOSTINGER_PORT = '22'
-.\deploy.ps1
+bash deploy.sh
 ```
 
-Or run [deploy.cmd](../deploy.cmd) from PowerShell if you want a one-line launcher.
+If you prefer PowerShell, launch Git Bash or WSL from there and run the same command.
 
 ## Configuration
 

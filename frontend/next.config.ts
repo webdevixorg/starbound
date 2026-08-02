@@ -4,11 +4,95 @@ import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
   NEXT_PUBLIC_API_URL,
+  NEXT_PUBLIC_WEBSITE_URL,
   NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL,
 } from './utils/env';
 
 const appRoot = dirname(fileURLToPath(import.meta.url));
+
+function toUrl(value?: string) {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+}
+
+function toRemotePattern(value?: string) {
+  const parsed = toUrl(value);
+
+  if (!parsed) {
+    return null;
+  }
+
+  return {
+    protocol: parsed.protocol.replace(':', '') as 'http' | 'https',
+    hostname: parsed.hostname,
+    port: parsed.port,
+    pathname: '/**',
+  };
+}
+
+const apiUrl = toUrl(NEXT_PUBLIC_API_URL);
+const websiteUrl = toUrl(NEXT_PUBLIC_WEBSITE_URL);
+const supabaseUrl = toUrl(NEXT_PUBLIC_SUPABASE_URL);
+const supabaseStorageUrl = toUrl(NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL);
+
+const imageRemotePatterns = [
+  toRemotePattern(NEXT_PUBLIC_API_URL),
+  toRemotePattern(NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL),
+  toRemotePattern(NEXT_PUBLIC_SUPABASE_URL),
+].filter(Boolean) as Array<{
+  protocol: 'http' | 'https';
+  hostname: string;
+  port: string;
+  pathname: string;
+}>;
+
+const connectSrcOrigins = Array.from(
+  new Set(
+    [
+      apiUrl?.origin,
+      websiteUrl?.origin,
+      supabaseUrl?.origin,
+      supabaseStorageUrl?.origin,
+    ].filter(Boolean) as string[]
+  )
+);
+
+const imageSrcOrigins = Array.from(
+  new Set(
+    [apiUrl?.origin, websiteUrl?.origin, supabaseUrl?.origin, supabaseStorageUrl?.origin].filter(
+      Boolean
+    ) as string[]
+  )
+);
+
+const redirects =
+  websiteUrl?.hostname.startsWith('www.') && websiteUrl.hostname.length > 4
+    ? [
+        {
+          source: '/(.*)',
+          has: [
+            {
+              type: 'host',
+              value: websiteUrl.hostname,
+            },
+          ],
+          destination: `${websiteUrl.protocol}//${websiteUrl.hostname.replace(
+            /^www\./,
+            ''
+          )}/$1`,
+          permanent: true,
+        },
+      ]
+    : [];
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: appRoot,
@@ -27,27 +111,7 @@ const nextConfig: NextConfig = {
   // Image optimization
   images: {
     unoptimized: true,
-    domains: ['localhost', 'logivis.com'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-        port: '',
-        pathname: '/storage/v1/object/public/**',
-      },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '8000',
-        pathname: '/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '127.0.0.1',
-        port: '8000',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: imageRemotePatterns,
     formats: ['image/webp', 'image/avif'],
     minimumCacheTTL: 60 * 60 * 24 * 7, // 7 days
   },
@@ -109,7 +173,14 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://localhost:8000 http://127.0.0.1:8000 https://*.supabase.co https://prestashop.codezeel.com; font-src 'self' data:; connect-src 'self' ws: wss: http://localhost:8000 http://127.0.0.1:8000 https://*.supabase.co;",
+              [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+                "style-src 'self' 'unsafe-inline'",
+                ["img-src 'self' data: blob:", ...imageSrcOrigins].join(' '),
+                "font-src 'self' data:",
+                ["connect-src 'self' ws: wss:", ...connectSrcOrigins].join(' '),
+              ].join('; ') + ';',
           },
         ],
       },
@@ -127,22 +198,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_ANON_KEY,
   },
 
-  // Redirect www to non-www
-  redirects: async () => {
-    return [
-      {
-        source: '/(.*)',
-        has: [
-          {
-            type: 'host',
-            value: 'www.logivis.com',
-          },
-        ],
-        destination: 'https://logivis.com/$1',
-        permanent: true,
-      },
-    ];
-  },
+  // Redirect www to non-www when a canonical website URL is configured.
+  redirects: async () => redirects,
 
   // Static file caching
   poweredByHeader: false,
