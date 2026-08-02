@@ -9,10 +9,37 @@ import {
   updateCategory,
 } from '@/services/api';
 import { useContent } from '@/context/ContentContext';
-import { Category } from '@/types/types';
+import { Category, Images } from '@/types/types';
 import { slugify } from '@/helpers/common';
+import { NEXT_PUBLIC_API_URL } from '@/utils/env';
 import LoadingSpinner from '@/components/Common/Loading';
 import ModalAlert from '@/components/Modals/ModalAlert';
+import { deleteImage } from '@/services/images';
+
+const getApiOrigin = () => {
+  if (!NEXT_PUBLIC_API_URL) {
+    return '';
+  }
+
+  try {
+    return new URL(NEXT_PUBLIC_API_URL).origin;
+  } catch {
+    return '';
+  }
+};
+
+const resolveCategoryImageUrl = (imagePath?: string) => {
+  if (!imagePath) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(imagePath)) {
+    return imagePath;
+  }
+
+  const apiOrigin = getApiOrigin();
+  return apiOrigin ? `${apiOrigin}${imagePath}` : imagePath;
+};
 
 const CategoriesPage: React.FC = () => {
   const searchParams = useSearchParams();
@@ -35,6 +62,9 @@ const CategoriesPage: React.FC = () => {
   const [pageSize] = useState<number>(10);
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   const [editMode, setEditMode] = useState<boolean>(false);
+  const [selectedImagePreview, setSelectedImagePreview] = useState<string>('');
+  const [currentCategoryImage, setCurrentCategoryImage] =
+    useState<Images | null>(null);
   const [newCategory, setNewCategory] = useState<{
     id?: number;
     oldSlug?: string;
@@ -98,6 +128,14 @@ const CategoriesPage: React.FC = () => {
 
     loadCategories();
   }, [currentPage, pageSize, contentTypeId]);
+
+  useEffect(() => {
+    return () => {
+      if (selectedImagePreview.startsWith('blob:')) {
+        URL.revokeObjectURL(selectedImagePreview);
+      }
+    };
+  }, [selectedImagePreview]);
 
   // Reset page when content type changes
   useEffect(() => {
@@ -166,9 +204,28 @@ const CategoriesPage: React.FC = () => {
           : [...categories, result];
 
         setCategories(updatedCategories);
+        if (contentTypeId) {
+          const response = await fetchCategories(
+            currentPage,
+            pageSize,
+            contentTypeId
+          );
+          setCategories(response?.results || response || []);
+          setTotalPages(
+            Math.ceil((response?.count || response?.length || 0) / pageSize)
+          );
+        }
         setShowAddForm(false);
         setEditMode(false);
-        setNewCategory({ name: '', slug: '', description: '', parent: null, image: null });
+        setSelectedImagePreview('');
+        setCurrentCategoryImage(null);
+        setNewCategory({
+          name: '',
+          slug: '',
+          description: '',
+          parent: null,
+          image: null,
+        });
       } catch (err) {
         console.error('Error saving category:', err);
         setError('Error saving category.');
@@ -182,6 +239,7 @@ const CategoriesPage: React.FC = () => {
 
   const handleEdit = useCallback(
     (cat: Category) => {
+      const categoryImage = cat.images?.[0] || null;
       setNewCategory({
         id: cat.id,
         oldSlug: cat.slug,
@@ -192,11 +250,52 @@ const CategoriesPage: React.FC = () => {
         content_type_id: contentTypeId,
         image: null,
       });
+      setCurrentCategoryImage(categoryImage);
+      setSelectedImagePreview('');
       setShowAddForm(true);
       setEditMode(true);
     },
     [contentTypeId]
   );
+
+  const handleDeleteCurrentImage = useCallback(async () => {
+    if (!currentCategoryImage) {
+      return;
+    }
+
+    if (
+      !window.confirm('Delete the current category image? This cannot be undone.')
+    ) {
+      return;
+    }
+
+    try {
+      await deleteImage(
+        currentCategoryImage.object_id,
+        currentCategoryImage.id,
+        'category',
+        currentCategoryImage.image_path
+      );
+
+      setCurrentCategoryImage(null);
+
+      if (contentTypeId) {
+        const response = await fetchCategories(
+          currentPage,
+          pageSize,
+          contentTypeId
+        );
+        setCategories(response?.results || response || []);
+        setTotalPages(
+          Math.ceil((response?.count || response?.length || 0) / pageSize)
+        );
+      }
+    } catch (err) {
+      console.error('Error deleting category image:', err);
+      setError('Error deleting category image.');
+      setShowErrorModal(true);
+    }
+  }, [contentTypeId, currentCategoryImage, currentPage, pageSize]);
 
   const handlePreviousPage = useCallback(() => {
     if (currentPage > 1) {
@@ -237,7 +336,11 @@ const CategoriesPage: React.FC = () => {
             {currentContentType === 'product' && (
               <td className="py-3 px-4 border-b border-gray-200">
                 {cat.images && cat.images.length > 0 ? (
-                  <img src={cat.images[0].image_path.startsWith('http') ? cat.images[0].image_path : `http://localhost:8000${cat.images[0].image_path}`} alt={cat.name} className="w-10 h-10 object-cover rounded shadow-sm border border-gray-100" />
+                  <img
+                    src={resolveCategoryImageUrl(cat.images[0].image_path)}
+                    alt={cat.name}
+                    className="w-10 h-10 object-cover rounded shadow-sm border border-gray-100"
+                  />
                 ) : (
                   <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-[10px] font-bold uppercase">No Img</div>
                 )}
@@ -400,6 +503,7 @@ const CategoriesPage: React.FC = () => {
                   onClick={() => {
                     setShowAddForm(!showAddForm);
                     setEditMode(false);
+                    setSelectedImagePreview('');
                     setNewCategory({
                       name: '',
                       slug: '',
@@ -537,15 +641,65 @@ const CategoriesPage: React.FC = () => {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Category Image
                       </label>
+                      {currentCategoryImage ? (
+                        <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
+                          <div className="flex items-start gap-3">
+                            <img
+                              src={resolveCategoryImageUrl(
+                                currentCategoryImage.image_path
+                              )}
+                              alt={currentCategoryImage.alt || newCategory.name}
+                              className="h-24 w-24 rounded-lg object-cover border border-gray-200 shadow-sm"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900">
+                                Current image
+                              </p>
+                              <p className="mt-1 text-xs text-gray-500 break-all">
+                                {currentCategoryImage.alt || 'Category image'}
+                              </p>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={handleDeleteCurrentImage}
+                                  className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                                >
+                                  Delete current image
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mb-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-sm text-gray-500">
+                          No current image.
+                        </div>
+                      )}
                       <input
                         type="file"
                         accept="image/*"
                         onChange={(e) => {
                           const file = e.target.files?.[0] || null;
+                          if (selectedImagePreview.startsWith('blob:')) {
+                            URL.revokeObjectURL(selectedImagePreview);
+                          }
+                          setSelectedImagePreview(file ? URL.createObjectURL(file) : '');
                           setNewCategory((prev) => ({ ...prev, image: file }));
                         }}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
+                      <p className="mt-2 text-xs text-gray-500">
+                        Select a new file to replace the current image.
+                      </p>
+                      {selectedImagePreview && (
+                        <div className="mt-3">
+                          <img
+                            src={selectedImagePreview}
+                            alt="Selected category preview"
+                            className="h-24 w-24 rounded-lg object-cover border border-gray-200 shadow-sm"
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
 

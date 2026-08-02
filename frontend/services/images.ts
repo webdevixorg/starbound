@@ -227,10 +227,31 @@ export const deleteImage = async (
     // 2. Delete from Supabase Storage if path is provided and supabase is initialized
     if (supabasePath && supabase) {
       try {
+        const bucketName = `${contentType}s`;
+        const removeTargets = new Set<string>();
+
+        if (/^https?:\/\//i.test(supabasePath)) {
+          try {
+            const parsedUrl = new URL(supabasePath);
+            const publicMarker = `/storage/v1/object/public/${bucketName}/`;
+            const markerIndex = parsedUrl.pathname.indexOf(publicMarker);
+
+            if (markerIndex !== -1) {
+              removeTargets.add(
+                parsedUrl.pathname.slice(markerIndex + publicMarker.length)
+              );
+            }
+          } catch {
+            // Ignore malformed URLs and fall back to the provided value below.
+          }
+        }
+
+        removeTargets.add(supabasePath);
+        removeTargets.add(`${objectId}/${supabasePath}`);
+
         const { error } = await supabase.storage
-          .from(`${contentType}s`)
-          .remove([`${objectId}/${supabasePath}`]);
-        console.log('Test delete error:', error);
+          .from(bucketName)
+          .remove(Array.from(removeTargets));
 
         if (error) {
           console.error('Error deleting image from Supabase:', error.message);

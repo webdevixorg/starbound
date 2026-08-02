@@ -6,9 +6,6 @@ const API_URL = NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
 
 const axiosInstance = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
 // Flag to prevent multiple refresh attempts
@@ -48,6 +45,12 @@ const performLogout = () => {
 // Request interceptor - Add token to requests
 axiosInstance.interceptors.request.use(
   (config) => {
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    } else if (!config.headers['Content-Type']) {
+      config.headers['Content-Type'] = 'application/json';
+    }
+
     const token =
       localStorage.getItem('access_token') ||
       sessionStorage.getItem('access_token');
