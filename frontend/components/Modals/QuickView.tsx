@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import ShareSection from '@/components/PageComponents/Share/ShareSection';
+import HtmlContent from '@/helpers/content';
 import CompareIcon from '@/components/UI/Icons/Compare';
 import Rating from '@/components/Common/Rating';
 import { formatCurrency } from '@/helpers/common';
@@ -68,9 +69,11 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   {formatCurrency(product.price)}
                 </p>
               </div>
-              <p className="text-sm text-gray-500 mb-8">
-                {product.short_description}
-              </p>
+              <div className="text-sm text-gray-500 mb-8 prose prose-sm max-w-none">
+                {product.short_description ? (
+                  <HtmlContent htmlContent={product.short_description} />
+                ) : null}
+              </div>
               <div className="cart flex items-center mb-1">
                 <div className="quantity flex items-center border border-gray-300 mr-4">
                   <button
@@ -179,3 +182,4 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({
 };
 
 export default QuickViewModal;
+

@@ -3,6 +3,10 @@ import axiosInstance from './AxiosInstance';
 import axios, { AxiosResponse } from 'axios';
 import { Image } from '@/types/types'; // Adjust the import path as necessary
 import axiosInstanceNoAuth from './AxiosInstanceNoAuth';
+import {
+  NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL,
+  NEXT_PUBLIC_SUPABASE_URL,
+} from '@/utils/env';
 
 // Allowed image extensions
 const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
@@ -300,7 +304,7 @@ export const getOptimizedImageUrl = (
     return originalUrl; // Already absolute external URL
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || '';
+  const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL;
   const bucketName = `${contentType}s`;
 
   // Since originalUrl might be stored without extension, just add the suffix and .webp
@@ -321,7 +325,7 @@ export const getResponsiveImageUrls = (
   contentType: string,
   contentId: number
 ) => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl = NEXT_PUBLIC_SUPABASE_URL;
   const bucketName = `${contentType}s`;
   // For original, we'll default to the medium version since we don't store original files
   const originalFullUrl = getOptimizedImageUrl(
@@ -338,3 +342,4 @@ export const getResponsiveImageUrls = (
     original: originalFullUrl,
   };
 };
+

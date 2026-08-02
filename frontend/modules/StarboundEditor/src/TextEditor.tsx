@@ -1,10 +1,18 @@
 import React, { useCallback, useState, useRef, useEffect } from 'react';
 import classNames from 'classnames';
 // => Tiptap packages
-import { useEditor, EditorContent, Editor, BubbleMenu } from '@tiptap/react';
+import { useEditor, EditorContent, BubbleMenu, type Editor } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
+import Heading from '@tiptap/extension-heading';
+import BulletList from '@tiptap/extension-bullet-list';
+import OrderedList from '@tiptap/extension-ordered-list';
+import ListItem from '@tiptap/extension-list-item';
+import Blockquote from '@tiptap/extension-blockquote';
+import HardBreak from '@tiptap/extension-hard-break';
+import HorizontalRule from '@tiptap/extension-horizontal-rule';
+import CodeBlock from '@tiptap/extension-code-block';
 import Link from '@tiptap/extension-link';
 import Bold from '@tiptap/extension-bold';
 import Underline from '@tiptap/extension-underline';
@@ -12,6 +20,10 @@ import Italic from '@tiptap/extension-italic';
 import Strike from '@tiptap/extension-strike';
 import Code from '@tiptap/extension-code';
 import History from '@tiptap/extension-history';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
 // Custom
 import * as Icons from './Icons';
 import { LinkModal } from './LinkModal';
@@ -53,6 +65,22 @@ export const TextEditor: React.FC<TextEditorProps> = ({ content, getHtml }) => {
       History,
       Paragraph,
       Text,
+      Heading.configure({
+        levels: [1, 2, 3],
+      }),
+      ListItem,
+      BulletList.configure({
+        keepMarks: true,
+        keepAttributes: false,
+      }),
+      OrderedList.configure({
+        keepMarks: true,
+        keepAttributes: false,
+      }),
+      Blockquote,
+      HardBreak,
+      HorizontalRule,
+      CodeBlock,
       Link.configure({
         openOnClick: false,
       }),
@@ -61,6 +89,15 @@ export const TextEditor: React.FC<TextEditorProps> = ({ content, getHtml }) => {
       Italic,
       Strike,
       Code,
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: 'tiptap-table',
+        },
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: content,
     onUpdate: ({ editor }) => {
@@ -92,7 +129,6 @@ export const TextEditor: React.FC<TextEditorProps> = ({ content, getHtml }) => {
     (e: { preventDefault: () => void }) => {
       e.preventDefault();
       if (editor) {
-        console.log(editor.chain().focus());
         setUrl(editor.getAttributes('link').href || '');
         setIsOpen(true);
       }
@@ -136,55 +172,23 @@ export const TextEditor: React.FC<TextEditorProps> = ({ content, getHtml }) => {
     [editor, closeModal]
   );
 
-  const toggleBold = useCallback(
-    (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (editor) {
-        editor.chain().focus().toggleBold().run();
-      }
-    },
+  const runCommand = useCallback(
+    (command: (editor: Editor) => void) =>
+      (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+        if (editor) {
+          command(editor);
+        }
+      },
     [editor]
   );
 
-  const toggleUnderline = useCallback(
-    (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (editor) {
-        editor.chain().focus().toggleUnderline().run();
-      }
-    },
-    [editor]
-  );
-
-  const toggleItalic = useCallback(
-    (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (editor) {
-        editor.chain().focus().toggleItalic().run();
-      }
-    },
-    [editor]
-  );
-
-  const toggleStrike = useCallback(
-    (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (editor) {
-        editor.chain().focus().toggleStrike().run();
-      }
-    },
-    [editor]
-  );
-
-  const toggleCode = useCallback(
-    (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (editor) {
-        editor.chain().focus().toggleCode().run();
-      }
-    },
-    [editor]
-  );
+  const isInTable = editor?.isActive('table') ?? false;
+  const buttonClass = (isActive = false, isDanger = false) =>
+    classNames('menu-button', {
+      'is-active': isActive,
+      'is-danger': isDanger,
+    });
 
   // Early return AFTER all hooks have been called
   if (!editor) {
@@ -200,86 +204,305 @@ export const TextEditor: React.FC<TextEditorProps> = ({ content, getHtml }) => {
   return (
     <div className="editor">
       <div className="menu">
-        <button
-          type="button"
-          className="menu-button"
-          onClick={(e) => {
-            e.preventDefault();
-            if (editor) {
-              editor.chain().focus().undo().run();
-            }
-          }}
-          disabled={!editor?.can().undo()}
-        >
-          <Icons.RotateLeft />
-        </button>
-        <button
-          type="button"
-          className="menu-button"
-          onClick={(e) => {
-            e.preventDefault();
-            if (editor) {
-              editor.chain().focus().redo().run();
-            }
-          }}
-          disabled={!editor?.can().redo()}
-        >
-          <Icons.RotateRight />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('link'),
-          })}
-          onClick={openModal}
-        >
-          <Icons.Link />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('bold'),
-          })}
-          onClick={toggleBold}
-        >
-          <Icons.Bold />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('underline'),
-          })}
-          onClick={toggleUnderline}
-        >
-          <Icons.Underline />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('italic'),
-          })}
-          onClick={toggleItalic}
-        >
-          <Icons.Italic />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('strike'),
-          })}
-          onClick={toggleStrike}
-        >
-          <Icons.Strikethrough />
-        </button>
-        <button
-          type="button"
-          className={classNames('menu-button', {
-            'is-active': editor?.isActive('code'),
-          })}
-          onClick={toggleCode}
-        >
-          <Icons.Code />
-        </button>
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) => ed.chain().focus().undo().run())}
+            disabled={!editor.can().chain().focus().undo().run()}
+            title="Undo"
+            aria-label="Undo"
+          >
+            <Icons.RotateLeft />
+          </button>
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) => ed.chain().focus().redo().run())}
+            disabled={!editor.can().chain().focus().redo().run()}
+            title="Redo"
+            aria-label="Redo"
+          >
+            <Icons.RotateRight />
+          </button>
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().clearNodes().unsetAllMarks().run()
+            )}
+            title="Clear formatting"
+            aria-label="Clear formatting"
+          >
+            <Icons.ClearFormat />
+          </button>
+        </div>
+
+        <div className="toolbar-divider" />
+
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('paragraph'))}
+            onClick={runCommand((ed) => ed.chain().focus().setParagraph().run())}
+            title="Paragraph"
+            aria-label="Paragraph"
+          >
+            <Icons.Paragraph />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('heading', { level: 1 }))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleHeading({ level: 1 }).run()
+            )}
+            title="Heading 1"
+            aria-label="Heading 1"
+          >
+            H1
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('heading', { level: 2 }))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleHeading({ level: 2 }).run()
+            )}
+            title="Heading 2"
+            aria-label="Heading 2"
+          >
+            H2
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('heading', { level: 3 }))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleHeading({ level: 3 }).run()
+            )}
+            title="Heading 3"
+            aria-label="Heading 3"
+          >
+            H3
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('blockquote'))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleBlockquote().run()
+            )}
+            title="Blockquote"
+            aria-label="Blockquote"
+          >
+            <Icons.Blockquote />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('codeBlock'))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleCodeBlock().run()
+            )}
+            title="Code block"
+            aria-label="Code block"
+          >
+            <Icons.CodeBlock />
+          </button>
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().setHorizontalRule().run()
+            )}
+            title="Horizontal rule"
+            aria-label="Horizontal rule"
+          >
+            <Icons.HorizontalRule />
+          </button>
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().setHardBreak().run()
+            )}
+            title="Line break"
+            aria-label="Line break"
+          >
+            <Icons.HardBreak />
+          </button>
+        </div>
+
+        <div className="toolbar-divider" />
+
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('link'))}
+            onClick={openModal}
+            title="Link"
+            aria-label="Link"
+          >
+            <Icons.Link />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('bold'))}
+            onClick={runCommand((ed) => ed.chain().focus().toggleBold().run())}
+            title="Bold"
+            aria-label="Bold"
+          >
+            <Icons.Bold />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('italic'))}
+            onClick={runCommand((ed) => ed.chain().focus().toggleItalic().run())}
+            title="Italic"
+            aria-label="Italic"
+          >
+            <Icons.Italic />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('underline'))}
+            onClick={runCommand((ed) => ed.chain().focus().toggleUnderline().run())}
+            title="Underline"
+            aria-label="Underline"
+          >
+            <Icons.Underline />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('strike'))}
+            onClick={runCommand((ed) => ed.chain().focus().toggleStrike().run())}
+            title="Strikethrough"
+            aria-label="Strikethrough"
+          >
+            <Icons.Strikethrough />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('code'))}
+            onClick={runCommand((ed) => ed.chain().focus().toggleCode().run())}
+            title="Inline code"
+            aria-label="Inline code"
+          >
+            <Icons.Code />
+          </button>
+        </div>
+
+        <div className="toolbar-divider" />
+
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('bulletList'))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleBulletList().run()
+            )}
+            title="Bullet list"
+            aria-label="Bullet list"
+          >
+            <Icons.BulletList />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(editor.isActive('orderedList'))}
+            onClick={runCommand((ed) =>
+              ed.chain().focus().toggleOrderedList().run()
+            )}
+            title="Numbered list"
+            aria-label="Numbered list"
+          >
+            <Icons.OrderedList />
+          </button>
+        </div>
+
+        <div className="toolbar-divider" />
+
+        <div className="toolbar-group">
+          <button
+            type="button"
+            className={buttonClass()}
+            onClick={runCommand((ed) =>
+              ed.chain()
+                .focus()
+                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                .run()
+            )}
+            title="Insert table"
+            aria-label="Insert table"
+          >
+            <Icons.Table />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, false)}
+            onClick={runCommand((ed) => ed.chain().focus().addColumnBefore().run())}
+            disabled={!isInTable}
+            title="Add column before"
+            aria-label="Add column before"
+          >
+            <Icons.TableColumnBefore />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, false)}
+            onClick={runCommand((ed) => ed.chain().focus().addColumnAfter().run())}
+            disabled={!isInTable}
+            title="Add column after"
+            aria-label="Add column after"
+          >
+            <Icons.TableColumnAfter />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, false)}
+            onClick={runCommand((ed) => ed.chain().focus().addRowBefore().run())}
+            disabled={!isInTable}
+            title="Add row before"
+            aria-label="Add row before"
+          >
+            <Icons.TableRowBefore />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, false)}
+            onClick={runCommand((ed) => ed.chain().focus().addRowAfter().run())}
+            disabled={!isInTable}
+            title="Add row after"
+            aria-label="Add row after"
+          >
+            <Icons.TableRowAfter />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, true)}
+            onClick={runCommand((ed) => ed.chain().focus().deleteColumn().run())}
+            disabled={!isInTable}
+            title="Delete column"
+            aria-label="Delete column"
+          >
+            <Icons.TableDeleteColumn />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, true)}
+            onClick={runCommand((ed) => ed.chain().focus().deleteRow().run())}
+            disabled={!isInTable}
+            title="Delete row"
+            aria-label="Delete row"
+          >
+            <Icons.TableDeleteRow />
+          </button>
+          <button
+            type="button"
+            className={buttonClass(false, true)}
+            onClick={runCommand((ed) => ed.chain().focus().deleteTable().run())}
+            disabled={!isInTable}
+            title="Delete table"
+            aria-label="Delete table"
+          >
+            <Icons.TableDelete />
+          </button>
+        </div>
       </div>
 
       {editor && (

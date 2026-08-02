@@ -25,7 +25,7 @@ const HtmlContent: React.FC<HtmlContentProps> = ({
   }
 
   const wrapperClasses = [
-    'prose prose-slate prose-lg max-w-none',
+    'prose prose-slate prose-lg max-w-none overflow-x-auto',
     'prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-gray-900',
     'prose-p:leading-8 prose-p:text-gray-700',
     'prose-a:text-blue-600 prose-a:no-underline hover:prose-a:text-blue-700 hover:prose-a:underline',
@@ -35,7 +35,7 @@ const HtmlContent: React.FC<HtmlContentProps> = ({
     'prose-img:rounded-2xl prose-img:shadow-md prose-img:my-8 prose-img:border prose-img:border-gray-200',
     'prose-code:rounded-md prose-code:bg-gray-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.92em]',
     'prose-pre:rounded-2xl prose-pre:bg-gray-950 prose-pre:text-gray-100 prose-pre:p-5 prose-pre:shadow-lg prose-pre:overflow-x-auto',
-    'prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-gray-200 prose-th:bg-gray-50 prose-th:px-4 prose-th:py-3 prose-td:border prose-td:border-gray-200 prose-td:px-4 prose-td:py-3',
+    'prose-table:min-w-full prose-table:w-max prose-table:border-collapse prose-th:border prose-th:border-gray-200 prose-th:bg-gray-50 prose-th:px-4 prose-th:py-3 prose-td:border prose-td:border-gray-200 prose-td:px-4 prose-td:py-3',
     'prose-hr:border-gray-200 prose-hr:my-10',
     className,
   ]
@@ -153,6 +153,8 @@ const HtmlContent: React.FC<HtmlContentProps> = ({
       'figure',
       'figcaption',
       'table',
+      'colgroup',
+      'col',
       'thead',
       'tbody',
       'tr',
@@ -162,7 +164,7 @@ const HtmlContent: React.FC<HtmlContentProps> = ({
       'code',
       'hr',
     ],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'src', 'alt', 'title', 'width', 'height', 'loading', 'decoding', 'colspan', 'rowspan'],
+    ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'src', 'alt', 'title', 'width', 'height', 'loading', 'decoding', 'colspan', 'rowspan', 'data-colwidth'],
     FORBID_TAGS: ['script', 'style', 'iframe', 'object'],
     FORBID_ATTR: ['style', 'onerror', 'onload', 'onclick'],
   });

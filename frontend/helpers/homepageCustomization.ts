@@ -1,0 +1,99 @@
+/**
+ * Homepage customization helper.
+ *
+ * Provides two public functions:
+ *  - `getHomepageCustomization()` – returns runtime customization settings
+ *    (e.g. a deal-of-the-week product override) that can be sourced from an
+ *    API, a CMS, or hard-coded defaults.
+ *  - `buildHomepageView(customization?)` – returns the full structural view
+ *    model used by the homepage component (hero slides, etc.).
+ */
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface HeroSlide {
+  badge: string;
+  title: string;
+  description: string;
+  ctaText: string;
+  link: string;
+  image: string;
+  /** When true the badge uses an inverted colour scheme (white text on brand bg). */
+  invertBadge?: boolean;
+}
+
+export interface HomepageView {
+  heroSlides: HeroSlide[];
+}
+
+export interface HomepageCustomization {
+  /** Override the product used in the "Deal of the Week" section. */
+  dealProductId?: number | null;
+  /** Override hero slides (replaces the defaults when provided). */
+  heroSlides?: HeroSlide[];
+}
+
+// ---------------------------------------------------------------------------
+// Default hero slides
+// ---------------------------------------------------------------------------
+
+const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+  {
+    badge: 'New Arrivals',
+    title: 'Discover\nOur Latest\nCollection',
+    description: 'Explore our handpicked selection of premium products at unbeatable prices.',
+    ctaText: 'Shop Now',
+    link: '/shop',
+    image: '/images/hero-1.jpg',
+    invertBadge: false,
+  },
+  {
+    badge: 'Best Sellers',
+    title: 'Top Rated\nProducts',
+    description: 'Browse our most loved items, rated and reviewed by thousands of customers.',
+    ctaText: 'View Collection',
+    link: '/shop?filter=featured',
+    image: '/images/hero-2.jpg',
+    invertBadge: true,
+  },
+  {
+    badge: 'Special Offer',
+    title: 'Up To 30%\nOff Selected\nItems',
+    description: 'Limited-time deals on top brands — grab yours before stock runs out.',
+    ctaText: 'See Deals',
+    link: '/shop?filter=sale',
+    image: '/images/hero-3.jpg',
+    invertBadge: false,
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Public helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the current homepage customization settings.
+ *
+ * Extend this function to read from an API, a CMS, or localStorage as needed.
+ * Returns sensible defaults so the page always renders correctly.
+ */
+export function getHomepageCustomization(): HomepageCustomization {
+  return {
+    dealProductId: null,
+    heroSlides: undefined, // undefined → buildHomepageView will use DEFAULT_HERO_SLIDES
+  };
+}
+
+/**
+ * Builds the full structural view model for the homepage.
+ *
+ * @param customization - Optional customization object returned by
+ *   `getHomepageCustomization()`.  When omitted, all defaults are used.
+ */
+export function buildHomepageView(customization?: HomepageCustomization): HomepageView {
+  return {
+    heroSlides: customization?.heroSlides ?? DEFAULT_HERO_SLIDES,
+  };
+}

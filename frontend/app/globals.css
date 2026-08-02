@@ -1,28 +1,40 @@
-/* src/tailwind.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: #94a3b8 #f8fafc;
+}
+
 /* Vertical scrollbar */
 ::-webkit-scrollbar {
-  width: 2px;
-  height: 6px; /* Height for horizontal scrollbar */
+  width: 10px;
+  height: 10px;
 }
 
 /* Track */
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f8fafc;
 }
 
 /* Handle */
 ::-webkit-scrollbar-thumb {
-  background: #2563eb;
-  border-radius: 2px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border: 2px solid #f8fafc;
+  border-radius: 999px;
 }
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: #1d4ed8;
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+}
+
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
 }
 
 /* Hide scrollbar utility */
@@ -38,6 +50,7 @@
   /* Custom thin scrollbar for horizontal scroll */
   .scrollbar-thin {
     scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
   }
   .scrollbar-thin::-webkit-scrollbar {
     height: 4px;

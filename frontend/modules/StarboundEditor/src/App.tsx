@@ -2,7 +2,6 @@ import React, {
   useState,
   useEffect,
   useCallback,
-  useMemo,
   useRef,
 } from 'react';
 import DOMPurify from 'dompurify';
@@ -101,9 +100,12 @@ const StarBoundTextEditor: React.FC<StarBoundTextEditorProps> = ({
           'ol',
           'li',
           'blockquote',
+          'hr',
           'a',
           'img',
           'table',
+          'colgroup',
+          'col',
           'thead',
           'tbody',
           'tr',
@@ -126,6 +128,7 @@ const StarBoundTextEditor: React.FC<StarBoundTextEditorProps> = ({
           'style',
           'width',
           'height',
+          'data-colwidth',
         ],
       });
     } catch (error) {

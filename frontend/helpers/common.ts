@@ -85,3 +85,22 @@ export const slugify = (text: string): string => {
     .replace(/[^a-z0-9]+/g, '-') // Replace non-alphanumeric characters with hyphens
     .replace(/^-+|-+$/g, ''); // Remove leading and trailing hyphens
 };
+
+/**
+ * Strip HTML tags and collapse whitespace for lightweight previews.
+ * This keeps admin lists and cards readable when rich text is stored in a field.
+ */
+export const stripHtmlTags = (html: string): string => {
+  if (!html) return '';
+
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+};

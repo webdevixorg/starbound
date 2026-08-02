@@ -10,6 +10,7 @@ import { Product } from '@/types/types';
 import LoadingSpinner from '@/components/Common/Loading';
 import SafeImage from '@/components/UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';
+import { stripHtmlTags } from '@/helpers/common';
 
 const ProductsListPage: React.FC = () => {
   const pathname = usePathname();
@@ -686,7 +687,7 @@ const ProductsListPage: React.FC = () => {
                                 </div>
                                 <div className="text-sm text-gray-500">
                                   {/* Fix 1: Safe property access with optional chaining */}
-                                  {post.short_description?.substring(0, 50) ||
+                                  {stripHtmlTags(post.short_description || '').substring(0, 50) ||
                                     'No description'}
                                   ...
                                 </div>
@@ -937,10 +938,9 @@ const ProductsListPage: React.FC = () => {
                                 {post.title}
                               </Link>
                               <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                                {post.short_description?.substring(0, 60) ||
+                                {stripHtmlTags(post.short_description || '').substring(0, 60) ||
                                   'No description'}
-                                {post.short_description &&
-                                  post.short_description.length > 60 &&
+                                {stripHtmlTags(post.short_description || '').length > 60 &&
                                   '...'}
                               </p>
                             </div>
@@ -1166,3 +1166,7 @@ const ProductsListPage: React.FC = () => {
 };
 
 export default ProductsListPage;
+
+
+
+

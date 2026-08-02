@@ -47,22 +47,30 @@ $color-pale-pink: #ff69b4;
   }
 
   .menu {
-    position: absolute;
-    top: 0;
-    left: 2px;
-    z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    width: calc(100% - 4px);
-    height: 40px;
+    gap: 8px 10px;
+    width: 100%;
     margin: 0;
-    padding: 0 8px;
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    border-bottom: 1px solid $color-gray-5;
+    padding: 12px;
+    border: 1px solid $color-gray-4;
+    border-radius: 8px 8px 0 0;
     background-color: $color-white;
     color: $color-gray-2;
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .toolbar-divider {
+    width: 1px;
+    align-self: stretch;
+    background-color: $color-gray-4;
   }
 
   .bubble-menu-dark,
@@ -125,6 +133,12 @@ $color-pale-pink: #ff69b4;
     color: $color-black;
   }
 
+  .menu-button.is-danger:hover,
+  .menu-button.is-danger.is-active {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
   .button:disabled,
   .menu-button:disabled {
     color: $color-gray-4;
@@ -143,12 +157,13 @@ $color-pale-pink: #ff69b4;
   }
 
   .ProseMirror {
-    padding: 48px 8px 8px;
-    border: 0px solid $color-gray-4;
-    border-radius: 4px;
+    padding: 16px 14px 18px;
+    border: 1px solid $color-gray-4;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
     height: 400px;
     max-height: 400px;
-    overflow: auto; // Change this to 'scroll' if you want scrollbars to always be visible
+    overflow: auto; // Keep wide content like tables scrollable inside the editor
   }
 
   .editor-mini .ProseMirror {
@@ -162,6 +177,104 @@ $color-pale-pink: #ff69b4;
 
   .ProseMirror > * + * {
     margin-top: 2px;
+  }
+
+  .ProseMirror p {
+    line-height: 1.75;
+    margin: 0.25rem 0;
+  }
+
+  .ProseMirror h1,
+  .ProseMirror h2,
+  .ProseMirror h3 {
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 1rem 0 0.5rem;
+  }
+
+  .ProseMirror h1 {
+    font-size: 2rem;
+  }
+
+  .ProseMirror h2 {
+    font-size: 1.5rem;
+  }
+
+  .ProseMirror h3 {
+    font-size: 1.25rem;
+  }
+
+  .ProseMirror blockquote {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border-left: 4px solid $color-gray-4;
+    background: $color-gray-5;
+    color: $color-gray-2;
+    font-style: italic;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .ProseMirror ul,
+  .ProseMirror ol {
+    margin: 0.75rem 0 0.75rem 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .ProseMirror ul {
+    list-style: disc;
+  }
+
+  .ProseMirror ol {
+    list-style: decimal;
+  }
+
+  .ProseMirror hr {
+    border: 0;
+    border-top: 1px solid $color-gray-4;
+    margin: 1.25rem 0;
+  }
+
+  .ProseMirror pre {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #111827;
+    color: #f9fafb;
+    overflow-x: auto;
+  }
+
+  .ProseMirror pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: 0.9rem;
+  }
+
+  .ProseMirror table.tiptap-table,
+  .ProseMirror table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+  }
+
+  .ProseMirror table td,
+  .ProseMirror table th {
+    min-width: 120px;
+    padding: 0.75rem;
+    border: 1px solid $color-gray-4;
+    vertical-align: top;
+    word-break: break-word;
+    white-space: normal;
+  }
+
+  .ProseMirror table th {
+    background-color: $color-gray-5;
+    font-weight: 600;
+  }
+
+  .ProseMirror table p {
+    margin: 0;
   }
 
   .modal-title {

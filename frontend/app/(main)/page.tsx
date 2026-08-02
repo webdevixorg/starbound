@@ -13,8 +13,10 @@ import { reviewService } from '@/services/reviewService';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Product } from '@/types/types';
-import { fetchProductsForSections } from '@/services/apiProducts';
+import { fetchProductById, fetchProductsForSections } from '@/services/apiProducts';
 import { fetchBanners, Banner } from '@/services/apiBanners';
+import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageCustomization';
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
 // Types for structural items
 interface BrandLogo {
@@ -38,6 +40,14 @@ interface BlogArticle {
   title: string;
   date: string;
   desc: string;
+  image: string;
+}
+
+interface HomepageCategory {
+  id: number;
+  name: string;
+  slug: string;
+  summary: string;
   image: string;
 }
 
@@ -74,6 +84,25 @@ const normalizeBlogText = (value: string, maxLength?: number): string => {
   return `${plainText.slice(0, maxLength).trim()}...`;
 };
 
+const getCategorySummary = (category: any): string => {
+  if (typeof category?.description === 'string') {
+    const description = category.description.trim();
+    if (description) {
+      const shortDescription = description.replace(/\s+/g, ' ');
+      if (shortDescription.length <= 32) {
+        return shortDescription;
+      }
+    }
+  }
+
+  const childCount = Array.isArray(category?.children) ? category.children.length : 0;
+  if (childCount > 0) {
+    return `${childCount} subcategories`;
+  }
+
+  return 'Explore now';
+};
+
 export default function HomePage() {
   // Products states
   const [trendingProducts, setTrendingProducts] = useState<Product[]>([]);
@@ -84,12 +113,13 @@ export default function HomePage() {
   const [brandLogos, setBrandLogos] = useState<BrandLogo[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [blogArticles, setBlogArticles] = useState<BlogArticle[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<HomepageCategory[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
 
   // Loading states
   const [activeTab, setActiveTab] = useState<'trending' | 'bestsellers' | 'newarrivals'>('trending');
   const [loading, setLoading] = useState(true);
+  const [dataError, setDataError] = useState<string | null>(null);
 
   // Countdown timer state
   const [timeLeft, setTimeLeft] = useState({
@@ -99,6 +129,7 @@ export default function HomePage() {
     seconds: 0,
   });
   const [dealProduct, setDealProduct] = useState<Product | null>(null);
+  const [homepageView, setHomepageView] = useState(() => buildHomepageView());
 
   // Calculate target date (7 days from load)
   useEffect(() => {
@@ -129,21 +160,44 @@ export default function HomePage() {
     const loadAllData = async () => {
       try {
         setLoading(true);
+        setDataError(null);
 
-        const trendingRes = await fetchProductsForSections('popular', 8).catch(() => null);
-        const bestRes = await fetchProductsForSections('featured', 8).catch(() => null);
-        const newRes = await fetchProductsForSections('latest', 8).catch(() => null);
+        const customization = getHomepageCustomization();
+        setHomepageView(buildHomepageView(customization));
+
+        const [trendingRes, bestRes, newRes] = await Promise.all([
+          fetchProductsForSections('popular', 8).catch(() => null),
+          fetchProductsForSections('featured', 8).catch(() => null),
+          fetchProductsForSections('latest', 8).catch(() => null),
+        ]);
 
         setTrendingProducts(trendingRes?.results?.length ? trendingRes.results : []);
         setBestSellers(bestRes?.results?.length ? bestRes.results : []);
         setNewArrivals(newRes?.results?.length ? newRes.results : []);
-        
-        if (trendingRes?.results?.length) {
-           setDealProduct(trendingRes.results[0]);
+
+        let selectedDealProduct: Product | null = null;
+        if (customization.dealProductId) {
+          try {
+            selectedDealProduct = await fetchProductById(customization.dealProductId);
+          } catch (error) {
+            console.error('Failed to load customized deal product:', error);
+          }
         }
 
-        // 2. Fetch brands
-        const fetchedBrands = await fetchBrands().catch(() => []);
+        if (!selectedDealProduct && trendingRes?.results?.length) {
+          selectedDealProduct = trendingRes.results[0];
+        }
+
+        setDealProduct(selectedDealProduct);
+
+        const [fetchedBrands, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
+          fetchBrands().catch(() => []),
+          reviewService.fetchTestimonials().catch(() => []),
+          fetchLatestPosts(1, 3, 17).catch(() => null),
+          fetchCategories(1, 100, 19).catch(() => null),
+          fetchBanners().catch(() => []),
+        ]);
+
         if (fetchedBrands && fetchedBrands.length > 0) {
           const mappedBrands = fetchedBrands.map((b) => {
             return {
@@ -157,8 +211,6 @@ export default function HomePage() {
           setBrandLogos([]);
         }
 
-        // 3. Fetch testimonials
-        const fetchedReviews = await reviewService.fetchTestimonials().catch(() => []);
         if (fetchedReviews && fetchedReviews.length > 0) {
           const mappedTestimonials = fetchedReviews.map((r) => {
             const name = r.Name || 'Client';
@@ -181,8 +233,6 @@ export default function HomePage() {
           setTestimonials([]);
         }
 
-        // 4. Fetch blog posts
-        const postsRes = await fetchLatestPosts(1, 3, 17).catch(() => null);
         if (postsRes && postsRes.results && postsRes.results.length > 0) {
           const latestPosts = [...postsRes.results].sort((a, b) => {
             const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -216,11 +266,9 @@ export default function HomePage() {
           setBlogArticles([]);
         }
 
-        // 5. Fetch top-level product categories (content_type_id=19 = Product model)
-        const catsRes = await fetchCategories(1, 100, 19).catch(() => null);
         const catsData = catsRes?.results || (Array.isArray(catsRes) ? catsRes : []);
         if (catsData.length > 0) {
-          const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || 'https://aoietcpdxtssvenorbqi.supabase.co/storage/v1/object/public/starbound-media';
+          const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || 'https://aoietcpdxtssvenorbqi.supabase.co/storage/v1/object/public/starbound-media';
           const mappedCats = catsData.map((c: any) => {
             const catImg = c.images && c.images.length > 0 ? c.images[0].image_path : '';
             let imageUrl = catImg;
@@ -228,9 +276,10 @@ export default function HomePage() {
               imageUrl = `${baseUrl}/categories/${catImg}`;
             }
             return {
+              id: c.id,
               name: c.name,
               slug: c.slug,
-              count: c.description || '0 Items',
+              summary: getCategorySummary(c),
               image: imageUrl || 'https://via.placeholder.com/150'
             };
           });
@@ -239,15 +288,18 @@ export default function HomePage() {
           setCategories([]);
         }
 
-        // 6. Fetch Banners
-        const fetchedBanners = await fetchBanners().catch(() => []);
         setBanners(fetchedBanners);
-
       } catch (error) {
         console.error('Error loading homepage data:', error);
+        setDataError('Some homepage content could not be loaded right now. Please refresh the page.');
         setBrandLogos([]);
         setTestimonials([]);
         setBlogArticles([]);
+        setCategories([]);
+        setBanners([]);
+        setTrendingProducts([]);
+        setBestSellers([]);
+        setNewArrivals([]);
       } finally {
         setLoading(false);
       }
@@ -273,6 +325,13 @@ export default function HomePage() {
 
   return (
     <div className="w-full bg-[#f8f9fa] text-gray-900 pb-0 font-sans">
+      {dataError && !loading && (
+        <section className="container mx-auto px-4 pt-6">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+            {dataError}
+          </div>
+        </section>
+      )}
       
       {/* 1. HERO SLIDER & SIDEBAR BANNER SECTION */}
       <section className="container mx-auto px-4 py-8 relative z-0">
@@ -296,66 +355,38 @@ export default function HomePage() {
                 },
               }}
             >
-              <SplideSlide>
-                <div className="relative w-full h-[450px]">
-                  <img
-                    src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/main-banner-1.jpg"
-                    alt="Slider 1"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/10 flex items-center pl-8 md:pl-16">
-                    <div className="max-w-md text-white">
-                      <span className="text-[#e05c0b] font-black uppercase text-xs tracking-widest bg-white/95 px-3 py-1 rounded">
-                        From $149
-                      </span>
-                      <h1 className="text-3xl md:text-5xl font-black uppercase mt-3 leading-tight tracking-tight text-white">
-                        Pro Wheel <br/> Black Rhino Primm
-                      </h1>
-                      <p className="text-gray-100 text-sm mt-3 font-medium">
-                        Heavy duty alloy wheels for tough terrains.
-                      </p>
-                      <div className="mt-6">
-                        <Link
-                          href="/shop"
-                          className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-xs tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
-                        >
-                          Shop Collection
-                        </Link>
+              {homepageView.heroSlides.map((slide) => (
+                <SplideSlide key={slide.title || slide.badge || slide.link}>
+                  <div className="relative w-full h-[450px]">
+                    <img
+                      src={slide.image || '/images/placeholder.jpg'}
+                      alt={slide.title || 'Featured slide'}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/10 flex items-center pl-8 md:pl-16">
+                      <div className="max-w-md text-white">
+                        <span className={`font-black uppercase text-xs tracking-widest px-3 py-1 rounded ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
+                          {slide.badge}
+                        </span>
+                        <h1 className="text-3xl md:text-5xl font-black uppercase mt-3 leading-tight tracking-tight text-white whitespace-pre-line">
+                          {slide.title}
+                        </h1>
+                        <p className="text-gray-100 text-sm mt-3 font-medium">
+                          {slide.description}
+                        </p>
+                        <div className="mt-6">
+                          <Link
+                            href={slide.link || '/shop'}
+                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-xs tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
+                          >
+                            {slide.ctaText}
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </SplideSlide>
-              <SplideSlide>
-                <div className="relative w-full h-[450px]">
-                  <img
-                    src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/main-banner-2.jpg"
-                    alt="Slider 2"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/10 flex items-center pl-8 md:pl-16">
-                    <div className="max-w-md text-white">
-                      <span className="text-white font-black uppercase text-xs tracking-widest bg-[#e05c0b] px-3 py-1 rounded">
-                        25% Special Off
-                      </span>
-                      <h1 className="text-3xl md:text-5xl font-black uppercase mt-3 leading-tight tracking-tight text-white">
-                        Performance <br/> Brake Systems
-                      </h1>
-                      <p className="text-gray-100 text-sm mt-3 font-medium">
-                        Shorter stopping distances, cooler pads.
-                      </p>
-                      <div className="mt-6">
-                        <Link
-                          href="/shop"
-                          className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-xs tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
-                        >
-                          Discover Now
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SplideSlide>
+                </SplideSlide>
+              ))}
             </Splide>
           </div>
 
@@ -432,33 +463,42 @@ export default function HomePage() {
           <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">Shop By Categories</h2>
           <div className="w-12 h-1 bg-[#e05c0b] mx-auto mt-2.5 rounded-full"></div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
-          {categories.map((cat, index) => (
-            <Link
-              key={index}
-              href={`/shop?category=${cat.slug}`}
-              className="bg-white border border-gray-100 rounded-3xl p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
-            >
-              <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
-                {cat.image ? (
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
-                  />
-                ) : (
-                  <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 10h16M4 14h8" />
-                  </svg>
-                )}
-              </div>
-              <h3 className="text-xs font-black uppercase text-gray-900 group-hover:text-[#e05c0b] transition-colors leading-tight">
-                {cat.name}
-              </h3>
-              <span className="text-[10px] text-gray-400 mt-1.5 font-bold">{cat.count}</span>
+        {categories.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/shop?category=${cat.slug}`}
+                className="bg-white border border-gray-100 rounded-3xl p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
+              >
+                <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
+                  {cat.image ? (
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
+                    />
+                  ) : (
+                    <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 10h16M4 14h8" />
+                    </svg>
+                  )}
+                </div>
+                <h3 className="text-xs font-black uppercase text-gray-900 group-hover:text-[#e05c0b] transition-colors leading-tight">
+                  {cat.name}
+                </h3>
+                <span className="text-[10px] text-gray-400 mt-1.5 font-bold">{cat.summary}</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-gray-200 bg-white/70 p-8 text-center">
+            <p className="text-sm font-medium text-gray-600">Categories are being updated.</p>
+            <Link href="/shop" className="mt-3 inline-block text-sm font-bold text-[#e05c0b] hover:underline">
+              Browse all products
             </Link>
-          ))}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* 4. TABBED PRODUCT GRID (Trending, Best Sellers, New Arrivals) */}
@@ -510,7 +550,7 @@ export default function HomePage() {
               <div key={idx} className="bg-white border border-gray-200 rounded-3xl h-96 animate-pulse" />
             ))}
           </div>
-        ) : (
+        ) : getActiveProducts().length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {getActiveProducts().map((product, idx) => (
               <ProductCardGrid
@@ -520,6 +560,13 @@ export default function HomePage() {
                 index={idx}
               />
             ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-10 text-center">
+            <p className="text-base font-semibold text-gray-700">No products found for this section right now.</p>
+            <Link href="/shop" className="mt-3 inline-block text-sm font-bold text-[#e05c0b] hover:underline">
+              Continue to shop
+            </Link>
           </div>
         )}
       </section>
@@ -916,3 +963,8 @@ export default function HomePage() {
     </div>
   );
 }
+
+
+
+
+

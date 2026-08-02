@@ -20,6 +20,7 @@ import SidebarWishlist from '@/components/PageComponents/WishlistSidebar';
 import SearchBar from './SearchBar';
 import TopBar from './TopBar';
 import CategoryButton from './CategoryButton';
+import { NEXT_PUBLIC_COMPANY_NAME } from '@/utils/env';
 
 // Define HeaderMenuItem type for Starbound
 interface HeaderMenuItemBase {
@@ -189,7 +190,7 @@ const Header: React.FC<HeaderProps> = ({
                     <NextImage
                       src="/logo.png"
                       alt={
-                        process.env.NEXT_PUBLIC_COMPANY_NAME || 'Company Logo'
+                        NEXT_PUBLIC_COMPANY_NAME || 'Company Logo'
                       }
                       width={76}
                       height={32}
@@ -395,3 +396,7 @@ const Header: React.FC<HeaderProps> = ({
 };
 
 export default Header;
+
+
+
+

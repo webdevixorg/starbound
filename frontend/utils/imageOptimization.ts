@@ -3,6 +3,7 @@
  */
 
 import { getOptimizedImageUrl } from '@/services/images';
+import { NEXT_PUBLIC_SUPABASE_URL } from '@/utils/env';
 
 /**
  * Check if an optimized version of an image exists
@@ -73,7 +74,7 @@ export const getBestAvailableImageUrl = async (
   }
 
   // Fall back to original image
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseUrl = NEXT_PUBLIC_SUPABASE_URL;
   const bucketName = `${contentType}s`;
   return `${supabaseUrl}/storage/v1/object/public/${bucketName}/${contentId}/${originalFilename}`;
 };
@@ -109,3 +110,6 @@ export const preloadOptimizedImages = (
     }
   });
 };
+
+
+

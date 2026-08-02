@@ -147,3 +147,310 @@ export const X = ({ size = 16, color = "currentColor" }) => (
     <line x1="6" y1="6" x2="18" y2="18"></line>
   </svg>
 );
+
+export const Paragraph = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M6 6h12" />
+    <path d="M6 12h12" />
+    <path d="M6 18h8" />
+  </svg>
+);
+
+export const ClearFormat = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M8 7h8" />
+    <path d="M10 7l-4 10" />
+    <path d="M14 17H7" />
+    <path d="M16 17l2 2" />
+  </svg>
+);
+
+export const Blockquote = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M7 7h4v4H7z" />
+    <path d="M13 7h4v4h-4z" />
+    <path d="M7 13h10" />
+    <path d="M7 17h10" />
+  </svg>
+);
+
+export const CodeBlock = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M9 18l-6-6 6-6" />
+    <path d="M15 6l6 6-6 6" />
+  </svg>
+);
+
+export const HorizontalRule = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M5 12h14" />
+    <circle cx="12" cy="12" r="1.5" />
+  </svg>
+);
+
+export const HardBreak = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M7 5v8a3 3 0 0 0 3 3h7" />
+    <path d="M14 13l3 3-3 3" />
+  </svg>
+);
+
+export const BulletList = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="6" cy="7" r="1.5" />
+    <circle cx="6" cy="12" r="1.5" />
+    <circle cx="6" cy="17" r="1.5" />
+    <path d="M10 7h8" />
+    <path d="M10 12h8" />
+    <path d="M10 17h8" />
+  </svg>
+);
+
+export const OrderedList = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M5 7h2" />
+    <path d="M5 12h2" />
+    <path d="M5 17h2" />
+    <path d="M10 7h9" />
+    <path d="M10 12h9" />
+    <path d="M10 17h9" />
+  </svg>
+);
+
+export const Table = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="4" y="5" width="16" height="14" rx="1.5" />
+    <path d="M4 10h16" />
+    <path d="M4 15h16" />
+    <path d="M9 5v14" />
+    <path d="M15 5v14" />
+  </svg>
+);
+
+export const TableColumnBefore = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M9 5v14" />
+    <path d="M15 5v14" />
+    <path d="M3 12h3" />
+    <path d="M4.5 10.5L3 12l1.5 1.5" />
+  </svg>
+);
+
+export const TableColumnAfter = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M9 5v14" />
+    <path d="M15 5v14" />
+    <path d="M21 12h-3" />
+    <path d="M19.5 10.5L21 12l-1.5 1.5" />
+  </svg>
+);
+
+export const TableRowBefore = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M5 9h14" />
+    <path d="M5 14h14" />
+    <path d="M12 3v3" />
+    <path d="M10.5 4.5L12 3l1.5 1.5" />
+  </svg>
+);
+
+export const TableRowAfter = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M5 9h14" />
+    <path d="M5 14h14" />
+    <path d="M12 21v-3" />
+    <path d="M10.5 19.5L12 21l1.5-1.5" />
+  </svg>
+);
+
+export const TableDeleteColumn = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M9 5v14" />
+    <path d="M15 5v14" />
+    <path d="M20 9l2 2-2 2" />
+    <path d="M22 11h-4" />
+  </svg>
+);
+
+export const TableDeleteRow = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="5" width="14" height="14" rx="1.5" />
+    <path d="M5 9h14" />
+    <path d="M5 14h14" />
+    <path d="M12 20l2-2-2-2" />
+    <path d="M12 16v4" />
+  </svg>
+);
+
+export const TableDelete = ({ size = 16, color = "currentColor" }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="4" y="5" width="16" height="14" rx="1.5" />
+    <path d="M8 9l8 8" />
+    <path d="M16 9l-8 8" />
+  </svg>
+);

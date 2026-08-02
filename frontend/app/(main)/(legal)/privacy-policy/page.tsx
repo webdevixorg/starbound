@@ -1,10 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+import { NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_NAME, NEXT_PUBLIC_WEBSITE_NAME } from '@/utils/env';
 
 // SEO Metadata
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Your Company Name',
+  title: `Privacy Policy | ${NEXT_PUBLIC_COMPANY_NAME}`,
   description:
     'Learn about how we collect, use, and protect your personal information. Read our comprehensive privacy policy for transparency and your rights.',
   keywords: [
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   ],
   robots: 'index, follow',
   openGraph: {
-    title: 'Privacy Policy | Your Company Name',
+    title: `Privacy Policy | ${NEXT_PUBLIC_COMPANY_NAME}`,
     description:
       'Learn about how we collect, use, and protect your personal information.',
     type: 'website',
@@ -31,16 +32,16 @@ const structuredData = {
   description: 'Privacy policy explaining how we handle personal information',
   publisher: {
     '@type': 'Organization',
-    name: process.env.NEXT_PUBLIC_COMPANY_NAME || 'Your Company Name',
+    name: NEXT_PUBLIC_COMPANY_NAME,
   },
 };
 
 export default function PrivacyPolicyPage() {
   const companyName =
-    process.env.NEXT_PUBLIC_COMPANY_NAME || 'Your Company Name';
+    NEXT_PUBLIC_COMPANY_NAME;
   const companyEmail =
-    process.env.NEXT_PUBLIC_COMPANY_GENERAL_EMAIL || 'info@company.com';
-  const websiteName = process.env.NEXT_PUBLIC_WEBSITE_NAME || 'company.com';
+    NEXT_PUBLIC_COMPANY_GENERAL_EMAIL;
+  const websiteName = NEXT_PUBLIC_WEBSITE_NAME;
 
   return (
     <>
@@ -538,3 +539,7 @@ export default function PrivacyPolicyPage() {
     </>
   );
 }
+
+
+
+

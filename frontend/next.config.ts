@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 import type { NextConfig } from 'next';
+import type { Redirect } from 'next/dist/lib/load-custom-routes';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -74,14 +75,15 @@ const imageSrcOrigins = Array.from(
   )
 );
 
-const redirects =
+const redirects: Redirect[] =
   websiteUrl?.hostname.startsWith('www.') && websiteUrl.hostname.length > 4
     ? [
         {
           source: '/(.*)',
           has: [
             {
-              type: 'host',
+              type: 'host' as const,
+              key: '',
               value: websiteUrl.hostname,
             },
           ],
@@ -120,37 +122,7 @@ const nextConfig: NextConfig = {
   compress: true,
 
   // Bundle analyzer
-  webpack: (
-    config: any,
-    { buildId, dev, isServer, defaultLoaders, webpack }: any
-  ) => {
-    // Optimize bundle size
-    if (!dev && !isServer) {
-      config.optimization = {
-        ...config.optimization,
-        splitChunks: {
-          chunks: 'all',
-          cacheGroups: {
-            vendor: {
-              test: /[\\/]node_modules[\\/]/,
-              name: 'vendors',
-              chunks: 'all',
-            },
-          },
-        },
-      };
-    }
-
-    // Development optimizations
-    if (dev) {
-      config.watchOptions = {
-        poll: 1000,
-        aggregateTimeout: 300,
-      };
-    }
-
-    return config;
-  },
+// Removed custom webpack config to avoid Turbopack warning
 
   // Security headers
   headers: async () => {

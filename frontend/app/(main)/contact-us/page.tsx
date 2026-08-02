@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import ContactForm from '@/components/Forms/ContactForm';
+import { NEXT_PUBLIC_COMPANY_ADDRESS, NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_PHONE, NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL } from '@/utils/env';
 
 // SEO Metadata
 export const metadata: Metadata = {
@@ -43,12 +44,12 @@ const structuredData = {
 
 export default function ContactPage() {
   const companyEmail =
-    process.env.NEXT_PUBLIC_COMPANY_GENERAL_EMAIL || 'info@starbound.com';
+    NEXT_PUBLIC_COMPANY_GENERAL_EMAIL;
   const supportEmail =
-    process.env.NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL || 'support@starbound.com';
-  const companyPhone = process.env.NEXT_PUBLIC_COMPANY_PHONE || '+1-555-0123';
+    NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL;
+  const companyPhone = NEXT_PUBLIC_COMPANY_PHONE || '+1-555-0123';
   const companyAddress =
-    process.env.NEXT_PUBLIC_COMPANY_ADDRESS ||
+    NEXT_PUBLIC_COMPANY_ADDRESS ||
     '123 Business Street, City, State 12345';
 
   return (
@@ -239,3 +240,7 @@ export default function ContactPage() {
     </>
   );
 }
+
+
+
+

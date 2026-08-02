@@ -1,10 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+import { NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_NAME, NEXT_PUBLIC_WEBSITE_NAME } from '@/utils/env';
 
 // SEO Metadata
 export const metadata: Metadata = {
-  title: 'Terms of Use | Starbound',
+  title: `Terms of Use | ${NEXT_PUBLIC_COMPANY_NAME}`,
   description:
     'Read our terms of use, user agreements, and conditions for using Starbound services. Learn about your rights and responsibilities.',
   keywords: [
@@ -17,14 +18,14 @@ export const metadata: Metadata = {
   ],
   robots: 'index, follow',
   openGraph: {
-    title: 'Terms of Use | Starbound',
+    title: Terms of Use | , 
     description:
       'Read our terms of use and user agreements for Starbound services.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Terms of Use | Starbound',
+    title: Terms of Use | , 
     description:
       'Read our terms of use and user agreements for Starbound services.',
   },
@@ -43,10 +44,10 @@ const structuredData = {
 };
 
 export default function TermsOfUsePage() {
-  const companyName = process.env.NEXT_PUBLIC_COMPANY_NAME || 'Starbound';
+  const companyName = NEXT_PUBLIC_COMPANY_NAME;
   const companyEmail =
-    process.env.NEXT_PUBLIC_COMPANY_GENERAL_EMAIL || 'info@starbound.com';
-  const websiteName = process.env.NEXT_PUBLIC_WEBSITE_NAME || 'starbound.com';
+    NEXT_PUBLIC_COMPANY_GENERAL_EMAIL;
+  const websiteName = NEXT_PUBLIC_WEBSITE_NAME;
 
   return (
     <>
@@ -660,3 +661,7 @@ export default function TermsOfUsePage() {
     </>
   );
 }
+
+
+
+

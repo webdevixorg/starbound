@@ -148,9 +148,14 @@ const menuItems: MenuItem[] = [
         icon: '',
         label: 'Product Categories',
       },
+      {
+        href: '/profile/front-page',
+        icon: '',
+        label: 'Front Page Settings',
+      },
     ],
     alert: false,
-    type: ['admin', 'staff'],
+    type: ['admin'],
   },
 ];
 

@@ -867,17 +867,14 @@ export default function AddProductPage() {
                     >
                       Short Description
                     </label>
-                    <input
-                      id="shortDescription"
-                      type="text"
-                      value={shortDescription}
-                      onChange={(e) => setShortDescription(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Brief product description"
-                      maxLength={160}
-                    />
+                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+                      <StarBoundTextEditor
+                        value={shortDescription}
+                        onChange={setShortDescription}
+                      />
+                    </div>
                     <p className="mt-1 text-xs text-gray-500">
-                      {shortDescription.length}/160 characters
+                      Rich text and HTML are supported for this field.
                     </p>
                   </div>
                 </div>
@@ -1414,3 +1411,4 @@ export default function AddProductPage() {
     </div>
   );
 }
+

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import emailjs from '@emailjs/browser';
+import { NEXT_PUBLIC_COMPANY_CAREER_EMAIL, NEXT_PUBLIC_EMAILJS_PUBLIC_KEY, NEXT_PUBLIC_EMAILJS_SERVICE_ID, NEXT_PUBLIC_EMAILJS_TEMPLATE_ID } from '@/utils/env';
 
 export default function CareerForm() {
   const [formData, setFormData] = useState({
@@ -96,10 +97,10 @@ export default function CareerForm() {
       };
 
       await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'your_service_id',
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'your_template_id',
+        NEXT_PUBLIC_EMAILJS_SERVICE_ID,
+        NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
         templateParams,
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'your_public_key'
+        NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
       );
 
       setSuccess(
@@ -117,7 +118,7 @@ export default function CareerForm() {
   };
 
   const companyEmail =
-    process.env.NEXT_PUBLIC_COMPANY_CAREER_EMAIL || 'careers@company.com';
+    NEXT_PUBLIC_COMPANY_CAREER_EMAIL;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -482,3 +483,4 @@ export default function CareerForm() {
     </div>
   );
 }
+
