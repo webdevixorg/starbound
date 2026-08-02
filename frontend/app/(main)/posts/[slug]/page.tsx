@@ -282,13 +282,13 @@ const SinglePost: React.FC = () => {
             </div>
 
             {/* Article Content */}
-            <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8">
-              <div className="p-8">
-                <div className="prose prose-lg prose-blue max-w-none">
+            <article className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8 shadow-sm">
+              <div className="p-6 sm:p-8 lg:p-10">
+                <div className="mx-auto">
                   <HtmlContent htmlContent={post.description} />
                 </div>
               </div>
-            </div>
+            </article>
 
             {/* About the Author */}
             <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8">

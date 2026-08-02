@@ -33,6 +33,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
     compact: 'aspect-[16/9] w-full rounded-lg bg-gray-100 z-0',
     featured: 'aspect-[2/1] w-full rounded-xl bg-gray-100 z-0',
   };
+  const postHref = `/posts/${post.slug || post.id}`;
 
   return (
     <div className={`${cardClasses[variant]} ${className}`}>
@@ -40,7 +41,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
       <div className="relative flex-none">
         <div className={imageClasses[variant]}>
           <a
-            href={`/posts/${post.slug}`}
+            href={postHref}
             className="block relative overflow-hidden w-full h-full rounded"
           >
             <SafeImage
@@ -90,7 +91,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
             variant === 'featured' ? 'text-lg mt-3' : 'text-sm mt-2'
           }`}
         >
-          <a href={`/posts/${post.slug}`}>
+          <a href={postHref}>
             <span className="absolute inset-0"></span>
             {post.title}
           </a>

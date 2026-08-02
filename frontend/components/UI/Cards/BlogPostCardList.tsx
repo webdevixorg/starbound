@@ -18,6 +18,8 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
   variant = 'default',
   showExcerpt = true,
 }) => {
+  const postHref = `/posts/${post.slug || post.id}`;
+
   const truncateText = (text: string, length: number) => {
     if (text.length <= length) return text;
     return text.substring(0, length).trim() + '...';
@@ -32,7 +34,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
         {/* Image Section - Fixed Left Side */}
         <div className="relative flex-shrink-0">
           <Link
-            href={`/posts/${post.slug}`}
+            href={postHref}
             className="block relative w-48 md:w-60 lg:w-72 h-32 md:h-36 lg:h-40 overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200"
           >
             {/* Image container with elegant styling */}
@@ -91,7 +93,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
 
             {/* Title */}
             <div>
-              <Link href={`/posts/${post.slug}`} className="group/title">
+              <Link href={postHref} className="group/title">
                 <h3 className="text-lg font-bold text-gray-900 line-clamp-2 group-hover/title:text-blue-600 transition-colors duration-300 leading-tight">
                   {post.title}
                 </h3>
@@ -158,7 +160,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
 
             {/* Read more link */}
             <Link
-              href={`/posts/${post.slug}`}
+              href={postHref}
               className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors duration-200 group/link"
             >
               <span>Read more</span>

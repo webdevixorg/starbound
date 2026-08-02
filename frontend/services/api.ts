@@ -192,6 +192,35 @@ export const fetchPosts = async (
   }
 };
 
+export const fetchLatestPosts = async (
+  page: number = 1,
+  pageSize: number = 3,
+  contentTypeId?: number
+): Promise<{
+  page_size: number;
+  results: Post[];
+  count: number;
+  next: string | null;
+  previous: string | null;
+}> => {
+  try {
+    const params: any = { page, pageSize };
+    if (contentTypeId) {
+      params.content_type_id = contentTypeId;
+    }
+
+    const response: AxiosResponse = await axiosInstanceNoAuth.get(
+      '/posts/f/latest/',
+      { params }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching latest posts:', error);
+    throw error;
+  }
+};
+
 export const fetchPostsAuth = async <T = Post>(
   page: number = 1,
   pageSize: number = 10,

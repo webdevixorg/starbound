@@ -21,12 +21,14 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
   excerptLength = 75,
   index = 0,
 }) => {
+  const postHref = `/posts/${post.slug || post.id}`;
+
   return (
     <div key={post.id} className="group cursor-pointer">
       <div className="overflow-hidden rounded-md bg-gray-100 transition-all dark:bg-gray-800">
         <a
           className="relative block"
-          href={`/posts/${post.slug}`}
+          href={postHref}
           style={{ height: '300px' }} // Set a fixed height for the container
         >
           <div className="overflow-hidden h-full w-full">
@@ -67,7 +69,7 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
         </div>
 
         <h2 className="text-lg font-semibold leading-snug tracking-tight mt-2 dark:text-white">
-          <a href={`/posts/${post.slug}`}>
+          <a href={postHref}>
             <span className="bg-gradient-to-r from-blue-200 to-blue-100 bg-[length:0px_10px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 hover:bg-[length:100%_3px] group-hover:bg-[length:100%_10px] dark:from-purple-800 dark:to-purple-900">
               {post.title}
             </span>

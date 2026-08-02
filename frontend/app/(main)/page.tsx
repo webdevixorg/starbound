@@ -10,7 +10,7 @@ import '@splidejs/react-splide/css';
 import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
 import { fetchBrands } from '@/services/apiEntities';
 import { reviewService } from '@/services/reviewService';
-import { fetchPosts, fetchCategories } from '@/services/api';
+import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Product } from '@/types/types';
 import { fetchProductsForSections } from '@/services/apiProducts';
@@ -34,11 +34,45 @@ interface Testimonial {
 
 interface BlogArticle {
   id: number;
+  slug: string;
   title: string;
   date: string;
   desc: string;
   image: string;
 }
+
+const decodeHtmlEntities = (value: string): string => {
+  if (!value) return '';
+  if (typeof window === 'undefined') return value;
+  const textarea = document.createElement('textarea');
+  textarea.innerHTML = value;
+  return textarea.value;
+};
+
+const normalizeBlogText = (value: string, maxLength?: number): string => {
+  if (!value) return '';
+
+  const decoded = decodeHtmlEntities(value)
+    // Markdown links: [label](url) -> label
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+    // Markdown headings/lists/quotes/code fences
+    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/`{1,3}([^`]+)`{1,3}/g, '$1');
+
+  const plainText =
+    decoded
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || '';
+
+  if (!maxLength || plainText.length <= maxLength) {
+    return plainText;
+  }
+
+  return `${plainText.slice(0, maxLength).trim()}...`;
+};
 
 export default function HomePage() {
   // Products states
@@ -95,9 +129,6 @@ export default function HomePage() {
     const loadAllData = async () => {
       try {
         setLoading(true);
-        
-        // Helper to get media host
-        const mediaHost = process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api$/, '') : 'http://localhost:8000';
 
         const trendingRes = await fetchProductsForSections('popular', 8).catch(() => null);
         const bestRes = await fetchProductsForSections('featured', 8).catch(() => null);
@@ -151,9 +182,15 @@ export default function HomePage() {
         }
 
         // 4. Fetch blog posts
-        const postsRes = await fetchPosts(1, 3, 'published', 'post', 17).catch(() => null);
+        const postsRes = await fetchLatestPosts(1, 3, 17).catch(() => null);
         if (postsRes && postsRes.results && postsRes.results.length > 0) {
-          const mappedArticles = postsRes.results.map((post) => {
+          const latestPosts = [...postsRes.results].sort((a, b) => {
+            const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+            const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+            return bTime - aTime;
+          });
+
+          const mappedArticles = latestPosts.map((post) => {
             const postImg = post.images && post.images.length > 0 ? post.images[0].image_path : '';
             const imageUrl = postImg ? getPublicImageUrl('posts', post.id, postImg) : '';
             
@@ -167,9 +204,10 @@ export default function HomePage() {
 
             return {
               id: post.id,
-              title: post.title,
+              slug: post.slug,
+              title: normalizeBlogText(post.title || '', 120),
               date: formattedDate,
-              desc: post.description || '',
+              desc: normalizeBlogText(post.description || '', 180),
               image: imageUrl
             };
           });
@@ -755,50 +793,55 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 10. FROM THE GALLERY (BLOG ARTICLES) */}
+      {/* 10. LATEST BLOG POSTS */}
       <section className="container mx-auto px-4 py-10">
         <div className="text-left mb-8">
           <span className="text-xs font-extrabold uppercase text-[#e05c0b] tracking-[0.2em]">Our Blog</span>
-          <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">From The Gallery</h2>
+          <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">Latest Blog Posts</h2>
           <div className="w-12 h-1 bg-[#e05c0b] mt-2.5 rounded-full"></div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {blogArticles.map((art) => (
-            <div
+            <article
               key={art.id}
               className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
-                {art.image ? (
-                  <img
-                    src={art.image}
-                    alt={art.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                    <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+              <Link href={`/posts/${art.slug}`} className="block">
+                <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
+                  {art.image ? (
+                    <img
+                      src={art.image}
+                      alt={art.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                      <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                  )}
+                  <div className="absolute top-4 left-4 bg-[#e05c0b] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded shadow-sm">
+                    {art.date}
                   </div>
-                )}
-                <div className="absolute top-4 left-4 bg-[#e05c0b] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded shadow-sm">
-                  {art.date}
                 </div>
-              </div>
+              </Link>
               <div className="p-6">
                 <h3 className="text-sm font-black uppercase text-gray-900 leading-snug line-clamp-2 group-hover:text-[#e05c0b] transition-colors">
-                  <Link href={`/posts`}>
+                  <Link href={`/posts/${art.slug}`}>
                     {art.title}
                   </Link>
                 </h3>
+                <time className="mt-2 block text-[10px] font-bold uppercase tracking-wide text-gray-400">
+                  {art.date || 'Recently Published'}
+                </time>
                 <p className="text-gray-500 text-xs mt-2.5 line-clamp-3 leading-relaxed">
                   {art.desc}
                 </p>
                 <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
                   <Link
-                    href={`/posts`}
+                    href={`/posts/${art.slug}`}
                     className="text-[10px] font-extrabold text-[#e05c0b] uppercase hover:underline flex items-center gap-1"
                   >
                     Read More
@@ -808,7 +851,7 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
