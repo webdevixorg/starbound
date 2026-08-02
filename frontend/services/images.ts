@@ -307,10 +307,24 @@ export const getOptimizedImageUrl = (
   const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL;
   const bucketName = `${contentType}s`;
 
-  // Since originalUrl might be stored without extension, just add the suffix and .webp
-  const optimizedFilename = `${originalUrl}_${size}.webp`;
+  // Extract just the filename to ignore any relative paths like /media/ or /uploads/
+  let filename = originalUrl.split('/').pop() || originalUrl;
 
-  return `${baseUrl}/${bucketName}/${contentId}/${optimizedFilename}`;
+  // Clean up double suffixes if frontend appended a suffix to a path that already had one
+  filename = filename.replace(/(_full|_medium|_thumb)\.webp(_full|_medium|_thumb)\.webp$/, '$2.webp');
+
+  // Strip existing size suffix before applying the new one
+  filename = filename.replace(/(_full|_medium|_thumb)\.webp$/, '');
+
+  // Add the new suffix and .webp if it didn't have it
+  if (!/\.[a-zA-Z0-9]+$/.test(filename)) {
+    filename = `${filename}_${size}.webp`;
+  } else {
+    // If it has an extension but not our size suffix, replace the extension
+    filename = filename.replace(/\.[a-zA-Z0-9]+$/, `_${size}.webp`);
+  }
+
+  return `${baseUrl}/${bucketName}/${contentId}/${filename}`;
 };
 
 /**

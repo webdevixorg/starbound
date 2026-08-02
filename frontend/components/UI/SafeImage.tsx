@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import NextImage from 'next/image';
 import { getImageSrc, preloadImage } from '@/utils/imageUtils';
-import { getOptimizedImageUrl } from '@/services/images';
+import { getPublicImageUrl } from '@/helpers/media';
 
 /**
  * Creates a dynamic shimmer placeholder SVG for any width and height
@@ -44,10 +44,8 @@ export const createShimmerSVG = (
  */
 export const svgToBase64DataURL = (svgString: string): string => {
   if (typeof window !== 'undefined') {
-    // Client-side encoding
     return `data:image/svg+xml;base64,${btoa(svgString)}`;
   } else {
-    // Server-side encoding (Node.js)
     return `data:image/svg+xml;base64,${Buffer.from(svgString).toString('base64')}`;
   }
 };
@@ -79,31 +77,36 @@ export const SHIMMER_PLACEHOLDERS = {
 } as const;
 
 interface SafeImageProps {
+  /**
+   * Array of image objects from the backend. Each item only needs image_path.
+   * normalizeImageUrl will resolve bare paths to Supabase automatically.
+   */
   images?: { image_path: string }[];
-  alt: string;
-  width?: number;
-  height?: number;
-  fill?: boolean;
-  className?: string;
-  fallback?: string;
-  baseUrl?: string;
-  priority?: boolean;
-  sizes?: string;
-  // New props for optimization
-  contentType?: string; // e.g., 'product', 'post'
-  contentId?: number;
-  optimizedSize?: 'thumb' | 'medium' | 'full' | 'original';
-  useOptimized?: boolean;
-}
 
-interface SafeImageProps {
-  images?: { image_path: string }[];
+  /**
+   * Shorthand: pass a single raw image_path from the backend.
+   * When combined with contentType + contentId the full Supabase URL is built
+   * via getPublicImageUrl. Without context it falls back to normalizeImageUrl.
+   */
+  imagePath?: string;
+
+  /** Content bucket name, e.g. 'products', 'posts' */
+  contentType?: string;
+  /** Object ID used as the folder name inside the Supabase bucket */
+  contentId?: number;
+  /**
+   * Which size variant to serve. Defaults to 'full'.
+   * Pass 'thumb' for thumbnail strips, 'medium' for cards.
+   */
+  optimizedSize?: 'thumb' | 'medium' | 'full' | 'original';
+
   alt: string;
   width?: number;
   height?: number;
   fill?: boolean;
   className?: string;
   fallback?: string;
+  /** Explicit base URL override — usually not needed. */
   baseUrl?: string;
   priority?: boolean;
   sizes?: string;
@@ -111,6 +114,7 @@ interface SafeImageProps {
 
 const SafeImage: React.FC<SafeImageProps> = ({
   images,
+  imagePath,
   alt,
   width,
   height,
@@ -122,67 +126,51 @@ const SafeImage: React.FC<SafeImageProps> = ({
   sizes,
   contentType,
   contentId,
-  optimizedSize = 'medium',
-  useOptimized = true,
+  optimizedSize = 'full',
 }) => {
-  // Create dynamic fallback based on dimensions if not provided
   const dynamicFallback = useMemo(() => {
     if (fallback) return fallback;
-
-    const fallbackWidth = width || 300;
-    const fallbackHeight = height || 300;
-    return createShimmerDataURL(fallbackWidth, fallbackHeight);
+    return createShimmerDataURL(width || 300, height || 300);
   }, [fallback, width, height]);
+
   const [imageSrc, setImageSrc] = useState<string>(dynamicFallback);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  /**
+   * Resolve the final image URL.
+   *
+   * Priority:
+   * 1. `imagePath` prop  → getPublicImageUrl (builds full Supabase URL)
+   * 2. `images[]` prop   → getImageSrc → normalizeImageUrl
+   *                        (bare paths auto-resolve to Supabase via env var)
+   */
   const resolvedSrc = useMemo(() => {
-    const originalSrc = getImageSrc(images, dynamicFallback, baseUrl);
+    // ── imagePath shorthand ───────────────────────────────────────────────────
+    if (imagePath) {
+      // Already absolute — use as-is
+      if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+        return imagePath;
+      }
 
-    // If optimization is disabled or missing required data, use original
-    if (
-      !useOptimized ||
-      !contentType ||
-      !contentId ||
-      originalSrc === dynamicFallback
-    ) {
-      return originalSrc;
+      if (contentType && contentId) {
+        // Strip any existing size suffix to avoid double-appending
+        const baseName = imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '');
+        const suffix =
+          optimizedSize === 'original' ? '' :
+          optimizedSize === 'medium'   ? '_medium.webp' :
+          optimizedSize === 'thumb'    ? '_thumb.webp' :
+                                         '_full.webp';
+        const fileName = suffix ? `${baseName}${suffix}` : imagePath;
+        return getPublicImageUrl(contentType, contentId, fileName);
+      }
+
+      // No context — getPublicImageUrl handles bare paths gracefully
+      return getPublicImageUrl(contentType ?? '', contentId ?? 0, imagePath);
     }
 
-    // Extract just the filename from the original src if it's a full URL
-    let filename = originalSrc;
-    if (originalSrc.includes('/')) {
-      filename = originalSrc.split('/').pop() || originalSrc;
-    }
-
-    // Get optimized image URL
-    if (optimizedSize === 'original') {
-      return originalSrc;
-    }
-
-    try {
-      return getOptimizedImageUrl(
-        filename,
-        optimizedSize,
-        contentType,
-        contentId
-      );
-    } catch (error) {
-      console.warn(
-        'Failed to generate optimized image URL, using original:',
-        error
-      );
-      return originalSrc;
-    }
-  }, [
-    images,
-    dynamicFallback,
-    baseUrl,
-    useOptimized,
-    contentType,
-    contentId,
-    optimizedSize,
-  ]);
+    // ── images[] path ─────────────────────────────────────────────────────────
+    return getImageSrc(images, dynamicFallback, baseUrl);
+  }, [imagePath, images, dynamicFallback, baseUrl, contentType, contentId, optimizedSize]);
 
   useEffect(() => {
     let isMounted = true;
@@ -190,24 +178,13 @@ const SafeImage: React.FC<SafeImageProps> = ({
     const loadImage = async () => {
       setIsLoading(true);
 
-      // If it's already the fallback, no need to validate
       if (resolvedSrc === dynamicFallback) {
-        if (isMounted) {
-          setImageSrc(resolvedSrc);
-          setIsLoading(false);
-        }
+        if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
         return;
       }
 
-      // Skip preload validation for placeholder images to avoid browser warnings
-      if (
-        resolvedSrc.includes('placeholder') ||
-        resolvedSrc.includes('/images/placeholders/')
-      ) {
-        if (isMounted) {
-          setImageSrc(resolvedSrc);
-          setIsLoading(false);
-        }
+      if (resolvedSrc.includes('placeholder') || resolvedSrc.includes('/images/placeholders/')) {
+        if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
         return;
       }
 
@@ -219,51 +196,30 @@ const SafeImage: React.FC<SafeImageProps> = ({
     };
 
     loadImage();
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, [resolvedSrc, dynamicFallback]);
 
   const handleError = () => {
-    if (imageSrc !== dynamicFallback) {
-      setImageSrc(dynamicFallback);
-    }
+    if (imageSrc !== dynamicFallback) setImageSrc(dynamicFallback);
   };
+
+  const isPlaceholder =
+    imageSrc === dynamicFallback ||
+    imageSrc.includes('placeholder') ||
+    imageSrc.includes('/images/placeholders/') ||
+    imageSrc.includes('data:image/svg+xml');
 
   const imageProps = {
     src: imageSrc,
     alt,
-    className: `${className} ${isLoading ? 'opacity-50' : ''} ${
-      imageSrc === dynamicFallback ||
-      imageSrc.includes('placeholder') ||
-      imageSrc.includes('/images/placeholders/') ||
-      imageSrc.includes('data:image/svg+xml')
-        ? 'object-cover'
-        : 'object-contain'
-    }`,
+    className: `${className} ${isLoading ? 'opacity-50' : ''} ${isPlaceholder ? 'object-cover' : 'object-contain'}`,
     onError: handleError,
-    priority:
-      priority &&
-      !imageSrc.includes('placeholder') &&
-      !imageSrc.includes('/images/placeholders/'),
-    // When fill is true, provide appropriate sizes based on context
-    sizes:
-      fill && !sizes
-        ? '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw'
-        : sizes,
-    // Handle dimensions properly to avoid Next.js warnings
+    priority: priority && !isPlaceholder,
+    sizes: fill && !sizes ? '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw' : sizes,
     ...(fill
       ? { fill: true }
-      : {
-          width: width || 300, // Default width if not provided
-          height: height || 300, // Default height if not provided
-        }),
+      : { width: width || 300, height: height || 300 }),
   };
-
-  // If fill is used, wrap in a relatively positioned container
-  if (fill) {
-    return <NextImage {...imageProps} />;
-  }
 
   return <NextImage {...imageProps} />;
 };

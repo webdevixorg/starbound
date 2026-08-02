@@ -2,6 +2,10 @@
  * Utility functions for handling image URLs and loading
  */
 
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from './env';
+
+const SUPABASE_STORAGE_BASE_URL = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL ?? '';
+
 /**
  * Validates if a URL is a valid image URL
  */
@@ -19,7 +23,13 @@ export const isValidImageUrl = (url: string): boolean => {
 };
 
 /**
- * Normalizes image URL to ensure proper loading
+ * Normalizes image URL to ensure proper loading.
+ *
+ * Resolution order:
+ * 1. Already absolute (http/https) → return as-is
+ * 2. Starts with '/' → return as-is (true local public asset)
+ * 3. Explicit baseUrl provided → prepend it
+ * 4. Bare relative path → prepend NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL
  */
 export const normalizeImageUrl = (url: string, baseUrl?: string): string => {
   if (!url) return '/placeholder-product.png';
@@ -47,17 +57,28 @@ export const normalizeImageUrl = (url: string, baseUrl?: string): string => {
     return cleanUrl;
   }
 
-  // If it's a relative path starting with /, return as is
-  if (cleanUrl.startsWith('/')) {
+  // If it's a Django media/uploads path, strip the prefix
+  if (cleanUrl.startsWith('/media/')) {
+    cleanUrl = cleanUrl.replace(/^\/media\//, '');
+  } else if (cleanUrl.startsWith('/uploads/')) {
+    cleanUrl = cleanUrl.replace(/^\/uploads\//, '');
+  } else if (cleanUrl.startsWith('/')) {
+    // If it's a true local public asset (starts with / and not backend media), return as is
     return cleanUrl;
   }
 
-  // If we have a base URL, construct the full URL
+  // If an explicit baseUrl was provided, use it
   if (baseUrl) {
     return `${baseUrl.replace(/\/$/, '')}/${cleanUrl.replace(/^\//, '')}`;
   }
 
-  // Default to treating it as a relative path
+  // Bare relative path (e.g. "posts/1041/file.jpg" stored in DB) →
+  // resolve against Supabase storage instead of localhost
+  if (SUPABASE_STORAGE_BASE_URL) {
+    return `${SUPABASE_STORAGE_BASE_URL.replace(/\/$/, '')}/${cleanUrl.replace(/^\//, '')}`;
+  }
+
+  // Last resort: treat as a root-relative local path
   return `/${cleanUrl.replace(/^\//, '')}`;
 };
 

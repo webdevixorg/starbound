@@ -55,17 +55,10 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                 <div className="relative w-full h-full bg-white">
                   <SafeImage
                     className="w-full h-full object-cover p-0.5"
-                    images={[
-                      {
-                        image_path: image.image_path.startsWith('http')
-                          ? image.image_path
-                          : getPublicImageUrl(
-                              'products',
-                              product.id,
-                              image.image_path.replace('_full.webp', '_thumb.webp')
-                            ),
-                      },
-                    ]}
+                    imagePath={image.image_path}
+                    contentType="products"
+                    contentId={product.id}
+                    optimizedSize="thumb"
                     alt={`${product.title} - Thumbnail ${image.order}`}
                     fill
                   />
@@ -86,17 +79,10 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
             <SafeImage
               alt={product.title}
               className="object-contain p-2"
-              images={[
-                {
-                  image_path: selectedImage.image_path.startsWith('http')
-                    ? selectedImage.image_path
-                    : getPublicImageUrl(
-                        'products',
-                        product.id,
-                        selectedImage.image_path
-                      ),
-                },
-              ]}
+              imagePath={selectedImage.image_path}
+              contentType="products"
+              contentId={product.id}
+              optimizedSize="full"
               fill={true}
               priority={true} // Add priority for LCP optimization
             />
