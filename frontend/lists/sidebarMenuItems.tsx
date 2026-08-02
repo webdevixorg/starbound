@@ -57,6 +57,13 @@ export interface MenuItem {
  */
 const menuItems: MenuItem[] = [
   {
+    href: '/admin',
+    icon: <DashBoardIcon size={20} />,
+    text: 'Admin Dashboard',
+    alert: false,
+    type: ['admin', 'staff'],
+  },
+  {
     href: '/profile/dashboard',
     icon: <DashBoardIcon size={20} />,
     text: 'Dashboard',
@@ -71,13 +78,6 @@ const menuItems: MenuItem[] = [
     type: ['all'],
   },
   {
-    href: '/profile/orders',
-    icon: <Cart size={20} />,
-    text: 'Orders',
-    alert: true,
-    type: ['admin', 'staff'],
-  },
-  {
     href: '/profile/my-orders',
     icon: <Cart size={20} />,
     text: 'My Orders',
@@ -89,21 +89,14 @@ const menuItems: MenuItem[] = [
     icon: <HistoryIcon size={20} />,
     text: 'History',
     alert: false,
-    type: ['client'],
-  },
-  {
-    href: '/profile/reviews',
-    icon: <HistoryIcon size={20} />,
-    text: 'Reviews',
-    alert: false,
-    type: ['admin', 'staff'],
+    type: ['all'],
   },
   {
     href: '/profile/my-reviews',
     icon: <HistoryIcon size={20} />,
     text: 'My Reviews',
     alert: false,
-    type: ['client'],
+    type: ['all'],
   },
   {
     href: '/profile/forum',
@@ -111,51 +104,6 @@ const menuItems: MenuItem[] = [
     text: 'Forum',
     alert: false,
     type: ['all'],
-  },
-  {
-    href: '#',
-    icon: <ArticleIcon size={20} />,
-    text: 'Posts',
-    subLinks: [
-      { href: '/profile/posts', icon: '', label: 'All Posts' },
-      { href: '/profile/posts/add-post', icon: '', label: 'Add Post' },
-      {
-        href: '/profile/categories?type=post',
-        icon: '',
-        label: 'Post Categories',
-      },
-    ],
-    alert: false,
-    type: ['admin', 'staff'],
-  },
-  {
-    href: '#',
-    icon: <ProductIcon size={20} />,
-    text: 'Products',
-    subLinks: [
-      {
-        href: '/profile/products',
-        icon: '',
-        label: 'All Products',
-      },
-      {
-        href: '/profile/products/add-product',
-        icon: '',
-        label: 'Add Products',
-      },
-      {
-        href: '/profile/categories?type=product',
-        icon: '',
-        label: 'Product Categories',
-      },
-      {
-        href: '/profile/front-page',
-        icon: '',
-        label: 'Front Page Settings',
-      },
-    ],
-    alert: false,
-    type: ['admin'],
   },
 ];
 

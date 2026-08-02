@@ -110,7 +110,7 @@ export function useAuthRedirect(
 
       // Redirect based on user role
       if (userRole === 'admin') {
-        router.push('/admin/dashboard');
+        router.push('/admin');
       } else if (userRole === 'client') {
         router.push('/profile/dashboard');
       } else {
@@ -329,7 +329,7 @@ export function useStaffOnlyAuth(redirectTo?: string) {
         console.log(
           '🔒 useStaffOnlyAuth: Redirecting admin to admin dashboard'
         );
-        router.push('/admin/dashboard');
+        router.push('/admin');
       } else {
         console.log('🔒 useStaffOnlyAuth: Redirecting to login');
         router.push('/auth/login');

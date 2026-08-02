@@ -67,7 +67,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setRole(null);
       }
     } catch (error: any) {
-      console.error('Error fetching user details:', error);
+      if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+        console.error('Error fetching user details:', error);
+      }
 
       // If it's an authentication error (401/403), sign out the user
       if (error?.response?.status === 401 || error?.response?.status === 403) {
@@ -98,11 +100,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setIsAuthenticated(false);
         setUser(null);
         setRole(null);
+        setLoading(false);
       } else {
         setIsAuthenticated(true);
+        // Do not set loading to false here; the second useEffect will handle fetching details
       }
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   // Fetch user details when authentication status changes to true
@@ -130,6 +135,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const signin = (tokens: { access: string; refresh: string }) => {
     localStorage.setItem('access_token', tokens.access);
     localStorage.setItem('refresh_token', tokens.refresh);
+    setLoading(true);
     setIsAuthenticated(true);
   };
 

@@ -1,0 +1,87 @@
+import React from 'react';
+import { MenuItem } from './sidebarMenuItems';
+
+import DashBoardIcon from '@/components/UI/Icons/DashBoard';
+import Cart from '@/components/UI/Icons/Cart';
+import HistoryIcon from '@/components/UI/Icons/History';
+import ArticleIcon from '@/components/UI/Icons/Article';
+import ProductIcon from '@/components/UI/Icons/Product';
+import User from '@/components/UI/Icons/User';
+
+const adminMenuItems: MenuItem[] = [
+  {
+    href: '/admin',
+    icon: <DashBoardIcon size={20} />,
+    text: 'Admin Dashboard',
+    alert: false,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '/admin/orders',
+    icon: <Cart size={20} />,
+    text: 'All Orders',
+    alert: true,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '/admin/reviews',
+    icon: <HistoryIcon size={20} />,
+    text: 'All Reviews',
+    alert: false,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '#',
+    icon: <ArticleIcon size={20} />,
+    text: 'Posts',
+    subLinks: [
+      { href: '/admin/posts', icon: '', label: 'All Posts' },
+      { href: '/admin/posts/add-post', icon: '', label: 'Add Post' },
+      {
+        href: '/admin/categories?type=post',
+        icon: '',
+        label: 'Post Categories',
+      },
+    ],
+    alert: false,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '#',
+    icon: <ProductIcon size={20} />,
+    text: 'Products',
+    subLinks: [
+      {
+        href: '/admin/products',
+        icon: '',
+        label: 'All Products',
+      },
+      {
+        href: '/admin/products/add-product',
+        icon: '',
+        label: 'Add Products',
+      },
+      {
+        href: '/admin/categories?type=product',
+        icon: '',
+        label: 'Product Categories',
+      },
+      {
+        href: '/admin/front-page',
+        icon: '',
+        label: 'Front Page Settings',
+      },
+    ],
+    alert: false,
+    type: ['admin'],
+  },
+  {
+    href: '/profile/dashboard',
+    icon: <User size={20} />,
+    text: 'My Profile',
+    alert: false,
+    type: ['all'],
+  },
+];
+
+export default adminMenuItems;

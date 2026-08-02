@@ -191,8 +191,8 @@ export default function AutomotiveDashboard() {
   const { isClient: isClientRole } = useUserRole();
   const { wishlist } = useWishlist();
 
-  // Determine if user is admin or staff
-  const isAdminOrStaff = role === 'admin' || role === 'staff';
+  // Profile dashboard only shows user stats
+  const isAdminOrStaff = false;
 
   const [loading, setLoading] = useState(true);
   const [orderCount, setOrderCount] = useState<number>(0);

@@ -16,4 +16,20 @@ const axiosInstance = axios.create({
   baseURL: sanitizedBaseURL,
 });
 
+axiosInstance.interceptors.request.use(
+  (config) => {
+    // Only access localStorage if in the browser
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 export default axiosInstance;
