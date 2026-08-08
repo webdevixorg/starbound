@@ -787,7 +787,7 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
             {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
             <img
-              src={dealProduct.images[0].image_path || undefined}
+              src={dealProduct.images[0].image_path.startsWith('http') ? dealProduct.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${dealProduct.id}/${dealProduct.images[0].image_path}`}
                 alt={dealProduct.title}
                 className="max-h-[320px] object-contain rounded-3xl shadow-2xl hover:scale-105 transition-transform duration-500 bg-white p-4"
             />
