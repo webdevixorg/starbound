@@ -576,7 +576,7 @@ export default function AddProductPage() {
         if (!isEditing) {
           // Navigate to edit page after successful creation
           setTimeout(() => {
-            router.push(`/profile/products/add-product?slug=${response.slug}`);
+            router.push(`/admin/products/add-product?slug=${response.slug}`);
           }, 1500);
         }
       }
@@ -602,7 +602,7 @@ export default function AddProductPage() {
       router.push(`/${contentType}s/${slug}`);
     } else {
       // If creating new, go to products list
-      router.push('/profile/products');
+      router.push('/admin/products');
     }
   };
 

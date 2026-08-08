@@ -25,20 +25,22 @@ const SignInContent: React.FC = () => {
 
   const navigate = useRouter();
   const searchParams = useSearchParams();
-  const { signin, isAuthenticated, loading } = useAuth();
+  const { signin, isAuthenticated, loading, role } = useAuth();
 
   // Get return URL from query parameters
   const returnUrl = searchParams.get('returnUrl');
 
   // Redirect to return URL or admin dashboard if already signed in
   useEffect(() => {
-    if (!loading && isAuthenticated) {
+    if (!loading && isAuthenticated && role !== null) {
       const destination = returnUrl
         ? decodeURIComponent(returnUrl)
-        : '/admin';
+        : (role === 'admin' || role === 'staff')
+        ? '/admin'
+        : '/profile/dashboard';
       navigate.push(destination);
     }
-  }, [isAuthenticated, loading, navigate, returnUrl]);
+  }, [isAuthenticated, loading, role, navigate, returnUrl]);
 
   // Load saved credentials
   useEffect(() => {

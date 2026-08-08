@@ -459,7 +459,7 @@ export default function AutomotiveDashboard() {
         <SummaryCard
           title={isClientRole ? 'My Orders' : 'Total Orders'}
           count={orderCount}
-          href="/profile/orders"
+          href={isClientRole ? "/profile/my-orders" : "/admin/orders"}
           color="blue"
           icon="orders"
         />

@@ -24,8 +24,16 @@ export interface HeroSlide {
   invertBadge?: boolean;
 }
 
+export interface RightBanner {
+  title: string;
+  subtitle: string;
+  link: string;
+  image: string;
+}
+
 export interface HomepageView {
   heroSlides: HeroSlide[];
+  rightBanners?: [RightBanner, RightBanner];
 }
 
 export interface HomepageCustomization {
@@ -33,6 +41,8 @@ export interface HomepageCustomization {
   dealProductId?: number | null;
   /** Override hero slides (replaces the defaults when provided). */
   heroSlides?: HeroSlide[];
+  /** Override the two side banners (top and bottom). */
+  rightBanners?: [RightBanner, RightBanner];
 }
 
 // ---------------------------------------------------------------------------
@@ -73,6 +83,8 @@ const DEFAULT_HERO_SLIDES: HeroSlide[] = [
 // Public helpers
 // ---------------------------------------------------------------------------
 
+const CUSTOMIZATION_STORAGE_KEY = 'homepage_customization_v1';
+
 /**
  * Returns the current homepage customization settings.
  *
@@ -80,10 +92,36 @@ const DEFAULT_HERO_SLIDES: HeroSlide[] = [
  * Returns sensible defaults so the page always renders correctly.
  */
 export function getHomepageCustomization(): HomepageCustomization {
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem(CUSTOMIZATION_STORAGE_KEY);
+      if (stored) {
+        return JSON.parse(stored) as HomepageCustomization;
+      }
+    } catch (e) {
+      console.error('Error reading homepage customization from localStorage', e);
+    }
+  }
+
   return {
     dealProductId: null,
     heroSlides: undefined, // undefined → buildHomepageView will use DEFAULT_HERO_SLIDES
+    rightBanners: undefined,
   };
+}
+
+/**
+ * Saves the current homepage customization settings.
+ */
+export function saveHomepageCustomization(data: HomepageCustomization): void {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(CUSTOMIZATION_STORAGE_KEY, JSON.stringify(data));
+      window.dispatchEvent(new Event('homepageCustomizationChanged'));
+    } catch (e) {
+      console.error('Error saving homepage customization to localStorage', e);
+    }
+  }
 }
 
 /**
@@ -95,5 +133,6 @@ export function getHomepageCustomization(): HomepageCustomization {
 export function buildHomepageView(customization?: HomepageCustomization): HomepageView {
   return {
     heroSlides: customization?.heroSlides ?? DEFAULT_HERO_SLIDES,
+    rightBanners: customization?.rightBanners,
   };
 }

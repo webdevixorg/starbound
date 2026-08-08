@@ -114,7 +114,7 @@ export default async function OrderReceived({
             Print Order
           </button>
           <Link
-            href="/profile/orders"
+            href="/profile/my-orders"
             className="px-4 py-2 bg-indigo-600 text-white rounded-md shadow-sm hover:bg-indigo-700 text-sm"
           >
             View All Orders

@@ -119,7 +119,7 @@ const AddPostPage: React.FC = () => {
   useEffect(() => {
     if (!isClient || contentLoading || !contentTypes) return;
 
-    // For Next.js App Router, we're at /profile/posts/add-post
+    // For Next.js App Router, we're at /admin/posts/add-post
     // So we know this is for 'post' content type
     const contentTypeName = 'post';
 
@@ -403,7 +403,7 @@ const AddPostPage: React.FC = () => {
         setShowSuccessModal(true);
         if (!slug) {
           // If creating new, navigate to edit page
-          router.push(`/profile/posts/add-post?slug=${response.slug}`);
+          router.push(`/admin/posts/add-post?slug=${response.slug}`);
         }
       } else {
         console.error(

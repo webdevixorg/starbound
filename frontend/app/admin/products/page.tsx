@@ -679,7 +679,7 @@ const ProductsListPage: React.FC = () => {
                               <div className="ml-4">
                                 <div className="text-sm font-medium text-gray-900">
                                   <Link
-                                    href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                                    href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                     className="hover:text-blue-600 whitespace-normal break-words"
                                   >
                                     {post.title}
@@ -743,7 +743,7 @@ const ProductsListPage: React.FC = () => {
                               View
                             </Link>
                             <Link
-                              href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                              href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                               className="text-indigo-600 hover:text-indigo-900"
                             >
                               Edit
@@ -824,7 +824,7 @@ const ProductsListPage: React.FC = () => {
                               <div className="ml-3">
                                 <div className="text-sm font-medium text-gray-900 truncate max-w-[200px]">
                                   <Link
-                                    href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                                    href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                     className="hover:text-blue-600"
                                   >
                                     {post.title}
@@ -865,7 +865,7 @@ const ProductsListPage: React.FC = () => {
                                 View
                               </Link>
                               <Link
-                                href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                                href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                 className="text-indigo-600 hover:text-indigo-900 text-xs"
                               >
                                 Edit
@@ -932,7 +932,7 @@ const ProductsListPage: React.FC = () => {
                           <div className="flex items-start justify-between">
                             <div className="flex-1 min-w-0">
                               <Link
-                                href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                                href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                 className="text-sm font-medium text-gray-900 hover:text-blue-600 block truncate"
                               >
                                 {post.title}
@@ -977,7 +977,7 @@ const ProductsListPage: React.FC = () => {
                                 View
                               </Link>
                               <Link
-                                href={`/profile/${contentType}s/add-product?slug=${post.slug}`}
+                                href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                 className="text-indigo-600 hover:text-indigo-900 text-xs font-medium"
                               >
                                 Edit

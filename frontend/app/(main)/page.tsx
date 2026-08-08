@@ -392,26 +392,36 @@ export default function HomePage() {
 
           {/* Right Banner promos (3 Columns on large screens) */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
-            {['home_right_top', 'home_right_bottom'].map((pos) => {
-              const banner = banners.find(b => b.position === pos);
-              if (!banner) return null;
+            {['home_right_top', 'home_right_bottom'].map((pos, idx) => {
+              const customBanner = homepageView.rightBanners?.[idx];
+              const backendBanner = banners.find(b => b.position === pos);
               
-              const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
-              const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+              // Only render if we have either a custom banner with a title or a backend banner
+              if (!(customBanner?.title || customBanner?.image) && !backendBanner) return null;
+              
+              const title = customBanner?.title || backendBanner?.title;
+              const subtitle = customBanner?.subtitle || backendBanner?.subtitle;
+              const link = customBanner?.link || backendBanner?.link || '#';
+              
+              let imgUrl = customBanner?.image;
+              if (!imgUrl && backendBanner) {
+                const rawImgUrl = backendBanner.images && backendBanner.images.length > 0 ? backendBanner.images[0].image_path : '';
+                imgUrl = rawImgUrl ? getPublicImageUrl('banners', backendBanner.id, rawImgUrl) : '';
+              }
               
               return (
                 <div key={pos} className="relative flex-1 group rounded-3xl overflow-hidden min-h-[210px] shadow-sm">
                   {imgUrl && (
                     <img
                       src={imgUrl}
-                      alt={banner.title}
+                      alt={title || ''}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   )}
                   <div className="absolute inset-0 p-6 flex flex-col justify-center bg-black/5">
-                    {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b]">{banner.subtitle}</span>}
-                    {banner.title && <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
-                    <Link href={banner.link || '#'} className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
+                    {subtitle && <span className="text-xs font-black uppercase text-[#e05c0b]">{subtitle}</span>}
+                    {title && <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight" dangerouslySetInnerHTML={{ __html: title }} />}
+                    <Link href={link} className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
                       Shop Now
                     </Link>
                   </div>

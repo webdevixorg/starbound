@@ -66,11 +66,6 @@ const adminMenuItems: MenuItem[] = [
         icon: '',
         label: 'Product Categories',
       },
-      {
-        href: '/admin/front-page',
-        icon: '',
-        label: 'Front Page Settings',
-      },
     ],
     alert: false,
     type: ['admin'],
@@ -81,6 +76,13 @@ const adminMenuItems: MenuItem[] = [
     text: 'My Profile',
     alert: false,
     type: ['all'],
+  },
+  {
+    href: '/admin/front-page',
+    icon: <DashBoardIcon size={20} />,
+    text: 'Front Page Settings',
+    alert: false,
+    type: ['admin'],
   },
 ];
 

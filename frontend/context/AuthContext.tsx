@@ -34,6 +34,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<'admin' | 'staff' | 'client' | null>(null);
   const [showSignOutModal, setShowSignOutModal] = useState(false);
+  const [isInitialCheckDone, setIsInitialCheckDone] = useState(false);
 
   const isTokenExpired = (token: string) => {
     try {
@@ -100,18 +101,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setIsAuthenticated(false);
         setUser(null);
         setRole(null);
-        setLoading(false);
       } else {
         setIsAuthenticated(true);
         // Do not set loading to false here; the second useEffect will handle fetching details
       }
-    } else {
-      setLoading(false);
     }
+    setIsInitialCheckDone(true);
   }, []);
 
   // Fetch user details when authentication status changes to true
   useEffect(() => {
+    if (!isInitialCheckDone) return;
+
     if (isAuthenticated) {
       setLoading(true);
       fetchUserDetails();
@@ -121,7 +122,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       setRole(null);
       setLoading(false);
     }
-  }, [isAuthenticated, fetchUserDetails]);
+  }, [isAuthenticated, fetchUserDetails, isInitialCheckDone]);
 
   // NEW: Sync visits from backend whenever user is authenticated and user data is loaded
   useEffect(() => {

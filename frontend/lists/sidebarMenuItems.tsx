@@ -57,13 +57,6 @@ export interface MenuItem {
  */
 const menuItems: MenuItem[] = [
   {
-    href: '/admin',
-    icon: <DashBoardIcon size={20} />,
-    text: 'Admin Dashboard',
-    alert: false,
-    type: ['admin', 'staff'],
-  },
-  {
     href: '/profile/dashboard',
     icon: <DashBoardIcon size={20} />,
     text: 'Dashboard',

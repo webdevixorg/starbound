@@ -305,7 +305,7 @@ export default function OrderReceived() {
             Print Order
           </button>
           <Link
-            href="/profile/orders"
+            href="/profile/my-orders"
             className="px-6 py-3 bg-indigo-600 text-white rounded-md shadow-sm hover:bg-indigo-700 font-medium text-center"
           >
             View All Orders

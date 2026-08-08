@@ -616,12 +616,12 @@ const PostsListPage: React.FC = () => {
                     <tbody className="bg-white divide-y divide-gray-200">
                       {posts[activeTab]?.map((post) => (
                         <tr key={post.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4">
                             <div className="flex items-center">
                               <div className="ml-0">
-                                <div className="text-sm font-medium text-gray-900">
+                                <div className="text-sm font-medium text-gray-900 whitespace-normal break-words max-w-xs md:max-w-md lg:max-w-lg">
                                   <Link
-                                    href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                                    href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                                     className="hover:text-blue-600"
                                   >
                                     {post.title}
@@ -676,7 +676,7 @@ const PostsListPage: React.FC = () => {
                               View
                             </Link>
                             <Link
-                              href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                              href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                               className="text-indigo-600 hover:text-indigo-900"
                             >
                               Edit
@@ -760,9 +760,9 @@ const PostsListPage: React.FC = () => {
                           <td className="px-4 py-4">
                             <div className="flex items-center">
                               <div className="ml-3">
-                                <div className="text-sm font-medium text-gray-900 truncate max-w-[200px]">
+                                <div className="text-sm font-medium text-gray-900 whitespace-normal break-words max-w-[200px]">
                                   <Link
-                                    href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                                    href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                                     className="hover:text-blue-600"
                                   >
                                     {post.title}
@@ -798,7 +798,7 @@ const PostsListPage: React.FC = () => {
                                 View
                               </Link>
                               <Link
-                                href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                                href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                                 className="text-indigo-600 hover:text-indigo-900 text-xs"
                               >
                                 Edit
@@ -870,9 +870,9 @@ const PostsListPage: React.FC = () => {
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-medium text-gray-900 truncate">
+                          <h3 className="text-sm font-medium text-gray-900 whitespace-normal break-words">
                             <Link
-                              href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                              href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                               className="hover:text-blue-600"
                             >
                               {post.title}
@@ -904,7 +904,7 @@ const PostsListPage: React.FC = () => {
                               View
                             </Link>
                             <Link
-                              href={`/profile/${contentType}s/add-${contentType}?slug=${post.slug}`}
+                              href={`/admin/${contentType}s/add-${contentType}?slug=${post.slug}`}
                               className="text-indigo-600 hover:text-indigo-900 text-xs"
                             >
                               Edit
