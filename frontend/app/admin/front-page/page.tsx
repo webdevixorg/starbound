@@ -7,8 +7,11 @@ import {
   saveHomepageCustomization,
   HeroSlide,
   RightBanner,
+  SidebarBanner,
 } from '@/helpers/homepageCustomization';
 import { uploadImage } from '@/services/images';
+import { fetchProducts } from '@/services/apiProducts';
+import { Product } from '@/types/types';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
 export default function FrontPageSettings() {
@@ -17,7 +20,17 @@ export default function FrontPageSettings() {
     { title: '', subtitle: '', link: '', image: '' },
     { title: '', subtitle: '', link: '', image: '' },
   ]);
+  const [sidebarBanner, setSidebarBanner] = useState<SidebarBanner>({
+    title: '', subtitle: '', link: '', image: ''
+  });
   const [dealProductId, setDealProductId] = useState<string>('');
+  
+  // Deal of the Week Search States
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+
   const [isSaving, setIsSaving] = useState(false);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -30,8 +43,54 @@ export default function FrontPageSettings() {
       { title: '', subtitle: '', link: '', image: '' },
       { title: '', subtitle: '', link: '', image: '' },
     ]);
-    setDealProductId(customization.dealProductId ? String(customization.dealProductId) : '');
+    if (customization.sidebarBanner) {
+      setSidebarBanner(customization.sidebarBanner);
+    }
+    const savedDealId = customization.dealProductId ? String(customization.dealProductId) : '';
+    setDealProductId(savedDealId);
+    if (savedDealId) {
+      // Fetch initial product name for the deal ID
+      fetchProducts('-created_at', 1, 1, [{ type: 'id', id: parseInt(savedDealId) }])
+        .then(res => {
+          if (res.results && res.results.length > 0) {
+            setSearchQuery(res.results[0].title);
+          } else {
+            setSearchQuery(savedDealId);
+          }
+        })
+        .catch(err => console.error('Error fetching initial deal product:', err));
+    }
   }, []);
+
+  // Debounced Search Effect
+  useEffect(() => {
+    if (!searchQuery) {
+      // Don't clear search results automatically here because we might want to show latest products
+      if (!showDropdown) {
+        setSearchResults([]);
+      }
+      return;
+    }
+    
+    if (searchQuery === dealProductId) {
+      setSearchResults([]);
+      setShowDropdown(false);
+      return;
+    }
+
+    const delayDebounceFn = setTimeout(() => {
+      setIsSearching(true);
+      fetchProducts('-created_at', 1, 5, [{ type: 'query', name: searchQuery }])
+        .then(res => {
+          setSearchResults(res.results || []);
+          setShowDropdown(true);
+        })
+        .catch(err => console.error('Search error:', err))
+        .finally(() => setIsSearching(false));
+    }, 400);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery, dealProductId]);
 
   const handleSlideChange = (index: number, field: keyof HeroSlide, value: any) => {
     const newSlides = [...slides];
@@ -45,6 +104,10 @@ export default function FrontPageSettings() {
     setRightBanners(newBanners);
   };
 
+  const handleSidebarBannerChange = (field: keyof SidebarBanner, value: string) => {
+    setSidebarBanner({ ...sidebarBanner, [field]: value });
+  };
+
   const handleSave = () => {
     setIsSaving(true);
     setMessage(null);
@@ -53,6 +116,7 @@ export default function FrontPageSettings() {
         dealProductId: dealProductId ? parseInt(dealProductId, 10) : null,
         heroSlides: slides,
         rightBanners: rightBanners as [RightBanner, RightBanner],
+        sidebarBanner: sidebarBanner,
       });
       setMessage({ type: 'success', text: 'Front page settings saved successfully!' });
     } catch (error) {
@@ -63,11 +127,11 @@ export default function FrontPageSettings() {
     }
   };
 
-  const handleImageUpload = async (index: number, target: 'slide' | 'rightBanner', e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner', e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const uploadId = target === 'slide' ? index : index + 100;
+    const uploadId = target === 'slide' ? index : target === 'rightBanner' ? index + 100 : 200;
     setUploadingIndex(uploadId);
     try {
       const response = await uploadImage(file, `banner-${Date.now()}`, 'banner', 0);
@@ -77,8 +141,10 @@ export default function FrontPageSettings() {
       
       if (target === 'slide') {
         handleSlideChange(index, 'image', fullUrl);
-      } else {
+      } else if (target === 'rightBanner') {
         handleRightBannerChange(index, 'image', fullUrl);
+      } else {
+        handleSidebarBannerChange('image', fullUrl);
       }
       setMessage({ type: 'success', text: 'Image uploaded successfully!' });
     } catch (error) {
@@ -181,24 +247,100 @@ export default function FrontPageSettings() {
           
           <div className="max-w-xl">
             <div className="relative group">
-              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Featured Product ID</label>
+              <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Featured Product</label>
               <div className="relative flex items-center">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <svg className="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
                 <input
-                  type="number"
-                  value={dealProductId}
-                  onChange={(e) => setDealProductId(e.target.value)}
-                  placeholder="e.g. 123"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    if (e.target.value === '') {
+                      setDealProductId('');
+                      // When cleared, fetch latest 5 products again
+                      setIsSearching(true);
+                      fetchProducts('-created_at', 1, 5, [])
+                        .then(res => {
+                          setSearchResults(res.results || []);
+                          setShowDropdown(true);
+                        })
+                        .catch(err => console.error('Error fetching latest products:', err))
+                        .finally(() => setIsSearching(false));
+                    }
+                  }}
+                  onFocus={() => {
+                    if (searchQuery === '' && searchResults.length === 0) {
+                      setIsSearching(true);
+                      fetchProducts('-created_at', 1, 5, [])
+                        .then(res => {
+                          setSearchResults(res.results || []);
+                          setShowDropdown(true);
+                        })
+                        .catch(err => console.error('Error fetching latest products:', err))
+                        .finally(() => setIsSearching(false));
+                    } else if (searchResults.length > 0) {
+                      setShowDropdown(true);
+                    }
+                  }}
+                  onBlur={() => {
+                    // Delay hiding to allow click events on dropdown items to fire
+                    setTimeout(() => setShowDropdown(false), 200);
+                  }}
+                  placeholder="Search for a product..."
                   className="w-full pl-11 pr-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all duration-300 text-gray-800 font-medium placeholder:font-normal"
                 />
+                {isSearching && (
+                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                    <svg className="animate-spin h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  </div>
+                )}
               </div>
+              
+              {/* Dropdown Results */}
+              {showDropdown && searchResults.length > 0 && (
+                <div className="absolute z-10 w-full mt-2 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                  <ul className="max-h-60 overflow-y-auto py-2">
+                    {searchResults.map((product) => (
+                      <li
+                        key={product.id}
+                        onMouseDown={() => {
+                          setDealProductId(String(product.id));
+                          setSearchQuery(product.title);
+                          setShowDropdown(false);
+                        }}
+                        className="px-4 py-3 hover:bg-indigo-50 cursor-pointer flex items-center gap-3 transition-colors"
+                      >
+                        {product.images && product.images.length > 0 ? (
+                          <img 
+                            src={product.images[0].image_path.startsWith('http') ? product.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${product.id}/${product.images[0].image_path}`} 
+                            alt={product.title}
+                            className="w-10 h-10 object-cover rounded-md border border-gray-200"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 bg-gray-100 rounded-md flex items-center justify-center text-gray-400">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L28 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold text-gray-800 line-clamp-1">{product.title}</p>
+                          <p className="text-xs text-gray-500">ID: {product.id} • ${product.price}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              
               <p className="text-xs text-gray-500 mt-2 ml-1 flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                Leave blank to automatically use the first trending product.
+                {dealProductId ? `Selected Product ID: ${dealProductId}` : 'Search for a product. Leave blank to automatically use the first trending product.'}
               </p>
             </div>
           </div>
@@ -249,7 +391,7 @@ export default function FrontPageSettings() {
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Badge Text</label>
                         <input
                           type="text"
-                          value={slide.badge}
+                          value={slide.badge || ''}
                           onChange={(e) => handleSlideChange(index, 'badge', e.target.value)}
                           placeholder="e.g. NEW ARRIVALS"
                           className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all duration-300"
@@ -275,7 +417,7 @@ export default function FrontPageSettings() {
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Main Title</label>
                       <textarea
-                        value={slide.title}
+                        value={slide.title || ''}
                         onChange={(e) => handleSlideChange(index, 'title', e.target.value)}
                         placeholder="Main headline..."
                         rows={2}
@@ -287,7 +429,7 @@ export default function FrontPageSettings() {
                       <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Sub-description</label>
                       <input
                         type="text"
-                        value={slide.description}
+                        value={slide.description || ''}
                         onChange={(e) => handleSlideChange(index, 'description', e.target.value)}
                         placeholder="Short descriptive text"
                         className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all duration-300"
@@ -299,7 +441,7 @@ export default function FrontPageSettings() {
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Button Text</label>
                         <input
                           type="text"
-                          value={slide.ctaText}
+                          value={slide.ctaText || ''}
                           onChange={(e) => handleSlideChange(index, 'ctaText', e.target.value)}
                           placeholder="e.g. Shop Now"
                           className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all duration-300"
@@ -309,7 +451,7 @@ export default function FrontPageSettings() {
                         <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Button Link</label>
                         <input
                           type="text"
-                          value={slide.link}
+                          value={slide.link || ''}
                           onChange={(e) => handleSlideChange(index, 'link', e.target.value)}
                           placeholder="e.g. /category/new"
                           className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all duration-300 text-indigo-600"
@@ -363,7 +505,7 @@ export default function FrontPageSettings() {
                       <div className="flex-1">
                         <input
                           type="text"
-                          value={slide.image}
+                          value={slide.image || ''}
                           onChange={(e) => handleSlideChange(index, 'image', e.target.value)}
                           placeholder="Or paste image URL here..."
                           className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-gray-500"
@@ -416,7 +558,7 @@ export default function FrontPageSettings() {
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Title (HTML Supported)</label>
                     <textarea
-                      value={banner.title}
+                      value={banner.title || ''}
                       onChange={(e) => handleRightBannerChange(index, 'title', e.target.value)}
                       placeholder="e.g. Special<br/>Collection"
                       rows={2}
@@ -429,7 +571,7 @@ export default function FrontPageSettings() {
                       <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Subtitle</label>
                       <input
                         type="text"
-                        value={banner.subtitle}
+                        value={banner.subtitle || ''}
                         onChange={(e) => handleRightBannerChange(index, 'subtitle', e.target.value)}
                         placeholder="e.g. Save 20%"
                         className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all duration-300"
@@ -439,7 +581,7 @@ export default function FrontPageSettings() {
                       <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Destination URL</label>
                       <input
                         type="text"
-                        value={banner.link}
+                        value={banner.link || ''}
                         onChange={(e) => handleRightBannerChange(index, 'link', e.target.value)}
                         placeholder="e.g. /shop"
                         className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all duration-300 text-purple-600"
@@ -491,7 +633,7 @@ export default function FrontPageSettings() {
                     <div className="mt-2">
                       <input
                         type="text"
-                        value={banner.image}
+                        value={banner.image || ''}
                         onChange={(e) => handleRightBannerChange(index, 'image', e.target.value)}
                         placeholder="Or paste image URL here..."
                         className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition-all text-gray-500"
@@ -501,6 +643,111 @@ export default function FrontPageSettings() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Latest Products Sidebar Banner */}
+        <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L28 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Latest Products Sidebar</h2>
+              <p className="text-sm text-gray-500">Configure the vertical banner on the left side of the Latest Products section.</p>
+            </div>
+          </div>
+          
+          <div className="border border-gray-100 rounded-2xl p-6 bg-gradient-to-br from-gray-50/50 to-white hover:border-emerald-100 hover:shadow-lg hover:shadow-emerald-50/50 transition-all duration-300 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-emerald-100 to-transparent opacity-50 -z-10 rounded-bl-3xl transform translate-x-12 -translate-y-12 group-hover:translate-x-0 group-hover:translate-y-0 transition-transform duration-500"></div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Title (HTML Supported)</label>
+                <textarea
+                  value={sidebarBanner.title || ''}
+                  onChange={(e) => handleSidebarBannerChange('title', e.target.value)}
+                  placeholder="e.g. New<br/>Arrivals"
+                  rows={2}
+                  className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none resize-none transition-all duration-300"
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Subtitle</label>
+                  <input
+                    type="text"
+                    value={sidebarBanner.subtitle || ''}
+                    onChange={(e) => handleSidebarBannerChange('subtitle', e.target.value)}
+                    placeholder="e.g. Shop Now"
+                    className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all duration-300"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Destination URL</label>
+                  <input
+                    type="text"
+                    value={sidebarBanner.link || ''}
+                    onChange={(e) => handleSidebarBannerChange('link', e.target.value)}
+                    placeholder="e.g. /shop"
+                    className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all duration-300 text-emerald-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1 mt-2">Background Image</label>
+                
+                <div className="group/upload relative w-full h-64 rounded-xl overflow-hidden border-2 border-dashed border-gray-200 bg-gray-50/80 hover:bg-emerald-50/30 hover:border-emerald-300 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer">
+                  
+                  {sidebarBanner.image ? (
+                    <>
+                      <img src={sidebarBanner.image} alt="Sidebar Banner Preview" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/upload:scale-105" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/upload:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span className="text-white font-medium bg-black/30 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1.5 text-sm">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /></svg>
+                          Replace Image
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center p-4 text-gray-400 group-hover/upload:text-emerald-500 transition-colors">
+                      <svg className="w-8 h-8 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L28 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                      <p className="text-sm font-medium">Click to upload</p>
+                    </div>
+                  )}
+
+                  {uploadingIndex === 200 && (
+                    <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
+                      <svg className="animate-spin h-6 w-6 text-emerald-600 mb-1" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span className="text-emerald-800 font-medium text-xs">Uploading...</span>
+                    </div>
+                  )}
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload(0, 'sidebarBanner', e)}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+                    disabled={uploadingIndex === 200}
+                  />
+                </div>
+                
+                <div className="mt-2">
+                  <input
+                    type="text"
+                    value={sidebarBanner.image || ''}
+                    onChange={(e) => handleSidebarBannerChange('image', e.target.value)}
+                    placeholder="Or paste image URL here..."
+                    className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-gray-500"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>

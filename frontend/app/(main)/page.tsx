@@ -625,29 +625,39 @@ export default function HomePage() {
           {/* Vertical Banner Sidebar (Left, 3 columns) */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3">
             {(() => {
-              const banner = banners.find(b => b.position === 'home_sidebar');
-              if (!banner) return (
+              const customSidebarBanner = homepageView.sidebarBanner;
+              const apiSidebarBanner = banners.find(b => b.position === 'home_sidebar');
+              
+              if (!customSidebarBanner && !apiSidebarBanner) return (
                 <div className="bg-gray-100 rounded-3xl h-full min-h-[400px] flex items-center justify-center">
                   <span className="text-gray-400 font-bold uppercase">Sidebar Banner</span>
                 </div>
               );
               
-              const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
-              const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+              const title = customSidebarBanner?.title || apiSidebarBanner?.title || '';
+              const subtitle = customSidebarBanner?.subtitle || apiSidebarBanner?.subtitle || '';
+              const link = customSidebarBanner?.link || apiSidebarBanner?.link || '#';
+              
+              let imgUrl = '';
+              if (customSidebarBanner?.image) {
+                imgUrl = customSidebarBanner.image;
+              } else if (apiSidebarBanner && apiSidebarBanner.images && apiSidebarBanner.images.length > 0) {
+                imgUrl = getPublicImageUrl('banners', apiSidebarBanner.id, apiSidebarBanner.images[0].image_path);
+              }
               
               return (
                 <div className="relative group rounded-3xl overflow-hidden h-full min-h-[400px] shadow-sm">
                   {imgUrl && (
                     <img
                       src={imgUrl}
-                      alt={banner.title}
+                      alt={title}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   )}
                   <div className="absolute inset-0 p-8 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white z-10">
-                    {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max mb-2">{banner.subtitle}</span>}
-                    {banner.title && <h3 className="text-2xl font-black uppercase leading-tight mb-4" dangerouslySetInnerHTML={{ __html: banner.title }} />}
-                    <Link href={banner.link || '#'} className="inline-flex items-center justify-center w-full bg-[#e05c0b] text-white px-6 py-3 rounded-full text-sm font-black uppercase tracking-wider hover:bg-gray-900 transition-colors">
+                    {subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max mb-2">{subtitle}</span>}
+                    {title && <h3 className="text-2xl font-black uppercase leading-tight mb-4" dangerouslySetInnerHTML={{ __html: title }} />}
+                    <Link href={link} className="inline-flex items-center justify-center w-full bg-[#e05c0b] text-white px-6 py-3 rounded-full text-sm font-black uppercase tracking-wider hover:bg-gray-900 transition-colors">
                       Shop Now
                     </Link>
                   </div>

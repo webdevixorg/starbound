@@ -31,9 +31,17 @@ export interface RightBanner {
   image: string;
 }
 
+export interface SidebarBanner {
+  title: string;
+  subtitle: string;
+  link: string;
+  image: string;
+}
+
 export interface HomepageView {
   heroSlides: HeroSlide[];
   rightBanners?: [RightBanner, RightBanner];
+  sidebarBanner?: SidebarBanner;
 }
 
 export interface HomepageCustomization {
@@ -43,6 +51,8 @@ export interface HomepageCustomization {
   heroSlides?: HeroSlide[];
   /** Override the two side banners (top and bottom). */
   rightBanners?: [RightBanner, RightBanner];
+  /** Override the sidebar banner next to latest products. */
+  sidebarBanner?: SidebarBanner;
 }
 
 // ---------------------------------------------------------------------------
@@ -107,6 +117,7 @@ export function getHomepageCustomization(): HomepageCustomization {
     dealProductId: null,
     heroSlides: undefined, // undefined → buildHomepageView will use DEFAULT_HERO_SLIDES
     rightBanners: undefined,
+    sidebarBanner: undefined,
   };
 }
 
@@ -134,5 +145,6 @@ export function buildHomepageView(customization?: HomepageCustomization): Homepa
   return {
     heroSlides: customization?.heroSlides ?? DEFAULT_HERO_SLIDES,
     rightBanners: customization?.rightBanners,
+    sidebarBanner: customization?.sidebarBanner,
   };
 }
