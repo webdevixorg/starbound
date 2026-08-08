@@ -739,59 +739,82 @@ export default function HomePage() {
 
       {/* 8. DEAL OF THE WEEK (COUNTDOWN BANNER) */}
       {dealProduct && (
-      <section className="container mx-auto px-4 py-8">
-        <div className="bg-[#1a1a1a] rounded-[2.5rem] overflow-hidden shadow-lg grid grid-cols-12">
-          {/* Left Deal Text & Timer (6 Columns) */}
-          <div className="col-span-12 lg:col-span-6 p-8 md:p-16 flex flex-col justify-center text-white relative">
-            {/* Background Graphic Overlay */}
-            <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-black/20 to-transparent pointer-events-none" />
-            <span className="text-[#e05c0b] font-black uppercase text-xs tracking-widest bg-white/10 px-3 py-1 rounded w-max">
-              Deal Of The Week
-            </span>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white mt-4 leading-tight">
+      <section className="container mx-auto px-4 py-12">
+        <div className="relative rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-gray-900 border border-gray-800 shadow-2xl group">
+          {/* Ambient Background Glows */}
+          <div className="absolute top-0 right-0 w-[30rem] md:w-[40rem] h-[30rem] md:h-[40rem] bg-[#e05c0b]/20 rounded-full blur-[80px] md:blur-[100px] pointer-events-none transform translate-x-1/3 -translate-y-1/3 group-hover:bg-[#e05c0b]/30 transition-colors duration-1000 ease-in-out" />
+          <div className="absolute bottom-0 left-0 w-[20rem] md:w-[30rem] h-[20rem] md:h-[30rem] bg-blue-500/10 rounded-full blur-[80px] pointer-events-none transform -translate-x-1/3 translate-y-1/3" />
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 relative z-10">
+            {/* Left Deal Text & Timer */}
+            <div className="p-8 md:p-12 lg:p-20 flex flex-col justify-center">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md w-max mb-6 md:mb-8 shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-[#e05c0b] animate-pulse" />
+                <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-[#e05c0b]">Deal Of The Week</span>
+              </div>
+              
+              <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
                 {dealProduct.title}
               </h2>
-            <p className="text-gray-400 text-sm mt-4 max-w-md font-medium">
-                {dealProduct.short_description || dealProduct.description?.substring(0, 100)}
+              
+              <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-400 font-medium leading-relaxed max-w-lg">
+                {dealProduct.short_description || (dealProduct.description ? dealProduct.description.substring(0, 120) + '...' : '')}
               </p>
+              
+              <div className="flex items-end gap-3 md:gap-4 mt-6 md:mt-8">
+                <span className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#e05c0b] to-orange-400">
+                  ${dealProduct.price ? Number(dealProduct.price).toFixed(2) : '0.00'}
+                </span>
+                {dealProduct.compare_price && (
+                  <span className="text-lg md:text-xl text-gray-500 line-through font-semibold mb-1 md:mb-1.5">
+                    ${Number(dealProduct.compare_price).toFixed(2)}
+                  </span>
+                )}
+              </div>
 
-            {/* Countdown timers */}
-            <div className="flex gap-4 mt-8 flex-wrap">
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl w-20 py-3 text-center border border-white/10">
-                <span className="block text-2xl md:text-3xl font-black text-white">{String(timeLeft.days).padStart(2, '0')}</span>
-                <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mt-0.5 block">Days</span>
+              {/* Elegant Countdown */}
+              <div className="flex items-center gap-4 md:gap-8 mt-10 md:mt-12">
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.days).padStart(2, '0')}</span>
+                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Days</span>
+                </div>
+                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.hours).padStart(2, '0')}</span>
+                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Hours</span>
+                </div>
+                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.minutes).padStart(2, '0')}</span>
+                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Mins</span>
+                </div>
+                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-[#e05c0b]">{String(timeLeft.seconds).padStart(2, '0')}</span>
+                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-[#e05c0b] mt-2">Secs</span>
+                </div>
               </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl w-20 py-3 text-center border border-white/10">
-                <span className="block text-2xl md:text-3xl font-black text-white">{String(timeLeft.hours).padStart(2, '0')}</span>
-                <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mt-0.5 block">Hours</span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl w-20 py-3 text-center border border-white/10">
-                <span className="block text-2xl md:text-3xl font-black text-white">{String(timeLeft.minutes).padStart(2, '0')}</span>
-                <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mt-0.5 block">Mins</span>
-              </div>
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl w-20 py-3 text-center border border-white/10">
-                <span className="block text-2xl md:text-3xl font-black text-[#e05c0b]">{String(timeLeft.seconds).padStart(2, '0')}</span>
-                <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mt-0.5 block">Secs</span>
+              
+              <div className="mt-10 md:mt-12">
+                <Link 
+                  href={`/products/${dealProduct.slug || dealProduct.id}`} 
+                  className="inline-flex items-center justify-center px-8 md:px-10 py-3.5 md:py-4 text-xs md:text-sm font-bold uppercase tracking-widest text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-orange-500 rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(224,92,11,0.4)] hover:-translate-y-1"
+                >
+                  Claim Offer Now
+                </Link>
               </div>
             </div>
 
-            <div className="mt-8 flex items-center gap-4">
-              <span className="text-2xl font-black text-[#e05c0b]">${dealProduct.price ? Number(dealProduct.price).toFixed(2) : '0.00'}</span>
-                <span className="text-sm text-gray-500 line-through font-bold">{dealProduct.compare_price ? `$${Number(dealProduct.compare_price).toFixed(2)}` : ''}</span>
+            {/* Right Product Spotlight Image */}
+            <div className="relative flex items-center justify-center p-10 md:p-12 lg:p-20 min-h-[300px] md:min-h-[400px]">
+              {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
+                <img
+                  src={dealProduct.images[0].image_path.startsWith('http') ? dealProduct.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${dealProduct.id}/${dealProduct.images[0].image_path}`}
+                  alt={dealProduct.title}
+                  className="relative z-10 max-h-[250px] md:max-h-[350px] lg:max-h-[450px] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)] transform group-hover:scale-110 group-hover:-translate-y-4 transition-all duration-700 ease-out"
+                />
+              )}
             </div>
-          </div>
-
-          {/* Right Product Spotlight Image (6 Columns) */}
-          <div className="col-span-12 lg:col-span-6 relative min-h-[350px] bg-gradient-to-r from-orange-600 to-[#e05c0b] flex items-center justify-center p-8">
-            {/* Background pattern */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
-            {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
-            <img
-              src={dealProduct.images[0].image_path.startsWith('http') ? dealProduct.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${dealProduct.id}/${dealProduct.images[0].image_path}`}
-                alt={dealProduct.title}
-                className="max-h-[320px] object-contain rounded-3xl shadow-2xl hover:scale-105 transition-transform duration-500 bg-white p-4"
-            />
-            )}
           </div>
         </div>
       </section>

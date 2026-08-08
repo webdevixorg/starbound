@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
 const Footer: React.FC = () => {
   return (
@@ -20,14 +21,14 @@ const Footer: React.FC = () => {
             <div className="flex flex-wrap gap-2 mt-4">
               <a href="#" className="transition-transform hover:scale-105 shrink-0">
                 <img
-                  src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/app.png"
+                  src={`${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/site/app_store.png`}
                   alt="App Store Badge"
                   className="h-10 w-auto"
                 />
               </a>
               <a href="#" className="transition-transform hover:scale-105 shrink-0">
                 <img
-                  src="https://prestashop.codezeel.com/PRS23/PRS230554/default/img/cms/google.png"
+                  src={`${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/site/google.png`}
                   alt="Google Play Badge"
                   className="h-10 w-auto"
                 />
