@@ -7,7 +7,7 @@ import HistoryIcon from '@/components/UI/Icons/History';
 import ArticleIcon from '@/components/UI/Icons/Article';
 import ProductIcon from '@/components/UI/Icons/Product';
 import User from '@/components/UI/Icons/User';
-
+import CogWheelIcon from '@/components/UI/Icons/CogWheel';
 const adminMenuItems: MenuItem[] = [
   {
     href: '/admin',
@@ -78,9 +78,28 @@ const adminMenuItems: MenuItem[] = [
     type: ['all'],
   },
   {
-    href: '/admin/front-page',
-    icon: <DashBoardIcon size={20} />,
-    text: 'Front Page Settings',
+    href: '#',
+    icon: <CogWheelIcon size={20} />,
+    text: 'Site Settings',
+    subLinks: [
+      {
+        href: '/admin/front-page',
+        icon: '',
+        label: 'Front Page Settings',
+      },
+      {
+        href: '/admin/footer-settings',
+        icon: '',
+        label: 'Footer Settings',
+      },
+    ],
+    alert: false,
+    type: ['admin'],
+  },
+  {
+    href: '/admin/company-details',
+    icon: <CogWheelIcon size={20} />,
+    text: 'Company Details',
     alert: false,
     type: ['admin'],
   },

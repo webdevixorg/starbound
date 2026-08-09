@@ -17,6 +17,7 @@ import { fetchProductById, fetchProductsForSections } from '@/services/apiProduc
 import { fetchBanners, Banner } from '@/services/apiBanners';
 import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageCustomization';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
+import { fetchSiteSettings } from '@/services/apiSiteSettings';
 
 // Types for structural items
 interface BrandLogo {
@@ -162,7 +163,16 @@ export default function HomePage() {
         setLoading(true);
         setDataError(null);
 
-        const customization = getHomepageCustomization();
+        let customization = getHomepageCustomization();
+        try {
+          const apiSettings = await fetchSiteSettings();
+          if (apiSettings && apiSettings.front_page_config && Object.keys(apiSettings.front_page_config).length > 0) {
+            customization = apiSettings.front_page_config as any;
+          }
+        } catch (err) {
+          console.error("Failed to load front page config from API, using local storage fallback", err);
+        }
+
         setHomepageView(buildHomepageView(customization));
 
         const [trendingRes, bestRes, newRes] = await Promise.all([

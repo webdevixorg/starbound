@@ -13,6 +13,7 @@ import { uploadImage } from '@/services/images';
 import { fetchProducts } from '@/services/apiProducts';
 import { Product } from '@/types/types';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
+import { fetchSiteSettings, updateSiteSettings } from '@/services/apiSiteSettings';
 
 export default function FrontPageSettings() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
@@ -36,30 +37,66 @@ export default function FrontPageSettings() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
-    const customization = getHomepageCustomization();
-    const view = buildHomepageView(customization);
-    setSlides(view.heroSlides);
-    setRightBanners(customization.rightBanners || [
-      { title: '', subtitle: '', link: '', image: '' },
-      { title: '', subtitle: '', link: '', image: '' },
-    ]);
-    if (customization.sidebarBanner) {
-      setSidebarBanner(customization.sidebarBanner);
-    }
-    const savedDealId = customization.dealProductId ? String(customization.dealProductId) : '';
-    setDealProductId(savedDealId);
-    if (savedDealId) {
-      // Fetch initial product name for the deal ID
-      fetchProducts('-created_at', 1, 1, [{ type: 'id', id: parseInt(savedDealId) }])
-        .then(res => {
-          if (res.results && res.results.length > 0) {
-            setSearchQuery(res.results[0].title);
-          } else {
-            setSearchQuery(savedDealId);
+    const loadSettings = async () => {
+      try {
+        const data = await fetchSiteSettings();
+        if (data.front_page_config && Object.keys(data.front_page_config).length > 0) {
+          const config = data.front_page_config as any;
+          const view = buildHomepageView(config);
+          setSlides(view.heroSlides);
+          setRightBanners(config.rightBanners || [
+            { title: '', subtitle: '', link: '', image: '' },
+            { title: '', subtitle: '', link: '', image: '' },
+          ]);
+          if (config.sidebarBanner) {
+            setSidebarBanner(config.sidebarBanner);
           }
-        })
-        .catch(err => console.error('Error fetching initial deal product:', err));
-    }
+          const savedDealId = config.dealProductId ? String(config.dealProductId) : '';
+          setDealProductId(savedDealId);
+          if (savedDealId) {
+            fetchProducts('-created_at', 1, 1, [{ type: 'id', id: parseInt(savedDealId) }])
+              .then(res => {
+                if (res.results && res.results.length > 0) {
+                  setSearchQuery(res.results[0].title);
+                } else {
+                  setSearchQuery(savedDealId);
+                }
+              })
+              .catch(err => console.error('Error fetching initial deal product:', err));
+          }
+          return; // Exit successfully
+        }
+      } catch (err) {
+        console.error("Error fetching front page config from API, falling back to local storage", err);
+      }
+      
+      // Fallback
+      const customization = getHomepageCustomization();
+      const view = buildHomepageView(customization);
+      setSlides(view.heroSlides);
+      setRightBanners(customization.rightBanners || [
+        { title: '', subtitle: '', link: '', image: '' },
+        { title: '', subtitle: '', link: '', image: '' },
+      ]);
+      if (customization.sidebarBanner) {
+        setSidebarBanner(customization.sidebarBanner);
+      }
+      const savedDealId = customization.dealProductId ? String(customization.dealProductId) : '';
+      setDealProductId(savedDealId);
+      if (savedDealId) {
+        fetchProducts('-created_at', 1, 1, [{ type: 'id', id: parseInt(savedDealId) }])
+          .then(res => {
+            if (res.results && res.results.length > 0) {
+              setSearchQuery(res.results[0].title);
+            } else {
+              setSearchQuery(savedDealId);
+            }
+          })
+          .catch(err => console.error('Error fetching initial deal product:', err));
+      }
+    };
+    
+    loadSettings();
   }, []);
 
   // Debounced Search Effect
@@ -108,16 +145,24 @@ export default function FrontPageSettings() {
     setSidebarBanner({ ...sidebarBanner, [field]: value });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
     setMessage(null);
     try {
-      saveHomepageCustomization({
+      const config = {
         dealProductId: dealProductId ? parseInt(dealProductId, 10) : null,
         heroSlides: slides,
         rightBanners: rightBanners as [RightBanner, RightBanner],
         sidebarBanner: sidebarBanner,
-      });
+      };
+      
+      const token = localStorage.getItem('access_token') || '';
+      await updateSiteSettings({
+        front_page_config: config
+      }, token);
+
+      saveHomepageCustomization(config); // Keep local storage sync for now
+
       setMessage({ type: 'success', text: 'Front page settings saved successfully!' });
     } catch (error) {
       setMessage({ type: 'error', text: 'Failed to save settings.' });
