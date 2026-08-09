@@ -92,6 +92,11 @@ const adminMenuItems: MenuItem[] = [
         icon: '',
         label: 'Footer Settings',
       },
+      {
+        href: '/admin/main-menu',
+        icon: '',
+        label: 'Main Menu Settings',
+      },
     ],
     alert: false,
     type: ['admin'],

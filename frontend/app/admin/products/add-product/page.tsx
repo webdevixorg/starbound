@@ -169,6 +169,19 @@ export default function AddProductPage() {
     }
 
     setValidationErrors(errors);
+    
+    // Scroll to the first error if there are any
+    if (Object.keys(errors).length > 0) {
+      const firstErrorField = Object.keys(errors)[0];
+      const element = document.getElementById(firstErrorField);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        // Fallback for editor or categories if ID is missing
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
     return Object.keys(errors).length === 0;
   }, [title, description, selectedCategories, price]);
 
@@ -778,6 +791,11 @@ export default function AddProductPage() {
                           : 'border-gray-300'
                       }`}
                       placeholder="Enter product title"
+                      onBlur={() => {
+                        if (!title.trim()) {
+                          setValidationErrors((prev) => ({ ...prev, title: 'Product title is required' }));
+                        }
+                      }}
                       required
                     />
                     {validationErrors.title && (
@@ -911,6 +929,11 @@ export default function AddProductPage() {
                             : 'border-gray-300'
                         }`}
                         placeholder="0.00"
+                        onBlur={() => {
+                          if (!price || price <= 0) {
+                            setValidationErrors((prev) => ({ ...prev, price: 'Valid price is required' }));
+                          }
+                        }}
                         required
                       />
                     </div>
@@ -1008,7 +1031,7 @@ export default function AddProductPage() {
               </div>
 
               {/* Description */}
-              <div className="bg-white rounded-lg border p-6">
+              <div id="description" className="bg-white rounded-lg border p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-6">
                   Product Description <span className="text-red-500">*</span>
                 </h2>
@@ -1235,7 +1258,7 @@ export default function AddProductPage() {
             </div>
 
             {/* Categories */}
-            <div className="bg-white rounded-lg border p-6">
+            <div id="categories" className="bg-white rounded-lg border p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Categories <span className="text-red-500">*</span>
               </h3>

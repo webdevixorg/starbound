@@ -54,7 +54,7 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <h2 className="text-xl text-blue-600">{product.title}</h2>
                 {isAuthenticated && (
                   <a
-                    href={`/profile/products/add-product?slug=${product.slug}`}
+                    href={`/admin/products/add-product?slug=${product.slug}`}
                     className="text-blue-500 hover:underline"
                   >
                     Edit

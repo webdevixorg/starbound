@@ -3,7 +3,9 @@ import BlogPostCard from '@/components/UI/Cards/BlogPostCard';
 import FeaturedProductCard from '@/components/UI/Cards/FeaturedProductCard';
 import { Post, Product } from '@/types/types';
 import { fetchPosts } from '@/services/api';
-import { fetchFeaturedAds } from '@/services/apiProducts';
+import { fetchFeaturedAds, fetchProductBySlug } from '@/services/apiProducts';
+
+import { MegaMenuImage } from './Navigation';
 
 interface SubItem {
   label: string;
@@ -20,9 +22,11 @@ interface MegaMenuProps {
   isOpen: boolean;
   menuItems: MenuItem[];
   label: string;
+  images?: MegaMenuImage[];
+  products?: string[];
 }
 
-const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
+const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, products }) => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [loadingPosts, setLoadingPosts] = useState<boolean>(true);
@@ -55,14 +59,22 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
     const loadFeaturedProducts = async () => {
       try {
         setLoadingProducts(true);
-        const data = await fetchFeaturedAds();
-        if (data && data.length > 0) {
-          setFeaturedProducts(data.slice(0, 2));
+        if (products && products.length > 0) {
+          // Load hand-picked products
+          const productPromises = products.map(slug => fetchProductBySlug(slug));
+          const fetchedProducts = await Promise.all(productPromises);
+          setFeaturedProducts(fetchedProducts.filter(Boolean));
         } else {
-          setFeaturedProducts([]);
+          // Load fallback featured products
+          const data = await fetchFeaturedAds();
+          if (data && data.length > 0) {
+            setFeaturedProducts(data.slice(0, 2));
+          } else {
+            setFeaturedProducts([]);
+          }
         }
       } catch (err) {
-        console.error('Error fetching featured products, using fallback:', err);
+        console.error('Error fetching products:', err);
         setFeaturedProducts([]);
       } finally {
         setLoadingProducts(false);
@@ -73,7 +85,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
       loadFeaturedPosts();
       loadFeaturedProducts();
     }
-  }, [page, pageSize, status, filter, isOpen]);
+  }, [page, pageSize, status, filter, isOpen, products]);
 
   return (
     <div
@@ -112,8 +124,63 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
               ))}
             </div>
 
-            {/* Blog Posts Section */}
-            {label.toLowerCase() === 'blog' && (
+            {/* Custom Promotional Images Section */}
+            {images && images.length > 0 && (
+              <div className="w-[40%] flex flex-col gap-6 pl-4 mb-6">
+                {images.map((img, idx) => (
+                  <a key={idx} href={img.href} className="block overflow-hidden rounded-xl group relative shadow-sm border border-gray-100 dark:border-gray-800">
+                    <img 
+                      src={img.url} 
+                      alt={img.alt} 
+                      className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105" 
+                    />
+                    <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-300"></div>
+                  </a>
+                ))}
+              </div>
+            )}
+            
+            {/* Custom Hand-Picked Products Section */}
+            {products && products.length > 0 && (
+              <div className="w-[40%] pl-4">
+                <div className="mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-neutral-200">
+                    Featured Products
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-neutral-400">
+                    Check out our top picks for you
+                  </p>
+                </div>
+                
+                {loadingProducts && (
+                  <div className="grid grid-cols-2 gap-4">
+                    {[1, 2].map((i) => (
+                      <div key={i} className="animate-pulse">
+                        <div className="h-32 bg-gray-200 rounded-lg mb-2"></div>
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-1"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-4">
+                  {!loadingProducts &&
+                    featuredProducts.map((product) => (
+                      <FeaturedProductCard
+                        key={product.id}
+                        product={product}
+                        variant="compact"
+                        showPrice={true}
+                        showCategory={true}
+                      />
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* Blog Posts Section (Fallback) */}
+            {(!images || images.length === 0) && (!products || products.length === 0) && label.toLowerCase() === 'blog' && (
               <div className="w-[40%]">
                 <div className="mb-4">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-neutral-200">
@@ -156,8 +223,8 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label }) => {
               </div>
             )}
 
-            {/* Featured Products Section */}
-            {(label.toLowerCase() === 'categories' ||
+            {/* Featured Products Section (Fallback) */}
+            {(!images || images.length === 0) && (!products || products.length === 0) && (label.toLowerCase() === 'categories' ||
               label.toLowerCase() === 'product types' ||
               label.toLowerCase() === 'new collection') && (
               <div className="w-[40%]">

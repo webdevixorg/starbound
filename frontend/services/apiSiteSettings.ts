@@ -8,6 +8,7 @@ export interface SiteConfiguration {
   social_links?: Record<string, any>;
   footer_links?: Record<string, any>;
   front_page_config?: Record<string, any>;
+  main_menu?: any[];
   updated_at?: string;
 }
 

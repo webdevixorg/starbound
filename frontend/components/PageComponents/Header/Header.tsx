@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { headerMenuItems } from '@/lists/headerMenuItems';
+import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import SideBarMobile from '@/components/PageComponents/SideBarMobile';
 import SidebarCart from '@/components/PageComponents/Sidebar/CartSidebar';
 import SidebarWishlist from '@/components/PageComponents/WishlistSidebar';
@@ -122,10 +123,21 @@ const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     const fetchMenuItems = async () => {
       try {
+        const data = await fetchSiteSettings();
+        if (data.main_menu && Array.isArray(data.main_menu) && data.main_menu.length > 0) {
+          setMenuItems(data.main_menu);
+          return;
+        }
+      } catch (error) {
+        console.error('Failed to load menu items from API:', error);
+      }
+      
+      // Fallback
+      try {
         const items = await headerMenuItems();
         setMenuItems(items);
       } catch (error) {
-        console.error('Failed to load menu items:', error);
+        console.error('Failed to load static menu items:', error);
       }
     };
     fetchMenuItems();

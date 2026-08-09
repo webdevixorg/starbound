@@ -27,9 +27,17 @@ interface NavigationItemWithSubItems extends NavigationItemBase {
   megaMenu?: undefined;
 }
 
+export interface MegaMenuImage {
+  url: string;
+  alt: string;
+  href: string;
+}
+
 interface NavigationItemWithMegaMenu extends NavigationItemBase {
   megaMenu: boolean;
   items: MenuItem[];
+  images?: MegaMenuImage[];
+  products?: string[];
   subItems?: undefined;
 }
 
@@ -116,6 +124,8 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
               isOpen={isOpen}
               menuItems={item.items}
               label={item.label}
+              images={item.images}
+              products={item.products}
             />
           )}
         </>
