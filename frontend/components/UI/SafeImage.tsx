@@ -190,7 +190,30 @@ const SafeImage: React.FC<SafeImageProps> = ({
 
       const isValid = await preloadImage(resolvedSrc);
       if (isMounted) {
-        setImageSrc(isValid ? resolvedSrc : dynamicFallback);
+        if (isValid) {
+          setImageSrc(resolvedSrc);
+        } else {
+          // If the optimized webp image doesn't exist, fallback to the original non-optimized image
+          let fallbackUsed = false;
+          if (optimizedSize !== 'original' && imagePath && contentType && contentId) {
+            // Strip any suffix like we did above to get back to the raw imagePath
+            const baseName = imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '');
+            const fallbackSrc = getPublicImageUrl(contentType, contentId, baseName);
+            
+            // Only try if the fallbackSrc is actually different
+            if (fallbackSrc !== resolvedSrc) {
+              const isFallbackValid = await preloadImage(fallbackSrc);
+              if (isFallbackValid && isMounted) {
+                setImageSrc(fallbackSrc);
+                fallbackUsed = true;
+              }
+            }
+          }
+          
+          if (!fallbackUsed && isMounted) {
+            setImageSrc(dynamicFallback);
+          }
+        }
         setIsLoading(false);
       }
     };

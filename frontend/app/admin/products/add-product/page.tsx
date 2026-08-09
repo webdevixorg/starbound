@@ -148,6 +148,14 @@ export default function AddProductPage() {
     });
   };
 
+  // Helper function to validate rich text content
+  const isRichTextEmpty = (html: string) => {
+    if (!html) return true;
+    // Strip all HTML tags and check if the remaining text is empty
+    const plainText = html.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, '').trim();
+    return plainText.length === 0;
+  };
+
   // Validation function
   const validateForm = useCallback(() => {
     const errors: { [key: string]: string } = {};
@@ -156,8 +164,12 @@ export default function AddProductPage() {
       errors.title = 'Product title is required';
     }
 
-    if (!description.trim()) {
+    if (isRichTextEmpty(description)) {
       errors.description = 'Product description is required';
+    }
+
+    if (isRichTextEmpty(additionalInfo)) {
+      errors.additionalInfo = 'Additional information is required';
     }
 
     if (selectedCategories.length === 0) {
@@ -183,7 +195,7 @@ export default function AddProductPage() {
     }
 
     return Object.keys(errors).length === 0;
-  }, [title, description, selectedCategories, price]);
+  }, [title, description, additionalInfo, selectedCategories, price]);
 
   // Reset form when creating new product
   useEffect(() => {
@@ -378,49 +390,68 @@ export default function AddProductPage() {
           }
         }
 
-        return newSelected;
-      });
-
-      // Clear validation error
-      if (validationErrors.categories) {
+      // Real-time validation
+      if (newSelected.length === 0) {
+        setValidationErrors((prev) => ({ ...prev, categories: 'At least one category is required' }));
+      } else {
         setValidationErrors((prev) => ({ ...prev, categories: '' }));
       }
-    },
-    [validationErrors.categories]
-  );
+      
+      return newSelected;
+    });
+  }, []);
 
   const handleDescriptionChange = useCallback(
     (value: string) => {
       setDescription(value);
-      // Clear validation error
-      if (validationErrors.description) {
+      // Real-time validation
+      if (isRichTextEmpty(value)) {
+        setValidationErrors((prev) => ({ ...prev, description: 'Product description is required' }));
+      } else {
         setValidationErrors((prev) => ({ ...prev, description: '' }));
       }
     },
-    [validationErrors.description]
+    []
+  );
+
+  const handleAdditionalInfoChange = useCallback(
+    (value: string) => {
+      setAdditionalInfo(value);
+      // Real-time validation
+      if (isRichTextEmpty(value)) {
+        setValidationErrors((prev) => ({ ...prev, additionalInfo: 'Additional information is required' }));
+      } else {
+        setValidationErrors((prev) => ({ ...prev, additionalInfo: '' }));
+      }
+    },
+    []
   );
 
   const handleTitleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setTitle(e.target.value);
-      // Clear validation error
-      if (validationErrors.title) {
+      // Real-time validation
+      if (!e.target.value.trim()) {
+        setValidationErrors((prev) => ({ ...prev, title: 'Product title is required' }));
+      } else {
         setValidationErrors((prev) => ({ ...prev, title: '' }));
       }
     },
-    [validationErrors.title]
+    []
   );
 
   const handlePriceChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value ? Number(e.target.value) : null;
       setPrice(value);
-      // Clear validation error
-      if (validationErrors.price) {
+      // Real-time validation
+      if (!value || value <= 0) {
+        setValidationErrors((prev) => ({ ...prev, price: 'Valid price is required' }));
+      } else {
         setValidationErrors((prev) => ({ ...prev, price: '' }));
       }
     },
-    [validationErrors.price]
+    []
   );
 
   const handleDateChange = createHandleDateChange(setDate);
@@ -624,7 +655,7 @@ export default function AddProductPage() {
   // Loading skeleton for SSR compatibility
   if (!isClient) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-slate-50/50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
@@ -648,7 +679,7 @@ export default function AddProductPage() {
 
   if (loading && contentLoading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-slate-50/50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <LoadingSpinner />
@@ -659,7 +690,7 @@ export default function AddProductPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50/50">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -766,8 +797,8 @@ export default function AddProductPage() {
           <div className="lg:col-span-3">
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Basic Information */}
-              <div className="bg-white rounded-lg border p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-6">
+              <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
                   Basic Information
                 </h2>
 
@@ -775,7 +806,7 @@ export default function AddProductPage() {
                   {/* Title */}
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="title"
                     >
                       Product Title <span className="text-red-500">*</span>
@@ -785,7 +816,7 @@ export default function AddProductPage() {
                       type="text"
                       value={title}
                       onChange={handleTitleChange}
-                      className={`w-full px-3 py-2 border rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 ${
                         validationErrors.title
                           ? 'border-red-300'
                           : 'border-gray-300'
@@ -807,7 +838,7 @@ export default function AddProductPage() {
 
                   {/* URL Slug */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-600 mb-2">
                       Product URL
                     </label>
                     <div className="flex items-center space-x-2">
@@ -819,7 +850,7 @@ export default function AddProductPage() {
                             type="text"
                             value={postSlug}
                             onChange={(e) => setPostSlug(e.target.value)}
-                            className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 focus:border-blue-500"
                             placeholder="product-slug"
                           />
                           <button
@@ -880,7 +911,7 @@ export default function AddProductPage() {
                   {/* Short Description */}
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="shortDescription"
                     >
                       Short Description
@@ -899,15 +930,15 @@ export default function AddProductPage() {
               </div>
 
               {/* Pricing */}
-              <div className="bg-white rounded-lg border p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-6">
+              <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
                   Pricing & Inventory
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="price"
                     >
                       Price <span className="text-red-500">*</span>
@@ -923,7 +954,7 @@ export default function AddProductPage() {
                         min="0"
                         value={price ?? ''}
                         onChange={handlePriceChange}
-                        className={`w-full pl-8 pr-3 py-2 border rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                        className={`w-full pl-8 pr-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 ${
                           validationErrors.price
                             ? 'border-red-300'
                             : 'border-gray-300'
@@ -946,7 +977,7 @@ export default function AddProductPage() {
 
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="originalPrice"
                     >
                       Original Price
@@ -966,7 +997,7 @@ export default function AddProductPage() {
                             e.target.value ? Number(e.target.value) : null
                           )
                         }
-                        className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
                         placeholder="0.00"
                       />
                     </div>
@@ -977,7 +1008,7 @@ export default function AddProductPage() {
 
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="stockQuantity"
                     >
                       Stock Quantity
@@ -992,14 +1023,14 @@ export default function AddProductPage() {
                           e.target.value ? Number(e.target.value) : null
                         )
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
                       placeholder="0"
                     />
                   </div>
 
                   <div>
                     <label
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="sku"
                     >
                       SKU
@@ -1009,7 +1040,7 @@ export default function AddProductPage() {
                       type="text"
                       value={sku}
                       onChange={(e) => setSku(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lgborder focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
                       placeholder="Product SKU"
                     />
                   </div>
@@ -1017,8 +1048,8 @@ export default function AddProductPage() {
               </div>
 
               {/* Brand and Model Selection */}
-              <div className="bg-white rounded-lg border p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-6">
+              <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
                   Brand & Model
                 </h2>
                 <BrandModelSelector
@@ -1031,12 +1062,12 @@ export default function AddProductPage() {
               </div>
 
               {/* Description */}
-              <div id="description" className="bg-white rounded-lg border p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-6">
+              <div id="description" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
                   Product Description <span className="text-red-500">*</span>
                 </h2>
                 <div
-                  className={`rounded-lg overflow-hidden ${
+                  className={`rounded-xl overflow-hidden shadow-sm ${
                     validationErrors.description
                       ? 'border-red-300'
                       : 'border-gray-300'
@@ -1055,16 +1086,26 @@ export default function AddProductPage() {
               </div>
 
               {/* Additional Information */}
-              <div className="bg-white rounded-lg border p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-6">
-                  Additional Information
+              <div id="additionalInfo" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
+                  Additional Information <span className="text-red-500">*</span>
                 </h2>
-                <div className="rounded-lg overflow-hidden">
+                <div className={`rounded-xl overflow-hidden shadow-sm ${
+                    validationErrors.additionalInfo
+                      ? 'border-red-300'
+                      : 'border-gray-300'
+                  }`}
+                >
                   <StarBoundTextEditor
                     value={additionalInfo}
-                    onChange={setAdditionalInfo}
+                    onChange={handleAdditionalInfoChange}
                   />
                 </div>
+                {validationErrors.additionalInfo && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {validationErrors.additionalInfo}
+                  </p>
+                )}
               </div>
             </form>
           </div>
@@ -1072,8 +1113,8 @@ export default function AddProductPage() {
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-6">
             {/* Publish */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
-              <h3 className="text-lg font-semibold text-gray-900">Publish</h3>
+            <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6 space-y-5">
+              <h3 className="text-lg font-semibold tracking-tight text-slate-800">Publish</h3>
 
               <div className="space-y-5">
                 {/* Date */}
@@ -1093,7 +1134,7 @@ export default function AddProductPage() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') setIsEditingDate(false);
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
                     />
                   ) : (
                     <button
@@ -1184,10 +1225,7 @@ export default function AddProductPage() {
                   type="submit"
                   onClick={handleSubmit}
                   disabled={saving || loading}
-                  className={`w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 
-              text-white font-medium text-[12px] xs:text-base 
-              py-2 md:py-3 rounded-xl flex items-center justify-center 
-              transition shadow-sm hover:shadow-md`}
+                  className={`w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium text-[12px] xs:text-base py-2.5 md:py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 ring-1 ring-inset ring-white/10`}
                 >
                   {saving ? (
                     <>
@@ -1258,8 +1296,8 @@ export default function AddProductPage() {
             </div>
 
             {/* Categories */}
-            <div id="categories" className="bg-white rounded-lg border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <div id="categories" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+              <h3 className="text-lg font-semibold tracking-tight text-slate-800 mb-4">
                 Categories <span className="text-red-500">*</span>
               </h3>
 
@@ -1383,8 +1421,8 @@ export default function AddProductPage() {
             </div>
 
             {/* Images */}
-            <div className="bg-white rounded-lg border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+              <h3 className="text-lg font-semibold tracking-tight text-slate-800 mb-4">
                 Product Images
               </h3>
               <GalleryImageUpload
