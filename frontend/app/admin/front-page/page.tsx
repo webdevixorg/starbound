@@ -24,7 +24,13 @@ export default function FrontPageSettings() {
   const [sidebarBanner, setSidebarBanner] = useState<SidebarBanner>({
     title: '', subtitle: '', link: '', image: ''
   });
+  const [tripleBanners, setTripleBanners] = useState<RightBanner[]>([
+    { title: '', subtitle: '', link: '', image: '' },
+    { title: '', subtitle: '', link: '', image: '' },
+    { title: '', subtitle: '', link: '', image: '' },
+  ]);
   const [dealProductId, setDealProductId] = useState<string>('');
+  const [showTriplePromoBanners, setShowTriplePromoBanners] = useState(true);
   
   // Deal of the Week Search States
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,6 +56,18 @@ export default function FrontPageSettings() {
           ]);
           if (config.sidebarBanner) {
             setSidebarBanner(config.sidebarBanner);
+          }
+          if (config.tripleBanners) {
+            setTripleBanners(config.tripleBanners);
+          } else {
+            setTripleBanners([
+              { title: '', subtitle: '', link: '', image: '' },
+              { title: '', subtitle: '', link: '', image: '' },
+              { title: '', subtitle: '', link: '', image: '' },
+            ]);
+          }
+          if (config.showTriplePromoBanners !== undefined) {
+            setShowTriplePromoBanners(config.showTriplePromoBanners);
           }
           const savedDealId = config.dealProductId ? String(config.dealProductId) : '';
           setDealProductId(savedDealId);
@@ -80,6 +98,18 @@ export default function FrontPageSettings() {
       ]);
       if (customization.sidebarBanner) {
         setSidebarBanner(customization.sidebarBanner);
+      }
+      if (customization.tripleBanners) {
+        setTripleBanners(customization.tripleBanners);
+      } else {
+        setTripleBanners([
+          { title: '', subtitle: '', link: '', image: '' },
+          { title: '', subtitle: '', link: '', image: '' },
+          { title: '', subtitle: '', link: '', image: '' },
+        ]);
+      }
+      if (customization.showTriplePromoBanners !== undefined) {
+        setShowTriplePromoBanners(customization.showTriplePromoBanners);
       }
       const savedDealId = customization.dealProductId ? String(customization.dealProductId) : '';
       setDealProductId(savedDealId);
@@ -141,6 +171,12 @@ export default function FrontPageSettings() {
     setRightBanners(newBanners);
   };
 
+  const handleTripleBannerChange = (index: number, field: keyof RightBanner, value: string) => {
+    const newBanners = [...tripleBanners];
+    newBanners[index] = { ...newBanners[index], [field]: value };
+    setTripleBanners(newBanners);
+  };
+
   const handleSidebarBannerChange = (field: keyof SidebarBanner, value: string) => {
     setSidebarBanner({ ...sidebarBanner, [field]: value });
   };
@@ -154,6 +190,8 @@ export default function FrontPageSettings() {
         heroSlides: slides,
         rightBanners: rightBanners as [RightBanner, RightBanner],
         sidebarBanner: sidebarBanner,
+        tripleBanners: tripleBanners as [RightBanner, RightBanner, RightBanner],
+        showTriplePromoBanners: showTriplePromoBanners,
       };
       
       const token = localStorage.getItem('access_token') || '';
@@ -172,11 +210,11 @@ export default function FrontPageSettings() {
     }
   };
 
-  const handleImageUpload = async (index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner', e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner' | 'tripleBanner', e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const uploadId = target === 'slide' ? index : target === 'rightBanner' ? index + 100 : 200;
+    const uploadId = target === 'slide' ? index : target === 'rightBanner' ? index + 100 : target === 'tripleBanner' ? index + 300 : 200;
     setUploadingIndex(uploadId);
     try {
       const response = await uploadImage(file, `banner-${Date.now()}`, 'banner', 0);
@@ -188,6 +226,8 @@ export default function FrontPageSettings() {
         handleSlideChange(index, 'image', fullUrl);
       } else if (target === 'rightBanner') {
         handleRightBannerChange(index, 'image', fullUrl);
+      } else if (target === 'tripleBanner') {
+        handleTripleBannerChange(index, 'image', fullUrl);
       } else {
         handleSidebarBannerChange('image', fullUrl);
       }
@@ -277,6 +317,140 @@ export default function FrontPageSettings() {
             </div>
           )}
         </div>
+
+        {/* Section Visibility Toggles */}
+        <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Section Visibility</h2>
+              <p className="text-sm text-gray-500">Toggle the visibility of specific sections on the front page.</p>
+            </div>
+          </div>
+          
+          <div className="max-w-xl">
+            <div className="flex items-center justify-between p-4 bg-gray-50/50 border border-gray-200 rounded-xl">
+              <div>
+                <p className="font-semibold text-gray-800">Triple Promo Banners</p>
+                <p className="text-xs text-gray-500 mt-1">Show or hide the three promotional banners below the trending products.</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input 
+                  type="checkbox" 
+                  className="sr-only peer"
+                  checked={showTriplePromoBanners}
+                  onChange={(e) => setShowTriplePromoBanners(e.target.checked)}
+                />
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        {/* Triple Promo Banners Editor */}
+        <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-2 bg-orange-100 text-orange-600 rounded-lg">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L28 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Triple Promo Banners Content</h2>
+              <p className="text-sm text-gray-500">Configure the three banners shown below the trending section.</p>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {tripleBanners.map((banner, index) => (
+              <div key={index} className="border border-gray-100 rounded-2xl p-5 bg-gradient-to-br from-gray-50/50 to-white hover:border-orange-100 hover:shadow-lg hover:shadow-orange-50/50 transition-all duration-300 relative overflow-hidden group">
+                <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
+                  Banner {index + 1}
+                </h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Title (HTML Supported)</label>
+                    <textarea
+                      value={banner.title || ''}
+                      onChange={(e) => handleTripleBannerChange(index, 'title', e.target.value)}
+                      placeholder="Title"
+                      rows={2}
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none resize-none transition-all duration-300"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Subtitle</label>
+                    <input
+                      type="text"
+                      value={banner.subtitle || ''}
+                      onChange={(e) => handleTripleBannerChange(index, 'subtitle', e.target.value)}
+                      placeholder="Subtitle"
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Destination URL</label>
+                    <input
+                      type="text"
+                      value={banner.link || ''}
+                      onChange={(e) => handleTripleBannerChange(index, 'link', e.target.value)}
+                      placeholder="/shop"
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all duration-300 text-orange-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1 mt-2">Background Image</label>
+                    
+                    <div className="group/upload relative w-full h-32 rounded-lg overflow-hidden border-2 border-dashed border-gray-200 bg-gray-50/80 hover:bg-orange-50/30 hover:border-orange-300 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer">
+                      {banner.image ? (
+                        <>
+                          <img src={banner.image} alt="Preview" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/upload:scale-105" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/upload:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <span className="text-white font-medium bg-black/30 backdrop-blur-sm px-2 py-1 rounded text-xs">
+                              Replace Image
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-center p-2 text-gray-400 group-hover/upload:text-orange-500 transition-colors">
+                          <p className="text-xs font-medium">Click to upload</p>
+                        </div>
+                      )}
+
+                      {uploadingIndex === index + 300 && (
+                        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-10">
+                          <span className="text-orange-800 font-medium text-xs">Uploading...</span>
+                        </div>
+                      )}
+
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageUpload(index, 'tripleBanner', e)}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+                        disabled={uploadingIndex === index + 300}
+                      />
+                    </div>
+                    
+                    <div className="mt-2">
+                      <input
+                        type="text"
+                        value={banner.image || ''}
+                        onChange={(e) => handleTripleBannerChange(index, 'image', e.target.value)}
+                        placeholder="Image URL..."
+                        className="w-full px-2 py-1.5 text-xs bg-white border border-gray-200 rounded focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all text-gray-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Deal of the Week */}
         <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">

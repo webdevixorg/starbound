@@ -592,36 +592,64 @@ export default function HomePage() {
       </section>
 
       {/* 5. TRIPLE PROMO BANNERS */}
-      <section className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {['home_triple_1', 'home_triple_2', 'home_triple_3'].map((pos) => {
-            const banner = banners.find(b => b.position === pos);
-            if (!banner) return null;
-            
-            const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
-            const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
-            
-            return (
-              <div key={pos} className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
-                {imgUrl && (
-                  <img
-                    src={imgUrl}
-                    alt={banner.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                )}
-                <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-                  {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
-                  {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
-                  <Link href={banner.link || '#'} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors">
-                    Shop Collection
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {homepageView.showTriplePromoBanners && (
+        <section className="container mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {homepageView.tripleBanners && homepageView.tripleBanners.some(b => b.title || b.image) ? (
+              homepageView.tripleBanners.map((banner, index) => {
+                if (!banner || (!banner.title && !banner.image)) return <div key={`empty-${index}`}></div>;
+                return (
+                  <div key={index} className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
+                    {banner.image && (
+                      <img
+                        src={banner.image}
+                        alt={banner.title || 'Promo Banner'}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
+                    <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
+                      {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
+                      {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                      {banner.link && (
+                        <Link href={banner.link} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors w-max">
+                          Shop Collection
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              ['home_triple_1', 'home_triple_2', 'home_triple_3'].map((pos) => {
+                const banner = banners.find(b => b.position === pos);
+                if (!banner) return null;
+                
+                const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
+                const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+                
+                return (
+                  <div key={pos} className="relative group rounded-3xl overflow-hidden min-h-[220px] shadow-sm">
+                    {imgUrl && (
+                      <img
+                        src={imgUrl}
+                        alt={banner.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
+                    <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
+                      {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
+                      {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                      <Link href={banner.link || '#'} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors w-max">
+                        Shop Collection
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+      )}
 
       {/* 6. LATEST PRODUCTS SIDEBAR BLOCK */}
       <section className="container mx-auto px-4 py-10">

@@ -42,6 +42,8 @@ export interface HomepageView {
   heroSlides: HeroSlide[];
   rightBanners?: [RightBanner, RightBanner];
   sidebarBanner?: SidebarBanner;
+  tripleBanners?: [RightBanner, RightBanner, RightBanner];
+  showTriplePromoBanners?: boolean;
 }
 
 export interface HomepageCustomization {
@@ -53,6 +55,10 @@ export interface HomepageCustomization {
   rightBanners?: [RightBanner, RightBanner];
   /** Override the sidebar banner next to latest products. */
   sidebarBanner?: SidebarBanner;
+  /** Override the three promo banners below trending. */
+  tripleBanners?: [RightBanner, RightBanner, RightBanner];
+  /** Toggle visibility of the triple promo banners section. */
+  showTriplePromoBanners?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -118,6 +124,8 @@ export function getHomepageCustomization(): HomepageCustomization {
     heroSlides: undefined, // undefined → buildHomepageView will use DEFAULT_HERO_SLIDES
     rightBanners: undefined,
     sidebarBanner: undefined,
+    tripleBanners: undefined,
+    showTriplePromoBanners: true,
   };
 }
 
@@ -146,5 +154,7 @@ export function buildHomepageView(customization?: HomepageCustomization): Homepa
     heroSlides: customization?.heroSlides ?? DEFAULT_HERO_SLIDES,
     rightBanners: customization?.rightBanners,
     sidebarBanner: customization?.sidebarBanner,
+    tripleBanners: customization?.tripleBanners,
+    showTriplePromoBanners: customization?.showTriplePromoBanners ?? true,
   };
 }
