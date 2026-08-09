@@ -106,16 +106,16 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
   // Show loading while authentication is being checked
   if (loading || sidebarMenuItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center relative overflow-hidden">
-        {/* Futuristic glowing background elements */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#e05c0b]/20 blur-[100px] rounded-full opacity-60 mix-blend-screen animate-pulse"></div>
-        <div className="text-center relative z-10 p-8 rounded-3xl bg-slate-900/40 backdrop-blur-2xl border border-white/10 shadow-[0_0_40px_rgba(224,92,11,0.1)]">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center relative overflow-hidden">
+        {/* Elegant glowing background elements */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#e05c0b]/5 blur-[100px] rounded-full opacity-60 animate-pulse"></div>
+        <div className="text-center relative z-10 p-8 rounded-3xl bg-white/60 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="relative w-16 h-16 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-full border-2 border-slate-700/50"></div>
-            <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#e05c0b] animate-spin shadow-[0_0_15px_#e05c0b]"></div>
-            <div className="absolute inset-2 rounded-full border-b-2 border-l-2 border-[#e05c0b]/50 animate-spin animate-reverse" style={{ animationDirection: 'reverse' }}></div>
+            <div className="absolute inset-0 rounded-full border-2 border-slate-200/80"></div>
+            <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#e05c0b] animate-spin shadow-[0_0_10px_rgba(224,92,11,0.2)]"></div>
+            <div className="absolute inset-2 rounded-full border-b-2 border-l-2 border-[#e05c0b]/40 animate-spin animate-reverse" style={{ animationDirection: 'reverse' }}></div>
           </div>
-          <p className="text-slate-200 font-medium tracking-widest uppercase text-sm">Initializing System...</p>
+          <p className="text-gray-800 font-semibold tracking-widest uppercase text-sm">Initializing System...</p>
         </div>
       </div>
     );
@@ -124,21 +124,21 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
   // Redirect if not authenticated or not admin
   if (!isAuthenticated || (role !== 'admin' && role !== 'staff')) {
     return (
-      <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/10 blur-[100px] rounded-full opacity-50 mix-blend-screen"></div>
-        <div className="text-center relative z-10 max-w-md w-full mx-4 p-8 sm:p-12 rounded-[2rem] bg-slate-900/60 backdrop-blur-2xl border border-red-500/20 shadow-[0_0_50px_-12px_rgba(239,68,68,0.3)]">
-          <div className="w-20 h-20 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-6 border border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.2)]">
-            <svg className="w-10 h-10 text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 blur-[100px] rounded-full opacity-70"></div>
+        <div className="text-center relative z-10 max-w-md w-full mx-4 p-8 sm:p-12 rounded-[2rem] bg-white/70 backdrop-blur-2xl border border-white shadow-[0_8px_40px_rgb(0,0,0,0.06)]">
+          <div className="w-20 h-20 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-6 border border-red-100 shadow-[0_4px_15px_rgba(239,68,68,0.1)]">
+            <svg className="w-10 h-10 text-red-500 drop-shadow-[0_2px_4px_rgba(239,68,68,0.3)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-3 tracking-wide">ACCESS RESTRICTED</h2>
-          <p className="text-slate-400 mb-8 leading-relaxed">
+          <h2 className="text-2xl font-bold text-gray-900 mb-3 tracking-wide">Access Restricted</h2>
+          <p className="text-gray-500 mb-8 leading-relaxed">
             You do not have the required permissions to access the secure administrative dashboard.
           </p>
           <Link
             href={!isAuthenticated ? "/admin/signin" : "/profile/dashboard"}
-            className="block w-full px-6 py-3.5 bg-slate-800/80 hover:bg-[#e05c0b] text-white font-semibold rounded-xl border border-white/5 hover:border-[#e05c0b]/50 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(224,92,11,0.4)] hover:-translate-y-0.5"
+            className="block w-full px-6 py-3.5 bg-gray-900 hover:bg-[#e05c0b] text-white font-semibold rounded-xl border border-transparent transition-all duration-300 shadow-[0_4px_15px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(224,92,11,0.2)] hover:-translate-y-0.5"
           >
             {!isAuthenticated ? "Authenticate Sequence" : "Return to Profile"}
           </Link>
@@ -148,26 +148,26 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] selection:bg-[#e05c0b]/30 selection:text-white font-sans text-slate-200 relative overflow-hidden">
-      {/* Futuristic Background Elements */}
+    <div className="min-h-screen bg-slate-50 selection:bg-[#e05c0b]/20 selection:text-[#e05c0b] font-sans text-gray-900 relative overflow-hidden">
+      {/* Elegant Background Elements */}
       <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#e05c0b]/5 blur-[150px] rounded-full pointer-events-none"></div>
       <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-blue-500/5 blur-[150px] rounded-full pointer-events-none"></div>
       
       {/* Error Banner */}
       {error && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-full max-w-2xl px-4 transition-all duration-500 translate-y-0 opacity-100">
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-red-500/30 rounded-2xl p-4 shadow-[0_10px_40px_-10px_rgba(239,68,68,0.2)]">
+          <div className="bg-white/90 backdrop-blur-xl border border-red-100 rounded-2xl p-4 shadow-[0_10px_40px_-10px_rgba(239,68,68,0.15)]">
             <div className="flex items-center">
-              <div className="flex-shrink-0 bg-red-500/10 p-2 rounded-full border border-red-500/20">
-                <svg className="h-5 w-5 text-red-400 drop-shadow-[0_0_5px_rgba(239,68,68,0.6)]" viewBox="0 0 20 20" fill="currentColor">
+              <div className="flex-shrink-0 bg-red-50 p-2 rounded-full border border-red-100">
+                <svg className="h-5 w-5 text-red-500" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                 </svg>
               </div>
               <div className="ml-4 flex-1">
-                <p className="text-sm font-medium text-red-200">{error}</p>
+                <p className="text-sm font-medium text-gray-800">{error}</p>
               </div>
               <div className="ml-auto pl-3">
-                <button onClick={() => { setError(null); window.location.reload(); }} className="px-3 py-1.5 text-xs font-semibold text-white bg-red-500/20 hover:bg-red-500/40 rounded-lg border border-red-500/30 transition-all duration-300">
+                <button onClick={() => { setError(null); window.location.reload(); }} className="px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-200 transition-all duration-300">
                   SYSTEM REFRESH
                 </button>
               </div>
@@ -360,12 +360,12 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
       {/* Mobile toggle button */}
       <div className="lg:hidden fixed bottom-6 right-6 z-50">
         <button
-          className="bg-[#e05c0b] text-white p-4 rounded-full shadow-[0_0_20px_rgba(224,92,11,0.4)] hover:shadow-[0_0_30px_rgba(224,92,11,0.6)] hover:bg-[#f26a19] hover:-translate-y-1 transition-all duration-300"
+          className="bg-[#e05c0b] text-white p-4 rounded-full shadow-[0_8px_20px_rgba(224,92,11,0.3)] hover:shadow-[0_12px_25px_rgba(224,92,11,0.4)] hover:bg-[#f26a19] hover:-translate-y-1 transition-all duration-300"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle mobile menu"
         >
           <svg
-            className="w-6 h-6 drop-shadow-md"
+            className="w-6 h-6"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -384,16 +384,16 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
       {isOpen && (
         <div className="lg:hidden fixed inset-0 z-40">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm transition-opacity"
             onClick={() => setIsOpen(false)}
           />
-          <div className="fixed left-0 top-0 h-full w-72 bg-slate-900/90 backdrop-blur-2xl border-r border-white/5 shadow-2xl">
+          <div className="fixed left-0 top-0 h-full w-72 bg-white/90 backdrop-blur-2xl border-r border-white shadow-[10px_0_40px_rgba(0,0,0,0.05)]">
             <div className="p-6">
               <div className="flex items-center justify-between mb-8">
-                <h2 className="text-xl font-bold tracking-widest text-slate-100">SYSTEM MENU</h2>
+                <h2 className="text-xl font-bold tracking-widest text-gray-900">SYSTEM MENU</h2>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-slate-400 hover:text-white hover:rotate-90 transition-all duration-300 bg-white/5 p-2 rounded-full hover:bg-white/10"
+                  className="text-gray-400 hover:text-gray-900 hover:rotate-90 transition-all duration-300 bg-gray-50 p-2 rounded-full hover:bg-gray-100 border border-gray-100"
                 >
                   <svg
                     className="w-5 h-5"
@@ -415,7 +415,7 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
                   <Link
                     key={`mobile-${item.href}-${index}`}
                     href={item.href}
-                    className="block px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-xl border border-transparent hover:border-white/10 transition-all duration-300 group"
+                    className="block px-4 py-3 text-gray-600 hover:text-gray-900 hover:bg-gray-50/80 rounded-xl border border-transparent hover:border-gray-100 transition-all duration-300 group"
                     onClick={() => setIsOpen(false)}
                   >
                     <div className="flex items-center space-x-3">
@@ -424,7 +424,7 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
                       )}
                       <span className="font-medium">{item.text}</span>
                       {item.alert && (
-                        <span className="bg-[#e05c0b]/20 text-[#e05c0b] border border-[#e05c0b]/30 text-xs px-2.5 py-0.5 rounded-full ml-auto font-semibold">
+                        <span className="bg-[#e05c0b]/10 text-[#e05c0b] border border-[#e05c0b]/20 text-xs px-2.5 py-0.5 rounded-full ml-auto font-semibold">
                           {item.alert}
                         </span>
                       )}
