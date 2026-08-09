@@ -5,8 +5,10 @@ import Link from 'next/link';
 import NextImage from 'next/image';
 import { requestPasswordReset } from '@/services/api';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const ForgotPassword: React.FC = () => {
+  const { companyName } = useSiteSettings();
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -39,7 +41,7 @@ const ForgotPassword: React.FC = () => {
             <Link href="/" className="flex items-center justify-center mb-6">
               <NextImage
                 src="/logo.png"
-                alt="Logivis Automotive"
+                alt={companyName}
                 width={160}
                 height={64}
                 priority

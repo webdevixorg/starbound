@@ -9,8 +9,10 @@ import { resetPassword } from '@/services/api';
 import EyeIcon from '@/components/UI/Icons/Eye';
 import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const ResetPasswordForm: React.FC = () => {
+  const { companyName } = useSiteSettings();
   const searchParams = useSearchParams();
   const navigate = useRouter();
 
@@ -115,7 +117,7 @@ const ResetPasswordForm: React.FC = () => {
               <Link href="/" className="flex items-center justify-center mb-6">
                 <NextImage
                   src="/logo.png"
-                  alt="Logivis Automotive"
+                  alt={companyName}
                   width={160}
                   height={64}
                   priority
@@ -177,7 +179,7 @@ const ResetPasswordForm: React.FC = () => {
               <Link href="/" className="flex items-center justify-center mb-6">
                 <NextImage
                   src="/logo.png"
-                  alt="Logivis Automotive"
+                  alt={companyName}
                   width={160}
                   height={64}
                   priority
@@ -231,7 +233,7 @@ const ResetPasswordForm: React.FC = () => {
             <Link href="/" className="flex items-center justify-center mb-6">
               <NextImage
                 src="/logo.png"
-                alt="Logivis Automotive"
+                alt={companyName}
                 className="h-10 sm:h-16 w-auto"
                 width={64}
                 height={40}

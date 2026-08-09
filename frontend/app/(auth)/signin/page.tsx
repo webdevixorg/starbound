@@ -14,8 +14,10 @@ import GoogleIcon from '@/components/UI/Icons/Google';
 import FaceBookIcon from '@/components/UI/Icons/FaceBook';
 import AppleIcon from '@/components/UI/Icons/Apple';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const SignInContent: React.FC = () => {
+  const { companyName } = useSiteSettings();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -103,7 +105,7 @@ const SignInContent: React.FC = () => {
               Effortless Sign In for Exclusive Access
             </h2>
             <p className="text-sm mt-6 text-gray-800">
-              Access your Logivis dashboard instantly and manage your smart
+              Access your {companyName} dashboard instantly and manage your smart
               automotive solutions with ease.
             </p>
             <p className="text-sm mt-12 text-gray-800">
@@ -122,7 +124,7 @@ const SignInContent: React.FC = () => {
             <Link href="/" className="flex items-center justify-center mb-6">
               <NextImage
                 src="/logo.png"
-                alt="Logivis Automotive"
+                alt={companyName}
                 className="h-10 sm:h-16 w-auto"
                 width={64}
                 height={40}

@@ -1,62 +1,70 @@
 import React from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+import { fetchSiteSettings } from '@/services/apiSiteSettings';
 
-// SEO Metadata for Logivis
-export const metadata: Metadata = {
-  title: 'About Us | Logivis Automotive',
-  description:
-    "Learn about Logivis Automotive's mission to revolutionize vehicle care in Sri Lanka. Discover our story, services, and commitment to excellence since 2024.",
-  keywords: [
-    'logivis automotive',
-    'about us',
-    'sri lanka automotive',
-    'vehicle care',
-    'car repair',
-    'automotive services',
-    'spare parts',
-    'company story',
-  ],
-  robots: 'index, follow',
-  openGraph: {
-    title: 'About Us | Logivis Automotive',
-    description:
-      "Learn about Logivis Automotive's mission to revolutionize vehicle care in Sri Lanka.",
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary',
-    title: 'About Us | Logivis Automotive',
-    description:
-      "Learn about Logivis Automotive's mission to revolutionize vehicle care in Sri Lanka.",
-  },
-};
+// SEO Metadata Generation
+export async function generateMetadata(
+  { params }: any,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const siteConfig = await fetchSiteSettings().catch(() => null);
+  const companyName = siteConfig?.company_details?.name || 'Starbounds';
 
-// JSON-LD structured data for better SEO
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  name: 'About Logivis Automotive',
-  description:
-    'About Logivis Automotive - revolutionizing vehicle care in Sri Lanka',
-  publisher: {
-    '@type': 'Organization',
-    name: 'Logivis Automotive',
-    foundingDate: '2024-02-28',
-    description:
-      'Leading automotive service provider in Sri Lanka specializing in vehicle care, repair services, and genuine spare parts',
-    areaServed: 'Sri Lanka',
-    serviceType: [
-      'Automotive Repair',
-      'Spare Parts',
-      'Vehicle Maintenance',
-      'EV Services',
+  return {
+    title: `About Us | ${companyName}`,
+    description: `Learn about ${companyName}'s mission to revolutionize vehicle care in Sri Lanka. Discover our story, services, and commitment to excellence since 2024.`,
+    keywords: [
+      companyName.toLowerCase(),
+      'about us',
+      'sri lanka automotive',
+      'vehicle care',
+      'car repair',
+      'automotive services',
+      'spare parts',
+      'company story',
     ],
-  },
-};
+    robots: 'index, follow',
+    openGraph: {
+      title: `About Us | ${companyName}`,
+      description: `Learn about ${companyName}'s mission to revolutionize vehicle care in Sri Lanka.`,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary',
+      title: `About Us | ${companyName}`,
+      description: `Learn about ${companyName}'s mission to revolutionize vehicle care in Sri Lanka.`,
+    },
+  };
+}
 
-export default function AboutUsPage() {
+export default async function AboutUsPage() {
+  const siteConfig = await fetchSiteSettings().catch(() => null);
+  const companyName = siteConfig?.company_details?.name || 'Satarbound';
+
+  // JSON-LD structured data for better SEO
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${companyName}`,
+    description: `About ${companyName} - revolutionizing vehicle care in Sri Lanka`,
+    publisher: {
+      '@type': 'Organization',
+      name: companyName,
+      foundingDate: '2024-02-28',
+      description:
+        'Leading automotive service provider in Sri Lanka specializing in vehicle care, repair services, and genuine spare parts',
+      areaServed: 'Sri Lanka',
+      serviceType: [
+        'Automotive Repair',
+        'Spare Parts',
+        'Vehicle Maintenance',
+        'EV Services',
+      ],
+    },
+  };
+
   const foundingDate = 'February 28, 2024';
 
   return (
@@ -78,7 +86,7 @@ export default function AboutUsPage() {
         {/* Page Header */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-left my-2">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            About Logivis Automotive
+            About {companyName}
           </h1>
           <p className="text-lg text-gray-600">
             Revolutionizing vehicle care in Sri Lanka through precision,
@@ -213,7 +221,7 @@ export default function AboutUsPage() {
 
                       <p className="text-gray-700 leading-relaxed text-lg mb-6">
                         Founded on {foundingDate},{' '}
-                        <strong>Logivis Automotive</strong> was born from a
+                        <strong>{companyName}</strong> was born from a
                         genuine passion to elevate vehicle care in Sri Lanka.
                         Our mission is to revolutionize the automotive service
                         experience through tailored solutions grounded in
@@ -507,7 +515,7 @@ export default function AboutUsPage() {
                         Addressing Sri Lanka&apos;s Automotive Challenges
                       </h2>
                       <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        Logivis Automotive is more than a service provider—we
+                        {companyName} is more than a service provider—we
                         are a problem solver, addressing key challenges in Sri
                         Lanka&apos;s automotive industry.
                       </p>
@@ -587,7 +595,7 @@ export default function AboutUsPage() {
                         🚗 Our Commitment to Sri Lanka
                       </h2>
                       <p className="text-gray-700 leading-relaxed text-lg mb-6">
-                        At <strong>Logivis Automotive</strong>, we aim to
+                        At <strong>{companyName}</strong>, we aim to
                         transform the vehicle service industry in Sri Lanka
                         through excellence, innovation, and customer-first
                         thinking. We&apos;re not just providing automotive
@@ -626,7 +634,7 @@ export default function AboutUsPage() {
                       </h2>
                       <p className="text-gray-700 leading-relaxed mb-6 text-lg">
                         Join thousands of satisfied customers across Sri Lanka
-                        who trust Logivis Automotive for their vehicle care
+                        who trust {companyName} for their vehicle care
                         needs.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

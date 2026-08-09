@@ -9,10 +9,11 @@ import UserIcon from '@/components/UI/Icons/User';
 import EyeIcon from '@/components/UI/Icons/Eye';
 import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
 import GoogleIcon from '@/components/UI/Icons/Google';
-import FaceBookIcon from '@/components/UI/Icons/FaceBook';
-import AppleIcon from '@/components/UI/Icons/Apple';
+import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const SignUp: React.FC = () => {
+  const { companyName } = useSiteSettings();
   const [email, setEmail] = useState<string>('');
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -72,7 +73,7 @@ const SignUp: React.FC = () => {
               Join Us for a Seamless Experience
             </h2>
             <p className="text-sm mt-6 text-gray-800">
-              Join the Logivis community and streamline your access to smart
+              Join the {companyName} community and streamline your access to smart
               automotive services, diagnostics, and digital solutions. Creating
               your account is quick and effortless.
             </p>
@@ -91,7 +92,7 @@ const SignUp: React.FC = () => {
             <Link href="/" className="flex items-center justify-center mb-6">
               <Image
                 src="/logo.png"
-                alt="Logivis Automotive"
+                alt={companyName}
                 className="h-10 sm:h-16 w-auto"
                 width={64}
                 height={40}

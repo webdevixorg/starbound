@@ -6,6 +6,7 @@ import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { ModalProvider } from '@/context/ModalAlertContext';
 import { ContentProvider } from '@/context/ContentContext';
+import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -16,15 +17,17 @@ function InnerProviders({ children }: ProvidersProps) {
   const { isAuthenticated } = useAuth();
 
   return (
-    <ModalProvider>
-      <ContentProvider>
-        <CartProvider>
-          <WishlistProvider isAuthenticated={isAuthenticated}>
-            {children}
-          </WishlistProvider>
-        </CartProvider>
-      </ContentProvider>
-    </ModalProvider>
+    <SiteSettingsProvider>
+      <ModalProvider>
+        <ContentProvider>
+          <CartProvider>
+            <WishlistProvider isAuthenticated={isAuthenticated}>
+              {children}
+            </WishlistProvider>
+          </CartProvider>
+        </ContentProvider>
+      </ModalProvider>
+    </SiteSettingsProvider>
   );
 }
 
