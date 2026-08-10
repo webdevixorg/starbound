@@ -327,7 +327,6 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         {relatedProducts && relatedProducts.length > 0 && (
           <div className="w-full">
             <div className="flex items-center gap-2 mb-6">
-              <span className="w-2.5 h-6 bg-[#e05c0b] rounded-full"></span>
               <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Related Products</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

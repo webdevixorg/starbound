@@ -547,8 +547,7 @@ export default function HomePage() {
         {/* Tab Headers */}
         <div className="flex flex-col sm:flex-row items-center justify-between pb-4 border-b border-gray-200 mb-8 gap-4">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-6 bg-[#e05c0b] rounded-full"></span>
-            <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Our Catalog</h2>
+            <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Trending Products</h2>
           </div>
           <div className="flex overflow-x-auto no-scrollbar w-full sm:w-auto pb-2 sm:pb-0 gap-2 md:gap-4">
             <button
@@ -586,14 +585,14 @@ export default function HomePage() {
 
         {/* Product Cards Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {Array.from({ length: 8 }).map((_, idx) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            {Array.from({ length: 5 }).map((_, idx) => (
               <div key={idx} className="bg-white border border-gray-200 rounded-3xl h-96 animate-pulse" />
             ))}
           </div>
         ) : getActiveProducts().length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {getActiveProducts().map((product, idx) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            {getActiveProducts().slice(0, 5).map((product, idx) => (
               <ProductCardGrid
                 key={product.id}
                 product={product}
@@ -676,7 +675,6 @@ export default function HomePage() {
       <section className="container mx-auto px-4 py-10">
         {/* Title positioned above the left top of the entire section */}
         <div className="flex items-center gap-2 mb-6">
-          <span className="w-2.5 h-6 bg-[#e05c0b] rounded-full"></span>
           <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Latest Products</h2>
         </div>
 

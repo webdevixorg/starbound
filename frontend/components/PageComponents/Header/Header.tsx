@@ -75,7 +75,6 @@ const Header: React.FC<HeaderProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuItems, setMenuItems] = useState<HeaderMenuItem[]>([]);
 
@@ -106,9 +105,7 @@ const Header: React.FC<HeaderProps> = ({
     setIsWishlistOpen((prev) => !prev);
   }, []);
 
-  const toggleSearch = useCallback(() => {
-    setIsSearchOpen((prev) => !prev);
-  }, []);
+
 
   const handleSignOut = useCallback(async () => {
     try {
@@ -156,7 +153,6 @@ const Header: React.FC<HeaderProps> = ({
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsDrawerOpen(false);
-        setIsSearchOpen(false);
         document.body.style.overflow = 'auto';
       }
     };
@@ -168,7 +164,6 @@ const Header: React.FC<HeaderProps> = ({
   // Close mobile menu when route changes
   useEffect(() => {
     setIsDrawerOpen(false);
-    setIsSearchOpen(false);
     document.body.style.overflow = 'auto';
   }, [pathname]);
 
@@ -222,14 +217,6 @@ const Header: React.FC<HeaderProps> = ({
 
               {/* Right Section */}
               <div className="flex items-center space-x-2 lg:space-x-3">
-                {/* Mobile Search Button */}
-                <button
-                  onClick={toggleSearch}
-                  className="lg:hidden p-2.5 relative group hover:bg-gray-100 rounded-full transition-colors"
-                  aria-label="Open search"
-                >
-                  <SearchIcon className="w-6 h-6 text-gray-700" />
-                </button>
 
                 {/* Wishlist Button */}
                 <button
@@ -311,6 +298,11 @@ const Header: React.FC<HeaderProps> = ({
                 </button>
               </div>
             </div>
+
+            {/* Mobile Search Bar - Visible below top row on small screens */}
+            <div className="lg:hidden mt-3 w-full">
+              <SearchBar />
+            </div>
           </div>
         </div>
 
@@ -331,35 +323,6 @@ const Header: React.FC<HeaderProps> = ({
         </div>
       </header>
 
-      {/* Mobile Search Overlay */}
-      {isSearchOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 lg:hidden">
-          <div className="bg-white p-4">
-            <div className="flex items-center space-x-3">
-              <button
-                onClick={toggleSearch}
-                className="p-2 text-gray-500 hover:text-gray-700"
-                aria-label="Close search"
-              >
-                <svg
-                  className="w-6 h-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-              <SearchBar />
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Mobile Sidebar */}
       <div
