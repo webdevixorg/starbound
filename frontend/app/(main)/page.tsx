@@ -347,9 +347,9 @@ export default function HomePage() {
       <section className="container mx-auto px-4 py-8 relative z-0">
         <div className="grid grid-cols-12 gap-6">
           {/* Main Splide Slider (Left, 9 Columns) */}
-          <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-3xl overflow-hidden shadow-md">
+          <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-[5px] overflow-hidden shadow-md">
             {loading ? (
-              <div className="w-full h-[250px] sm:h-[350px] md:h-[450px] bg-gray-200 animate-pulse rounded-3xl" />
+              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-auto lg:h-full bg-gray-200 animate-pulse rounded-[5px]" />
             ) : (
               <Splide
               options={{
@@ -360,15 +360,18 @@ export default function HomePage() {
                 arrows: true,
                 pagination: true,
                 speed: 800,
-                height: '450px',
+                height: '100%',
                 breakpoints: {
                   640: {
-                    height: '250px',
+                    height: '100%',
                     arrows: false,
                   },
                   768: {
-                    height: '350px',
+                    height: '100%',
                     arrows: false, // Hide arrows on mobile for better touch experience
+                  },
+                  1024: {
+                    height: '100%',
                   }
                 },
                 classes: {
@@ -379,8 +382,8 @@ export default function HomePage() {
               }}
             >
               {homepageView.heroSlides.map((slide) => (
-                <SplideSlide key={slide.title || slide.badge || slide.link}>
-                  <div className="relative w-full h-[250px] sm:h-[350px] md:h-[450px]">
+                <SplideSlide key={slide.title || slide.badge || slide.link} className="h-full">
+                  <div className="relative w-full h-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[160px]">
                     <img
                       src={slide.image || '/images/placeholder.jpg'}
                       alt={slide.title || 'Featured slide'}
@@ -415,11 +418,11 @@ export default function HomePage() {
           </div>
 
           {/* Right Banner promos (3 Columns on large screens) */}
-          <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
+          <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6 w-[90%] sm:w-4/5 lg:w-full mx-auto">
             {loading ? (
               <>
-                <div className="flex-1 w-full rounded-3xl bg-gray-200 animate-pulse min-h-[210px]" />
-                <div className="flex-1 w-full rounded-3xl bg-gray-200 animate-pulse min-h-[210px]" />
+                <div className="flex-1 w-full rounded-[5px] bg-gray-200 animate-pulse min-h-[120px]" />
+                <div className="flex-1 w-full rounded-[5px] bg-gray-200 animate-pulse min-h-[120px]" />
               </>
             ) : (
               ['home_right_top', 'home_right_bottom'].map((pos, idx) => {
@@ -440,7 +443,7 @@ export default function HomePage() {
               }
               
               return (
-                <div key={pos} className="relative flex-1 group rounded-3xl overflow-hidden min-h-[210px] shadow-sm">
+                <div key={pos} className="relative flex-1 group rounded-[5px] overflow-hidden min-h-[120px] shadow-sm">
                   {imgUrl && (
                     <img
                       src={imgUrl}
