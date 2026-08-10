@@ -344,7 +344,7 @@ export default function HomePage() {
       )}
       
       {/* 1. HERO SLIDER & SIDEBAR BANNER SECTION */}
-      <section className="container mx-auto px-4 py-8 relative z-0">
+      <section className="max-w-[1700px] w-full lg:w-[98%] mx-auto px-2 sm:px-4 py-8 relative z-0">
         <div className="grid grid-cols-12 gap-6">
           {/* Main Splide Slider (Left, 9 Columns) */}
           <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-[5px] overflow-hidden shadow-md">
@@ -391,7 +391,7 @@ export default function HomePage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-black/70 md:from-black/40 via-black/30 md:via-black/10 to-transparent flex items-center pl-6 sm:pl-10 md:pl-16">
                       <div className="max-w-[280px] sm:max-w-sm md:max-w-md text-white">
-                        <span className={`font-black uppercase text-[10px] md:text-xs tracking-widest px-2.5 py-1 md:px-3 rounded ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
+                        <span className={`font-black uppercase text-[10px] md:text-xs tracking-widest px-2.5 py-1 md:px-3 rounded-[5px] ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
                           {slide.badge}
                         </span>
                         <h1 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase mt-2 md:mt-3 leading-[1.1] md:leading-tight tracking-tight text-white whitespace-pre-line">
@@ -403,7 +403,7 @@ export default function HomePage() {
                         <div className="mt-5 md:mt-6">
                           <Link
                             href={slide.link || '/shop'}
-                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-6 py-2.5 md:px-8 md:py-3.5 rounded-lg md:rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
+                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-6 py-2.5 md:px-8 md:py-3.5 rounded-[5px] transition-all shadow-lg hover:shadow-orange-600/30"
                           >
                             {slide.ctaText}
                           </Link>

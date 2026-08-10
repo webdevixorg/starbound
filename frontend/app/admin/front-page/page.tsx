@@ -36,9 +36,6 @@ export default function FrontPageSettings() {
   const [mediaModalOpen, setMediaModalOpen] = useState(false);
   const [mediaModalTarget, setMediaModalTarget] = useState<{index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner' | 'tripleBanner'} | null>(null);
   
-  const [mediaModalOpen, setMediaModalOpen] = useState(false);
-  const [mediaModalTarget, setMediaModalTarget] = useState<{index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner' | 'tripleBanner'} | null>(null);
-  
   // Deal of the Week Search States
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Product[]>([]);
