@@ -37,14 +37,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1001,
         "alt": "Pilot Automotive Universal Fit Black with Red Trim",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/1-home_default/pilot-automotive-universal-fit-black-with-red-trim.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1001,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1001,
           "alt": "Pilot Automotive Universal Fit Black with Red Trim",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/1-home_default/pilot-automotive-universal-fit-black-with-red-trim.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1001,
           "order": 1
         }
@@ -97,14 +97,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1002,
         "alt": "OMP Car Steering Aluminum Spacer Quick Steering",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/10-home_default/omp-car-steering-aluminum-spacer-quick-steering.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1002,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1002,
           "alt": "OMP Car Steering Aluminum Spacer Quick Steering",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/10-home_default/omp-car-steering-aluminum-spacer-quick-steering.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1002,
           "order": 1
         }
@@ -157,14 +157,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1003,
         "alt": "Thrustmaster TH8S Shifter Add-On Manual Gear",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/15-home_default/thrustmaster-th8s-shifter-add-on-manual-gear.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1003,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1003,
           "alt": "Thrustmaster TH8S Shifter Add-On Manual Gear",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/15-home_default/thrustmaster-th8s-shifter-add-on-manual-gear.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1003,
           "order": 1
         }
@@ -247,14 +247,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1004,
         "alt": "Black Yellow Wheel Cover 13 Inch For Four-Wheel",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/18-home_default/black-yellow-wheel-cover-13-inch-for-four-wheel.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1004,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1004,
           "alt": "Black Yellow Wheel Cover 13 Inch For Four-Wheel",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/18-home_default/black-yellow-wheel-cover-13-inch-for-four-wheel.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1004,
           "order": 1
         }
@@ -307,14 +307,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1005,
         "alt": "Autoparts LED Black Projector Headlights",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/20-home_default/autoparts-led-black-projector-headlights.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1005,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1005,
           "alt": "Autoparts LED Black Projector Headlights",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/20-home_default/autoparts-led-black-projector-headlights.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1005,
           "order": 1
         }
@@ -367,14 +367,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1006,
         "alt": "Motul 7100 20W-50 API Fully Synthetic Engine Oil",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/26-home_default/motul-7100-20w-50-api-fully-synthetic-engine-oil.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1006,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1006,
           "alt": "Motul 7100 20W-50 API Fully Synthetic Engine Oil",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/26-home_default/motul-7100-20w-50-api-fully-synthetic-engine-oil.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1006,
           "order": 1
         }
@@ -427,14 +427,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1007,
         "alt": "ESP Brakes 4301521R-BKCZ Brake System 1 Pack",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/30-home_default/esp-brakes-4301521r-bkcz-brake-system-1-pack.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1007,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1007,
           "alt": "ESP Brakes 4301521R-BKCZ Brake System 1 Pack",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/30-home_default/esp-brakes-4301521r-bkcz-brake-system-1-pack.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1007,
           "order": 1
         }
@@ -487,14 +487,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1008,
         "alt": "Alternator Bosch Fits Ford Holland Models",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/35-home_default/alternator-bosch-fits-ford-holland-models.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1008,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1008,
           "alt": "Alternator Bosch Fits Ford Holland Models",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/35-home_default/alternator-bosch-fits-ford-holland-models.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1008,
           "order": 1
         }
@@ -547,14 +547,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1009,
         "alt": "Engine Oil Filter Extra Capacity For Motors",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/40-home_default/engine-oil-filter-extra-capacity-for-motors.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1009,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1009,
           "alt": "Engine Oil Filter Extra Capacity For Motors",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/40-home_default/engine-oil-filter-extra-capacity-for-motors.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1009,
           "order": 1
         }
@@ -607,14 +607,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1010,
         "alt": "Firestone Firehawk Wide Oval AS For Four-Wheelers",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/48-home_default/firestone-firehawk-wide-oval-as-for-four-wheelers.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1010,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1010,
           "alt": "Firestone Firehawk Wide Oval AS For Four-Wheelers",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/48-home_default/firestone-firehawk-wide-oval-as-for-four-wheelers.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1010,
           "order": 1
         }
@@ -667,14 +667,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1011,
         "alt": "Technaxx Car Alarm With Charging Function TX-100",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/54-home_default/technaxx-car-alarm-with-charging-function-tx-100.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1011,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1011,
           "alt": "Technaxx Car Alarm With Charging Function TX-100",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/54-home_default/technaxx-car-alarm-with-charging-function-tx-100.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1011,
           "order": 1
         }
@@ -727,14 +727,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1012,
         "alt": "SUPAREE 7 Round LED Headlights RGB Halo Angel",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/58-home_default/suparee-7-round-led-headlights-rgb-halo-angel.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1012,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1012,
           "alt": "SUPAREE 7 Round LED Headlights RGB Halo Angel",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/58-home_default/suparee-7-round-led-headlights-rgb-halo-angel.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1012,
           "order": 1
         }
@@ -787,14 +787,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1013,
         "alt": "AUTO-VOX 9.8ft Extension Cord Dash Cam Rear",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/62-home_default/auto-vox-98ft-extension-cord-dash-cam-rear.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1013,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1013,
           "alt": "AUTO-VOX 9.8ft Extension Cord Dash Cam Rear",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/62-home_default/auto-vox-98ft-extension-cord-dash-cam-rear.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1013,
           "order": 1
         }
@@ -847,14 +847,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1014,
         "alt": "Ineedup Turbocharger Fit For All 3.0L-6.0L Engine",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/66-home_default/ineedup-turbocharger-fit-for-all-30l-60l-engine.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1014,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1014,
           "alt": "Ineedup Turbocharger Fit For All 3.0L-6.0L Engine",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/66-home_default/ineedup-turbocharger-fit-for-all-30l-60l-engine.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1014,
           "order": 1
         }
@@ -907,14 +907,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1015,
         "alt": "Flexible Honda Pilot Radio 6 Disc CD Player",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/70-home_default/flexible-honda-pilot-radio-6-disc-cd-player.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1015,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1015,
           "alt": "Flexible Honda Pilot Radio 6 Disc CD Player",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/70-home_default/flexible-honda-pilot-radio-6-disc-cd-player.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1015,
           "order": 1
         }
@@ -967,14 +967,14 @@ export const mockProducts: Product[] = [
       {
         "id": 1016,
         "alt": "Pennzoil Platinum High Mileage Synthetic Motor Oil",
-        "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/84-home_default/pennzoil-platinum-high-mileage-synthetic-motor-oil.jpg",
+        "image_path": "/images/placeholders/612x612.png",
         "object_id": 1016,
         "order": 1,
         "post": 0,
         "image": {
           "id": 1016,
           "alt": "Pennzoil Platinum High Mileage Synthetic Motor Oil",
-          "image_path": "https://prestashop.codezeel.com/PRS23/PRS230554/default/84-home_default/pennzoil-platinum-high-mileage-synthetic-motor-oil.jpg",
+          "image_path": "/images/placeholders/612x612.png",
           "object_id": 1016,
           "order": 1
         }

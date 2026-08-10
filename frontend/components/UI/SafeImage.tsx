@@ -145,14 +145,13 @@ const SafeImage: React.FC<SafeImageProps> = ({
    *                        (bare paths auto-resolve to Supabase via env var)
    */
   const resolvedSrc = useMemo(() => {
+    let finalSrc = '';
     // ── imagePath shorthand ───────────────────────────────────────────────────
     if (imagePath) {
       // Already absolute — use as-is
       if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-        return imagePath;
-      }
-
-      if (contentType && contentId) {
+        finalSrc = imagePath;
+      } else if (contentType && contentId) {
         // Strip any existing size suffix to avoid double-appending
         const baseName = imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '');
         const suffix =
@@ -161,60 +160,77 @@ const SafeImage: React.FC<SafeImageProps> = ({
           optimizedSize === 'thumb'    ? '_thumb.webp' :
                                          '_full.webp';
         const fileName = suffix ? `${baseName}${suffix}` : imagePath;
-        return getPublicImageUrl(contentType, contentId, fileName);
+        finalSrc = getPublicImageUrl(contentType, contentId, fileName);
+      } else {
+        // No context — getPublicImageUrl handles bare paths gracefully
+        finalSrc = getPublicImageUrl(contentType ?? '', contentId ?? 0, imagePath);
       }
-
-      // No context — getPublicImageUrl handles bare paths gracefully
-      return getPublicImageUrl(contentType ?? '', contentId ?? 0, imagePath);
+    } else {
+      // ── images[] path ─────────────────────────────────────────────────────────
+      finalSrc = getImageSrc(images, dynamicFallback, baseUrl);
     }
 
-    // ── images[] path ─────────────────────────────────────────────────────────
-    return getImageSrc(images, dynamicFallback, baseUrl);
+    if (finalSrc && finalSrc.includes('prestashop.codezeel.com')) {
+      return '/images/placeholders/612x612.png';
+    }
+
+    return finalSrc;
   }, [imagePath, images, dynamicFallback, baseUrl, contentType, contentId, optimizedSize]);
 
   useEffect(() => {
     let isMounted = true;
 
     const loadImage = async () => {
-      setIsLoading(true);
+      try {
+        setIsLoading(true);
 
-      if (resolvedSrc === dynamicFallback) {
-        if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
-        return;
-      }
+        if (!resolvedSrc || typeof resolvedSrc !== 'string') {
+          if (isMounted) { setImageSrc(dynamicFallback); setIsLoading(false); }
+          return;
+        }
 
-      if (resolvedSrc.includes('placeholder') || resolvedSrc.includes('/images/placeholders/')) {
-        if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
-        return;
-      }
+        if (resolvedSrc === dynamicFallback) {
+          if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
+          return;
+        }
 
-      const isValid = await preloadImage(resolvedSrc);
-      if (isMounted) {
-        if (isValid) {
-          setImageSrc(resolvedSrc);
-        } else {
-          // If the optimized webp image doesn't exist, fallback to the original non-optimized image
-          let fallbackUsed = false;
-          if (optimizedSize !== 'original' && imagePath && contentType && contentId) {
-            // Strip any suffix like we did above to get back to the raw imagePath
-            const baseName = imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '');
-            const fallbackSrc = getPublicImageUrl(contentType, contentId, baseName);
-            
-            // Only try if the fallbackSrc is actually different
-            if (fallbackSrc !== resolvedSrc) {
-              const isFallbackValid = await preloadImage(fallbackSrc);
-              if (isFallbackValid && isMounted) {
-                setImageSrc(fallbackSrc);
-                fallbackUsed = true;
+        if (resolvedSrc.includes('placeholder') || resolvedSrc.includes('/images/placeholders/')) {
+          if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
+          return;
+        }
+
+        const isValid = await preloadImage(resolvedSrc);
+        if (isMounted) {
+          if (isValid) {
+            setImageSrc(resolvedSrc);
+          } else {
+            let fallbackUsed = false;
+            if (optimizedSize !== 'original' && imagePath && contentType && contentId) {
+              const baseName = typeof imagePath === 'string' ? imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '') : '';
+              if (baseName) {
+                const fallbackSrc = getPublicImageUrl(contentType, contentId, baseName);
+                if (fallbackSrc !== resolvedSrc) {
+                  const isFallbackValid = await preloadImage(fallbackSrc);
+                  if (isFallbackValid && isMounted) {
+                    setImageSrc(fallbackSrc);
+                    fallbackUsed = true;
+                  }
+                }
               }
             }
+            
+            if (!fallbackUsed && isMounted) {
+              setImageSrc(dynamicFallback);
+            }
           }
-          
-          if (!fallbackUsed && isMounted) {
-            setImageSrc(dynamicFallback);
-          }
+          setIsLoading(false);
         }
-        setIsLoading(false);
+      } catch (e) {
+        console.error('SafeImage load error:', e);
+        if (isMounted) {
+          setImageSrc(dynamicFallback);
+          setIsLoading(false);
+        }
       }
     };
 

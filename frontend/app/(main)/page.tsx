@@ -348,7 +348,10 @@ export default function HomePage() {
         <div className="grid grid-cols-12 gap-6">
           {/* Main Splide Slider (Left, 9 Columns) */}
           <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-3xl overflow-hidden shadow-md">
-            <Splide
+            {loading ? (
+              <div className="w-full h-[250px] sm:h-[350px] md:h-[450px] bg-gray-200 animate-pulse rounded-3xl" />
+            ) : (
+              <Splide
               options={{
                 type: 'fade',
                 rewind: true,
@@ -358,36 +361,46 @@ export default function HomePage() {
                 pagination: true,
                 speed: 800,
                 height: '450px',
+                breakpoints: {
+                  640: {
+                    height: '250px',
+                    arrows: false,
+                  },
+                  768: {
+                    height: '350px',
+                    arrows: false, // Hide arrows on mobile for better touch experience
+                  }
+                },
                 classes: {
-                  pagination: 'splide__pagination !bottom-6 z-20 gap-2',
-                  page: 'splide__pagination__page !w-2.5 !h-2.5 !bg-white/40 !rounded-full transition-all duration-300 [&.is-active]:!bg-[#e05c0b] [&.is-active]:!w-8 [&.is-active]:!rounded-full',
-                  arrow: 'splide__arrow !bg-black/10 hover:!bg-[#e05c0b] !text-white !w-10 !h-10 !opacity-80 hover:!opacity-100 transition-all',
+                  pagination: 'splide__pagination !bottom-4 md:!bottom-6 z-20 gap-2',
+                  page: 'splide__pagination__page !w-2 !h-2 md:!w-2.5 md:!h-2.5 !bg-white/40 !rounded-full transition-all duration-300 [&.is-active]:!bg-[#e05c0b] [&.is-active]:!w-6 md:[&.is-active]:!w-8 [&.is-active]:!rounded-full',
+                  arrow: 'splide__arrow !bg-black/10 hover:!bg-[#e05c0b] !text-white !w-10 !h-10 !opacity-80 hover:!opacity-100 transition-all hidden md:flex',
                 },
               }}
             >
               {homepageView.heroSlides.map((slide) => (
                 <SplideSlide key={slide.title || slide.badge || slide.link}>
-                  <div className="relative w-full h-[450px]">
+                  <div className="relative w-full h-[250px] sm:h-[350px] md:h-[450px]">
                     <img
                       src={slide.image || '/images/placeholder.jpg'}
                       alt={slide.title || 'Featured slide'}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/10 flex items-center pl-8 md:pl-16">
-                      <div className="max-w-md text-white">
-                        <span className={`font-black uppercase text-xs tracking-widest px-3 py-1 rounded ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/70 md:from-black/40 via-black/30 md:via-black/10 to-transparent flex items-center pl-6 sm:pl-10 md:pl-16">
+                      <div className="max-w-[280px] sm:max-w-sm md:max-w-md text-white">
+                        <span className={`font-black uppercase text-[10px] md:text-xs tracking-widest px-2.5 py-1 md:px-3 rounded ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
                           {slide.badge}
                         </span>
-                        <h1 className="text-3xl md:text-5xl font-black uppercase mt-3 leading-tight tracking-tight text-white whitespace-pre-line">
+                        <h1 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase mt-2 md:mt-3 leading-[1.1] md:leading-tight tracking-tight text-white whitespace-pre-line">
                           {slide.title}
                         </h1>
-                        <p className="text-gray-100 text-sm mt-3 font-medium">
+                        <p className="text-gray-100 text-xs sm:text-sm mt-2 md:mt-3 font-medium line-clamp-2 md:line-clamp-none">
                           {slide.description}
                         </p>
-                        <div className="mt-6">
+                        <div className="mt-5 md:mt-6">
                           <Link
                             href={slide.link || '/shop'}
-                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-xs tracking-wider px-8 py-3.5 rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
+                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-6 py-2.5 md:px-8 md:py-3.5 rounded-lg md:rounded-xl transition-all shadow-lg hover:shadow-orange-600/30"
                           >
                             {slide.ctaText}
                           </Link>
@@ -398,11 +411,18 @@ export default function HomePage() {
                 </SplideSlide>
               ))}
             </Splide>
+            )}
           </div>
 
           {/* Right Banner promos (3 Columns on large screens) */}
           <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6">
-            {['home_right_top', 'home_right_bottom'].map((pos, idx) => {
+            {loading ? (
+              <>
+                <div className="flex-1 w-full rounded-3xl bg-gray-200 animate-pulse min-h-[210px]" />
+                <div className="flex-1 w-full rounded-3xl bg-gray-200 animate-pulse min-h-[210px]" />
+              </>
+            ) : (
+              ['home_right_top', 'home_right_bottom'].map((pos, idx) => {
               const customBanner = homepageView.rightBanners?.[idx];
               const backendBanner = banners.find(b => b.position === pos);
               
@@ -437,7 +457,8 @@ export default function HomePage() {
                   </div>
                 </div>
               );
-            })}
+            })
+            )}
           </div>
         </div>
       </section>
@@ -489,9 +510,9 @@ export default function HomePage() {
               <Link
                 key={cat.id}
                 href={`/shop?category=${cat.slug}`}
-                className="bg-white border border-gray-100 rounded-3xl p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
+                className="bg-white border border-gray-100 rounded-3xl p-3 sm:p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
               >
-                <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden mb-3 sm:mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
                   {cat.image ? (
                     <img
                       src={cat.image}
@@ -529,10 +550,10 @@ export default function HomePage() {
             <span className="w-2.5 h-6 bg-[#e05c0b] rounded-full"></span>
             <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Our Catalog</h2>
           </div>
-          <div className="flex flex-wrap gap-2 md:gap-4">
+          <div className="flex overflow-x-auto no-scrollbar w-full sm:w-auto pb-2 sm:pb-0 gap-2 md:gap-4">
             <button
               onClick={() => setActiveTab('trending')}
-              className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
+              className={`whitespace-nowrap px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all border ${
                 activeTab === 'trending'
                   ? 'bg-[#e05c0b] border-[#e05c0b] text-white shadow-md'
                   : 'bg-white border-gray-200 text-gray-600 hover:border-[#e05c0b] hover:text-[#e05c0b]'
@@ -542,7 +563,7 @@ export default function HomePage() {
             </button>
             <button
               onClick={() => setActiveTab('bestsellers')}
-              className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
+              className={`whitespace-nowrap px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all border ${
                 activeTab === 'bestsellers'
                   ? 'bg-[#e05c0b] border-[#e05c0b] text-white shadow-md'
                   : 'bg-white border-gray-200 text-gray-600 hover:border-[#e05c0b] hover:text-[#e05c0b]'
@@ -552,7 +573,7 @@ export default function HomePage() {
             </button>
             <button
               onClick={() => setActiveTab('newarrivals')}
-              className={`px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-all border ${
+              className={`whitespace-nowrap px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider transition-all border ${
                 activeTab === 'newarrivals'
                   ? 'bg-[#e05c0b] border-[#e05c0b] text-white shadow-md'
                   : 'bg-white border-gray-200 text-gray-600 hover:border-[#e05c0b] hover:text-[#e05c0b]'
@@ -721,9 +742,9 @@ export default function HomePage() {
       </section>
 
       {/* 7. SERVICE FEATURE HIGHLIGHTS */}
-      <section className="bg-white border-y border-gray-100 py-12 my-6">
+      <section className="bg-white border-y border-gray-100 py-8 md:py-12 my-6">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-[#e05c0b] flex-shrink-0">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -777,82 +798,80 @@ export default function HomePage() {
 
       {/* 8. DEAL OF THE WEEK (COUNTDOWN BANNER) */}
       {dealProduct && (
-      <section className="container mx-auto px-4 py-12">
-        <div className="relative rounded-[2.5rem] md:rounded-[3rem] overflow-hidden bg-gray-900 border border-gray-800 shadow-2xl group">
+      <section className="container mx-auto px-4 py-8 md:py-12">
+        <div className="relative rounded-[2rem] md:rounded-[3rem] overflow-hidden bg-gray-900 border border-gray-800 shadow-2xl group flex flex-col-reverse lg:grid lg:grid-cols-2">
           {/* Ambient Background Glows */}
-          <div className="absolute top-0 right-0 w-[30rem] md:w-[40rem] h-[30rem] md:h-[40rem] bg-[#e05c0b]/20 rounded-full blur-[80px] md:blur-[100px] pointer-events-none transform translate-x-1/3 -translate-y-1/3 group-hover:bg-[#e05c0b]/30 transition-colors duration-1000 ease-in-out" />
-          <div className="absolute bottom-0 left-0 w-[20rem] md:w-[30rem] h-[20rem] md:h-[30rem] bg-blue-500/10 rounded-full blur-[80px] pointer-events-none transform -translate-x-1/3 translate-y-1/3" />
+          <div className="absolute top-0 right-0 w-[20rem] md:w-[40rem] h-[20rem] md:h-[40rem] bg-[#e05c0b]/20 rounded-full blur-[60px] md:blur-[100px] pointer-events-none transform translate-x-1/3 -translate-y-1/3 group-hover:bg-[#e05c0b]/30 transition-colors duration-1000 ease-in-out" />
+          <div className="absolute bottom-0 left-0 w-[15rem] md:w-[30rem] h-[15rem] md:h-[30rem] bg-blue-500/10 rounded-full blur-[60px] md:blur-[80px] pointer-events-none transform -translate-x-1/3 translate-y-1/3" />
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 relative z-10">
+          <div className="relative z-10 flex flex-col justify-center p-6 sm:p-8 md:p-12 lg:p-20">
             {/* Left Deal Text & Timer */}
-            <div className="p-8 md:p-12 lg:p-20 flex flex-col justify-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md w-max mb-6 md:mb-8 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-[#e05c0b] animate-pulse" />
-                <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-[#e05c0b]">Deal Of The Week</span>
-              </div>
-              
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
-                {dealProduct.title}
-              </h2>
-              
-              <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-400 font-medium leading-relaxed max-w-lg">
-                {dealProduct.short_description || (dealProduct.description ? dealProduct.description.substring(0, 120) + '...' : '')}
-              </p>
-              
-              <div className="flex items-end gap-3 md:gap-4 mt-6 md:mt-8">
-                <span className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#e05c0b] to-orange-400">
-                  ${dealProduct.price ? Number(dealProduct.price).toFixed(2) : '0.00'}
-                </span>
-                {dealProduct.compare_price && (
-                  <span className="text-lg md:text-xl text-gray-500 line-through font-semibold mb-1 md:mb-1.5">
-                    ${Number(dealProduct.compare_price).toFixed(2)}
-                  </span>
-                )}
-              </div>
-
-              {/* Elegant Countdown */}
-              <div className="flex items-center gap-4 md:gap-8 mt-10 md:mt-12">
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.days).padStart(2, '0')}</span>
-                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Days</span>
-                </div>
-                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.hours).padStart(2, '0')}</span>
-                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Hours</span>
-                </div>
-                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.minutes).padStart(2, '0')}</span>
-                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-2">Mins</span>
-                </div>
-                <span className="text-xl md:text-2xl font-light text-gray-700 pb-5 md:pb-6">:</span>
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl md:text-4xl font-bold tracking-tighter text-[#e05c0b]">{String(timeLeft.seconds).padStart(2, '0')}</span>
-                  <span className="text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-[#e05c0b] mt-2">Secs</span>
-                </div>
-              </div>
-              
-              <div className="mt-10 md:mt-12">
-                <Link 
-                  href={`/products/${dealProduct.slug || dealProduct.id}`} 
-                  className="inline-flex items-center justify-center px-8 md:px-10 py-3.5 md:py-4 text-xs md:text-sm font-bold uppercase tracking-widest text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-orange-500 rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(224,92,11,0.4)] hover:-translate-y-1"
-                >
-                  Claim Offer Now
-                </Link>
-              </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md w-max mb-4 md:mb-8 shadow-sm">
+              <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#e05c0b] animate-pulse" />
+              <span className="text-[9px] md:text-xs font-bold uppercase tracking-widest text-[#e05c0b]">Deal Of The Week</span>
             </div>
-
-            {/* Right Product Spotlight Image */}
-            <div className="relative flex items-center justify-center p-10 md:p-12 lg:p-20 min-h-[300px] md:min-h-[400px]">
-              {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
-                <img
-                  src={dealProduct.images[0].image_path.startsWith('http') ? dealProduct.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${dealProduct.id}/${dealProduct.images[0].image_path}`}
-                  alt={dealProduct.title}
-                  className="relative z-10 max-h-[250px] md:max-h-[350px] lg:max-h-[450px] object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)] transform group-hover:scale-110 group-hover:-translate-y-4 transition-all duration-700 ease-out"
-                />
+            
+            <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
+              {dealProduct.title}
+            </h2>
+            
+            <p className="mt-3 md:mt-6 text-sm sm:text-base md:text-lg text-gray-400 font-medium leading-relaxed max-w-lg line-clamp-3 md:line-clamp-none">
+              {dealProduct.short_description || (dealProduct.description ? dealProduct.description.substring(0, 120) + '...' : '')}
+            </p>
+            
+            <div className="flex items-end gap-3 md:gap-4 mt-4 md:mt-8">
+              <span className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#e05c0b] to-orange-400">
+                ${dealProduct.price ? Number(dealProduct.price).toFixed(2) : '0.00'}
+              </span>
+              {dealProduct.compare_price && (
+                <span className="text-base sm:text-lg md:text-xl text-gray-500 line-through font-semibold mb-1 md:mb-1.5">
+                  ${Number(dealProduct.compare_price).toFixed(2)}
+                </span>
               )}
             </div>
+
+            {/* Elegant Countdown */}
+            <div className="flex justify-between sm:justify-start items-center gap-1 sm:gap-4 md:gap-8 mt-6 md:mt-12 w-full max-w-xs sm:max-w-none">
+              <div className="flex flex-col items-center">
+                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.days).padStart(2, '0')}</span>
+                <span className="text-[8px] sm:text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-1 md:mt-2">Days</span>
+              </div>
+              <span className="text-lg sm:text-xl md:text-2xl font-light text-gray-700 pb-4 md:pb-6">:</span>
+              <div className="flex flex-col items-center">
+                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.hours).padStart(2, '0')}</span>
+                <span className="text-[8px] sm:text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-1 md:mt-2">Hours</span>
+              </div>
+              <span className="text-lg sm:text-xl md:text-2xl font-light text-gray-700 pb-4 md:pb-6">:</span>
+              <div className="flex flex-col items-center">
+                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tighter text-white">{String(timeLeft.minutes).padStart(2, '0')}</span>
+                <span className="text-[8px] sm:text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-gray-500 mt-1 md:mt-2">Mins</span>
+              </div>
+              <span className="text-lg sm:text-xl md:text-2xl font-light text-gray-700 pb-4 md:pb-6">:</span>
+              <div className="flex flex-col items-center">
+                <span className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tighter text-[#e05c0b]">{String(timeLeft.seconds).padStart(2, '0')}</span>
+                <span className="text-[8px] sm:text-[9px] md:text-[10px] font-semibold uppercase tracking-widest text-[#e05c0b] mt-1 md:mt-2">Secs</span>
+              </div>
+            </div>
+            
+            <div className="mt-8 md:mt-12 w-full sm:w-auto">
+              <Link 
+                href={`/products/${dealProduct.slug || dealProduct.id}`} 
+                className="flex sm:inline-flex items-center justify-center w-full sm:w-auto px-6 sm:px-8 md:px-10 py-3.5 md:py-4 text-xs md:text-sm font-bold uppercase tracking-widest text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-orange-500 rounded-full transition-all duration-300 hover:shadow-[0_0_30px_rgba(224,92,11,0.4)] hover:-translate-y-1"
+              >
+                Claim Offer Now
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Product Spotlight Image */}
+          <div className="relative z-10 flex items-center justify-center p-8 sm:p-10 md:p-12 lg:p-20 min-h-[200px] sm:min-h-[250px] md:min-h-[400px] border-b border-white/5 lg:border-b-0 lg:border-l">
+            {dealProduct.images && dealProduct.images.length > 0 && dealProduct.images[0].image_path && (
+              <img
+                src={dealProduct.images[0].image_path.startsWith('http') ? dealProduct.images[0].image_path : `${NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL}/products/${dealProduct.id}/${dealProduct.images[0].image_path}`}
+                alt={dealProduct.title}
+                className="relative z-10 max-h-[180px] sm:max-h-[220px] md:max-h-[350px] lg:max-h-[450px] object-contain drop-shadow-[0_20px_20px_rgba(0,0,0,0.5)] md:drop-shadow-[0_30px_30px_rgba(0,0,0,0.6)] transform group-hover:scale-110 group-hover:-translate-y-2 md:group-hover:-translate-y-4 transition-all duration-700 ease-out"
+              />
+            )}
           </div>
         </div>
       </section>
@@ -961,17 +980,17 @@ export default function HomePage() {
               e.preventDefault();
               alert('Thank you for subscribing!');
             }}
-            className="w-full lg:max-w-md flex items-center gap-2"
+            className="w-full lg:max-w-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4"
           >
             <input
               type="email"
               required
               placeholder="Your email address"
-              className="bg-white/95 text-gray-900 w-full px-5 py-3.5 rounded-xl text-xs font-semibold focus:outline-none placeholder-gray-400 focus:ring-2 focus:ring-white/50"
+              className="bg-white/95 text-gray-900 w-full px-5 py-3 md:py-3.5 rounded-xl text-xs font-semibold focus:outline-none placeholder-gray-400 focus:ring-2 focus:ring-white/50"
             />
             <button
               type="submit"
-              className="bg-[#111111] hover:bg-black text-white font-extrabold uppercase text-[10px] tracking-wider px-8 py-3.5 rounded-xl transition-colors shadow-lg flex-shrink-0"
+              className="w-full sm:w-auto bg-[#111111] hover:bg-black text-white font-extrabold uppercase text-[10px] tracking-wider px-8 py-3 md:py-3.5 rounded-xl transition-colors shadow-lg flex-shrink-0"
             >
               Subscribe
             </button>

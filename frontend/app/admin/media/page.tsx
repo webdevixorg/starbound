@@ -1,0 +1,192 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import AdminLayout from '@/components/Admin/AdminLayout';
+import { fetchMediaLibrary, MediaFile } from '@/services/images';
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
+import Breadcrumb from '@/components/Admin/Breadcrumbs/Breadcrumb';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+const MediaLibraryPage = () => {
+  const [files, setFiles] = useState<MediaFile[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [filter, setFilter] = useState<string>('');
+
+  const loadMedia = async (pageNumber: number, contentTypeFilter: string) => {
+    setLoading(true);
+    try {
+      const data = await fetchMediaLibrary(pageNumber, contentTypeFilter || undefined);
+      setFiles(data.results || []);
+      setTotalPages(Math.ceil((data.count || 0) / 10)); // Assume limit 10, or adjust based on backend settings
+    } catch (err) {
+      toast.error('Failed to load media library');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadMedia(page, filter);
+  }, [page, filter]);
+
+  const getFullUrl = (filePath: string) => {
+    const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL || 'https://aoietcpdxtssvenorbqi.supabase.co/storage/v1/object/public/starbound-media';
+    return `${baseUrl}/${filePath}`;
+  };
+
+  const copyToClipboard = (url: string) => {
+    navigator.clipboard.writeText(url).then(() => {
+      toast.success('URL copied to clipboard!');
+    }).catch(() => {
+      toast.error('Failed to copy URL');
+    });
+  };
+
+  const formatBytes = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  return (
+    <AdminLayout>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumb pageName="Media Library" />
+        
+        <ToastContainer position="top-right" autoClose={3000} />
+
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">All Uploaded Media</h2>
+          
+          <div className="flex items-center gap-4">
+            <select
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(1);
+              }}
+              className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 shadow-sm focus:ring-2 focus:ring-brand-red focus:border-brand-red outline-none"
+            >
+              <option value="">All Types</option>
+              <option value="banner">Banners</option>
+              <option value="product">Products</option>
+              <option value="category">Categories</option>
+              <option value="post">Posts</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Gallery Grid */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 min-h-[500px]">
+          {loading && files.length === 0 ? (
+            <div className="flex justify-center items-center h-full min-h-[400px]">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-red"></div>
+            </div>
+          ) : files.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-gray-500">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <p className="text-xl font-medium">No media found</p>
+              <p className="text-gray-400 mt-2">Images uploaded across the site will appear here.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+              {files.map((file) => {
+                const url = getFullUrl(file.file_path);
+                return (
+                  <div key={file.id} className="group relative bg-gray-50 dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300">
+                    <div className="aspect-w-1 aspect-h-1 w-full relative bg-gray-200 dark:bg-gray-800">
+                      {/* Checkered pattern background */}
+                      <div className="absolute inset-0 z-0 opacity-20" style={{
+                        backgroundImage: 'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACVJREFUKFNjZCASMDKgAn9J0f+J0oQyjNFEoG6mgf5JUX8/wRMAIjwKCW/m0/cAAAAASUVORK5CYII=")',
+                        backgroundRepeat: 'repeat'
+                      }}></div>
+                      <img
+                        src={url}
+                        alt={file.original_filename}
+                        className="w-full h-48 object-contain relative z-10 p-2 group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                      
+                      {/* Hover Actions */}
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-20 flex items-center justify-center gap-3">
+                        <button 
+                          onClick={() => copyToClipboard(url)}
+                          className="bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg backdrop-blur-sm transition-colors tooltip"
+                          title="Copy URL"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                          </svg>
+                        </button>
+                        <a 
+                          href={url} 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg backdrop-blur-sm transition-colors tooltip"
+                          title="Open in new tab"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                        </a>
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+                      <p className="text-sm font-medium text-gray-900 dark:text-white truncate" title={file.original_filename}>
+                        {file.original_filename}
+                      </p>
+                      <div className="flex justify-between items-center mt-2">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 capitalize">
+                          {file.content_type_str}
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {formatBytes(file.file_size)}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-gray-400 mt-2 truncate">
+                        {new Date(file.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex justify-center items-center gap-4 border-t border-gray-200 dark:border-gray-700 pt-6">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Previous
+              </button>
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </AdminLayout>
+  );
+};
+
+export default MediaLibraryPage;

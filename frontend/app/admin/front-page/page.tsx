@@ -9,6 +9,8 @@ import {
   RightBanner,
   SidebarBanner,
 } from '@/helpers/homepageCustomization';
+import { NextImage } from '@/components/UI/NextImage';
+import MediaSelectorModal from '@/components/Media/MediaSelectorModal';
 import { uploadImage } from '@/services/images';
 import { fetchProducts } from '@/services/apiProducts';
 import { Product } from '@/types/types';
@@ -31,6 +33,11 @@ export default function FrontPageSettings() {
   ]);
   const [dealProductId, setDealProductId] = useState<string>('');
   const [showTriplePromoBanners, setShowTriplePromoBanners] = useState(true);
+  const [mediaModalOpen, setMediaModalOpen] = useState(false);
+  const [mediaModalTarget, setMediaModalTarget] = useState<{index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner' | 'tripleBanner'} | null>(null);
+  
+  const [mediaModalOpen, setMediaModalOpen] = useState(false);
+  const [mediaModalTarget, setMediaModalTarget] = useState<{index: number, target: 'slide' | 'rightBanner' | 'sidebarBanner' | 'tripleBanner'} | null>(null);
   
   // Deal of the Week Search States
   const [searchQuery, setSearchQuery] = useState('');
@@ -241,6 +248,21 @@ export default function FrontPageSettings() {
     }
   };
 
+  const handleMediaSelect = (url: string) => {
+    if (!mediaModalTarget) return;
+    const { index, target } = mediaModalTarget;
+    
+    if (target === 'slide') {
+      handleSlideChange(index, 'image', url);
+    } else if (target === 'rightBanner') {
+      handleRightBannerChange(index, 'image', url);
+    } else if (target === 'tripleBanner') {
+      handleTripleBannerChange(index, 'image', url);
+    } else {
+      handleSidebarBannerChange('image', url);
+    }
+  };
+
   const handleAddSlide = () => {
     setSlides([
       ...slides,
@@ -427,6 +449,22 @@ export default function FrontPageSettings() {
                         </div>
                       )}
 
+                      <div className="flex gap-2 w-full mt-1">
+                          <label className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 flex-1 text-center">
+                            <span>{uploadingIndex === index + 300 ? 'Uploading...' : 'Upload Image'}</span>
+                            <input type="file" className="sr-only" accept="image/*" onChange={(e) => handleImageUpload(index, 'tripleBanner', e)} disabled={uploadingIndex === index + 300} />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMediaModalTarget({ index, target: 'tripleBanner' });
+                              setMediaModalOpen(true);
+                            }}
+                            className="relative z-30 bg-gray-100 py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                          >
+                            Library
+                          </button>
+                      </div>
                       <input
                         type="file"
                         accept="image/*"
@@ -710,6 +748,23 @@ export default function FrontPageSettings() {
                           <span className="text-indigo-800 font-medium text-sm">Uploading...</span>
                         </div>
                       )}
+                      
+                      <div className="flex gap-2 w-full mt-1">
+                        <label className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 flex-1 text-center">
+                          <span>{uploadingIndex === index ? 'Uploading...' : 'Upload Image'}</span>
+                          <input type="file" className="sr-only" accept="image/*" onChange={(e) => handleImageUpload(index, 'slide', e)} disabled={uploadingIndex === index} />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMediaModalTarget({ index, target: 'slide' });
+                            setMediaModalOpen(true);
+                          }}
+                          className="relative z-30 bg-gray-100 py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                        >
+                          Library
+                        </button>
+                      </div>
 
                       <input
                         type="file"
@@ -839,6 +894,23 @@ export default function FrontPageSettings() {
                           <span className="text-purple-800 font-medium text-xs">Uploading...</span>
                         </div>
                       )}
+                      
+                      <div className="flex gap-2 w-full mt-1">
+                        <label className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 flex-1 text-center">
+                          <span>{uploadingIndex === index + 100 ? 'Uploading...' : 'Upload Image'}</span>
+                          <input type="file" className="sr-only" accept="image/*" onChange={(e) => handleImageUpload(index, 'rightBanner', e)} disabled={uploadingIndex === index + 100} />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMediaModalTarget({ index, target: 'rightBanner' });
+                            setMediaModalOpen(true);
+                          }}
+                          className="relative z-30 bg-gray-100 py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                        >
+                          Library
+                        </button>
+                      </div>
 
                       <input
                         type="file"
@@ -946,6 +1018,23 @@ export default function FrontPageSettings() {
                       <span className="text-emerald-800 font-medium text-xs">Uploading...</span>
                     </div>
                   )}
+                  
+                  <div className="flex gap-2 w-full mt-1">
+                    <label className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 flex-1 text-center">
+                      <span>{uploadingIndex === 200 ? 'Uploading...' : 'Upload Image'}</span>
+                      <input type="file" className="sr-only" accept="image/*" onChange={(e) => handleImageUpload(0, 'sidebarBanner', e)} disabled={uploadingIndex === 200} />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMediaModalTarget({ index: 0, target: 'sidebarBanner' });
+                        setMediaModalOpen(true);
+                      }}
+                      className="bg-gray-100 py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                    >
+                      Library
+                    </button>
+                  </div>
 
                   <input
                     type="file"
@@ -970,6 +1059,13 @@ export default function FrontPageSettings() {
           </div>
         </section>
       </div>
+      
+      <MediaSelectorModal 
+        isOpen={mediaModalOpen} 
+        onClose={() => setMediaModalOpen(false)} 
+        onSelect={handleMediaSelect}
+        contentTypeFilter="banner"
+      />
     </div>
   );
 }

@@ -65,7 +65,7 @@ export interface HomepageCustomization {
 // Default hero slides
 // ---------------------------------------------------------------------------
 
-const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
     badge: 'New Arrivals',
     title: 'Discover\nOur Latest\nCollection',

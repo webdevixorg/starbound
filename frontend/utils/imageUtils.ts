@@ -115,29 +115,39 @@ export const getImageSrc = (
  */
 export const preloadImage = (src: string): Promise<boolean> => {
   return new Promise((resolve) => {
-    // Skip preload validation for placeholder images to avoid browser warnings
-    if (src.includes('placeholder') || src.includes('/images/placeholders/')) {
-      resolve(true);
-      return;
+    try {
+      if (!src || typeof src !== 'string') {
+        resolve(false);
+        return;
+      }
+
+      // Skip preload validation for placeholder images to avoid browser warnings
+      if (src.includes('placeholder') || src.includes('/images/placeholders/')) {
+        resolve(true);
+        return;
+      }
+
+      const img = new Image();
+
+      // Add timeout to prevent hanging promises
+      const timeout = setTimeout(() => {
+        resolve(false);
+      }, 5000); // 5 second timeout
+
+      img.onload = () => {
+        clearTimeout(timeout);
+        resolve(true);
+      };
+
+      img.onerror = () => {
+        clearTimeout(timeout);
+        resolve(false);
+      };
+
+      img.src = src;
+    } catch (e) {
+      console.error('SafeImage preload error:', e);
+      resolve(false);
     }
-
-    const img = new Image();
-
-    // Add timeout to prevent hanging promises
-    const timeout = setTimeout(() => {
-      resolve(false);
-    }, 5000); // 5 second timeout
-
-    img.onload = () => {
-      clearTimeout(timeout);
-      resolve(true);
-    };
-
-    img.onerror = () => {
-      clearTimeout(timeout);
-      resolve(false);
-    };
-
-    img.src = src;
   });
 };

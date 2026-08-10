@@ -28,7 +28,7 @@ export async function headerMenuItems() {
           ]
         },
         {
-          title: 'Prestashop Pages',
+          title: 'Shop Pages',
           href: '/shop',
           items: [
             { label: 'Checkout Page', href: '/shop' },

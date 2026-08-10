@@ -179,6 +179,34 @@ export const fetchImagesByObjectId = async (
   }
 };
 
+export interface MediaFile {
+  id: number;
+  file_path: string;
+  original_filename: string;
+  file_size: number;
+  content_type_str: string;
+  content_id: number;
+  created_at: string;
+}
+
+export const fetchMediaLibrary = async (
+  page: number = 1,
+  contentType?: string
+): Promise<{ count: number; next: string | null; previous: string | null; results: MediaFile[] }> => {
+  try {
+    const response: AxiosResponse = await axiosInstance.get('/media/', {
+      params: {
+        page,
+        content_type: contentType,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching media library:', error);
+    throw error;
+  }
+};
+
 // Function to update the image order
 export const updateImage = async (imageId: number, data: { order: number }) => {
   try {

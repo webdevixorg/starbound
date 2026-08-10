@@ -13,6 +13,15 @@ export default function RootLayout({
     <html lang="en">
       <body suppressHydrationWarning={true}>
         <div id="root">
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `
+                if (typeof window !== 'undefined') {
+                  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { isDisabled: true };
+                }
+              `,
+            }}
+          />
           <Providers>{children}</Providers>
         </div>
       </body>

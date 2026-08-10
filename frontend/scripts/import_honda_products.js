@@ -91,14 +91,14 @@ async function importHondaProducts() {
       productImages.push({
         id: nextId + 100,
         alt: content.name,
-        image_path: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/1-home_default/pilot-automotive-universal-fit-black-with-red-trim.jpg',
+        image_path: '/images/placeholders/612x612.png',
         object_id: nextId,
         order: 1,
         post: 0,
         image: {
           id: nextId + 100,
           alt: content.name,
-          image_path: 'https://prestashop.codezeel.com/PRS23/PRS230554/default/1-home_default/pilot-automotive-universal-fit-black-with-red-trim.jpg',
+          image_path: '/images/placeholders/612x612.png',
           object_id: nextId,
           order: 1
         }

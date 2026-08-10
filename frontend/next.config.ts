@@ -69,9 +69,12 @@ const connectSrcOrigins = Array.from(
 
 const imageSrcOrigins = Array.from(
   new Set(
-    [apiUrl?.origin, websiteUrl?.origin, supabaseUrl?.origin, supabaseStorageUrl?.origin].filter(
-      Boolean
-    ) as string[]
+    [
+      apiUrl?.origin,
+      websiteUrl?.origin,
+      supabaseUrl?.origin,
+      supabaseStorageUrl?.origin,
+    ].filter(Boolean) as string[]
   )
 );
 

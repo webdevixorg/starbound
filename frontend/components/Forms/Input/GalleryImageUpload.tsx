@@ -4,6 +4,7 @@ import { Image, ImageFile } from '@/types/types';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { getPublicImageUrl } from '@/helpers/media';
+import MediaSelectorModal from '@/components/Media/MediaSelectorModal';
 
 interface ImageUploadProps {
   setSelectedFiles: React.Dispatch<React.SetStateAction<ImageFile[]>>;
@@ -105,6 +106,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
   contentType = 'posts', // Default content type, can be overridden
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
 
   const createUniqueImageList = (images: Image[]) => {
     const uniqueImages = new Map<number, Image>();
@@ -143,6 +145,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
     },
     [setSelectedFiles, setGalleryImages, galleryImages]
   );
+
+  const handleMediaSelect = useCallback((url: string) => {
+    const newImage: Image = {
+      id: galleryImages.length, // Temporary ID for new image
+      image_path: url,
+      alt: url.split('/').pop() || 'Media image',
+      object_id: 0, // Temporary object_id for new image
+      order: galleryImages.length + 1,
+    };
+
+    setGalleryImages((prevImages) => [...prevImages, newImage]);
+  }, [galleryImages.length, setGalleryImages]);
 
   const handleClick = useCallback(() => {
     fileInputRef.current?.click();
@@ -213,6 +227,16 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
               +
             </span>
           </div>
+          <div
+            className="aspect-square border border-dashed border-blue-300 flex flex-col items-center justify-center cursor-pointer rounded bg-blue-50 hover:bg-blue-100 transition"
+            onClick={() => setIsMediaModalOpen(true)}
+            title="Browse Media Library"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-blue-400 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span className="text-xs font-medium text-blue-600">Library</span>
+          </div>
         </div>
         <input
           type="file"
@@ -222,6 +246,12 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           multiple
         />
       </div>
+
+      <MediaSelectorModal
+        isOpen={isMediaModalOpen}
+        onClose={() => setIsMediaModalOpen(false)}
+        onSelect={handleMediaSelect}
+      />
     </DndProvider>
   );
 };
