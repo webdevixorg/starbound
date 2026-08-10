@@ -210,13 +210,19 @@ const Header: React.FC<HeaderProps> = ({
 
               {/* Search Bar - Desktop */}
               <div className="flex-1 hidden lg:flex justify-center mx-8 max-w-2xl">
-                <div className="w-full relative">
+                <div className="w-full relative border-2 border-[#e05c0b] rounded">
                   <SearchBar />
                 </div>
               </div>
 
               {/* Right Section */}
-              <div className="flex items-center space-x-2 lg:space-x-3">
+              <div className="flex items-center space-x-2 lg:space-x-4">
+                
+                {/* Contact Info */}
+                <div className="hidden xl:flex flex-col text-right mr-2">
+                  <span className="text-xs text-gray-500 font-medium">Need Help?</span>
+                  <span className="text-sm text-[#e05c0b] font-bold">9876-543-210</span>
+                </div>
 
                 {/* Wishlist Button */}
                 <button
@@ -307,16 +313,19 @@ const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Navigation Menu - Desktop */}
-        <div className="hidden lg:block bg-white border-t border-gray-100">
-          <div className={`${containerClasses} py-3`}>
+        <div className="hidden lg:block bg-[#e05c0b]">
+          <div className={`${containerClasses} py-1`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-6">
                 <CategoryButton />
-                <ul className="flex gap-2 ml-4">
+                <ul className="flex gap-1 ml-4">
                   {menuItems.map((item, index) => (
                     <Navigation key={index} item={item} />
                   ))}
                 </ul>
+              </div>
+              <div className="text-white font-bold text-sm flex items-center gap-2">
+                <span className="opacity-80">%</span> Weekly Deal
               </div>
             </div>
           </div>

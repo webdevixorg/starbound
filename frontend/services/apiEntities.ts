@@ -15,10 +15,10 @@ export interface Entity {
 /**
  * Fetch all brands (entities with type='brand')
  */
-export const fetchBrands = async (): Promise<Entity[]> => {
+export const fetchBrands = async (params?: Record<string, any>): Promise<Entity[]> => {
   try {
     const response = await axiosInstanceNoAuth.get('/entities/', {
-      params: { type: 'brand' },
+      params: { type: 'brand', ...params },
     });
     return response.data.results || response.data;
   } catch (error) {

@@ -35,7 +35,7 @@ export default function BrandModelSelector({
   const loadBrands = async () => {
     setLoadingBrands(true);
     try {
-      const brandsData = await fetchBrands();
+      const brandsData = await fetchBrands({ no_page: true });
       setBrands(brandsData);
     } catch (error) {
       console.error('Failed to load brands:', error);

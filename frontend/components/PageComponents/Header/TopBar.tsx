@@ -32,16 +32,13 @@ const TopBar = () => {
   }, [selectedLanguage]);
 
   return (
-    <nav className="relative text-gray-500 py-3 border-b z-50">
-      <div className="container mx-auto flex justify-between items-center px-8">
-        <div className="flex items-center space-x-4">
-          <span className="text-red-600 font-semibold">
-            Limited-Time Offers:
-          </span>
+    <nav className="relative bg-[#f5f5f5] text-gray-700 py-2 border-b border-gray-200 z-50 text-sm">
+      <div className="container mx-auto flex justify-between items-center px-4 sm:px-8">
+        <div className="flex items-center space-x-2">
           <span>
-            Mid-Summer Season Sale On Selected Items -{' '}
-            <Link href="/shop" className="underline hover:text-red-600">
-              Shop Now
+            Get Upto 25% Cashback On First Order: GET25OFF -{' '}
+            <Link href="/shop" className="underline hover:text-[#e05c0b]">
+              SHOP NOW
             </Link>
           </span>
         </div>
