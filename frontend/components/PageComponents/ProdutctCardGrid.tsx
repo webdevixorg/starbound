@@ -265,7 +265,7 @@ const ProductCardGrid: React.FC<{
       </div>
 
       {/* Image container */}
-      <div className="relative w-full aspect-square overflow-hidden bg-[#f5f5f5] p-4">
+      <div className="relative w-full aspect-square overflow-hidden bg-white p-4">
         <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
           {product.images && product.images.length > 1 ? (
             (() => {

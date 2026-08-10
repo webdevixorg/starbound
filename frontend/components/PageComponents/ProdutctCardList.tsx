@@ -32,7 +32,7 @@ const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
         href={`/shop/${product.slug}`}
         className="w-full md:w-1/3 relative group overflow-hidden"
       >
-        <div className="relative aspect-[4/3] md:aspect-square bg-gray-100">
+        <div className="relative aspect-[4/3] md:aspect-square bg-white">
           <SafeImage
             alt={product.title || 'Product Image'}
             className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
