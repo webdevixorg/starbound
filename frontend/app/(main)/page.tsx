@@ -802,85 +802,43 @@ export default function HomePage() {
       <DealAndFeaturedSection dealProduct={dealProduct} featuredProducts={bestSellers} timeLeft={timeLeft} />
 
 
-      {/* 10. LATEST BLOG POSTS */}
-      <section className="container mx-auto px-4 py-10">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="text-left">
-            <span className="text-xs font-extrabold uppercase text-[#e05c0b] tracking-[0.2em]">Our Blog</span>
-            <h2 className="text-2xl md:text-3xl font-black uppercase text-gray-900 mt-1">Latest Blog Posts</h2>
-            <div className="w-12 h-1 bg-[#e05c0b] mt-2.5 rounded-full"></div>
+      {/* 10. FROM THE GALLERY (LATEST BLOG POSTS) */}
+      <section className="container mx-auto px-4 py-12 font-sans">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-[20px] md:text-[22px] font-bold text-[#111] tracking-normal">From The Gallery</h2>
+          <div className="flex gap-2">
+            <button className="w-8 h-8 rounded-full border border-gray-100 flex items-center justify-center text-gray-300 bg-white">
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-800 hover:bg-gray-50 transition-colors bg-white">
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 5l7 7-7 7" /></svg>
+            </button>
           </div>
-          <Link
-            href="/posts"
-            className="inline-flex items-center justify-center gap-2 self-start sm:self-auto rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wide text-white transition-all duration-200 hover:from-blue-700 hover:to-indigo-800"
-          >
-            All Posts
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-              />
-            </svg>
-          </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {blogArticles.map((art) => (
-            <article
-              key={art.id}
-              className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 group"
-            >
-              <Link href={`/posts/${art.slug}`} className="block">
-                <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {blogArticles.slice(0, 3).map((art) => (
+            <article key={art.id} className="block">
+              <Link href={`/posts/${art.slug}`}>
+                <div className="relative aspect-[1.6] w-full overflow-hidden rounded-[5px] mb-3.5 bg-transparent">
                   {art.image ? (
                     <img
                       src={art.image}
                       alt={art.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                      <svg className="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-full h-full flex items-center justify-center bg-transparent">
+                      <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                     </div>
                   )}
-                  <div className="absolute top-4 left-4 bg-[#e05c0b] text-white text-[9px] font-black uppercase px-2 py-0.5 rounded shadow-sm">
-                    {art.date}
-                  </div>
                 </div>
-              </Link>
-              <div className="p-6">
-                <h3 className="text-sm font-black uppercase text-gray-900 leading-snug line-clamp-2 group-hover:text-[#e05c0b] transition-colors">
-                  <Link href={`/posts/${art.slug}`}>
-                    {art.title}
-                  </Link>
+                <h3 className="text-[16px] font-bold text-gray-900 leading-snug">
+                  {art.title}
                 </h3>
-                <time className="mt-2 block text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                  {art.date || 'Recently Published'}
-                </time>
-                <p className="text-gray-500 text-xs mt-2.5 line-clamp-3 leading-relaxed">
-                  {art.desc}
-                </p>
-                <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-                  <Link
-                    href={`/posts/${art.slug}`}
-                    className="text-[10px] font-extrabold text-[#e05c0b] uppercase hover:underline flex items-center gap-1"
-                  >
-                    Read More
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </Link>
-                </div>
-              </div>
+              </Link>
             </article>
           ))}
         </div>

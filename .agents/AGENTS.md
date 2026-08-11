@@ -48,3 +48,4 @@ These rules apply to the Python and Django REST Framework backend to ensure secu
 ## Continuous Improvement
 - **Proactive Suggestions:** Every time you finish a task, you MUST suggest one new improvement to the codebase.
 - **Documentation:** Save this suggested improvement as a markdown file in the `app_improvements` directory located in the project root.
+- **Autonomous Execution:** After finishing a task, you MUST automatically evaluate the list of improvements in the `app_improvements` directory, identify the most important task, and immediately begin executing it without waiting for human approval (no human in the loop).
