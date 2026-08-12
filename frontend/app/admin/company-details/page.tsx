@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { siteSettings } from '@/config/siteSettings';
-import { fetchSiteSettings, updateSiteSettings, SiteConfiguration } from '@/services/apiSiteSettings';
+import { fetchSiteSettings, updateSiteSettings } from '@/services/apiSiteSettings';
+import { toast } from 'react-toastify';
 
 export default function CompanyDetails() {
   const [company, setCompany] = useState(siteSettings.company);
@@ -10,7 +11,6 @@ export default function CompanyDetails() {
   
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -43,7 +43,6 @@ export default function CompanyDetails() {
 
   const handleSave = async () => {
     setIsSaving(true);
-    setMessage(null);
     
     try {
       // In a real app, you'd get the token from your auth context/state
@@ -53,18 +52,12 @@ export default function CompanyDetails() {
         social_links: socials
       }, token);
       
-      setMessage({ 
-        type: 'success', 
-        text: 'Company details saved successfully!' 
-      });
+      toast.success('Company details saved successfully!');
     } catch (err) {
-      setMessage({ 
-        type: 'error', 
-        text: 'Failed to save company details. Please try again.' 
-      });
+      console.error(err);
+      toast.error('Failed to save company details. Please try again.');
     } finally {
       setIsSaving(false);
-      setTimeout(() => setMessage(null), 4000);
     }
   };
 
@@ -112,22 +105,6 @@ export default function CompanyDetails() {
       </div>
 
       <div className="mx-auto px-6 mt-8 space-y-8">
-        
-        {/* Messages */}
-        <div className={`transition-all duration-500 transform ${message ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-4 opacity-0 scale-95 pointer-events-none'}`}>
-          {message && (
-            <div className={`p-4 rounded-xl border flex items-center gap-3 shadow-sm ${
-              message.type === 'success' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800' : 'bg-red-50/80 border-red-200 text-red-800'
-            }`}>
-              {message.type === 'success' ? (
-                <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              ) : (
-                <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              )}
-              <p className="font-medium">{message.text}</p>
-            </div>
-          )}
-        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           

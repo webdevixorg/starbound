@@ -8,9 +8,9 @@ import UserIcon from '@/components/UI/Icons/User';
 import HeartIcon from '@/components/UI/Icons/Heart';
 import CartIcon from '@/components/UI/Icons/Cart';
 import MenuIcon from '@/components/UI/Icons/Menu';
-import SearchIcon from '@/components/UI/Icons/Search';
 import Navigation from '@/components/Navigation/Navigation';
 import { useAuth } from '@/context/AuthContext';
+import ErrorBoundary from '@/components/UI/ErrorBoundary';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { headerMenuItems } from '@/lists/headerMenuItems';
@@ -359,7 +359,9 @@ const Header: React.FC<HeaderProps> = ({
               />
             </svg>
           </button>
-          <SideBarMobile />
+          <ErrorBoundary>
+            <SideBarMobile />
+          </ErrorBoundary>
         </div>
       </div>
 
@@ -373,8 +375,12 @@ const Header: React.FC<HeaderProps> = ({
       )}
 
       {/* Sidebars */}
-      <SidebarCart isOpen={isCartOpen} onClose={toggleCart} />
-      <SidebarWishlist isOpen={isWishlistOpen} onClose={toggleWishlist} />
+      <ErrorBoundary>
+        <SidebarCart isOpen={isCartOpen} onClose={toggleCart} />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <SidebarWishlist isOpen={isWishlistOpen} onClose={toggleWishlist} />
+      </ErrorBoundary>
     </>
   );
 };

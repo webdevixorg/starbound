@@ -1,4 +1,4 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useState } from 'react';
 import NextImage from 'next/image';
 import { Image, ImageFile } from '@/types/types';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';

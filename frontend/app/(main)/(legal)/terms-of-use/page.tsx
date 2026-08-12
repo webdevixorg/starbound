@@ -18,14 +18,14 @@ export const metadata: Metadata = {
   ],
   robots: 'index, follow',
   openGraph: {
-    title: Terms of Use | , 
+    title: 'Terms of Use',
     description:
       'Read our terms of use and user agreements for Starbound services.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: Terms of Use | , 
+    title: 'Terms of Use',
     description:
       'Read our terms of use and user agreements for Starbound services.',
   },

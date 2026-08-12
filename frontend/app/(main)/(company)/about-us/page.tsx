@@ -1,14 +1,11 @@
 import React from 'react';
-import type { Metadata, ResolvingMetadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { fetchSiteSettings } from '@/services/apiSiteSettings';
 
 // SEO Metadata Generation
-export async function generateMetadata(
-  { params }: any,
-  parent: ResolvingMetadata
-): Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
   const siteConfig = await fetchSiteSettings().catch(() => null);
   const companyName = siteConfig?.company_details?.name || 'Starbounds';
 

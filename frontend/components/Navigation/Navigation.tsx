@@ -3,6 +3,7 @@ import { Popover, Transition } from '@headlessui/react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import ArrowDownIcon from '@/components/UI/Icons/ArrowDown';
 import MegaMenu from './MegaMenu';
+import ErrorBoundary from '@/components/UI/ErrorBoundary';
 import Link from 'next/link';
 
 interface SubItem {
@@ -120,13 +121,15 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
             </Transition>
           )}
           {item.megaMenu && (
-            <MegaMenu
-              isOpen={isOpen}
-              menuItems={item.items}
-              label={item.label}
-              images={item.images}
-              products={item.products}
-            />
+            <ErrorBoundary>
+              <MegaMenu
+                isOpen={isOpen}
+                menuItems={item.items}
+                label={item.label}
+                images={item.images}
+                products={item.products}
+              />
+            </ErrorBoundary>
           )}
         </>
       )}

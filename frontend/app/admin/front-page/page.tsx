@@ -9,13 +9,13 @@ import {
   RightBanner,
   SidebarBanner,
 } from '@/helpers/homepageCustomization';
-import { NextImage } from '@/components/UI/NextImage';
 import MediaSelectorModal from '@/components/Media/MediaSelectorModal';
 import { uploadImage } from '@/services/images';
 import { fetchProducts } from '@/services/apiProducts';
 import { Product } from '@/types/types';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 import { fetchSiteSettings, updateSiteSettings } from '@/services/apiSiteSettings';
+import { toast } from 'react-toastify';
 
 export default function FrontPageSettings() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
@@ -44,7 +44,6 @@ export default function FrontPageSettings() {
 
   const [isSaving, setIsSaving] = useState(false);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -187,7 +186,6 @@ export default function FrontPageSettings() {
 
   const handleSave = async () => {
     setIsSaving(true);
-    setMessage(null);
     try {
       const config = {
         dealProductId: dealProductId ? parseInt(dealProductId, 10) : null,
@@ -205,12 +203,12 @@ export default function FrontPageSettings() {
 
       saveHomepageCustomization(config); // Keep local storage sync for now
 
-      setMessage({ type: 'success', text: 'Front page settings saved successfully!' });
+      toast.success('Front page settings saved successfully!');
     } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to save settings.' });
+      console.error(error);
+      toast.error('Failed to save settings.');
     } finally {
       setIsSaving(false);
-      setTimeout(() => setMessage(null), 3000);
     }
   };
 
@@ -235,13 +233,12 @@ export default function FrontPageSettings() {
       } else {
         handleSidebarBannerChange('image', fullUrl);
       }
-      setMessage({ type: 'success', text: 'Image uploaded successfully!' });
+      toast.success('Image uploaded successfully!');
     } catch (error) {
       console.error('Upload failed:', error);
-      setMessage({ type: 'error', text: 'Failed to upload image.' });
+      toast.error('Failed to upload image.');
     } finally {
       setUploadingIndex(null);
-      setTimeout(() => setMessage(null), 3000);
     }
   };
 
@@ -321,22 +318,6 @@ export default function FrontPageSettings() {
 
       <div className="mx-auto px-6 mt-8 space-y-10">
         
-        {/* Messages */}
-        <div className={`transition-all duration-500 transform ${message ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-4 opacity-0 scale-95 pointer-events-none'}`}>
-          {message && (
-            <div className={`p-4 rounded-xl border flex items-center gap-3 shadow-sm ${
-              message.type === 'success' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800' : 'bg-red-50/80 border-red-200 text-red-800'
-            }`}>
-              {message.type === 'success' ? (
-                <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              ) : (
-                <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              )}
-              <p className="font-medium">{message.text}</p>
-            </div>
-          )}
-        </div>
-
         {/* Section Visibility Toggles */}
         <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
           <div className="flex items-center gap-3 mb-6">

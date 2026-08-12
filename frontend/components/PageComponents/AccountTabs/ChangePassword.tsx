@@ -116,6 +116,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type="button"
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => togglePasswordVisibility('current')}
+              aria-label={showPasswords.current ? "Hide password" : "Show password"}
             >
               {showPasswords.current ? (
                 <EyeSlashIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -154,6 +155,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type="button"
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => togglePasswordVisibility('new')}
+              aria-label={showPasswords.new ? "Hide password" : "Show password"}
             >
               {showPasswords.new ? (
                 <EyeSlashIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -221,6 +223,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type="button"
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
               onClick={() => togglePasswordVisibility('confirm')}
+              aria-label={showPasswords.confirm ? "Hide password" : "Show password"}
             >
               {showPasswords.confirm ? (
                 <EyeSlashIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />

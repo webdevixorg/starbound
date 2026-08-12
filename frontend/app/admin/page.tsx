@@ -187,7 +187,7 @@ const RecentList: React.FC<{
 };
 
 export default function AutomotiveDashboard() {
-  const { user, role } = useAuth();
+  const { user, role: _role } = useAuth();
   const { isClient: isClientRole } = useUserRole();
   const { wishlist } = useWishlist();
 

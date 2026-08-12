@@ -179,6 +179,9 @@ const nextConfig: NextConfig = {
   // Static file caching
   poweredByHeader: false,
   generateEtags: true,
+
+  // Allow development across local network
+  allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS ? process.env.ALLOWED_DEV_ORIGINS.split(',') : undefined,
 };
 
 export default nextConfig;

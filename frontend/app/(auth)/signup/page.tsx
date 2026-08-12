@@ -9,7 +9,6 @@ import UserIcon from '@/components/UI/Icons/User';
 import EyeIcon from '@/components/UI/Icons/Eye';
 import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
 import GoogleIcon from '@/components/UI/Icons/Google';
-import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const SignUp: React.FC = () => {
@@ -215,6 +214,7 @@ const SignUp: React.FC = () => {
                       onClick={togglePasswordVisibility}
                       className="absolute right-4 focus:outline-none"
                       disabled={isLoading}
+                      aria-label={passwordVisible ? "Hide password" : "Show password"}
                     >
                       {passwordVisible ? (
                         <EyeClosedIcon className="w-4 h-4 cursor-pointer text-gray-400" />
@@ -245,6 +245,7 @@ const SignUp: React.FC = () => {
                       onClick={togglePasswordVisibility}
                       className="absolute right-4 focus:outline-none"
                       disabled={isLoading}
+                      aria-label={passwordVisible ? "Hide password" : "Show password"}
                     >
                       {passwordVisible ? (
                         <EyeClosedIcon className="w-4 h-4 cursor-pointer text-gray-400" />
@@ -305,19 +306,6 @@ const SignUp: React.FC = () => {
                   <span>Sign in with Google</span>
                 </button>
 
-                <button
-                  type="button"
-                  className="flex items-center justify-center h-12 w-12 text-sm font-semibold rounded-md text-blue-500 bg-blue-100 hover:bg-blue-200 focus:outline-none"
-                >
-                  <FaceBookIcon />
-                </button>
-
-                <button
-                  type="button"
-                  className="flex items-center justify-center h-12 w-12 text-sm font-semibold rounded-md text-blue-500 bg-blue-100 hover:bg-blue-200 focus:outline-none"
-                >
-                  <AppleIcon />
-                </button>
               </div>
               <div className="flex items-center gap-4">
                 <p className="text-gray-800 text-sm text-center">

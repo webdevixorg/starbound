@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -8,6 +8,7 @@ import { Post } from '@/types/types';
 import { getOptimizedImageUrl } from '@/services/images';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
+import { SkeletonWrapper } from '../UI/SkeletonWrapper';
 
 const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
   filter,
@@ -36,34 +37,31 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
     loadPosts();
   }, [filter, count]);
 
-  if (loadingPosts) {
-    return <HeroSkeleton />;
-  }
-
-  if (error || posts.length === 0) {
-    return null;
-  }
-
   return (
-    <div className="container mx-auto px-4">
+    <SkeletonWrapper isLoading={loadingPosts} skeleton={<HeroSkeleton />}>
+      {(!error && posts.length > 0) ? (
+        <div className="container mx-auto px-4">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 h-auto md:h-[600px]">
         {/* Main Large Banner Tile */}
         <div className="md:col-span-8 relative group overflow-hidden rounded-3xl shadow-2xl min-h-[400px]">
+          <link rel="preload" href="/images/banner/au_slide_3.jpg" as="image" />
           <img
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-[6000ms] ease-out group-hover:scale-105"
             src="/images/banner/au_slide_3.jpg"
             alt="Hero Banner"
+            fetchPriority="high"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/40 to-transparent flex flex-col items-start justify-center p-8 md:p-16 text-white z-10">
             <div className="text-left max-w-xl">
               <span className="text-[10px] md:text-xs font-black uppercase text-red-500 tracking-[0.3em] mb-4 block">
                 Performance Focus
               </span>
-              <h2 className="text-4xl md:text-6xl font-black uppercase leading-[1.1] mb-6 tracking-tighter text-white">
+              <h2 className="text-fluid-hero-title font-black uppercase leading-[1.1] mb-6 tracking-tighter text-white">
                 Save up to <br />
                 <span className="text-red-500">50%</span> off
               </h2>
-              <p className="text-sm md:text-base text-zinc-300 mb-10 max-w-sm font-medium leading-relaxed opacity-95">
+              <p className="text-fluid-hero-desc text-zinc-300 mb-10 max-w-sm font-medium leading-relaxed opacity-95">
                 Equip your garage with professional-grade automotive tools, designed for precision and durability.
               </p>
               <Link
@@ -148,7 +146,9 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
           ))}
         </div>
       </div>
-    </div>
+      </div>
+      ) : <div />}
+    </SkeletonWrapper>
   );
 };
 

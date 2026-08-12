@@ -30,7 +30,7 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
       const data = await fetchMediaLibrary(pageNumber, contentTypeFilter);
       setFiles(data.results || []);
       setTotalPages(Math.ceil((data.count || 0) / 10)); // Assuming default limit is 10 or from backend
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to load media library');
     } finally {
       setLoading(false);

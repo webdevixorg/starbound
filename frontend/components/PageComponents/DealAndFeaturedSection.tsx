@@ -49,7 +49,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
   const finalUrl = imgUrl ? (isAbsolute ? imgUrl : getPublicImageUrl('products', product.id, imgUrl)) : '/images/placeholder.jpg';
 
   return (
-    <div className="flex h-full bg-white border border-gray-200 p-4 rounded-[5px] overflow-hidden hover:shadow-md transition-shadow">
+    <div className="flex h-full bg-white border border-gray-200 p-4 rounded-brand overflow-hidden hover:shadow-md transition-shadow">
       {/* Image Side */}
       <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[100px] flex-shrink-0">
         <div className="relative aspect-square">
@@ -150,7 +150,7 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({ dealPro
           </div>
           
           {dealProduct && (
-            <div className="border-2 border-[#e05c0b] bg-white p-6 relative flex flex-col flex-1 rounded-[5px] overflow-hidden">
+            <div className="border-2 border-[#e05c0b] bg-white p-6 relative flex flex-col flex-1 rounded-brand overflow-hidden">
               {dealDiscount > 0 && (
                 <span className="absolute top-4 left-4 z-10 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-sm">
                   -{dealDiscount}%

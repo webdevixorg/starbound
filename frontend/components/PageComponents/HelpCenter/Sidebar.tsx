@@ -9,7 +9,7 @@ const Sidebar: React.FC = () => {
           <p>Type your question or search keyword</p>
         </div>
         <div className="search-bar">
-          <input type="text" placeholder="Start typing..." />
+          <input type="text" placeholder="Start typing..." aria-label="Search questions" />
         </div>
       </div>
       <div className="categories">

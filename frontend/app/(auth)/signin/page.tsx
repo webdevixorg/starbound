@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import NextImage from 'next/image'; // Add this import
+import { toast } from 'react-toastify';
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signin as signinApi } from '@/services/api';
@@ -21,7 +22,6 @@ const SignInContent: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -57,7 +57,6 @@ const SignInContent: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
 
     try {
       const response = await signinApi({ username, password });
@@ -79,16 +78,16 @@ const SignInContent: React.FC = () => {
         // Let the useEffect handle the redirect after authentication state updates
         // navigate.push('/profile/dashboard');
       } else {
-        setError('Login failed: Missing token.');
+        toast.error('Login failed: Missing token.');
       }
     } catch (error: unknown) {
       const err = error as { response?: { status?: number } };
       if (err.response?.status === 401) {
-        setError('Invalid username or password.');
+        toast.error('Invalid username or password.');
       } else if (err.response?.status && err.response.status >= 500) {
-        setError('Server error. Try again later.');
+        toast.error('Server error. Try again later.');
       } else {
-        setError('Unexpected error occurred.');
+        toast.error('Unexpected error occurred.');
       }
     } finally {
       setIsLoading(false);
@@ -136,12 +135,6 @@ const SignInContent: React.FC = () => {
                 Sign in
               </h3>
 
-              {error && (
-                <div className="mb-4 p-4 rounded-md bg-red-50 border border-red-200 text-sm text-red-800">
-                  {error}
-                </div>
-              )}
-
               <form className="space-y-4" onSubmit={handleSubmit}>
                 {/* Username */}
                 <div>
@@ -184,6 +177,7 @@ const SignInContent: React.FC = () => {
                     />
                     <button
                       type="button"
+                      aria-label={passwordVisible ? "Hide password" : "Show password"}
                       onClick={() => setPasswordVisible((prev) => !prev)}
                       className="absolute right-4 focus:outline-none"
                       disabled={isLoading}
@@ -247,6 +241,8 @@ const SignInContent: React.FC = () => {
               <div className="flex gap-4 flex-wrap">
                 <button
                   type="button"
+                  aria-label="Sign in with Google"
+                  onClick={() => toast.info('Google login coming soon!')}
                   className="flex-1 flex items-center justify-center px-4 h-12 bg-blue-100 hover:bg-blue-200 text-blue-500 rounded-md"
                   disabled={isLoading}
                 >
@@ -256,6 +252,8 @@ const SignInContent: React.FC = () => {
 
                 <button
                   type="button"
+                  aria-label="Sign in with Facebook"
+                  onClick={() => toast.info('Facebook login coming soon!')}
                   className="flex items-center justify-center h-12 w-12 bg-blue-100 hover:bg-blue-200 text-blue-500 rounded-md"
                   disabled={isLoading}
                 >
@@ -264,6 +262,8 @@ const SignInContent: React.FC = () => {
 
                 <button
                   type="button"
+                  aria-label="Sign in with Apple"
+                  onClick={() => toast.info('Apple login coming soon!')}
                   className="flex items-center justify-center h-12 w-12 bg-blue-100 hover:bg-blue-200 text-blue-500 rounded-md"
                   disabled={isLoading}
                 >

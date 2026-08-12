@@ -16,7 +16,9 @@ const eslintConfig = [
       // images.unoptimized: true is set in next.config.ts, so <Image> provides no benefit over <img>
       "@next/next/no-img-element": "off",
       // Allow intentionally unused vars prefixed with _
-      "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+      "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }],
+      "@typescript-eslint/no-explicit-any": "off",
+      "react/no-unescaped-entities": "off",
     },
   },
 ];

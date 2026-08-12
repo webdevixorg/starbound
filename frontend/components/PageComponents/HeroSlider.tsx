@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React from 'react';
 import Link from 'next/link';
@@ -7,6 +7,7 @@ import '@splidejs/react-splide/css';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { siteConfig } from '@/config/site';
+import { SkeletonWrapper } from '@/components/UI/SkeletonWrapper';
 
 const HeroSlider: React.FC = () => {
   const [loading, setLoading] = React.useState(true);
@@ -42,12 +43,16 @@ const HeroSlider: React.FC = () => {
     },
   ];
 
-  if (loading) {
-    return <HeroSliderSkeleton />;
-  }
-
   return (
-    <section className="relative w-full bg-gray-900 overflow-hidden">
+    <SkeletonWrapper
+      isLoading={loading}
+      skeleton={<HeroSliderSkeleton />}
+      className="w-full"
+    >
+      <section 
+        className="relative w-full bg-gray-900 overflow-hidden"
+        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 800px' }}
+      >
       <Splide
         options={{
           type: 'fade',
@@ -66,10 +71,13 @@ const HeroSlider: React.FC = () => {
             pagination: 'splide__pagination !bottom-10 z-20 gap-3',
             page: 'splide__pagination__page !w-3 !h-3 !bg-white/30 !rounded-full transition-all duration-300 [&.is-active]:!bg-red-600 [&.is-active]:!w-10 [&.is-active]:!rounded-full',
             arrow:
-              'splide__arrow !bg-white/10 hover:!bg-red-600 !text-white !w-14 !h-14 !opacity-100 transition-all',
+              'splide__arrow !bg-white/10 hover:!bg-red-600 !text-white !w-14 !h-14 !opacity-100 transition-all md:mx-4 mx-2',
           },
         }}
       >
+        {sliderContent.length > 0 && (
+          <link rel="preload" href={sliderContent[0].image} as="image" />
+        )}
         {sliderContent.map((slide, idx) => (
           <SplideSlide key={idx}>
             <div className="relative w-full h-full group">
@@ -79,6 +87,8 @@ const HeroSlider: React.FC = () => {
                   src={slide.image}
                   alt={slide.subtitle}
                   className="w-full h-full object-cover transition-transform duration-[8000ms] ease-out scale-100 [.is-active_&]:scale-105"
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/20 to-transparent" />
               </div>
@@ -87,7 +97,7 @@ const HeroSlider: React.FC = () => {
               <div className="relative h-full container mx-auto px-6 md:px-12 flex flex-col justify-center">
                 <div className="max-w-4xl">
                   {/* 1. Title: Animates up on change */}
-                  <h2 className="text-4xl md:text-6xl lg:text-7xl font-black uppercase leading-[1.125] md:leading-[1.125] lg:leading-[1.125] tracking-tighter text-white drop-shadow-2xl mb-6">
+                  <h2 className="text-fluid-hero-title font-black uppercase leading-[1.125] md:leading-[1.125] lg:leading-[1.125] tracking-tighter text-white drop-shadow-2xl mb-6">
                     {slide.title.split(/<br\s*\/?>/i).map((line, index) => (
                       <span key={index} className="block overflow-hidden">
                         <span
@@ -102,7 +112,7 @@ const HeroSlider: React.FC = () => {
                   </h2>
 
                   {/* 2. Subtitle: Animates up slightly later */}
-                  <p className="text-xl md:text-2xl text-gray-200 font-medium border-l-4 border-red-600 pl-6 max-w-xl mb-10">
+                  <p className="text-fluid-hero-subtitle text-gray-200 font-medium border-l-4 border-red-600 pl-6 max-w-xl mb-10">
                     {slide.subtitle.split(' ').map((word, index) => (
                       <span
                         key={index}
@@ -157,6 +167,7 @@ const HeroSlider: React.FC = () => {
         ))}
       </Splide>
     </section>
+    </SkeletonWrapper>
   );
 };
 

@@ -34,7 +34,8 @@ import {
 import LoadingSpinner from '@/components/Common/Loading';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
 import ModalAlert from '@/components/Modals/ModalAlert';
-import StarBoundTextEditor from '@/modules/StarboundEditor/src/App';
+import dynamic from 'next/dynamic';
+const StarBoundTextEditor = dynamic(() => import('@/modules/StarboundEditor/src/App'), { ssr: false });
 
 // Define the upload result type
 interface UploadedImageData {

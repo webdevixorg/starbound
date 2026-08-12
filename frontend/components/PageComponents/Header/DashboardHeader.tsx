@@ -5,6 +5,10 @@ import Link from 'next/link';
 import NextImage from 'next/image'; // Add this import
 
 import MenuIcon from '@/components/UI/Icons/Menu';
+import ExternalLinkIcon from '@/components/UI/Icons/ExternalLink';
+import SignOutIcon from '@/components/UI/Icons/SignOut';
+import SignInIcon from '@/components/UI/Icons/SignIn';
+import CloseIcon from '@/components/UI/Icons/Close';
 import { useAuth } from '@/context/AuthContext';
 import SideBarMobile from '@/components/PageComponents/SideBarMobile';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
@@ -42,9 +46,7 @@ const DashboardHeader: React.FC = () => {
                 href="/"
                 className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-[#e05c0b] hover:bg-[#e05c0b]/5 border border-transparent hover:border-[#e05c0b]/10 transition-all duration-300 group"
               >
-                <svg className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
+                <ExternalLinkIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 Visit {companyName}
               </Link>
 
@@ -52,9 +54,7 @@ const DashboardHeader: React.FC = () => {
                 onClick={signout}
                 className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-100 transition-all duration-300 group"
               >
-                <svg className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+                <SignOutIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:translate-x-1" />
                 Sign Out
               </button>
             </>
@@ -63,9 +63,7 @@ const DashboardHeader: React.FC = () => {
               href="/signin"
               className="inline-flex items-center justify-center px-5 py-2 rounded-full text-sm font-semibold text-white bg-gray-900 hover:bg-[#e05c0b] shadow-md hover:shadow-lg hover:shadow-[#e05c0b]/20 hover:-translate-y-0.5 transition-all duration-300 group"
             >
-              <svg className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-              </svg>
+              <SignInIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
               Sign In
             </Link>
           )}
@@ -102,9 +100,7 @@ const DashboardHeader: React.FC = () => {
             className="p-2 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-full hover:rotate-90 transition-all duration-300"
             aria-label="Close menu"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <CloseIcon className="w-6 h-6" />
           </button>
         </div>
         <div className="overflow-y-auto h-[calc(100%-4rem)] pb-20">

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import SafeImage from '@/components/UI/SafeImage';
-import { getPublicImageUrl } from '@/helpers/media';
 
 interface ProductImage {
   id: number;

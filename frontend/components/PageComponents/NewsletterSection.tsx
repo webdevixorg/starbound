@@ -34,6 +34,7 @@ const NewsletterSection: React.FC = () => {
             <input
               type="email"
               placeholder="Your email address"
+              aria-label="Your email address"
               className="flex-grow px-6 py-4 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-red-500 transition-colors"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

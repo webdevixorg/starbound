@@ -113,7 +113,7 @@ export default function HomePage() {
   
   // Brand, Testimonials, and Blogs states
   const [brandLogos, setBrandLogos] = useState<BrandLogo[]>([]);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [_testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [blogArticles, setBlogArticles] = useState<BlogArticle[]>([]);
   const [categories, setCategories] = useState<HomepageCategory[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -260,7 +260,7 @@ export default function HomePage() {
               try {
                 const dateObj = new Date(post.created_at);
                 formattedDate = dateObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-              } catch(e) {}
+              } catch(_e) {}
             }
 
             return {
@@ -335,7 +335,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full bg-[#f5f5f5] text-gray-900 pb-0 font-sans">
+    <div className="w-full bg-surface-muted text-gray-900 pb-0 font-sans">
       {dataError && !loading && (
         <section className="container mx-auto px-4 pt-6">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
@@ -623,7 +623,7 @@ export default function HomePage() {
               homepageView.tripleBanners.map((banner, index) => {
                 if (!banner || (!banner.title && !banner.image)) return <div key={`empty-${index}`}></div>;
                 return (
-                  <div key={index} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] md:min-h-[220px] shadow-sm">
+                  <div key={index} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
                     {banner.image && (
                       <img
                         src={banner.image}
@@ -652,7 +652,7 @@ export default function HomePage() {
                 const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
                 
                 return (
-                  <div key={pos} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] md:min-h-[220px] shadow-sm">
+                  <div key={pos} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
                     {imgUrl && (
                       <img
                         src={imgUrl}

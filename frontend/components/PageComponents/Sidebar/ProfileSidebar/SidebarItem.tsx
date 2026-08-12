@@ -3,7 +3,6 @@
 import React, { useState, useContext } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import ArrowRotateIcon from '@/components/UI/Icons/ArrowRotate';
 import { SidebarContext } from './ProfileSidebar';
 
 interface SidebarItemProps {

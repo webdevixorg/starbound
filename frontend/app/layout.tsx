@@ -3,6 +3,35 @@ import '@/app/globals.css';
 import '@splidejs/react-splide/css';
 import '@/styles/main.scss';
 import Providers from '@/components/Providers';
+import { Inter } from 'next/font/google';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+export const metadata = {
+  title: {
+    template: '%s | Logivis Automotive',
+    default: 'Logivis Automotive - Premium Auto Services & Parts',
+  },
+  description: 'Logivis Automotive stands at the forefront of automotive excellence, offering a comprehensive range of services including high-quality spare parts, expert repairs, vehicle optimization, EV charging, detailing, and tire care.',
+  keywords: ['automotive', 'car repair', 'spare parts', 'EV charging', 'auto detailing', 'tires'],
+  authors: [{ name: 'Logivis Automotive' }],
+  openGraph: {
+    title: 'Logivis Automotive - Premium Auto Services & Parts',
+    description: 'Offering a comprehensive range of services including high-quality spare parts, expert repairs, vehicle optimization, and more.',
+    url: 'https://logivis.com',
+    siteName: 'Logivis Automotive',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Logivis Automotive',
+    description: 'Premium Auto Services & Parts',
+  },
+};
 
 export default function RootLayout({
   children,
@@ -10,9 +39,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body suppressHydrationWarning={true}>
-        <div id="root">
+    <html lang="en" className={`${inter.variable} overflow-x-hidden`}>
+      <body className="font-sans antialiased bg-gray-50 text-gray-900 overflow-x-hidden" suppressHydrationWarning={true}>
+        <div id="root" className="overflow-x-hidden">
           <script
             dangerouslySetInnerHTML={{
               __html: `
@@ -20,6 +49,25 @@ export default function RootLayout({
                   window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { isDisabled: true };
                 }
               `,
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "LocalBusiness",
+                "name": "Logivis Automotive",
+                "image": "https://logivis.com/logo.png",
+                "url": "https://logivis.com",
+                "telephone": "+15550192834",
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": "123 Auto Boulevard",
+                  "addressLocality": "Suite A",
+                  "addressCountry": "USA"
+                }
+              })
             }}
           />
           <Providers>{children}</Providers>

@@ -46,6 +46,9 @@ These rules apply to the Python and Django REST Framework backend to ensure secu
 - **Fat Models, Skinny Views:** Keep business logic in models or dedicated service layers where possible, keeping views/viewsets as thin as possible.
 
 ## Continuous Improvement
+When the user asks to "run dev-loop" or triggers this skill, you MUST execute an autonomous development loop by strictly following these steps:
 - **Proactive Suggestions:** Every time you finish a task, you MUST suggest one new improvement to the codebase.
 - **Documentation:** Save this suggested improvement as a markdown file in the `app_improvements` directory located in the project root.
-- **Autonomous Execution:** After finishing a task, you MUST automatically evaluate the list of improvements in the `app_improvements` directory, identify the most important task, and immediately begin executing it without waiting for human approval (no human in the loop).
+- **Continuous Looping:** When requested to run autonomously, you MUST continuously process tasks in the `app_improvements` directory within the same turn. Do not stop calling tools. You must loop continuously by picking a task, implementing it, testing it, cleaning it up, and then immediately picking the next task. Never wait for human approval (no human in the loop).
+- **Task Cleanup:** After successfully completing a task from the `app_improvements` directory, you MUST delete its corresponding `.md` file to keep the backlog clean.
+- **Automated Testing:** In each autonomous execution loop, after applying your edits, you MUST start the local development server, go through localhost using a browser subagent or relevant tools, and thoroughly test the application to ensure your new edits work properly and the app runs without bugs before proceeding to the next task. (Note: If the browser subagent needs permission to act on localhost, remind the user to select "Allow Always" if prompted by their IDE).

@@ -5,11 +5,11 @@ import { fetchSiteSettings, updateSiteSettings } from '@/services/apiSiteSetting
 import { headerMenuItems } from '@/lists/headerMenuItems';
 import MenuBuilder from '@/components/Admin/MenuBuilder/MenuBuilder';
 import { HeaderMenuItem } from '@/components/Admin/MenuBuilder/MenuItemModal';
+import { toast } from 'react-toastify';
 
 export default function MainMenuSettings() {
   const [initialMenu, setInitialMenu] = useState<HeaderMenuItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -34,25 +34,16 @@ export default function MainMenuSettings() {
   }, []);
 
   const handleSaveMenu = async (newMenu: HeaderMenuItem[]) => {
-    setMessage(null);
     try {
       const token = localStorage.getItem('access_token') || '';
       await updateSiteSettings({
         main_menu: newMenu
       }, token);
       
-      setMessage({ 
-        type: 'success', 
-        text: 'Main menu saved successfully!' 
-      });
+      toast.success('Main menu saved successfully!');
     } catch (err: any) {
-      setMessage({ 
-        type: 'error', 
-        text: err.message || 'Failed to save menu. Please try again.'
-      });
+      toast.error(err.message || 'Failed to save menu. Please try again.');
       throw err; // Re-throw to inform MenuBuilder of failure
-    } finally {
-      setTimeout(() => setMessage(null), 4000);
     }
   };
 
@@ -74,22 +65,6 @@ export default function MainMenuSettings() {
       </div>
 
       <div className="mx-auto px-6 mt-8 space-y-8">
-        
-        {/* Messages */}
-        <div className={`transition-all duration-500 transform ${message ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-4 opacity-0 scale-95 pointer-events-none h-0 overflow-hidden'}`}>
-          {message && (
-            <div className={`p-4 rounded-xl border flex items-center gap-3 shadow-sm ${
-              message.type === 'success' ? 'bg-emerald-50/80 border-emerald-200 text-emerald-800' : 'bg-red-50/80 border-red-200 text-red-800'
-            }`}>
-              {message.type === 'success' ? (
-                <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              ) : (
-                <svg className="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              )}
-              <p className="font-medium">{message.text}</p>
-            </div>
-          )}
-        </div>
 
         {/* Builder */}
         {isLoading ? (

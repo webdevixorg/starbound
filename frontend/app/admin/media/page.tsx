@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/Admin/AdminLayout';
+import AdminLayout from '@/app/admin/layout';
 import { fetchMediaLibrary, MediaFile } from '@/services/images';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
-import Breadcrumb from '@/components/Admin/Breadcrumbs/Breadcrumb';
+import AdminBreadcrumbs from '@/components/UI/AdminBreadcrumbs';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -21,7 +21,7 @@ const MediaLibraryPage = () => {
       const data = await fetchMediaLibrary(pageNumber, contentTypeFilter || undefined);
       setFiles(data.results || []);
       setTotalPages(Math.ceil((data.count || 0) / 10)); // Assume limit 10, or adjust based on backend settings
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to load media library');
     } finally {
       setLoading(false);
@@ -56,7 +56,7 @@ const MediaLibraryPage = () => {
   return (
     <AdminLayout>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <Breadcrumb pageName="Media Library" />
+        <AdminBreadcrumbs />
         
         <ToastContainer position="top-right" autoClose={3000} />
 

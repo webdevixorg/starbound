@@ -215,7 +215,7 @@ const ProductCardGrid: React.FC<{
   return (
     <div
       key={product.id}
-      className={`product-card product-card-grid group/card h-full flex flex-col bg-white border border-gray-200 rounded-[5px] overflow-hidden hover:border-[#e05c0b] hover:shadow-md transition-all duration-500 relative ${className}`}
+      className={`product-card product-card-grid group/card h-full flex flex-col bg-white border border-gray-200 rounded-brand overflow-hidden hover:border-[#e05c0b] hover:shadow-md transition-all duration-500 relative ${className}`}
     >
       {/* Badges Container */}
       <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5 pointer-events-none select-none">
@@ -392,7 +392,7 @@ const ProductCardGrid: React.FC<{
         <button
           type="button"
           onClick={handleAddToCart}
-          className="w-full bg-[#f5f5f5] text-gray-900 hover:bg-[#e05c0b] hover:text-white transition-colors duration-300 font-bold uppercase text-[11px] tracking-widest py-3.5 flex items-center justify-center gap-2 mt-auto"
+          className="w-full bg-surface-muted text-gray-900 hover:bg-[#e05c0b] hover:text-white transition-colors duration-300 font-bold uppercase text-[11px] tracking-widest py-3.5 flex items-center justify-center gap-2 mt-auto"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />

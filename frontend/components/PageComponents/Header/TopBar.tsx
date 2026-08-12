@@ -32,7 +32,7 @@ const TopBar = () => {
   }, [selectedLanguage]);
 
   return (
-    <nav className="relative bg-[#f5f5f5] text-gray-700 py-2 border-b border-gray-200 z-50 text-sm">
+    <nav className="relative bg-surface-muted text-gray-700 py-2 border-b border-gray-200 z-50 text-sm">
       <div className="container mx-auto flex justify-between items-center px-4 sm:px-8">
         <div className="flex items-center space-x-2">
           <span>
