@@ -8,6 +8,7 @@ import ArticleIcon from '@/components/UI/Icons/Article';
 import ProductIcon from '@/components/UI/Icons/Product';
 import User from '@/components/UI/Icons/User';
 import CogWheelIcon from '@/components/UI/Icons/CogWheel';
+import ImageIcon from '@/components/UI/Icons/Image';
 const adminMenuItems: MenuItem[] = [
   {
     href: '/admin',
@@ -69,6 +70,13 @@ const adminMenuItems: MenuItem[] = [
     ],
     alert: false,
     type: ['admin'],
+  },
+  {
+    href: '/admin/media',
+    icon: <ImageIcon size={20} />,
+    text: 'Media Library',
+    alert: false,
+    type: ['admin', 'staff'],
   },
   {
     href: '/profile/dashboard',

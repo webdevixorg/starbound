@@ -326,7 +326,7 @@ function SearchBarContent({
 
   const inputClasses = useMemo(() => {
     const base =
-      'w-full h-full flex items-center bg-white border border-gray-300 rounded-lg transition-all duration-200';
+      'w-full h-full flex items-center bg-white border-2 border-[#e05c0b] rounded-[5px] overflow-hidden transition-all duration-200';
     return `${base} ${className}`;
   }, [className]);
 
@@ -406,7 +406,7 @@ function SearchBarContent({
                               onClick={() =>
                                 handleCategorySelect(category.slug.trim())
                               }
-                              className="w-full text-left px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none flex items-center justify-between group"
+                              className="w-full text-left px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-orange-50 focus:bg-orange-50 focus:outline-none flex items-center justify-between group"
                               role="option"
                               aria-selected={
                                 selectedCategory === category.slug.trim() &&
@@ -429,7 +429,7 @@ function SearchBarContent({
                             {/* Subcategories */}
                             {category.children &&
                               category.children.length > 0 && (
-                                <div className="bg-gradient-to-r from-gray-50 to-gray-25 border-l-2 border-blue-200 ml-4">
+                                <div className="bg-gradient-to-r from-gray-50 to-gray-25 border-l-2 border-orange-200 ml-4">
                                   {category.children.map((subcategory) => (
                                     <button
                                       key={`${category.id}-${subcategory.id}`}
@@ -440,7 +440,7 @@ function SearchBarContent({
                                           `${subcategory.slug.trim()}`
                                         )
                                       }
-                                      className="w-full text-left pl-6 pr-4 py-2 text-sm text-gray-700 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none relative border-b border-gray-100 last:border-b-0 group"
+                                      className="w-full text-left pl-6 pr-4 py-2 text-sm text-gray-700 hover:bg-orange-50 focus:bg-orange-50 focus:outline-none relative border-b border-gray-100 last:border-b-0 group"
                                       role="option"
                                       aria-selected={
                                         selectedCategory ===
@@ -450,7 +450,7 @@ function SearchBarContent({
                                       }
                                     >
                                       <div className="flex items-center">
-                                        <span className="group-hover:text-blue-700">
+                                        <span className="group-hover:text-[#e05c0b]">
                                           {subcategory.name}
                                         </span>
                                       </div>
@@ -471,7 +471,7 @@ function SearchBarContent({
               </div>
 
               {/* Divider */}
-              <div className="w-px h-6 bg-gray-300"></div>
+              <div className="w-[2px] h-full bg-[#e05c0b]"></div>
             </>
           )}
 
@@ -597,7 +597,7 @@ function SearchBarContent({
           {/* Search Button */}
           <button
             type="submit"
-            className="flex items-center justify-center px-4 lg:px-6 h-full bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-r-lg transition-colors duration-200"
+            className="flex items-center justify-center px-4 lg:px-6 h-full bg-[#e05c0b] hover:bg-[#c24b07] text-white font-medium rounded-r-[3px] transition-colors duration-200"
             aria-label="Search"
             disabled={!query.trim()}
           >

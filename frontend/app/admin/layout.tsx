@@ -101,7 +101,7 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
 
   // Bypass layout for the signin page
   if (pathname === '/admin/signin') {
-    return <>{children}</>;
+    return children;
   }
 
   // Show loading while authentication is being checked
@@ -194,7 +194,9 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
             <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
               <div className="max-w-7xl mx-auto">
                 <AdminBreadcrumbs />
-                {children}
+                <div className="w-full">
+                  {children}
+                </div>
               </div>
             </main>
           </div>

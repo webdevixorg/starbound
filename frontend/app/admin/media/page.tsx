@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/app/admin/layout';
+
 import { fetchMediaLibrary, MediaFile } from '@/services/images';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
-import AdminBreadcrumbs from '@/components/UI/AdminBreadcrumbs';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -54,9 +53,8 @@ const MediaLibraryPage = () => {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <AdminBreadcrumbs />
         
         <ToastContainer position="top-right" autoClose={3000} />
 
@@ -185,7 +183,7 @@ const MediaLibraryPage = () => {
           )}
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 

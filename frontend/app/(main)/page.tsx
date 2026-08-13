@@ -335,7 +335,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="w-full bg-surface-muted text-gray-900 pb-0 font-sans">
+    <div className="w-full bg-white text-gray-900 pb-0 font-sans">
       {dataError && !loading && (
         <section className="container mx-auto px-4 pt-6">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
@@ -510,7 +510,7 @@ export default function HomePage() {
         </div>
         {categories.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
-            {categories.map((cat) => (
+            {categories.slice(0, 6).map((cat) => (
               <Link
                 key={cat.id}
                 href={`/shop?category=${cat.slug}`}

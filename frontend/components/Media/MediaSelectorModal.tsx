@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import { fetchMediaLibrary, MediaFile } from '@/services/images';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
@@ -63,9 +64,9 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 transition-opacity">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-5xl h-[80vh] flex flex-col overflow-hidden">
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black bg-opacity-50 transition-opacity">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-11/12 max-w-screen-2xl h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
           <h2 className="text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
@@ -103,12 +104,12 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
               <p className="text-sm">Upload images first to see them here.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
               {files.map((file) => (
                 <div
                   key={file.id}
                   onClick={() => handleSelect(file)}
-                  className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden cursor-pointer hover:border-brand-red hover:shadow-md transition-all duration-200 flex flex-col h-48"
+                  className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden cursor-pointer hover:border-brand-red hover:shadow-md transition-all duration-200 flex flex-col h-80"
                 >
                   <div className="flex-1 w-full bg-gray-100 dark:bg-gray-700 relative overflow-hidden flex items-center justify-center">
                     {/* Checkered pattern background for transparent images */}
@@ -171,7 +172,8 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
