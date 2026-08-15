@@ -10,6 +10,7 @@ import {
 import ModalAlert from '@/components/Modals/ModalAlert';
 import SafeImage from '@/components/UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';
+import TableSkeleton from '@/components/UI/TableSkeleton';
 
 interface OrderItem {
   id: number;
@@ -539,24 +540,8 @@ export default function OrdersPage() {
     return (
       <div className="min-h-screen bg-white">
         <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="bg-white rounded-lg">
-              <div className="p-4 border-b border-gray-200">
-                <div className="h-4 bg-gray-200 rounded w-full"></div>
-              </div>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="p-4 border-b border-gray-200">
-                  <div className="flex space-x-4">
-                    <div className="h-4 bg-gray-200 rounded w-20"></div>
-                    <div className="h-4 bg-gray-200 rounded w-32"></div>
-                    <div className="h-4 bg-gray-200 rounded w-24"></div>
-                    <div className="h-4 bg-gray-200 rounded w-16"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6 animate-pulse"></div>
+          <TableSkeleton columns={6} rows={5} />
         </div>
       </div>
     );

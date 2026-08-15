@@ -58,7 +58,46 @@ const CartPage: React.FC = () => {
 
   // Don't render until we're on the client (prevents hydration mismatch)
   if (!isClient) {
-    return <div>Loading...</div>;
+    return (
+      <div className="container mx-auto p-4 animate-pulse">
+        <div className="mx-auto px-4 mt-6">
+          <div className="h-4 bg-gray-200 rounded w-1/4 mb-4"></div>
+        </div>
+        <div className="flex justify-between mx-auto px-4 mt-6">
+          <div className="h-10 bg-gray-200 rounded w-1/3 mb-6 mt-6"></div>
+        </div>
+        <div className="mx-auto px-4 mb-8">
+          <div className="flex flex-col lg:flex-row justify-between">
+            <div className="lg:w-2/3 pr-4 mb-6 lg:mb-0">
+              <div className="w-full">
+                <div className="flex flex-col gap-4">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="flex p-4 border-b items-center gap-4">
+                      <div className="w-5 h-5 bg-gray-200 rounded-full"></div>
+                      <div className="flex-1 flex items-center">
+                        <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                        <div className="ml-4 h-4 bg-gray-200 rounded w-32"></div>
+                      </div>
+                      <div className="flex-1 flex justify-end">
+                        <div className="h-4 bg-gray-200 rounded w-16"></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="w-full lg:w-1/3 lg:pl-4">
+              <div className="bg-gray-50 p-6 border h-64 rounded">
+                <div className="h-6 bg-gray-200 rounded w-1/2 mb-6"></div>
+                <div className="h-4 bg-gray-200 rounded w-full mb-4"></div>
+                <div className="h-4 bg-gray-200 rounded w-full mb-4"></div>
+                <div className="h-10 bg-gray-200 rounded w-full mt-8"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -82,32 +121,30 @@ const CartPage: React.FC = () => {
 
       <div className="mx-auto px-4 mb-8">
         {state.items.length === 0 ? (
-          <div className="p-6">
-            <div className="flex flex-col items-center text-center">
-              <SafeImage
-                alt={'Empty Cart'}
-                className="w-32 h-32 mb-6"
-                images={[
-                  {
-                    image_path: `https://i.imgur.com/dCdflKN.png`,
-                  },
-                ]}
-                width={40}
-                height={40}
-              />
-              <h3 className="text-2xl font-bold text-gray-800 mb-2">
-                Your Cart is Empty
-              </h3>
-              <h4 className="text-gray-600 mb-4">
-                Add something to make me happy :)
-              </h4>
-              <button
-                onClick={() => router.push('/')}
-                className="mt-4 bg-blue-500 text-white py-2 px-4 rounded"
-              >
-                Browse Products
-              </button>
+          <div className="flex flex-col items-center justify-center py-20 px-4">
+            <div className="relative w-48 h-48 mb-8 flex items-center justify-center bg-gradient-to-tr from-gray-50 to-gray-100 rounded-full shadow-inner">
+              <div className="absolute inset-0 bg-white/40 backdrop-blur-sm rounded-full"></div>
+              <svg className="w-20 h-20 text-gray-300 drop-shadow-sm relative z-10" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+              </svg>
             </div>
+            <h3 className="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">
+              Your Cart is Empty
+            </h3>
+            <p className="text-gray-500 mb-8 max-w-sm text-center text-base leading-relaxed">
+              Looks like you haven't added anything yet. Discover our latest collection and find something you love.
+            </p>
+            <button
+              onClick={() => router.push('/shop')}
+              className="group relative inline-flex items-center justify-center px-8 py-3.5 text-sm font-bold text-white transition-all duration-300 bg-[#e05c0b] rounded-full hover:bg-[#d05308] hover:shadow-lg hover:-translate-y-0.5 overflow-hidden"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Continue Shopping
+                <svg className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </span>
+            </button>
           </div>
         ) : (
           <div className="flex flex-col lg:flex-row justify-between">

@@ -50,10 +50,12 @@ const BannerPosts: React.FC<BannerPostsProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Large Banner Section */}
           <div className="lg:col-span-8 relative group overflow-hidden rounded-3xl shadow-2xl min-h-[500px]">
-            <img
-              src={bannerImage}
+            <SafeImage
+              imagePath={bannerImage}
               alt="Promotion"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+              fill
+              sizes="(max-width: 1024px) 100vw, 66vw"
             />
             <div className="absolute inset-0 bg-black/40 flex flex-col justify-center p-12">
               <div className="max-w-lg">

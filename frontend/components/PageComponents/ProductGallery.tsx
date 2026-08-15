@@ -60,6 +60,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                     optimizedSize="thumb"
                     alt={`${product.title} - Thumbnail ${image.order}`}
                     fill
+                    sizes="96px"
                   />
                 </div>
               </div>
@@ -71,7 +72,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
       {selectedImage && (
         <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white border border-gray-200 group">
           <div
-            className={`w-full h-full transition-opacity duration-300 ${
+            className={`relative w-full h-full transition-opacity duration-300 ${
               fadeIn ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -83,6 +84,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
               contentId={product.id}
               optimizedSize="full"
               fill={true}
+              sizes="(max-width: 768px) 100vw, 50vw"
               priority={true} // Add priority for LCP optimization
             />
           </div>

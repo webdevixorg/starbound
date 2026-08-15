@@ -29,7 +29,7 @@ export default function ListsPage() {
             >
               {/* Image Section */}
               <div className="relative h-72 w-full overflow-hidden bg-gray-900">
-                <img
+                <img loading="lazy"
                   src={slide.image || '/images/placeholder.jpg'}
                   alt={slide.title.replace('\n', ' ')}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-90 group-hover:opacity-100"

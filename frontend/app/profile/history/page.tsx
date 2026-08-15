@@ -5,6 +5,8 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Visit } from '@/types/types';
+import Skeleton from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 import { fetchVisitHistory } from '@/services/api';
 import { formatDate, getTimeAgo } from '@/helpers/common';
 import { useRouter } from 'next/navigation';
@@ -225,13 +227,18 @@ export default function HistoryPage() {
         {/* Main Content */}
         <div className="space-y-4">
           {loading ? (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-                <p className="mt-2 text-gray-600">
-                  Loading your visit history...
-                </p>
-              </div>
+            <div className="space-y-4">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex items-start space-x-4">
+                  <Skeleton width={80} height={80} className="rounded-lg" />
+                  <div className="flex-1">
+                    <Skeleton width="60%" height={24} className="mb-2" />
+                    <Skeleton width="40%" height={16} className="mb-4" />
+                    <Skeleton width="100%" height={16} className="mb-1" />
+                    <Skeleton width="80%" height={16} />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : error ? (
             <div className="bg-white rounded-lg shadow-sm border border-red-200 p-6">

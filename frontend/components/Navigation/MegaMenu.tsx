@@ -148,10 +148,11 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
                     href={img.href} 
                     className="block overflow-hidden rounded-2xl group relative shadow-md shadow-black/5 border border-white/20"
                   >
-                    <img 
-                      src={img.url} 
+                    <SafeImage
+                      imagePath={img.url} 
                       alt={img.alt} 
                       className="w-full aspect-[16/9] object-cover transition-transform duration-700 ease-in-out group-hover:scale-110" 
+                      fill
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
                     

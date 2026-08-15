@@ -7,10 +7,15 @@ import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import useToast from '@/hooks/useToast';
+import dynamic from 'next/dynamic';
 import ProductGallery from './ProductGallery';
-import ReviewsSystem from './Review';
 import ProductCardGrid from './ProdutctCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+
+const ReviewsSystem = dynamic(() => import('./Review'), {
+  loading: () => <p className="text-gray-500 py-8 text-center">Loading reviews...</p>,
+  ssr: false,
+});
 
 interface ProductDetailViewProps {
   product: Product | null;
@@ -49,7 +54,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         
         {/* Breadcrumbs */}
         <div className="mb-6 bg-white py-3 px-6 rounded-2xl shadow-sm border border-gray-100">
-          <BreadcrumbsComponent />
+          <BreadcrumbsComponent product={product} />
         </div>
 
         {/* Core Product Info Split Grid */}
@@ -172,7 +177,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                      });
                      showToast(`"${product.title}" added to cart!`, 'success');
                    }}
-                   className="w-full sm:w-[200px] bg-[#e05c0b] hover:bg-black text-white font-bold uppercase text-sm tracking-wider h-full rounded-sm flex items-center justify-center transition-colors"
+                   className="w-full sm:w-[200px] bg-[#e05c0b] hover:bg-black hover:scale-105 text-white font-bold uppercase text-sm tracking-wider h-full rounded-sm flex items-center justify-center transition-all duration-300 ease-out shadow-md hover:shadow-lg"
                  >
                    ADD TO CART
                  </button>

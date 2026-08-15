@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -232,7 +232,7 @@ const SinglePost: React.FC = () => {
                         <time dateTime={post.created_at}>
                           {formatDate(post.created_at)}
                         </time>
-                        <span>•</span>
+                        <span>ÔÇó</span>
                         <span>6 min read</span>
                       </div>
                     </div>
