@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/Common/Loading';
 import SafeImage from '@/components/UI/SafeImage';
 import HtmlContent from '@/helpers/content';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+import EmptyState from '@/components/UI/EmptyState';
 import ModalAlert from '@/components/Modals/ModalAlert';
 import { getPublicImageUrl } from '@/helpers/media';
 import { siteConfig } from '@/config/site';
@@ -210,9 +211,12 @@ export default function WishlistPage() {
         {/* Wishlist Content */}
         <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           {wishlist.length === 0 ? (
-            // Empty State
-            <div className="text-center py-16">
-              <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-6 flex items-center justify-center">
+            <EmptyState 
+              title="Your wishlist is empty"
+              description="Start exploring our products and save your favorites here for easy access later."
+              actionText="Browse Products"
+              actionHref="/shop"
+              icon={
                 <svg
                   className="w-12 h-12 text-gray-400"
                   fill="none"
@@ -226,34 +230,8 @@ export default function WishlistPage() {
                     d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
                   />
                 </svg>
-              </div>
-              <h3 className="text-xl font-medium text-gray-900 mb-2">
-                Your wishlist is empty
-              </h3>
-              <p className="text-gray-600 mb-8 max-w-md mx-auto">
-                Start exploring our products and save your favorites here for
-                easy access later.
-              </p>
-              <Link
-                href="/shop"
-                className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-              >
-                <svg
-                  className="w-5 h-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-                Browse Products
-              </Link>
-            </div>
+              }
+            />
           ) : (
             // Wishlist Table
             <div className="overflow-hidden">

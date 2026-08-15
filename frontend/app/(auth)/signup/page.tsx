@@ -5,55 +5,66 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { signup } from '@/services/api';
+import { toast } from 'react-toastify';
 import UserIcon from '@/components/UI/Icons/User';
 import EyeIcon from '@/components/UI/Icons/Eye';
 import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
 import GoogleIcon from '@/components/UI/Icons/Google';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import Button from '@/components/UI/Button';
+
+const signupSchema = z.object({
+  email: z.string().email('Please enter a valid email address'),
+  username: z.string().min(3, 'Username must be at least 3 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
+  confirmPassword: z.string()
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
+
+type SignUpFormData = z.infer<typeof signupSchema>;
 
 const SignUp: React.FC = () => {
   const { companyName } = useSiteSettings();
-  const [email, setEmail] = useState<string>('');
-  const [username, setUsername] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [passwordVisible, setPasswordVisible] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [success, setSuccess] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useRouter();
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignUpFormData>({
+    resolver: zodResolver(signupSchema),
+  });
 
+  const onSubmit = async (data: SignUpFormData) => {
     setIsLoading(true);
-    setError('');
-    setSuccess('');
 
     try {
       await signup({
-        username,
-        email,
+        username: data.username,
+        email: data.email,
         first_name: '',
         last_name: '',
-        password,
+        password: data.password,
         groups: [2],
         role: '',
       });
 
-      setSuccess('Account created successfully! Redirecting to sign in...');
+      toast.success('Account created successfully! Redirecting to sign in...');
 
-      // Redirect to signin after 2 seconds
+      // Redirect to signin after 5 seconds
       setTimeout(() => {
         navigate.push('/signin');
       }, 5000);
     } catch (err) {
       console.error('Registration failed:', err);
-      setError('Registration failed. Please try again.');
+      toast.error('Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -91,7 +102,7 @@ const SignUp: React.FC = () => {
             <Link href="/" className="flex items-center justify-center mb-6">
               <Image
                 src="/logo.png"
-                alt={companyName}
+                alt={companyName || "Logo"}
                 className="h-10 sm:h-16 w-auto"
                 width={64}
                 height={40}
@@ -104,75 +115,22 @@ const SignUp: React.FC = () => {
                   Sign up
                 </h3>
               </div>
-              {/* Success Alert */}
-              {success && (
-                <div className="mb-4 p-4 rounded-md bg-green-50 border border-green-200">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <svg
-                        className="h-5 w-5 text-green-400"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-green-800">
-                        {success}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-              {/* Error Alert */}
-              {error && (
-                <div className="mb-4 p-4 rounded-md bg-red-50 border border-red-200">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <svg
-                        className="h-5 w-5 text-red-400"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-red-800">
-                        {error}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-                {/* ...existing form fields... */}
+              <form className="mt-8 space-y-4" onSubmit={handleSubmit(onSubmit)}>
                 <div>
                   <label className="text-gray-800 text-sm mb-2 block">
                     Email
                   </label>
                   <div className="relative flex items-center">
                     <input
-                      name="email"
+                      {...register('email')}
                       type="email"
-                      className="w-full text-gray-800 text-sm border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      className={`w-full text-gray-800 text-sm border ${errors.email ? 'border-red-500' : 'border-gray-300'} px-4 py-2 rounded-md outline-blue-600`}
                       placeholder="Enter your email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                     <UserIcon className="w-4 h-4 absolute right-4 text-gray-400" />
                   </div>
+                  {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
                 </div>
 
                 <div>
@@ -181,17 +139,15 @@ const SignUp: React.FC = () => {
                   </label>
                   <div className="relative flex items-center">
                     <input
-                      name="username"
+                      {...register('username')}
                       type="text"
-                      className="w-full text-gray-800 text-sm border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      className={`w-full text-gray-800 text-sm border ${errors.username ? 'border-red-500' : 'border-gray-300'} px-4 py-2 rounded-md outline-blue-600`}
                       placeholder="Enter your user name"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                     <UserIcon className="w-4 h-4 absolute right-4 text-gray-400" />
                   </div>
+                  {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username.message}</p>}
                 </div>
 
                 <div>
@@ -200,13 +156,10 @@ const SignUp: React.FC = () => {
                   </label>
                   <div className="relative flex items-center">
                     <input
-                      name="password"
+                      {...register('password')}
                       type={passwordVisible ? 'text' : 'password'}
-                      className="w-full text-gray-800 text-sm border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      className={`w-full text-gray-800 text-sm border ${errors.password ? 'border-red-500' : 'border-gray-300'} px-4 py-2 rounded-md outline-blue-600`}
                       placeholder="Enter your password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                     <button
@@ -223,6 +176,7 @@ const SignUp: React.FC = () => {
                       )}
                     </button>
                   </div>
+                  {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
                 </div>
 
                 <div>
@@ -231,13 +185,10 @@ const SignUp: React.FC = () => {
                   </label>
                   <div className="relative flex items-center">
                     <input
-                      name="confirm-password"
+                      {...register('confirmPassword')}
                       type={passwordVisible ? 'text' : 'password'}
-                      className="w-full text-gray-800 text-sm border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      className={`w-full text-gray-800 text-sm border ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'} px-4 py-2 rounded-md outline-blue-600`}
                       placeholder="Confirm your password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
                       disabled={isLoading}
                     />
                     <button
@@ -254,42 +205,17 @@ const SignUp: React.FC = () => {
                       )}
                     </button>
                   </div>
+                  {errors.confirmPassword && <p className="text-red-500 text-xs mt-1">{errors.confirmPassword.message}</p>}
                 </div>
 
                 <div className="!mt-8">
-                  <button
+                  <Button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-2 px-4 text-sm tracking-wide rounded-lg text-white text-center bg-blue-600 hover:bg-blue-700 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                    isLoading={isLoading}
+                    className="w-full py-3"
                   >
-                    {isLoading ? (
-                      <>
-                        <svg
-                          className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        Creating Account...
-                      </>
-                    ) : (
-                      'Sign up'
-                    )}
-                  </button>
+                    Sign up
+                  </Button>
                 </div>
               </form>
               <div className="my-3 flex items-center gap-4">

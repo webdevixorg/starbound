@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import SafeImage from '../UI/SafeImage';
 import { fetchPosts } from '@/services/api';
 import { Post } from '@/types/types';
@@ -45,12 +46,12 @@ const HeroFeaturedGrid: React.FC<{ filter: string; count: number }> = ({
         {/* Main Large Banner Tile */}
         <div className="md:col-span-8 relative group overflow-hidden rounded-3xl shadow-2xl min-h-[400px]">
           <link rel="preload" href="/images/banner/au_slide_3.jpg" as="image" />
-          <img
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[6000ms] ease-out group-hover:scale-105"
+          <Image
+            className="object-cover transition-transform duration-[6000ms] ease-out group-hover:scale-105"
             src="/images/banner/au_slide_3.jpg"
             alt="Hero Banner"
-            fetchPriority="high"
-            loading="eager"
+            priority
+            fill
           />
           <div className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/40 to-transparent flex flex-col items-start justify-center p-8 md:p-16 text-white z-10">
             <div className="text-left max-w-xl">

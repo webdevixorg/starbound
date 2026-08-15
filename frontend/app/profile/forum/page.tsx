@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { fetchCategories } from '@/services/api';
 import { fetchMyThreads, fetchForumStats } from '@/services/forum';
 import { getPublicImageUrl } from '@/helpers/media';
+import Skeleton from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 
 interface Thread {
   id: number;
@@ -191,9 +193,28 @@ const ForumPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="mx-auto py-4 sm:py-6 lg:py-8">
-        <div className="flex items-center justify-center py-12">
-          <div className="w-8 h-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-white">
+        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col lg:flex-row gap-8">
+            <div className="lg:w-2/3 space-y-6">
+              <Skeleton height={40} width={300} />
+              <Skeleton height={80} className="rounded-2xl" />
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="bg-white/80 rounded-2xl border border-gray-200/50 p-6 flex gap-4">
+                  <Skeleton circle width={48} height={48} />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton width="30%" height={24} />
+                    <Skeleton width="80%" height={16} />
+                    <Skeleton width="40%" height={16} />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <aside className="lg:w-1/3 space-y-6">
+              <Skeleton height={200} className="rounded-2xl" />
+              <Skeleton height={300} className="rounded-2xl" />
+            </aside>
+          </div>
         </div>
       </div>
     );

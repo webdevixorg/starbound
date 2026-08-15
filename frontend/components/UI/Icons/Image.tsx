@@ -2,13 +2,15 @@ import React from 'react';
 
 interface ImageIconProps {
   className?: string;
+  size?: number;
 }
 
-const ImageIcon: React.FC<ImageIconProps> = ({}) => {
+const ImageIcon: React.FC<ImageIconProps> = ({ className, size = 20 }) => {
   return (
     <svg
-      width="20px"
-      height="20px"
+      width={size}
+      height={size}
+      className={className}
       viewBox="-0.5 0 25 25"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

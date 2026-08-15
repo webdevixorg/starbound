@@ -32,7 +32,7 @@ export const isValidImageUrl = (url: string): boolean => {
  * 4. Bare relative path → prepend NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL
  */
 export const normalizeImageUrl = (url: string, baseUrl?: string): string => {
-  if (!url) return '/placeholder-product.png';
+  if (!url) return '/images/placeholder.jpg';
 
   // Clean up the URL - remove any malformed parts
   let cleanUrl = url.trim();
@@ -48,7 +48,7 @@ export const normalizeImageUrl = (url: string, baseUrl?: string): string => {
     if (httpIndex > -1) {
       cleanUrl = cleanUrl.substring(httpIndex);
     } else {
-      return '/placeholder-product.png';
+      return '/images/placeholder.jpg';
     }
   }
 
@@ -87,7 +87,7 @@ export const normalizeImageUrl = (url: string, baseUrl?: string): string => {
  */
 export const getImageSrc = (
   images: { image_path: string }[] | undefined,
-  fallback: string = '/placeholder-product.png',
+  fallback: string = '/images/placeholder.jpg',
   baseUrl?: string
 ): string => {
   if (!images || !Array.isArray(images) || images.length === 0) {

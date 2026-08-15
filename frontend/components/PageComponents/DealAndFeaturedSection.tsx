@@ -60,7 +60,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
             -{discountPercent}%
           </span>
         )}
-        {product.quantity_available === 0 && (
+        {product.stock_quantity === 0 && (
           <span className="absolute top-0 left-0 bg-orange-400 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-sm">
             OUT OF STOCK
           </span>

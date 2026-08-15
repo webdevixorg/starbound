@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Splide, SplideSlide } from '@splidejs/react-splide';
 import '@splidejs/react-splide/css';
 
@@ -57,10 +58,12 @@ const HeroBigGrid: React.FC = () => {
             <div className="relative w-full h-full">
               {/* Background Image - Stays in location with Fade effect */}
               <div className="absolute inset-0">
-                <img
+                <Image
                   src={slide.image}
                   alt={slide.subtitle}
-                  className="w-full h-full object-cover"
+                  fill
+                  priority={idx === 0}
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/20 to-transparent" />
               </div>

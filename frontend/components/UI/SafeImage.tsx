@@ -255,6 +255,8 @@ const SafeImage: React.FC<SafeImageProps> = ({
     onError: handleError,
     priority: priority && !isPlaceholder,
     sizes: fill && !sizes ? '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw' : sizes,
+    placeholder: 'blur' as const,
+    blurDataURL: dynamicFallback,
     ...(fill
       ? { fill: true }
       : { width: width || 300, height: height || 300 }),

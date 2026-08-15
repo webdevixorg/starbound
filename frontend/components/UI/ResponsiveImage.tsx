@@ -28,7 +28,7 @@ const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
   height,
   fill = false,
   className = '',
-  fallback = '/images/placeholders/300x300.jpg',
+  fallback = '/images/placeholder.jpg',
   baseUrl,
   priority = false,
   contentType,
@@ -82,7 +82,6 @@ const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
       contentType={contentType}
       contentId={contentId}
       optimizedSize={optimalSize}
-      useOptimized={true}
     />
   );
 };

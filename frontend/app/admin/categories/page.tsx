@@ -336,7 +336,7 @@ const CategoriesPage: React.FC = () => {
             {currentContentType === 'product' && (
               <td className="py-3 px-4 border-b border-gray-200">
                 {cat.images && cat.images.length > 0 ? (
-                  <img
+                  <img loading="lazy"
                     src={resolveCategoryImageUrl(cat.images[0].image_path)}
                     alt={cat.name}
                     className="w-10 h-10 object-cover rounded shadow-sm border border-gray-100"
@@ -644,7 +644,7 @@ const CategoriesPage: React.FC = () => {
                       {currentCategoryImage ? (
                         <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
                           <div className="flex items-start gap-3">
-                            <img
+                            <img loading="lazy"
                               src={resolveCategoryImageUrl(
                                 currentCategoryImage.image_path
                               )}
@@ -693,7 +693,7 @@ const CategoriesPage: React.FC = () => {
                       </p>
                       {selectedImagePreview && (
                         <div className="mt-3">
-                          <img
+                          <img loading="lazy"
                             src={selectedImagePreview}
                             alt="Selected category preview"
                             className="h-24 w-24 rounded-lg object-cover border border-gray-200 shadow-sm"

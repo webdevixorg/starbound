@@ -383,9 +383,9 @@ export default function HomePage() {
               }}
             >
               {homepageView.heroSlides.map((slide) => (
-                <SplideSlide key={slide.title || slide.badge || slide.link} className="h-full">
+                <SplideSlide key={slide.title || slide.badge || slide.link}>
                   <div className="relative w-full h-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[160px]">
-                    <img
+                    <img loading="lazy"
                       src={slide.image || '/images/placeholder.jpg'}
                       alt={slide.title || 'Featured slide'}
                       className="w-full h-full object-cover"
@@ -446,7 +446,7 @@ export default function HomePage() {
               return (
                 <div key={pos} className="relative flex-1 group rounded-[5px] overflow-hidden min-h-[120px] shadow-sm">
                   {imgUrl && (
-                    <img
+                    <img loading="lazy"
                       src={imgUrl}
                       alt={title || ''}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -475,7 +475,7 @@ export default function HomePage() {
             {[...brandLogos, ...brandLogos].map((brand, idx) => (
               brand.image ? (
                 <div key={idx} className="inline-block w-40 flex-shrink-0 grayscale hover:grayscale-0 transition-all duration-300">
-                  <img
+                  <img loading="lazy"
                     src={brand.image}
                     alt={brand.name}
                     className="mx-auto h-12 object-contain"
@@ -518,7 +518,7 @@ export default function HomePage() {
               >
                 <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden mb-3 sm:mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
                   {cat.image ? (
-                    <img
+                    <img loading="lazy"
                       src={cat.image}
                       alt={cat.name}
                       className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
@@ -625,7 +625,7 @@ export default function HomePage() {
                 return (
                   <div key={index} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
                     {banner.image && (
-                      <img
+                      <img loading="lazy"
                         src={banner.image}
                         alt={banner.title || 'Promo Banner'}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -654,7 +654,7 @@ export default function HomePage() {
                 return (
                   <div key={pos} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
                     {imgUrl && (
-                      <img
+                      <img loading="lazy"
                         src={imgUrl}
                         alt={banner.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -709,7 +709,7 @@ export default function HomePage() {
               return (
                 <div className="relative group rounded-[5px] overflow-hidden h-full min-h-[400px] shadow-sm">
                   {imgUrl && (
-                    <img
+                    <img loading="lazy"
                       src={imgUrl}
                       alt={title}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -822,7 +822,7 @@ export default function HomePage() {
               <Link href={`/posts/${art.slug}`}>
                 <div className="relative aspect-[1.6] w-full overflow-hidden rounded-[5px] mb-3.5 bg-transparent">
                   {art.image ? (
-                    <img
+                    <img loading="lazy"
                       src={art.image}
                       alt={art.title}
                       className="w-full h-full object-cover"

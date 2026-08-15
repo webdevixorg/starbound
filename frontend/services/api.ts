@@ -632,17 +632,30 @@ export const addCategory = async (category: any | FormData) => {
   }
 };
 
+const apiCache = new Map<string, { data: any; timestamp: number }>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
 export const fetchCategories = async (
   page: number,
   pageSize: number,
   contentTypeId?: number
 ) => {
   try {
-    const params: any = { page, page_size: pageSize }; // Use 'page_size' to match Django's pagination parameter
+    const cacheKey = `categories-${page}-${pageSize}-${contentTypeId || 'all'}`;
+    const cached = apiCache.get(cacheKey);
+    
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+      return cached.data;
+    }
+
+    const params: any = { page, page_size: pageSize };
     if (contentTypeId) {
       params.content_type_id = contentTypeId;
     }
     const response = await axiosInstanceNoAuth.get('/categories/', { params });
+    
+    apiCache.set(cacheKey, { data: response.data, timestamp: Date.now() });
+    
     return response.data;
   } catch (error) {
     console.error('Error fetching categories:', error);

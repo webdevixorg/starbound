@@ -3,12 +3,17 @@ import '@/app/globals.css';
 import '@splidejs/react-splide/css';
 import '@/styles/main.scss';
 import Providers from '@/components/Providers';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import ScrollToTopButton from '@/components/Common/ScrollToTopButton';
 import { Inter } from 'next/font/google';
 
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export const metadata = {
@@ -71,6 +76,8 @@ export default function RootLayout({
             }}
           />
           <Providers>{children}</Providers>
+          <ScrollToTopButton />
+          <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover />
         </div>
       </body>
     </html>

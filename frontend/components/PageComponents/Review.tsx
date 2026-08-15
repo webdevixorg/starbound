@@ -216,12 +216,21 @@ interface ReviewsSystemProps {
 const ReviewsSystem: React.FC<ReviewsSystemProps> = ({ product }) => {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nextPageUrl, setNextPageUrl] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
     const loadReviews = async () => {
       try {
-        const fetchedReviews = await fetchReviewsByProductID(product.id);
-        setReviews(fetchedReviews);
+        const response = await fetchReviewsByProductID(product.id);
+        // Handle both paginated and unpaginated responses for backward compatibility
+        if (response && response.results) {
+          setReviews(response.results);
+          setNextPageUrl(response.next);
+        } else {
+          setReviews(Array.isArray(response) ? response : []);
+          setNextPageUrl(null);
+        }
       } catch (error) {
         console.error('Error fetching reviews:', error);
         alert('Failed to load reviews. Please try again.');
@@ -232,6 +241,24 @@ const ReviewsSystem: React.FC<ReviewsSystemProps> = ({ product }) => {
 
     loadReviews();
   }, [product.id]);
+
+  const loadMoreReviews = async () => {
+    if (!nextPageUrl) return;
+    setLoadingMore(true);
+    try {
+      // Use standard fetch or an axios client directly for the full URL
+      const response = await fetch(nextPageUrl);
+      const data = await response.json();
+      if (data && data.results) {
+        setReviews(prev => [...prev, ...data.results]);
+        setNextPageUrl(data.next);
+      }
+    } catch (error) {
+      console.error('Error fetching more reviews:', error);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const addReview = async (newReview: Review) => {
     try {
@@ -251,7 +278,20 @@ const ReviewsSystem: React.FC<ReviewsSystemProps> = ({ product }) => {
           {loading ? (
             <p>Loading reviews...</p>
           ) : (
-            <ReviewsList reviews={reviews} />
+            <>
+              <ReviewsList reviews={reviews} />
+              {nextPageUrl && (
+                <div className="mt-4 text-center">
+                  <button 
+                    onClick={loadMoreReviews} 
+                    disabled={loadingMore}
+                    className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-6 rounded-full transition-colors"
+                  >
+                    {loadingMore ? 'Loading...' : 'Load More Reviews'}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
 

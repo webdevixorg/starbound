@@ -8,4 +8,20 @@ const axiosInstanceNoAuth = axios.create({
   baseURL: API_URL,
 });
 
+axiosInstanceNoAuth.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // If it's a generic API error (500 or network error) and we're in the browser
+    if (typeof window !== 'undefined' && error.response) {
+      import('react-toastify').then(({ toast }) => {
+        const message = error.response?.data?.detail || error.response?.data?.message;
+        if (message) {
+          toast.error(message);
+        }
+      });
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default axiosInstanceNoAuth;

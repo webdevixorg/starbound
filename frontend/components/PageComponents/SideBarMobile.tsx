@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 const SideBarMobile: React.FC = () => {
   return (
-    <div className="md:hidden w-60 bg-white shadow-lg fixed left-0 top-0 h-full p-4">
+    <div className="w-full h-full p-4 overflow-y-auto pt-16">
       <ul className="space-y-2">
         {[
           { label: 'Home', href: '/' },

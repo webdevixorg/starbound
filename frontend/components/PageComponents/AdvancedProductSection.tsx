@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { fetchProductsForSections } from '@/services/apiProducts';
 import { Product } from '@/types/types';
 import ProductCardGrid from './ProdutctCardGrid';
@@ -93,25 +94,29 @@ const AdvancedProductSection: React.FC<{
           {/* Left Block: Image Text Promo */}
           <div className="w-full lg:w-1/4 relative group overflow-hidden rounded-xl bg-gray-900 min-h-[550px] p-10 flex flex-col justify-end shadow-2xl">
             <div className="absolute top-0 left-0 w-full h-full opacity-40">
-              <img
+              <Image
                 src="https://cdn.shopify.com/s/files/1/0727/2323/4839/files/au_img_adv.png?v=1732162674"
                 alt="Promo"
-                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                fill
+                className="object-cover transition-transform duration-1000 group-hover:scale-110"
               />
             </div>
             <div className="absolute top-10 right-10 w-24 h-24 z-20 animate-bounce">
-              <img
+              <Image
                 src="https://cdn.shopify.com/s/files/1/0727/2323/4839/files/sale_1.png?v=1732350704"
                 alt="Sale"
+                fill
+                className="object-contain"
               />
             </div>
 
             <div className="absolute top-1/2 right-[110px] -translate-y-1/2 z-20">
-              <img
+              <Image
                 src="https://cdn.shopify.com/s/files/1/0727/2323/4839/files/sale_2.png?v=1732356298"
                 alt="Sale"
-                loading="lazy"
-                className="max-w-[250px] object-contain drop-shadow-2xl"
+                width={250}
+                height={150}
+                className="object-contain drop-shadow-2xl"
               />
             </div>
 
