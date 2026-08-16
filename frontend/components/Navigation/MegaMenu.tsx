@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import NextImage from 'next/image';
 import SafeImage from '@/components/UI/SafeImage';
+import { normalizeImageUrl } from '@/utils/imageUtils';
 
 import { Post, Product, Category } from '@/types/types';
 import { fetchPosts, fetchCategories } from '@/services/api';
@@ -104,9 +106,24 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
       if (layout === 'categories-products' || layout === 'shop-by') {
         try {
           setLoadingCategories(true);
-          const limit = layout === 'shop-by' ? 8 : 6;
-          const response = await fetchCategories(1, limit); 
-          setCategories(response?.results || []);
+          if (layout === 'shop-by') {
+            // Fetch a large pool so we can prioritize categories with real uploaded images
+            const response = await fetchCategories(1, 50);
+            const allCats = Array.isArray(response) ? response : response?.results || [];
+            // Sort: categories with a full Supabase URL image come first
+            const withImage = allCats.filter((c: Category) =>
+              c.images && c.images.length > 0 &&
+              c.images[0].image_path?.startsWith('http')
+            );
+            const withoutImage = allCats.filter((c: Category) =>
+              !c.images || c.images.length === 0 ||
+              !c.images[0].image_path?.startsWith('http')
+            );
+            setCategories([...withImage, ...withoutImage].slice(0, 8));
+          } else {
+            const response = await fetchCategories(1, 6);
+            setCategories(Array.isArray(response) ? response : response?.results || []);
+          }
         } catch (err) {
           console.error('Error fetching categories:', err);
           setCategories([]);
@@ -153,9 +170,15 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                   ) : (
                     categories.slice(0, 8).map((category) => (
                       <Link key={category.id} href={`/shop?category=${category.slug}`} className="flex flex-col items-center group">
-                        <div className="w-24 h-24 rounded-full border border-gray-100 p-2 mb-3 bg-white group-hover:shadow-md transition-shadow flex items-center justify-center relative overflow-hidden">
+                        <div className="w-24 h-24 rounded-full border-2 border-gray-100 group-hover:border-[#e05c0b] p-2 mb-3 bg-white transition-all duration-300 flex items-center justify-center relative overflow-hidden">
                           {category.images && category.images.length > 0 ? (
-                            <SafeImage images={category.images} alt={category.name} fill className="object-contain p-2" />
+                            <NextImage
+                              src={normalizeImageUrl(category.images[0].image_path)}
+                              alt={category.name}
+                              fill
+                              className="object-contain p-2"
+                              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                            />
                           ) : (
                             <span className="text-gray-300 text-xs">No img</span>
                           )}

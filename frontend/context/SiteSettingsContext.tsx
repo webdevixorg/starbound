@@ -5,16 +5,19 @@ import { fetchSiteSettings } from '@/services/apiSiteSettings';
 
 interface SiteSettingsContextType {
   companyName: string;
+  logoUrl: string;
   loading: boolean;
 }
 
 export const SiteSettingsContext = createContext<SiteSettingsContextType>({
   companyName: 'Company Name', // fallback
+  logoUrl: '/logo.png', // fallback
   loading: true,
 });
 
 export const SiteSettingsProvider = ({ children }: { children: React.ReactNode }) => {
   const [companyName, setCompanyName] = useState('Company Name');
+  const [logoUrl, setLogoUrl] = useState('/logo.png');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,6 +25,9 @@ export const SiteSettingsProvider = ({ children }: { children: React.ReactNode }
       .then((data) => {
         if (data.company_details?.name) {
           setCompanyName(data.company_details.name);
+        }
+        if (data.company_details?.logo_url) {
+          setLogoUrl(data.company_details.logo_url);
         }
       })
       .catch((err) => {
@@ -33,7 +39,7 @@ export const SiteSettingsProvider = ({ children }: { children: React.ReactNode }
   }, []);
 
   return (
-    <SiteSettingsContext.Provider value={{ companyName, loading }}>
+    <SiteSettingsContext.Provider value={{ companyName, logoUrl, loading }}>
       {children}
     </SiteSettingsContext.Provider>
   );

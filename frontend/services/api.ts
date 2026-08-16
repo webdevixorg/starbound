@@ -117,7 +117,8 @@ export const fetchProfile = async (): Promise<Profile> => {
     const response = await axiosInstance.get('/profile/');
     return response.data;
   } catch (error: any) {
-    if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+    // Only log unexpected HTTP errors — not network errors or 401/403
+    if (error?.response && error.response.status !== 401 && error.response.status !== 403) {
       console.error('Error fetching profile:', error);
     }
     throw error;
@@ -616,8 +617,11 @@ export const fetchContentTypes = async () => {
   try {
     const response = await axiosInstanceNoAuth.get('/content-type');
     return response.data;
-  } catch (error) {
-    console.error('Error fetching content types:', error);
+  } catch (error: any) {
+    // Only log unexpected HTTP errors — silently ignore network errors
+    if (error?.response) {
+      console.error('Error fetching content types:', error);
+    }
     throw error;
   }
 };

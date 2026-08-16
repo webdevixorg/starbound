@@ -68,6 +68,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setRole(null);
       }
     } catch (error: any) {
+      // Network error (backend unreachable) — no error.response exists
+      if (!error?.response) {
+        // Silently fail: backend may be temporarily down. Keep user state as-is.
+        setLoading(false);
+        return;
+      }
+
       if (error?.response?.status !== 401 && error?.response?.status !== 403) {
         console.error('Error fetching user details:', error);
       }

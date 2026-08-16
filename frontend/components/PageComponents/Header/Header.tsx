@@ -77,6 +77,7 @@ const Header: React.FC<HeaderProps> = ({
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuItems, setMenuItems] = useState<HeaderMenuItem[]>([]);
+  const [logoUrl, setLogoUrl] = useState<string>('/logo.png');
 
   // Memoized values
   const cartItemCount = useMemo(
@@ -123,6 +124,12 @@ const Header: React.FC<HeaderProps> = ({
         const data = await fetchSiteSettings();
         if (data.main_menu && Array.isArray(data.main_menu) && data.main_menu.length > 0) {
           setMenuItems(data.main_menu);
+        }
+        // Load dynamic logo
+        if (data.company_details?.logo_url) {
+          setLogoUrl(data.company_details.logo_url);
+        }
+        if (data.main_menu && Array.isArray(data.main_menu) && data.main_menu.length > 0) {
           return;
         }
       } catch (error) {
@@ -195,7 +202,7 @@ const Header: React.FC<HeaderProps> = ({
                 <Link href="/" className="flex items-center group">
                   <div className="relative">
                     <NextImage
-                      src="/logo.png"
+                      src={logoUrl}
                       alt={
                         NEXT_PUBLIC_COMPANY_NAME || 'Company Logo'
                       }
@@ -203,6 +210,7 @@ const Header: React.FC<HeaderProps> = ({
                       height={32}
                       className="h-12 lg:h-16 w-auto"
                       priority
+                      key={logoUrl}
                     />
                   </div>
                 </Link>
