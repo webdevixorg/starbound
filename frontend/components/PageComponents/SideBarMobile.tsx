@@ -245,9 +245,9 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
                         <div className="p-4 space-y-4 border-t border-gray-100">
                           {item.images.map((img, imgIdx) => (
                             <Link href={img.href} key={imgIdx} className="block group">
-                              <div className="bg-[#f4f4f4] rounded-lg p-4 relative overflow-hidden min-h-[140px] flex flex-col justify-center shadow-sm">
-                                <img src={img.url} alt={img.alt || "Promo"} className="absolute right-[-10%] bottom-0 h-[85%] object-contain z-0 transition-transform duration-500 group-hover:scale-105" />
-                                <div className="relative z-10 w-2/3">
+                              <div className="bg-[#f4f4f4] rounded-lg p-5 relative overflow-hidden min-h-[200px] flex flex-col justify-center shadow-sm">
+                                <img src={img.url} alt={img.alt || "Promo"} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
+                                <div className="relative z-10 w-full pr-2">
                                   {img.badge && (
                                     <span className={`inline-block text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide mb-2 shadow-sm ${img.textColor === 'light' ? 'bg-black/20 text-white' : 'bg-white text-gray-900'}`}>
                                       {img.badge}
