@@ -15,7 +15,7 @@ import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const DashboardHeader: React.FC = () => {
   const { isAuthenticated, signout } = useAuth();
-  const { companyName } = useSiteSettings();
+  const { companyName, logoUrl } = useSiteSettings();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const toggleDrawer = useCallback(() => {
@@ -28,11 +28,12 @@ const DashboardHeader: React.FC = () => {
         {/* Logo */}
         <Link href="/profile/dashboard" className="flex items-center gap-2 group">
           <NextImage
-            src="/logo.png"
+            src={logoUrl}
             alt={companyName}
             width={120}
             height={80}
             priority
+            key={logoUrl}
             className="h-14 w-auto transition-transform duration-500 group-hover:scale-105"
           />
         </Link>

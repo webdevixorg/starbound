@@ -1,13 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import NextImage from 'next/image';
 import { siteSettings } from '@/config/siteSettings';
 import { fetchSiteSettings, updateSiteSettings } from '@/services/apiSiteSettings';
 import { toast } from 'react-toastify';
+import { uploadImage } from '@/services/images';
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
 export default function CompanyDetails() {
   const [company, setCompany] = useState(siteSettings.company);
   const [socials, setSocials] = useState(siteSettings.socials);
+  const [logoUrl, setLogoUrl] = useState<string>('');
+  const [logoPreview, setLogoPreview] = useState<string>('');
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -18,6 +25,10 @@ export default function CompanyDetails() {
         const data = await fetchSiteSettings();
         if (data.company_details && Object.keys(data.company_details).length > 0) {
           setCompany(data.company_details as any);
+          if (data.company_details.logo_url) {
+            setLogoUrl(data.company_details.logo_url);
+            setLogoPreview(data.company_details.logo_url);
+          }
         }
         if (data.social_links && Object.keys(data.social_links).length > 0) {
           setSocials(data.social_links as any);
@@ -41,14 +52,43 @@ export default function CompanyDetails() {
     setSocials({ ...socials, [field]: value });
   };
 
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Show local preview immediately
+    const reader = new FileReader();
+    reader.onload = (ev) => setLogoPreview(ev.target?.result as string);
+    reader.readAsDataURL(file);
+
+    setIsUploadingLogo(true);
+    try {
+      // Use the existing uploadImage service which calls /images/optimize/
+      const result = await uploadImage(file, file.name, 'general', 0);
+
+      // Build the full public Supabase URL from the returned filename
+      const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL?.replace(/\/$/, '');
+      const fullUrl = `${baseUrl}/general/0/${result.url}`;
+
+      setLogoUrl(fullUrl);
+      setLogoPreview(fullUrl);
+      toast.success('Logo uploaded! Click Save Changes to apply.');
+    } catch (err) {
+      console.error(err);
+      toast.error('Logo upload failed. Please try again.');
+      setLogoPreview(logoUrl); // revert preview
+    } finally {
+      setIsUploadingLogo(false);
+    }
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     
     try {
-      // In a real app, you'd get the token from your auth context/state
       const token = localStorage.getItem('access_token') || '';
       await updateSiteSettings({
-        company_details: company,
+        company_details: { ...company, logo_url: logoUrl },
         social_links: socials
       }, token);
       
@@ -105,6 +145,83 @@ export default function CompanyDetails() {
       </div>
 
       <div className="mx-auto mt-8 space-y-8">
+
+        {/* Logo Upload Section */}
+        <section className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow duration-300">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-orange-50 text-orange-600 rounded-lg">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Site Logo</h2>
+              <p className="text-sm text-gray-500">Upload your site logo displayed in the header.</p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-8">
+            {/* Preview */}
+            <div className="flex-shrink-0 w-48 h-24 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden relative">
+              {logoPreview ? (
+                <NextImage
+                  src={logoPreview}
+                  alt="Logo preview"
+                  fill
+                  className="object-contain p-3"
+                  unoptimized
+                  key={logoPreview}
+                />
+              ) : (
+                <div className="text-center">
+                  <svg className="w-8 h-8 text-gray-300 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <p className="text-xs text-gray-400">No logo</p>
+                </div>
+              )}
+            </div>
+
+            {/* Upload controls */}
+            <div className="flex-1 space-y-3">
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleLogoUpload}
+                className="hidden"
+                id="logo-upload-input"
+              />
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                disabled={isUploadingLogo}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e05c0b] text-white text-sm font-semibold hover:bg-[#c94f08] transition-colors disabled:opacity-60"
+              >
+                {isUploadingLogo ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Uploading...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    Upload New Logo
+                  </>
+                )}
+              </button>
+              <p className="text-xs text-gray-500">Recommended: PNG or SVG with transparent background. Max 2MB.</p>
+              {logoUrl && (
+                <p className="text-xs text-gray-400 truncate max-w-xs">Current: {logoUrl.split('/').pop()}</p>
+              )}
+            </div>
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           

@@ -32,8 +32,11 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({
       try {
         const contentTypeData = await fetchContentTypes();
         setContentTypes(contentTypeData);
-      } catch (error) {
-        console.error('Failed to fetch content data:', error);
+      } catch (error: any) {
+        // Silently ignore network errors (backend unreachable) — only log real HTTP errors
+        if (error?.response) {
+          console.error('Failed to fetch content data:', error);
+        }
       } finally {
         setLoading(false);
       }
