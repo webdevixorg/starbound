@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { fetchMediaLibrary, MediaFile } from '@/services/images';
+import { fetchMediaLibrary, MediaFile, uploadImage } from '@/services/images';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
+import { useRef } from 'react';
 
 interface MediaSelectorModalProps {
   isOpen: boolean;
@@ -23,6 +24,10 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  
+  const [activeTab, setActiveTab] = useState<'library' | 'upload'>('library');
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadMedia = async (pageNumber: number) => {
     setLoading(true);
@@ -56,6 +61,57 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
     onClose();
   };
 
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setError(null);
+    try {
+      // Use generic parameters for media library upload
+      const response = await uploadImage(file, file.name, 'general', 0);
+      
+      const uploadedPath = response.optimizedVersions?.original || 
+                           response.optimizedVersions?.large || 
+                           Object.values(response.optimizedVersions || {})[0];
+                           
+      let pathString = uploadedPath;
+      if (uploadedPath && typeof uploadedPath === 'object') {
+        pathString = (uploadedPath as any).url || (uploadedPath as any).path || (uploadedPath as any).image_path || (uploadedPath as any).filename || null;
+      }
+      
+      if (pathString && typeof pathString === 'string') {
+        // If the backend returned a full URL, use it directly. Otherwise construct the full URL.
+        let finalPath = pathString;
+        if (!pathString.startsWith('http') && !pathString.includes('/')) {
+            finalPath = `general/0/${pathString}`;
+        }
+        
+        const finalUrl = finalPath.startsWith('http') 
+          ? finalPath 
+          : getFullUrl(finalPath);
+          
+        onSelect(finalUrl);
+        onClose();
+      } else if (response.url) {
+        // Fallback to the predicted URL if optimizedVersions is missing
+        const exactPath = `general/0/${response.url}`;
+        onSelect(getFullUrl(exactPath));
+        onClose();
+      } else {
+        await loadMedia(1);
+        setActiveTab('library');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -85,9 +141,73 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
           </button>
         </div>
 
+        {/* Tabs */}
+        <div className="flex border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-6">
+          <button
+            onClick={() => setActiveTab('library')}
+            className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'library'
+                ? 'border-brand-red text-brand-red'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
+          >
+            Media Library
+          </button>
+          <button
+            onClick={() => setActiveTab('upload')}
+            className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors ${
+              activeTab === 'upload'
+                ? 'border-brand-red text-brand-red'
+                : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
+          >
+            Upload New
+          </button>
+        </div>
+
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-900">
-          {loading && files.length === 0 ? (
+          {activeTab === 'upload' ? (
+            <div className="flex flex-col items-center justify-center h-full max-w-md mx-auto">
+              <div className="w-full bg-white dark:bg-gray-800 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 p-12 text-center transition-colors hover:border-brand-red">
+                {uploading ? (
+                  <div className="flex flex-col items-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-red mb-4"></div>
+                    <p className="text-gray-600 dark:text-gray-300 font-medium">Uploading your image...</p>
+                    <p className="text-xs text-gray-400 mt-2">This may take a moment while we optimize the file.</p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">Upload a new image</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Select a file from your computer to add it to your library.</p>
+                    
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileUpload}
+                      accept="image/*"
+                      className="hidden"
+                      id="media-upload"
+                    />
+                    <label
+                      htmlFor="media-upload"
+                      className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent shadow-sm text-base font-medium rounded-lg text-white bg-brand-red hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-red transition-colors"
+                    >
+                      Select File
+                    </label>
+                  </div>
+                )}
+              </div>
+              {error && (
+                <div className="mt-4 p-4 bg-red-50 text-red-600 rounded-lg text-sm text-center w-full">
+                  {error}
+                </div>
+              )}
+            </div>
+          ) : loading && files.length === 0 ? (
             <div className="flex justify-center items-center h-full">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-red"></div>
             </div>
@@ -148,7 +268,7 @@ const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
         </div>
 
         {/* Footer (Pagination) */}
-        {totalPages > 1 && (
+        {activeTab === 'library' && totalPages > 1 && (
           <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex justify-between items-center">
             <span className="text-sm text-gray-600 dark:text-gray-400">
               Page {page} of {totalPages}

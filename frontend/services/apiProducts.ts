@@ -131,7 +131,11 @@ export const fetchProductBySlug = async (
 
     return result;
   } catch (error) {
-    console.error('Error fetching product:', error);
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      console.warn(`Product not found for slug: ${slug}`);
+    } else {
+      console.error('Error fetching product:', error);
+    }
     throw error;
   }
 };

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { fetchProductsForSections } from '@/services/apiProducts';
 import { Product } from '@/types/types';
-import ProductCardGrid from './ProdutctCardGrid';
+import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 

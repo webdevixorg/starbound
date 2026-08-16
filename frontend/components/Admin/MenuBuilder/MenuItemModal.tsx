@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import ProductSelectorModal from './ProductSelectorModal';
 import SafeImage from '@/components/UI/SafeImage';
+import MediaSelectorModal from '@/components/Media/MediaSelectorModal';
 
 export interface MegaMenuImage {
   url: string;
   alt: string;
   href: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  price?: string;
+  textColor?: string;
 }
 
 export interface HeaderMenuItemBase {
@@ -23,6 +29,10 @@ export interface HeaderMenuItemWithMegaMenu extends HeaderMenuItemBase {
   }>;
   images?: MegaMenuImage[];
   products?: string[];
+  layout?: 'default' | 'showcase' | 'shop-by' | 'categories-products';
+  showcaseTitle?: string;
+  showcaseDescription?: string;
+  showcaseLinkText?: string;
 }
 
 export type HeaderMenuItem = HeaderMenuItemBase | HeaderMenuItemWithMegaMenu;
@@ -41,6 +51,21 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
   const [columns, setColumns] = useState<any[]>([]);
   const [images, setImages] = useState<MegaMenuImage[]>([]);
   const [products, setProducts] = useState<string[]>([]);
+  const [layout, setLayout] = useState<'default' | 'showcase' | 'shop-by' | 'categories-products'>('default');
+  const [showcaseTitle, setShowcaseTitle] = useState('');
+  const [showcaseDescription, setShowcaseDescription] = useState('');
+  const [showcaseLinkText, setShowcaseLinkText] = useState('');
+  
+  const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+
+  const handleMediaSelect = (url: string) => {
+    if (activeImageIndex !== null) {
+      updateImage(activeImageIndex, 'url', url);
+    }
+    setIsMediaModalOpen(false);
+    setActiveImageIndex(null);
+  };
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
 
   useEffect(() => {
@@ -65,6 +90,14 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
         } else {
           setProducts([]);
         }
+        if (isMega && 'layout' in initialData) {
+          setLayout(initialData.layout as 'default' | 'showcase' | 'shop-by' | 'categories-products' || 'default');
+        } else {
+          setLayout('default');
+        }
+        setShowcaseTitle((isMega && initialData.showcaseTitle) || '');
+        setShowcaseDescription((isMega && initialData.showcaseDescription) || '');
+        setShowcaseLinkText((isMega && initialData.showcaseLinkText) || '');
       } else {
         setLabel('');
         setHref('');
@@ -72,6 +105,10 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
         setColumns([]);
         setImages([]);
         setProducts([]);
+        setLayout('default');
+        setShowcaseTitle('');
+        setShowcaseDescription('');
+        setShowcaseLinkText('');
       }
     }
   }, [isOpen, initialData]);
@@ -91,7 +128,11 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
         megaMenu: true,
         items: columns,
         images: images.filter(img => img.url.trim() !== ''), // only save non-empty images
-        products: products
+        products: products,
+        layout: layout,
+        showcaseTitle,
+        showcaseDescription,
+        showcaseLinkText
       } as HeaderMenuItemWithMegaMenu);
     } else {
       onSave({
@@ -217,8 +258,61 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
             {isMegaMenu && (
               <div className="space-y-6 pt-4 border-t border-gray-100">
                 
-                {/* Columns Section */}
-                <div className="space-y-4">
+                {/* Layout Section */}
+                <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                  <h4 className="text-sm font-bold text-gray-900 mb-3">Mega Menu Layout</h4>
+                  <div className="flex gap-6">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="layout" 
+                        value="default" 
+                        checked={layout === 'default'} 
+                        onChange={() => setLayout('default')} 
+                        className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      />
+                      <span className="text-sm font-medium text-gray-700">Default (Links + Promo Images)</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="layout" 
+                        value="showcase" 
+                        checked={layout === 'showcase'} 
+                        onChange={() => setLayout('showcase')} 
+                        className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      />
+                      <span className="text-sm font-medium text-gray-700">Showcase (Sidebar + 4 Products)</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="layout" 
+                        value="shop-by" 
+                        checked={layout === 'shop-by'} 
+                        onChange={() => setLayout('shop-by')} 
+                        className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      />
+                      <span className="text-sm font-medium text-gray-700">Shop By (Grid + Top Rated)</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="layout" 
+                        value="categories-products" 
+                        checked={layout === 'categories-products'} 
+                        onChange={() => setLayout('categories-products')} 
+                        className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      />
+                      <span className="text-sm font-medium text-gray-700">Dynamic Categories (+ 4 Products)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="mt-8 space-y-8">
+                  {/* Default Layout specific */}
+                  {layout === 'default' && (
+                    <div className="space-y-4 pt-4 border-t border-gray-100">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-lg font-bold text-gray-800">Mega Menu Columns</h4>
@@ -304,9 +398,44 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                     </div>
                   )}
                 </div>
-                
-                {/* Hand-Picked Products Section */}
-                <div className="space-y-4 pt-4 border-t border-gray-100">
+              )}
+
+                  {/* Showcase Layout specific */}
+                  {layout === 'showcase' && (
+                    <div className="space-y-4 pt-4 border-t border-gray-100 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                      <div>
+                        <h4 className="text-lg font-bold text-gray-800">Showcase Sidebar (Left)</h4>
+                        <p className="text-xs text-gray-500 mb-4">Edit the text that appears on the left sidebar. Leave blank for default content.</p>
+                      </div>
+                      <div className="space-y-3">
+                        <input 
+                          type="text" 
+                          value={showcaseTitle} 
+                          onChange={e => setShowcaseTitle(e.target.value)} 
+                          placeholder="Title (e.g. The New Collection)" 
+                          className="w-full text-sm bg-white border border-gray-200 rounded-md px-3 py-2 focus:ring-1 focus:ring-indigo-500 outline-none" 
+                        />
+                        <textarea 
+                          value={showcaseDescription} 
+                          onChange={e => setShowcaseDescription(e.target.value)} 
+                          placeholder="Description..." 
+                          className="w-full text-sm bg-white border border-gray-200 rounded-md px-3 py-2 focus:ring-1 focus:ring-indigo-500 outline-none" 
+                          rows={3} 
+                        />
+                        <input 
+                          type="text" 
+                          value={showcaseLinkText} 
+                          onChange={e => setShowcaseLinkText(e.target.value)} 
+                          placeholder="Link Text (e.g. Shop Now)" 
+                          className="w-full text-sm bg-white border border-gray-200 rounded-md px-3 py-2 focus:ring-1 focus:ring-indigo-500 outline-none" 
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Hand-Picked Products Section */}
+                  {(layout === 'showcase' || layout === 'shop-by' || layout === 'categories-products') && (
+                    <div className="space-y-4 pt-4 border-t border-gray-100">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-lg font-bold text-gray-800">Featured Products</h4>
@@ -341,13 +470,21 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                     </div>
                   )}
                 </div>
+              )}
 
-                {/* Promotional Images Section */}
-                <div className="space-y-4 pt-4 border-t border-gray-100">
+                  {/* Promotional Images Section */}
+                  {(layout === 'default' || layout === 'shop-by') && (
+                    <div className="space-y-4 pt-4 border-t border-gray-100">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-lg font-bold text-gray-800">Promotional Images</h4>
-                      <p className="text-xs text-gray-500">Add custom banners to display on the right side.</p>
+                      <h4 className="text-lg font-bold text-gray-800">
+                        {layout === 'shop-by' ? 'Category Bubbles' : 'Promotional Images'}
+                      </h4>
+                      <p className="text-xs text-gray-500">
+                        {layout === 'shop-by' 
+                          ? 'Add up to 8 images for the left-side category bubbles. Use "Alt Text" for the category label.' 
+                          : 'Add custom banners to display on the right side.'}
+                      </p>
                     </div>
                     <button onClick={addImage} className="text-sm font-medium text-purple-600 bg-purple-50 px-3 py-1.5 rounded-lg hover:bg-purple-100 transition-colors flex items-center gap-1">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
@@ -371,7 +508,7 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
                           
-                          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 border border-gray-200 overflow-hidden">
+                          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center shrink-0 border border-gray-200 overflow-hidden relative">
                             {img.url ? (
                               <SafeImage imagePath={img.url} alt="Preview" fill className="object-cover" sizes="64px" />
                             ) : (
@@ -380,13 +517,24 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                           </div>
 
                           <div className="flex-1 space-y-2 pr-6">
-                            <input 
-                              type="text" 
-                              value={img.url} 
-                              onChange={e => updateImage(imgIdx, 'url', e.target.value)}
-                              className="w-full text-sm bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                              placeholder="Image URL (required)"
-                            />
+                            <div className="flex gap-2">
+                              <input 
+                                type="text" 
+                                value={img.url} 
+                                onChange={e => updateImage(imgIdx, 'url', e.target.value)}
+                                className="flex-1 text-sm bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                                placeholder="Image URL (required)"
+                              />
+                              <button
+                                onClick={() => {
+                                  setActiveImageIndex(imgIdx);
+                                  setIsMediaModalOpen(true);
+                                }}
+                                className="px-3 py-1 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-indigo-100 transition-colors"
+                              >
+                                Browse
+                              </button>
+                            </div>
                             <input 
                               type="text" 
                               value={img.alt} 
@@ -401,11 +549,53 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                               className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
                               placeholder="Link URL"
                             />
+                            <div className="grid grid-cols-2 gap-2 mt-2">
+                              <input 
+                                type="text" 
+                                value={img.title || ''} 
+                                onChange={e => updateImage(imgIdx, 'title', e.target.value)}
+                                className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                                placeholder="Main Title (e.g. Up To 30% Off)"
+                              />
+                              <input 
+                                type="text" 
+                                value={img.subtitle || ''} 
+                                onChange={e => updateImage(imgIdx, 'subtitle', e.target.value)}
+                                className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                                placeholder="Subtitle (e.g. New Arrivals)"
+                              />
+                              <input 
+                                type="text" 
+                                value={img.badge || ''} 
+                                onChange={e => updateImage(imgIdx, 'badge', e.target.value)}
+                                className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                                placeholder="Badge Text (e.g. SPECIAL SALE)"
+                              />
+                              <input 
+                                type="text" 
+                                value={img.price || ''} 
+                                onChange={e => updateImage(imgIdx, 'price', e.target.value)}
+                                className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                                placeholder="Price (e.g. $50)"
+                              />
+                              <div className="flex items-center gap-2 w-full col-span-2">
+                                <label className="text-xs text-gray-500 whitespace-nowrap">Text Color:</label>
+                                <input 
+                                  type="color" 
+                                  value={img.textColor || '#000000'} 
+                                  onChange={e => updateImage(imgIdx, 'textColor', e.target.value)}
+                                  className="w-8 h-8 p-0 border-0 rounded cursor-pointer"
+                                  title="Choose text color"
+                                />
+                              </div>
+                            </div>
                           </div>
                         </div>
                       ))}
                     </div>
                   )}
+                </div>
+              )}
                 </div>
               </div>
             )}
@@ -435,6 +625,15 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
         onSelect={(slugs) => setProducts(slugs)}
         initialSelectedSlugs={products}
       />
+      {/* Media Selector Modal */}
+      <MediaSelectorModal
+        isOpen={isMediaModalOpen}
+        onClose={() => {
+          setIsMediaModalOpen(false);
+          setActiveImageIndex(null);
+        }}
+        onSelect={handleMediaSelect}
+      />
     </>
   );
-}
+};

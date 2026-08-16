@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import SafeImage from '@/components/UI/SafeImage';
-import { getPublicImageUrl } from '@/helpers/media';
-import { Post, Product } from '@/types/types';
-import { fetchPosts } from '@/services/api';
+
+import { Post, Product, Category } from '@/types/types';
+import { fetchPosts, fetchCategories } from '@/services/api';
 import { fetchFeaturedAds, fetchProductBySlug } from '@/services/apiProducts';
 import BlogPostCard from '@/components/UI/Cards/BlogPostCard';
+import MegaMenuProductCard from '@/components/UI/Cards/MegaMenuProductCard';
+import HorizontalProductCard from '@/components/UI/Cards/HorizontalProductCard';
 
 import { MegaMenuImage } from './Navigation';
 
@@ -26,13 +28,29 @@ interface MegaMenuProps {
   label: string;
   images?: MegaMenuImage[];
   products?: string[];
+  layout?: 'default' | 'showcase' | 'shop-by' | 'categories-products';
+  showcaseTitle?: string;
+  showcaseDescription?: string;
+  showcaseLinkText?: string;
 }
 
-const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, products }) => {
+const MegaMenu: React.FC<MegaMenuProps> = ({ 
+  isOpen, 
+  menuItems, 
+  label, 
+  images, 
+  products, 
+  layout,
+  showcaseTitle,
+  showcaseDescription,
+  showcaseLinkText
+}) => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loadingPosts, setLoadingPosts] = useState<boolean>(true);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
+  const [loadingCategories, setLoadingCategories] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [page] = useState<number>(1);
   const [pageSize] = useState<number>(2);
@@ -67,7 +85,9 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
         } else {
           const data = await fetchFeaturedAds();
           if (data && data.length > 0) {
-            setFeaturedProducts(data.slice(0, 2));
+            const isCustomLayout = layout === 'showcase' || (!layout && (label.toLowerCase() === 'product types' || label.toLowerCase() === 'new collection'));
+            const isShopBy = layout === 'shop-by';
+            setFeaturedProducts(data.slice(0, isShopBy ? 6 : (isCustomLayout ? 4 : 2)));
           } else {
             setFeaturedProducts([]);
           }
@@ -80,11 +100,28 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
       }
     };
 
+    const loadCategories = async () => {
+      if (layout === 'categories-products' || layout === 'shop-by') {
+        try {
+          setLoadingCategories(true);
+          const limit = layout === 'shop-by' ? 8 : 6;
+          const response = await fetchCategories(1, limit); 
+          setCategories(response?.results || []);
+        } catch (err) {
+          console.error('Error fetching categories:', err);
+          setCategories([]);
+        } finally {
+          setLoadingCategories(false);
+        }
+      }
+    };
+
     if (isOpen) {
       loadFeaturedPosts();
       loadFeaturedProducts();
+      loadCategories();
     }
-  }, [page, pageSize, status, filter, isOpen, products]);
+  }, [page, pageSize, status, filter, isOpen, products, layout]);
 
   return (
     <div
@@ -99,11 +136,151 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
         {/* Subtle top gradient accent line */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#e05c0b]/50 to-transparent opacity-50" />
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
-          <div className="flex flex-col lg:flex-row gap-10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 max-w-[1450px]">
+          {layout === 'shop-by' ? (
+            <div className="flex flex-col lg:flex-row gap-8">
+              {/* Left: Categories (8 items) */}
+              <div className="w-full lg:w-1/2">
+                <h3 className="text-[18px] font-bold text-gray-900 mb-6 text-center">Shop By</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6">
+                  {loadingCategories ? (
+                    Array(8).fill(0).map((_, idx) => (
+                      <div key={idx} className="flex flex-col items-center">
+                        <div className="w-24 h-24 rounded-full border border-gray-100 p-2 mb-3 bg-gray-100 animate-pulse"></div>
+                        <div className="h-4 bg-gray-100 w-16 animate-pulse rounded"></div>
+                      </div>
+                    ))
+                  ) : (
+                    categories.slice(0, 8).map((category) => (
+                      <Link key={category.id} href={`/shop?category=${category.slug}`} className="flex flex-col items-center group">
+                        <div className="w-24 h-24 rounded-full border border-gray-100 p-2 mb-3 bg-white group-hover:shadow-md transition-shadow flex items-center justify-center relative overflow-hidden">
+                          {category.images && category.images.length > 0 ? (
+                            <SafeImage images={category.images} alt={category.name} fill className="object-contain p-2" />
+                          ) : (
+                            <span className="text-gray-300 text-xs">No img</span>
+                          )}
+                        </div>
+                        <span className="text-[13px] font-medium text-gray-800 group-hover:text-[#e05c0b] transition-colors text-center">
+                          {category.name}
+                        </span>
+                      </Link>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Right: Top Rated (6 products) */}
+              <div className="w-full lg:w-1/2 bg-[#fafafa] p-6 rounded-md">
+                <h3 className="text-[18px] font-bold text-gray-900 mb-6 text-center">Top Rated</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {loadingProducts ? (
+                    [1, 2, 3, 4, 5, 6].map(i => <div key={i} className="animate-pulse bg-white border border-gray-100 h-28 rounded-[4px]" />)
+                  ) : (
+                    featuredProducts.map((product, idx) => (
+                      <HorizontalProductCard 
+                        key={product.id} 
+                        product={product} 
+                        badgeType={idx % 3 === 1 ? 'pack' : 'discount'} 
+                      />
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : layout === 'showcase' || (!layout && (label.toLowerCase() === 'product types' || label.toLowerCase() === 'new collection')) ? (
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Left Sidebar */}
+              <div className="w-full lg:w-1/5 bg-[#fafafa] p-6 flex flex-col items-start border border-gray-100">
+                <h3 className="text-[18px] font-bold text-gray-900 mb-4">{showcaseTitle || 'The New Collection'}</h3>
+                <p className="text-gray-500 text-[13px] leading-relaxed mb-6">
+                  {showcaseDescription || "It sounds like you're asking about new product arrivals for the year, This will help me give you the most relevant and up-to-date information!"}
+                </p>
+                <Link href="/shop" className="text-[14px] font-bold text-gray-900 border-b border-gray-900 pb-[1px] hover:text-[#e05c0b] hover:border-[#e05c0b] transition-colors inline-block mt-auto">
+                  {showcaseLinkText || 'Shop Now'}
+                </Link>
+              </div>
+
+              {/* Right Product Grid */}
+              <div className="w-full lg:w-4/5">
+                {loadingProducts ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 h-full">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="animate-pulse bg-gray-50 border border-gray-100 h-[380px]"></div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    {featuredProducts.map((product) => (
+                      <MegaMenuProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : layout === 'categories-products' ? (
+            <div className="flex flex-col lg:flex-row gap-0">
+              {/* Left section: Categories */}
+              <div className="w-full lg:w-[65%] bg-white p-8 pr-12">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-12">
+                  {loadingCategories ? (
+                    [1, 2, 3, 4, 5, 6].map(i => (
+                      <div key={i} className="animate-pulse space-y-4">
+                        <div className="h-5 bg-gray-200 rounded w-1/2"></div>
+                        <div className="space-y-2">
+                          <div className="h-3 bg-gray-100 rounded w-3/4"></div>
+                          <div className="h-3 bg-gray-100 rounded w-5/6"></div>
+                          <div className="h-3 bg-gray-100 rounded w-2/3"></div>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    categories.map((category) => (
+                      <div key={category.id} className="flex flex-col">
+                        <a href={`/shop?category=${category.slug}`} className="font-bold text-[15px] text-gray-900 mb-5 hover:text-[#e05c0b] transition-colors">
+                          {category.name}
+                        </a>
+                        <ul className="flex flex-col space-y-3.5">
+                          {category.children && category.children.slice(0, 4).map((child) => (
+                            <li key={child.id}>
+                              <a href={`/shop?category=${child.slug}`} className="text-[14px] text-gray-500 hover:text-[#e05c0b] transition-colors">
+                                {child.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Right section: Best Selling Products */}
+              <div className="w-full lg:w-[35%] bg-[#f5f5f5] p-8">
+                <h3 className="text-center font-bold text-[16px] text-gray-900 mb-8">Best Selling</h3>
+                {loadingProducts ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {[1, 2, 3, 4].map(i => (
+                      <div key={i} className="animate-pulse bg-white h-28 rounded-lg"></div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {featuredProducts.slice(0, 4).map((product, idx) => (
+                      <HorizontalProductCard 
+                        key={product.id} 
+                        product={product} 
+                        badgeType={idx % 2 === 0 ? 'discount' : 'pack'} 
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col lg:flex-row gap-10">
             
             {/* Menu Items Grid */}
-            <div className="flex-1 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-10 pr-0 lg:pr-8 lg:border-r border-gray-100/50 dark:border-gray-800/50">
+            <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-10 pr-0 lg:pr-8 lg:border-r border-gray-100/50 dark:border-gray-800/50">
               {menuItems.map((menu, index) => (
                 <div key={index} className="flex flex-col">
                   <a
@@ -141,73 +318,65 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
 
             {/* Custom Promotional Images Section */}
             {images && images.length > 0 && (
-              <div className="w-full lg:w-[35%] flex flex-col gap-6">
+              <div className="w-full lg:flex-1 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {images.map((img, idx) => (
                   <a 
                     key={idx} 
                     href={img.href} 
-                    className="block overflow-hidden rounded-2xl group relative shadow-md shadow-black/5 border border-white/20"
+                    className={`block overflow-hidden rounded-[4px] group relative p-6 min-h-[200px] sm:min-h-[220px] transition-shadow hover:shadow-md ${
+                      idx % 2 === 0 ? 'bg-[#f4f4f4]' : 'bg-[#cb3636]'
+                    }`}
                   >
-                    <SafeImage
-                      imagePath={img.url} 
-                      alt={img.alt} 
-                      className="w-full aspect-[16/9] object-cover transition-transform duration-700 ease-in-out group-hover:scale-110" 
-                      fill
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300" />
+                    {/* Background Image Container */}
+                    <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden rounded-[4px]">
+                      <SafeImage
+                        imagePath={img.url} 
+                        alt={img.alt} 
+                        className="w-full h-full object-cover object-right transition-transform duration-700 ease-in-out group-hover:scale-105 opacity-90" 
+                        fill
+                      />
+                    </div>
                     
-                    <div className="absolute bottom-0 left-0 p-6 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                      <span className="inline-block px-3 py-1 bg-[#e05c0b] text-white text-xs font-bold uppercase tracking-wider rounded-full mb-3 shadow-lg">Featured</span>
-                      <h4 className="text-white font-bold text-xl drop-shadow-md">Shop Collection</h4>
+                    {/* Content */}
+                    <div className="relative z-10 w-2/3 flex flex-col h-full justify-center">
+                      {img.badge && (
+                        <span className={`inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full mb-4 self-start shadow-sm ${
+                          idx % 2 === 0 ? 'bg-white text-gray-800' : 'bg-white text-[#cb3636]'
+                        }`}>
+                          {img.badge}
+                        </span>
+                      )}
+                      {img.title && (
+                        <h4 
+                          className={`font-bold text-[17px] leading-tight mb-2 ${!img.textColor ? (idx % 2 === 0 ? 'text-gray-900' : 'text-white') : ''}`}
+                          style={img.textColor ? { color: img.textColor } : undefined}
+                        >
+                          {img.title}
+                        </h4>
+                      )}
+                      {img.subtitle && (
+                        <p 
+                          className={`text-[13px] ${!img.textColor ? (idx % 2 === 0 ? 'text-gray-600' : 'text-white/90') : 'opacity-90'}`}
+                          style={img.textColor ? { color: img.textColor } : undefined}
+                        >
+                          {img.subtitle}
+                        </p>
+                      )}
+                      {img.price && (
+                        <span 
+                          className={`font-bold text-[18px] mt-3 ${!img.textColor ? (idx % 2 === 0 ? 'text-gray-900' : 'text-white') : ''}`}
+                          style={img.textColor ? { color: img.textColor } : undefined}
+                        >
+                          {img.price}
+                        </span>
+                      )}
                     </div>
                   </a>
                 ))}
               </div>
             )}
             
-            {/* Custom Hand-Picked Products Section */}
-            {products && products.length > 0 && (
-              <div className="w-full lg:w-[35%]">
 
-
-                {loadingProducts && (
-                  <div className="grid grid-cols-2 gap-5">
-                    {[1, 2].map((i) => (
-                      <div key={i} className="animate-pulse bg-gray-50 rounded-2xl p-4 h-48">
-                        <div className="h-28 bg-gray-200 rounded-xl mb-3" />
-                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
-                        <div className="h-3 bg-gray-200 rounded w-1/2" />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-5">
-                  {!loadingProducts && featuredProducts.map((product) => (
-                    <Link href={`/shop/${product.slug}`} key={product.id} className="group flex flex-col gap-3 rounded-2xl transition-all duration-300">
-                      <div className="w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 dark:bg-neutral-800 relative shadow-sm border border-black/5 dark:border-white/5">
-                        {product.images && product.images.length > 0 ? (
-                           <SafeImage
-                             images={[{ image_path: getPublicImageUrl('products', product.id, product.images[0].image_path) }]}
-                             alt={product.title}
-                             fill
-                             className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                           />
-                        ) : (
-                           <div className="w-full h-full flex items-center justify-center text-gray-400">★</div>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300"></div>
-                      </div>
-                      <div className="flex flex-col">
-                        <h4 className="text-[15px] font-bold text-gray-900 dark:text-white truncate group-hover:text-[#e05c0b] transition-colors">{product.title}</h4>
-                        <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">{product.categories?.[0]?.name || 'Premium Product'}</p>
-                        <p className="text-sm font-bold text-[#e05c0b] mt-1">${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Blog Posts Section (Fallback) */}
             {(!images || images.length === 0) && (!products || products.length === 0) && label.toLowerCase() === 'blog' && (
@@ -248,49 +417,8 @@ const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, menuItems, label, images, p
               </div>
             )}
 
-            {/* Featured Products Section (Fallback) */}
-            {(!images || images.length === 0) && (!products || products.length === 0) && (label.toLowerCase() === 'categories' ||
-              label.toLowerCase() === 'product types' ||
-              label.toLowerCase() === 'new collection') && (
-              <div className="w-full lg:w-[35%]">
-
-
-                {loadingProducts && (
-                  <div className="grid grid-cols-2 gap-5">
-                    {[1, 2].map((i) => (
-                      <div key={i} className="animate-pulse bg-gray-50 rounded-2xl p-4 h-48"></div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-5">
-                  {!loadingProducts && !error && featuredProducts.map((product) => (
-                    <Link href={`/shop/${product.slug}`} key={product.id} className="group flex flex-col gap-3 rounded-2xl transition-all duration-300">
-                      <div className="w-full aspect-square rounded-2xl overflow-hidden bg-gray-100 dark:bg-neutral-800 relative shadow-sm border border-black/5 dark:border-white/5">
-                        {product.images && product.images.length > 0 ? (
-                           <SafeImage
-                             images={[{ image_path: getPublicImageUrl('products', product.id, product.images[0].image_path) }]}
-                             alt={product.title}
-                             fill
-                             className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                           />
-                        ) : (
-                           <div className="w-full h-full flex items-center justify-center text-gray-400">★</div>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300"></div>
-                      </div>
-                      <div className="flex flex-col">
-                        <h4 className="text-[15px] font-bold text-gray-900 dark:text-white truncate group-hover:text-[#e05c0b] transition-colors">{product.title}</h4>
-                        <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">{product.categories?.[0]?.name || 'Premium Product'}</p>
-                        <p className="text-sm font-bold text-[#e05c0b] mt-1">${typeof product.price === 'number' ? product.price.toFixed(2) : product.price}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
