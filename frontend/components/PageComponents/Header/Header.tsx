@@ -210,9 +210,7 @@ const Header: React.FC<HeaderProps> = ({
 
               {/* Search Bar - Desktop */}
               <div className="flex-1 hidden lg:flex justify-center mx-8 max-w-2xl">
-                <div className="w-full relative border-2 border-[#e05c0b] rounded">
                   <SearchBar />
-                </div>
               </div>
 
               {/* Right Section */}
@@ -314,7 +312,7 @@ const Header: React.FC<HeaderProps> = ({
 
         {/* Navigation Menu - Desktop */}
         <div className="hidden lg:block bg-[#e05c0b]">
-          <div className={`${containerClasses} py-1`}>
+          <div className={`${containerClasses} py-2`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-6">
                 <CategoryButton />

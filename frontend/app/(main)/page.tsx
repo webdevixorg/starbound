@@ -7,7 +7,7 @@ import { Splide as SplideOriginal, SplideSlide as SplideSlideOriginal } from '@s
 const Splide = SplideOriginal;
 const SplideSlide = SplideSlideOriginal;
 import '@splidejs/react-splide/css';
-import ProductCardGrid from '@/components/PageComponents/ProdutctCardGrid';
+import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import DealAndFeaturedSection from '@/components/PageComponents/DealAndFeaturedSection';
 import { fetchBrands } from '@/services/apiEntities';
 import { reviewService } from '@/services/reviewService';

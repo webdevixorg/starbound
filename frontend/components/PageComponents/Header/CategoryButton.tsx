@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { fetchCategories } from '@/services/api';
 import MenuIcon2 from '@/components/UI/Icons/Menu2';
-import ArrowDownIcon from '@/components/UI/Icons/ArrowDown';
 import ArrowRightIcon from '@/components/UI/Icons/ArrowRight';
 
 interface Category {
@@ -63,26 +62,27 @@ export default function CategoryButton() {
   }, [menuOpen]);
 
   return (
-    <div className="mr-4 w-[250px]" ref={menuRef}>
+    <div className="mr-4 w-[260px] relative z-50 flex items-center h-full" ref={menuRef}>
       <button
-        className="w-full text-left font-semibold text-sm flex items-center justify-between bg-white text-black py-3 pr-4 rounded-t-md"
+        className="w-full text-left font-[700] text-[14px] uppercase tracking-[0.5px] flex items-center bg-[#f5f5f5] text-[#111111] py-[11px] px-[17px] rounded-[5px] transition-colors hover:bg-white"
         onClick={() => setMenuOpen(!menuOpen)}
       >
-        <MenuIcon2 />
-        <span className="ml-2">Shop By Categories</span>
-        <ArrowDownIcon />
+        <div className="flex items-center">
+          <MenuIcon2 />
+          <span className="ml-[13px]">Shop By Categories</span>
+        </div>
       </button>
 
       {menuOpen && (
-        <ul className="absolute top-full w-auto bg-white border border-gray-200 rounded-b-md shadow-lg max-h-[80vh] overflow-visible">
+        <ul className="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-b-md shadow-lg max-h-[80vh] overflow-visible">
           {categories.slice(0, 10).map((category) => (
             <li
               key={category.id}
-              className="relative group border-b border-gray-100"
+              className="relative group border-b border-gray-100 last:border-b-0"
             >
               <Link
                 href={buildCategoryUrl(category.slug)}
-                className="w-full text-left py-2 px-4 hover:bg-gray-100 text-gray-800 font-medium flex justify-between items-center block"
+                className="w-full text-left py-[12px] px-[17px] hover:text-[#e05c0b] text-gray-800 font-medium flex justify-between items-center block transition-colors"
                 onClick={() => setMenuOpen(false)}
               >
                 <span>{category.name}</span>

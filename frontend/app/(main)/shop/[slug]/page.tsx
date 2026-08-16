@@ -1,4 +1,4 @@
-﻿// src/pages/ProductSingle.tsx
+// src/pages/ProductSingle.tsx
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -182,20 +182,25 @@ const ProductSingle: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!slug) return;
+      // Ignore reserved static routes that shouldn't be processed by this dynamic segment
+      const reservedRoutes = ['cart', 'category', 'checkout', 'orders', 'wishlist'];
+      if (!slug || (typeof slug === 'string' && reservedRoutes.includes(slug))) {
+        setIsLoading(false);
+        return;
+      }
 
       setIsLoading(true);
       try {
-        const adData = await fetchProductBySlug(slug);
+        const adData = await fetchProductBySlug(slug as string);
         setProduct(adData);
         try {
-          const relatedData = await fetchRelatedProducts(slug);
+          const relatedData = await fetchRelatedProducts(slug as string);
           setRelatedProducts(relatedData || []);
         } catch {
           setRelatedProducts([]);
         }
       } catch (error) {
-        console.error('Error fetching data from API:', error);
+        // Prevent console error from being thrown again if we just want it to be null
         setProduct(null);
         setRelatedProducts([]);
       } finally {

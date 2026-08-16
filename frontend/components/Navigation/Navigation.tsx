@@ -32,6 +32,11 @@ export interface MegaMenuImage {
   url: string;
   alt: string;
   href: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  price?: string;
+  textColor?: string;
 }
 
 interface NavigationItemWithMegaMenu extends NavigationItemBase {
@@ -39,6 +44,10 @@ interface NavigationItemWithMegaMenu extends NavigationItemBase {
   items: MenuItem[];
   images?: MegaMenuImage[];
   products?: string[];
+  layout?: 'default' | 'showcase' | 'shop-by' | 'categories-products';
+  showcaseTitle?: string;
+  showcaseDescription?: string;
+  showcaseLinkText?: string;
   subItems?: undefined;
 }
 
@@ -128,6 +137,10 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
                 label={item.label}
                 images={item.images}
                 products={item.products}
+                layout={item.layout}
+                showcaseTitle={item.showcaseTitle}
+                showcaseDescription={item.showcaseDescription}
+                showcaseLinkText={item.showcaseLinkText}
               />
             </ErrorBoundary>
           )}

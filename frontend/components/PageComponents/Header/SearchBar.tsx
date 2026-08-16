@@ -38,7 +38,7 @@ interface SearchBarProps {
 // Separate component to handle search params
 function SearchBarContent({
   className = '',
-  placeholder = 'Search products, brands, categories...',
+  placeholder = 'Search product here...',
   autoFocus = false,
   onSearch,
   variant = 'default',
@@ -320,13 +320,13 @@ function SearchBarContent({
       case 'mobile':
         return `${base} h-12`;
       default:
-        return `${base} h-11 lg:h-12`;
+        return `${base} h-[48px] max-w-[700px]`;
     }
   }, [variant]);
 
   const inputClasses = useMemo(() => {
     const base =
-      'w-full h-full flex items-center bg-white border-2 border-[#e05c0b] rounded-[5px] overflow-hidden transition-all duration-200';
+      'w-full h-full flex items-center bg-white border-2 border-[#e05c0b] rounded-[5px] transition-all duration-300 focus-within:shadow-[0_0_0_4px_rgba(224,92,11,0.2)] focus-within:border-[#d05308]';
     return `${base} ${className}`;
   }, [className]);
 
@@ -337,29 +337,31 @@ function SearchBarContent({
           {/* Categories Dropdown */}
           {variant !== 'mobile' && (
             <>
-              <div className="relative flex items-center px-3 lg:px-4 min-w-0 flex-shrink-0">
+              <div className="relative flex items-center pl-[15px] pr-[15px] min-w-[175px] flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((prev) => !prev)}
-                  className="flex items-center justify-between text-xs lg:text-sm font-medium text-gray-600 hover:text-gray-800 transition-colors min-w-0"
+                  className="flex w-full items-center justify-between text-[15px] font-medium text-[#111111] hover:text-[#111111] transition-colors min-w-0"
                   aria-label="Select category"
                   aria-expanded={menuOpen}
                   aria-haspopup="listbox"
                 >
-                  <span className="truncate max-w-24 lg:max-w-32">
+                  <span className="truncate">
                     {selectedCategoryName}
                   </span>
                   <svg
-                    className={`ml-1 lg:ml-2 w-3 h-3 transition-transform duration-200 flex-shrink-0 ${
+                    className={`ml-1 lg:ml-2 w-[21px] h-[21px] transition-transform duration-200 flex-shrink-0 ${
                       menuOpen ? 'rotate-180' : ''
                     }`}
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
+                    fill="none"
+                    strokeWidth="2"
+                    stroke="#999"
+                    viewBox="0 0 25 25"
                   >
                     <path
-                      fillRule="evenodd"
-                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                      clipRule="evenodd"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 9l6 6 6-6"
                     />
                   </svg>
                 </button>
@@ -471,16 +473,16 @@ function SearchBarContent({
               </div>
 
               {/* Divider */}
-              <div className="w-[2px] h-full bg-[#e05c0b]"></div>
+              <div className="w-[1px] h-[25px] bg-[#d3d3d3]"></div>
             </>
           )}
 
           {/* Search Input */}
-          <div className="flex-1 px-3 lg:px-4 relative">
+          <div className="flex-1 px-[16px] relative h-full flex items-center">
             <input
               ref={inputRef}
               type="text"
-              className="w-full h-full border-none outline-none bg-transparent text-sm lg:text-base placeholder-gray-500 pr-8"
+              className="w-full h-full border-none outline-none bg-transparent text-[14px] font-medium text-[#111111] placeholder:text-[#999999] placeholder:text-[14px] placeholder:font-medium pr-8"
               placeholder={placeholder}
               value={query}
               onChange={handleInputChange}
@@ -597,12 +599,11 @@ function SearchBarContent({
           {/* Search Button */}
           <button
             type="submit"
-            className="flex items-center justify-center px-4 lg:px-6 h-full bg-[#e05c0b] hover:bg-[#c24b07] text-white font-medium rounded-r-[3px] transition-colors duration-200"
+            className="flex items-center justify-center px-[22px] h-full bg-[#e05c0b] hover:bg-[#c24b07] text-[#ffffff] font-[700] text-[14px] uppercase tracking-[0.5px] rounded-r-[1px] transition-colors duration-200"
             aria-label="Search"
             disabled={!query.trim()}
           >
-            <SearchIcon className="w-4 h-4 lg:w-5 lg:h-5" />
-            <span className="ml-2 hidden lg:inline text-sm">Search</span>
+            SEARCH
           </button>
         </div>
       </form>

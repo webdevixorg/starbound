@@ -9,7 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import useToast from '@/hooks/useToast';
 import dynamic from 'next/dynamic';
 import ProductGallery from './ProductGallery';
-import ProductCardGrid from './ProdutctCardGrid';
+import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 
 const ReviewsSystem = dynamic(() => import('./Review'), {

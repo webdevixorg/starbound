@@ -259,7 +259,7 @@ export const deleteImage = async (
     // 2. Delete from Supabase Storage if path is provided and supabase is initialized
     if (supabasePath && supabase) {
       try {
-        const bucketName = `${contentType}s`;
+        const bucketName = contentType === 'general' ? 'general' : `${contentType}s`;
         const removeTargets = new Set<string>();
 
         if (/^https?:\/\//i.test(supabasePath)) {
@@ -333,7 +333,7 @@ export const getOptimizedImageUrl = (
   }
 
   const baseUrl = NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL;
-  const bucketName = `${contentType}s`;
+  const bucketName = contentType === 'general' ? 'general' : `${contentType}s`;
 
   // Extract just the filename to ignore any relative paths like /media/ or /uploads/
   let filename = originalUrl.split('/').pop() || originalUrl;
@@ -368,7 +368,7 @@ export const getResponsiveImageUrls = (
   contentId: number
 ) => {
   const supabaseUrl = NEXT_PUBLIC_SUPABASE_URL;
-  const bucketName = `${contentType}s`;
+  const bucketName = contentType === 'general' ? 'general' : `${contentType}s`;
   // For original, we'll default to the medium version since we don't store original files
   const originalFullUrl = getOptimizedImageUrl(
     originalUrl,

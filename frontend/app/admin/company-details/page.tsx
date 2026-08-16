@@ -104,7 +104,7 @@ export default function CompanyDetails() {
         </div>
       </div>
 
-      <div className="mx-auto px-6 mt-8 space-y-8">
+      <div className="mx-auto mt-8 space-y-8">
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
           

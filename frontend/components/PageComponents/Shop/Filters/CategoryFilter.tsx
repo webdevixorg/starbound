@@ -57,7 +57,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
                   .filter((filter) => filter.type === 'subcategories')
                   .map((filterSubCategory) => (
                     <li key={filterSubCategory.id}>
-                      <span className="flex text-[14px] font-medium ml-4 text-orange-600">
+                      <span className="flex text-[14px] font-medium ml-6 p-2 text-orange-600 bg-orange-50 rounded-lg">
                         {subCategories.find((subcat) => subcat.id === filterSubCategory.id)?.name}
                       </span>
                     </li>
@@ -68,12 +68,14 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
                 <li
                   key={subCategory.id}
                   onClick={() => onFilterChange('subcategories', subCategory.id)}
-                  className="group flex justify-between items-center cursor-pointer"
+                  className="group flex justify-between items-center cursor-pointer p-2 ml-4 rounded-lg hover:bg-orange-50 transition-colors duration-300"
                 >
-                  <span className="text-[14px] ml-4 text-gray-600 group-hover:text-orange-600 transition-colors">
+                  <span className="text-[14px] text-gray-600 group-hover:text-orange-600 font-medium transition-colors">
                     {subCategory.name}
                   </span>
-                  <span className="text-gray-300 text-lg group-hover:text-orange-600 transition-colors">+</span>
+                  <span className="text-orange-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+                  </span>
                 </li>
               ))
             )}
@@ -83,12 +85,14 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
             <li
               key={category.id}
               onClick={() => onFilterChange('categories', category.id)}
-              className="group flex justify-between items-center cursor-pointer"
+              className="group flex justify-between items-center cursor-pointer p-2.5 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all duration-300"
             >
-              <span className="text-[14px] text-gray-600 group-hover:text-orange-600 transition-colors">
+              <span className="text-[14px] font-medium text-gray-700 group-hover:text-orange-600 transition-colors">
                 {category.name}
               </span>
-              <span className="text-gray-300 text-lg group-hover:text-orange-600 transition-colors">+</span>
+              <span className="w-6 h-6 flex items-center justify-center rounded-full bg-white shadow-sm border border-gray-100 text-gray-400 group-hover:text-orange-500 group-hover:border-orange-100 transition-all duration-300">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
+              </span>
             </li>
           ))
         )}

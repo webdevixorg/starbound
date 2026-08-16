@@ -8,6 +8,15 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const resolvedParams = await params;
+    
+    // Ignore reserved static routes to prevent unnecessary API calls
+    const reservedRoutes = ['cart', 'category', 'checkout', 'orders', 'wishlist'];
+    if (reservedRoutes.includes(resolvedParams.slug)) {
+      return {
+        title: 'Starbound Shop',
+      };
+    }
+
     const product = await fetchProductBySlug(resolvedParams.slug);
 
     if (!product) {

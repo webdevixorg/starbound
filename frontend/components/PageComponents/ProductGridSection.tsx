@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { fetchProductsForSections } from '@/services/apiProducts'; // Ensure this path is correct
 import { Product } from '@/types/types';
-import ProductCardGrid, { ProductCardGridSkeleton } from './ProdutctCardGrid';
+import ProductCardGrid, { ProductCardGridSkeleton } from './ProductCardGrid';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 

@@ -220,7 +220,7 @@ export default function FooterSettings() {
         </div>
       </div>
 
-      <div className="mx-auto px-6 mt-8 space-y-8">
+      <div className="mx-auto mt-8 space-y-8">
         {/* Link Sections */}
         {renderLinkSection(
           'Company Links', 

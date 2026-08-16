@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import ProductCardGrid, { ProductCardGridSkeleton } from '@/components/PageComponents/ProdutctCardGrid';
+import ProductCardGrid, { ProductCardGridSkeleton } from '@/components/PageComponents/ProductCardGrid';
 import ProductCardList from '@/components/PageComponents/ProdutctCardList';
 import PaginationControls from '@/components/Navigation/Pagination';
 import { Product } from '@/types/types';
