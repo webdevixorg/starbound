@@ -26,7 +26,7 @@ const DashboardHeader: React.FC = () => {
     <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-[0_4px_30px_rgb(0,0,0,0.03)] transition-all duration-300">
       <div className="flex items-center justify-between px-4 py-3 md:px-8 w-full">
         {/* Logo */}
-        <Link href="/profile/dashboard" className="flex items-center gap-2 group">
+        <Link href="/profile/dashboard" className="flex items-center gap-2">
           <NextImage
             src={logoUrl}
             alt={companyName}
@@ -34,7 +34,7 @@ const DashboardHeader: React.FC = () => {
             height={80}
             priority
             key={logoUrl}
-            className="h-14 w-auto transition-transform duration-500 group-hover:scale-105"
+            className="h-14 w-auto"
           />
         </Link>
 
