@@ -622,21 +622,40 @@ export default function HomePage() {
             {homepageView.tripleBanners && homepageView.tripleBanners.some(b => b.title || b.image) ? (
               homepageView.tripleBanners.map((banner, index) => {
                 if (!banner || (!banner.title && !banner.image)) return <div key={`empty-${index}`}></div>;
+                const isLightText = banner.textColor === 'light' || (index === 1 && banner.textColor !== 'dark');
+                const bgColor = banner.backgroundColor || (index === 1 ? '#e05c0b' : '#f4f4f4');
                 return (
-                  <div key={index} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
-                    {banner.image && (
+                  <div key={index} style={{ backgroundColor: bgColor }} className="relative group rounded-[5px] overflow-hidden aspect-[2/1] sm:aspect-[16/9] lg:aspect-[1.8/1] shadow-sm flex items-center">
+                    <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-end z-0">
                       <img loading="lazy"
                         src={banner.image}
-                        alt={banner.title || 'Promo Banner'}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
+                        className="w-full h-full object-contain object-right transition-transform duration-700 group-hover:scale-110"
                       />
-                    )}
-                    <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-                      {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
-                      {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
+                    </div>
+                    <div className="w-[60%] p-4 md:p-6 lg:p-8 z-10 flex flex-col justify-center h-full relative">
+                      {banner.subtitle && (
+                        <span className={`text-xs md:text-sm font-semibold mb-1 md:mb-2 ${isLightText ? 'text-white' : 'text-[#e05c0b]'}`}>
+                          {banner.subtitle}
+                        </span>
+                      )}
+                      {banner.title && (
+                        <h3 className={`text-lg md:text-xl lg:text-2xl font-black uppercase leading-tight ${isLightText ? 'text-white' : 'text-gray-900'}`}>
+                          {banner.title}
+                        </h3>
+                      )}
+                      {(banner as any).description && (
+                        <p className={`text-[11px] md:text-xs font-bold tracking-wide mt-1 ${isLightText ? 'text-white/90' : 'text-gray-800'}`}>
+                          {(banner as any).description}
+                        </p>
+                      )}
                       {banner.link && (
-                        <Link href={banner.link} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors w-max">
-                          Shop Collection
+                        <Link 
+                          href={banner.link} 
+                          className={`text-[10px] md:text-xs font-bold underline uppercase mt-3 md:mt-5 transition-colors w-max hover:opacity-80 ${isLightText ? 'text-white' : 'text-[#e05c0b]'}`}
+                          style={{ textUnderlineOffset: '4px' }}
+                        >
+                          Shop Now
                         </Link>
                       )}
                     </div>
@@ -644,27 +663,48 @@ export default function HomePage() {
                 );
               })
             ) : (
-              ['home_triple_1', 'home_triple_2', 'home_triple_3'].map((pos) => {
+              ['home_triple_1', 'home_triple_2', 'home_triple_3'].map((pos, index) => {
                 const banner = banners.find(b => b.position === pos);
                 if (!banner) return null;
                 
                 const rawImgUrl = banner.images && banner.images.length > 0 ? banner.images[0].image_path : '';
                 const imgUrl = rawImgUrl ? getPublicImageUrl('banners', banner.id, rawImgUrl) : '';
+                const isLightText = index === 1;
+                const bgColor = index === 1 ? '#e05c0b' : '#f6f6f6';
                 
                 return (
-                  <div key={pos} className="relative group rounded-[5px] overflow-hidden aspect-[16/9] shadow-sm">
+                  <div key={pos} style={{ backgroundColor: bgColor }} className="relative group rounded-[5px] overflow-hidden aspect-[2/1] sm:aspect-[16/9] lg:aspect-[1.8/1] shadow-sm flex items-center">
                     {imgUrl && (
-                      <img loading="lazy"
-                        src={imgUrl}
-                        alt={banner.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
+                      <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-end z-0">
+                        <img loading="lazy"
+                          src={imgUrl}
+                          alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
+                          className="w-full h-full object-contain object-right transition-transform duration-700 group-hover:scale-110"
+                        />
+                      </div>
                     )}
-                    <div className="absolute inset-0 p-8 flex flex-col justify-center bg-black/10 text-white">
-                      {banner.subtitle && <span className="text-xs font-black uppercase text-[#e05c0b] bg-white px-2 py-0.5 rounded w-max">{banner.subtitle}</span>}
-                      {banner.title && <h3 className="text-xl font-black uppercase mt-2 leading-tight" dangerouslySetInnerHTML={{ __html: banner.title }} />}
-                      <Link href={banner.link || '#'} className="text-xs font-extrabold underline uppercase mt-4 hover:text-[#e05c0b] transition-colors w-max">
-                        Shop Collection
+                    <div className="w-[60%] p-4 md:p-6 lg:p-8 z-10 flex flex-col justify-center h-full relative">
+                      {banner.subtitle && (
+                        <span className={`text-xs md:text-sm font-semibold mb-1 md:mb-2 ${isLightText ? 'text-white' : 'text-[#e05c0b]'}`}>
+                          {banner.subtitle}
+                        </span>
+                      )}
+                      {banner.title && (
+                        <h3 className={`text-lg md:text-xl lg:text-2xl font-black uppercase leading-tight ${isLightText ? 'text-white' : 'text-gray-900'}`}>
+                          {banner.title}
+                        </h3>
+                      )}
+                      {(banner as any).description && (
+                        <p className={`text-[11px] md:text-xs font-bold tracking-wide mt-1 ${isLightText ? 'text-white/90' : 'text-gray-800'}`}>
+                          {(banner as any).description}
+                        </p>
+                      )}
+                      <Link 
+                        href={banner.link || '#'} 
+                        className={`text-[10px] md:text-xs font-bold underline uppercase mt-3 md:mt-5 transition-colors w-max hover:opacity-80 ${isLightText ? 'text-white' : 'text-[#e05c0b]'}`}
+                        style={{ textUnderlineOffset: '4px' }}
+                      >
+                        Shop Now
                       </Link>
                     </div>
                   </div>

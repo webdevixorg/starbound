@@ -60,15 +60,7 @@ export default function FrontPageSettings() {
           if (config.sidebarBanner) {
             setSidebarBanner(config.sidebarBanner);
           }
-          if (config.tripleBanners) {
-            setTripleBanners(config.tripleBanners);
-          } else {
-            setTripleBanners([
-              { title: '', subtitle: '', link: '', image: '' },
-              { title: '', subtitle: '', link: '', image: '' },
-              { title: '', subtitle: '', link: '', image: '' },
-            ]);
-          }
+          setTripleBanners(view.tripleBanners);
           if (config.showTriplePromoBanners !== undefined) {
             setShowTriplePromoBanners(config.showTriplePromoBanners);
           }
@@ -102,15 +94,7 @@ export default function FrontPageSettings() {
       if (customization.sidebarBanner) {
         setSidebarBanner(customization.sidebarBanner);
       }
-      if (customization.tripleBanners) {
-        setTripleBanners(customization.tripleBanners);
-      } else {
-        setTripleBanners([
-          { title: '', subtitle: '', link: '', image: '' },
-          { title: '', subtitle: '', link: '', image: '' },
-          { title: '', subtitle: '', link: '', image: '' },
-        ]);
-      }
+      setTripleBanners(view.tripleBanners);
       if (customization.showTriplePromoBanners !== undefined) {
         setShowTriplePromoBanners(customization.showTriplePromoBanners);
       }
@@ -371,18 +355,29 @@ export default function FrontPageSettings() {
                 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Title (HTML Supported)</label>
-                    <textarea
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Title</label>
+                    <input
+                      type="text"
                       value={banner.title || ''}
                       onChange={(e) => handleTripleBannerChange(index, 'title', e.target.value)}
                       placeholder="Title"
-                      rows={2}
-                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none resize-none transition-all duration-300"
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all duration-300"
                     />
                   </div>
                   
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Subtitle</label>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Description (Subtext)</label>
+                    <input
+                      type="text"
+                      value={(banner as any).description || ''}
+                      onChange={(e) => handleTripleBannerChange(index, 'description', e.target.value)}
+                      placeholder="Description"
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all duration-300"
+                    />
+                  </div>
+                  
+                  <div>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Subtitle (Top text)</label>
                     <input
                       type="text"
                       value={banner.subtitle || ''}
@@ -402,27 +397,81 @@ export default function FrontPageSettings() {
                     />
                   </div>
 
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Background Color</label>
+                      <input
+                        type="color"
+                        value={banner.backgroundColor || (index === 1 ? '#e05c0b' : '#f6f6f6')}
+                        onChange={(e) => handleTripleBannerChange(index, 'backgroundColor', e.target.value)}
+                        className="w-full h-9 p-1 bg-white border border-gray-200 rounded-lg cursor-pointer transition-all duration-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Text Color Theme</label>
+                      <select
+                        value={banner.textColor || (index === 1 ? 'light' : 'dark')}
+                        onChange={(e) => handleTripleBannerChange(index, 'textColor', e.target.value)}
+                        className="w-full px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition-all duration-300"
+                      >
+                        <option value="dark">Dark Text</option>
+                        <option value="light">Light Text</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1 mt-2">Background Image</label>
+                    <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1 mt-2">Product Image & Live Preview</label>
                     
-                    <div className="group/upload relative w-full h-32 rounded-lg overflow-hidden border-2 border-dashed border-gray-200 bg-gray-50/80 hover:bg-orange-50/30 hover:border-orange-300 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer">
+                    <div 
+                      className="group/upload relative w-full aspect-[2/1] rounded-[5px] overflow-hidden border-2 border-dashed border-gray-200 transition-all duration-300 flex items-center cursor-pointer" 
+                      style={{ backgroundColor: banner.backgroundColor || (index === 1 ? '#e05c0b' : '#f4f4f4') }}
+                    >
+                      
+                      {/* Live Preview Text */}
+                      <div className="w-[60%] p-3 md:p-4 z-10 flex flex-col justify-center h-full relative pointer-events-none">
+                        {banner.subtitle && (
+                          <span className={`text-[9px] md:text-[10px] font-semibold mb-1 ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#e05c0b]'}`}>
+                            {banner.subtitle}
+                          </span>
+                        )}
+                        {banner.title && (
+                          <h3 className={`text-sm md:text-base font-black uppercase leading-tight ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-gray-900'}`}>
+                            {banner.title || 'TITLE'}
+                          </h3>
+                        )}
+                        {(banner as any).description && (
+                          <p className={`text-[8px] md:text-[9px] font-bold tracking-wide mt-1 ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white/90' : 'text-gray-800'}`}>
+                            {(banner as any).description}
+                          </p>
+                        )}
+                        <span className={`text-[8px] font-bold underline uppercase mt-2 w-max ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#e05c0b]'}`} style={{ textUnderlineOffset: '2px' }}>
+                          Shop Now
+                        </span>
+                      </div>
+
+                      {/* Image Preview */}
                       {banner.image ? (
-                        <>
-                          <img loading="lazy" src={banner.image} alt="Preview" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/upload:scale-105" />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/upload:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <span className="text-white font-medium bg-black/30 backdrop-blur-sm px-2 py-1 rounded text-xs">
-                              Replace Image
-                            </span>
-                          </div>
-                        </>
+                        <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-end z-0">
+                          <img loading="lazy" src={banner.image} alt="Preview" className="w-full h-full object-contain object-right transition-transform duration-500 group-hover/upload:scale-105" />
+                        </div>
                       ) : (
-                        <div className="text-center p-2 text-gray-400 group-hover/upload:text-orange-500 transition-colors">
-                          <p className="text-xs font-medium">Click to upload</p>
+                        <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-center z-0">
+                          <div className="text-center p-2 text-gray-400/50 group-hover/upload:text-orange-500/80 transition-colors">
+                            <p className="text-[10px] font-medium">Upload Image</p>
+                          </div>
                         </div>
                       )}
 
+                      {/* Hover Overlay */}
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/upload:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center z-20">
+                        <span className="text-white font-medium bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded text-xs">
+                          {banner.image ? 'Replace Image' : 'Upload Image'}
+                        </span>
+                      </div>
+                      
                       {uploadingIndex === index + 300 && (
-                        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-10">
+                        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-30">
                           <span className="text-orange-800 font-medium text-xs">Uploading...</span>
                         </div>
                       )}

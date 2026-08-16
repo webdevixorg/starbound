@@ -87,7 +87,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
           {item.direct ? (
               <Link
                 href={item.href}
-                className="inline-flex items-center text-sm font-bold text-white px-4 py-2 rounded-full 
+                className="inline-flex items-center text-sm font-bold text-white whitespace-nowrap px-4 py-2 rounded-full 
       hover:bg-black/10 transition duration-150 ease-in-out"
               >
                 {item.label}
@@ -96,7 +96,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
             <Popover.Button as="div" className="flex items-center">
               <Link
                 href={item.href}
-                className="inline-flex items-center text-sm font-bold text-white px-4 py-2 rounded-full 
+                className="inline-flex items-center text-sm font-bold text-white whitespace-nowrap px-4 py-2 rounded-full 
       hover:bg-black/10 transition duration-150 ease-in-out"
               >
                 {item.label} <ArrowDownIcon />

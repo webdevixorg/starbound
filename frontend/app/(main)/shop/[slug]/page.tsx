@@ -199,7 +199,7 @@ const ProductSingle: React.FC = () => {
         } catch {
           setRelatedProducts([]);
         }
-      } catch (error) {
+      } catch (_error) {
         // Prevent console error from being thrown again if we just want it to be null
         setProduct(null);
         setRelatedProducts([]);
