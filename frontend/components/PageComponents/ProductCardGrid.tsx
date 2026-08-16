@@ -267,7 +267,7 @@ const ProductCardGrid: React.FC<{
       </div>
 
       {/* Image container */}
-      <div className="relative w-full aspect-square overflow-hidden bg-white p-4">
+      <div className="relative w-full aspect-square overflow-hidden bg-white p-6">
         <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
           {product.images && product.images.length > 1 ? (
             (() => {
@@ -286,7 +286,7 @@ const ProductCardGrid: React.FC<{
                       src={finalUrl2}
                       alt={`${product.title} - Alternate`}
                       fill
-                      className="object-contain p-4 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                      className="object-contain p-2 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   )}
@@ -294,7 +294,7 @@ const ProductCardGrid: React.FC<{
                     src={finalUrl1}
                     alt={product.title || 'Product'}
                     fill
-                    className={`object-contain p-4 transition-opacity duration-500 ease-in-out ${
+                    className={`object-contain p-2 transition-opacity duration-500 ease-in-out ${
                       hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
                     }`}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -330,56 +330,39 @@ const ProductCardGrid: React.FC<{
         )}
       </div>
 
-      {/* Product Content Block */}
-      <div className="product-inner p-5 flex flex-col flex-grow bg-white z-10 relative">
-        <div className="flex-grow">
-          {/* Categories */}
-          <div className="product-tags mb-1.5 flex flex-wrap gap-1">
-            {product.categories && product.categories.length > 0 ? (
-              product.categories.slice(0, 1).map((category, idx) => (
-                <Link
-                  key={idx}
-                  href={`/shop?category=${category.slug}`}
-                  className="text-[9px] uppercase tracking-wider font-extrabold text-orange-600 hover:underline"
-                >
-                  {category.name}
-                </Link>
-              ))
-            ) : (
-              <span className="text-[9px] uppercase tracking-wider font-extrabold text-gray-400">
-                General
-              </span>
-            )}
-          </div>
+      <hr className="border-gray-200 mx-5 mt-1" />
 
+      {/* Product Content Block */}
+      <div className="product-inner px-5 pb-5 pt-4 flex flex-col flex-grow bg-white z-10 relative">
+        <div className="flex-grow">
           {/* Title */}
-          <Link href={`/shop/${product.slug}`} className="block mb-2">
-            <h2 className="text-[13px] font-bold text-gray-800 line-clamp-2 hover:text-orange-500 transition-colors leading-relaxed min-h-[2.5rem]">
+          <Link href={`/shop/${product.slug}`} className="block mb-2 mt-1">
+            <h2 className="text-[14px] font-medium text-[#003366] line-clamp-2 hover:text-[#e05c0b] transition-colors leading-snug min-h-[2.5rem]">
               {product.title}
             </h2>
           </Link>
 
           {/* Rating */}
-          <div className="flex items-center gap-1 mb-2.5">
-            <div className="flex text-[#e05c0b]">
+          <div className="flex items-center gap-1.5 mb-3">
+            <div className="flex text-[#ffb800]">
               {[...Array(5)].map((_, i) => (
                 <svg
                   key={i}
-                  className={`w-3.5 h-3.5 ${i < (product.rating || 5) ? 'fill-current' : 'text-gray-300'}`}
+                  className={`w-4 h-4 ${i < (product.rating || 5) ? 'fill-current' : 'text-gray-200'}`}
                   viewBox="0 0 20 20"
                 >
                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                 </svg>
               ))}
             </div>
-            <span className="text-[10px] font-bold text-gray-400">
+            <span className="text-[12px] text-gray-500">
               ({product.reviews_count || 0})
             </span>
           </div>
 
           {/* Price */}
           <div className="flex items-baseline gap-2 mb-4">
-            <span className="text-lg font-bold text-[#e05c0b]">
+            <span className="text-[16px] font-bold text-[#e05c0b]">
               {formatCurrency(product.price)}
             </span>
             {product.compare_price && (
@@ -394,11 +377,8 @@ const ProductCardGrid: React.FC<{
         <button
           type="button"
           onClick={handleAddToCart}
-          className="w-full bg-surface-muted text-gray-900 hover:bg-[#e05c0b] hover:text-white transition-colors duration-300 font-bold uppercase text-[11px] tracking-widest py-3.5 flex items-center justify-center gap-2 mt-auto"
+          className="w-full bg-gray-100 text-[#003366] hover:bg-gray-200 transition-colors duration-300 font-bold uppercase text-[12px] tracking-wide py-2.5 rounded flex items-center justify-center mt-auto"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-          </svg>
           Add to Cart
         </button>
       </div>
