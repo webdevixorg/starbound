@@ -26,9 +26,12 @@ export interface HeroSlide {
 
 export interface RightBanner {
   title: string;
+  description?: string;
   subtitle: string;
   link: string;
   image: string;
+  backgroundColor?: string;
+  textColor?: 'dark' | 'light';
 }
 
 export interface SidebarBanner {
@@ -143,6 +146,36 @@ export function saveHomepageCustomization(data: HomepageCustomization): void {
   }
 }
 
+export const DEFAULT_TRIPLE_BANNERS: RightBanner[] = [
+  {
+    subtitle: 'From $240',
+    title: 'DISC BRAKE',
+    description: 'FOR ANY VEHICLE',
+    link: '/shop',
+    image: '/images/triple-banner-1.png',
+    backgroundColor: '#f4f4f4',
+    textColor: 'dark',
+  },
+  {
+    subtitle: 'From $150',
+    title: 'REAR SHOCK',
+    description: 'TEMPLEHORSE 280MM',
+    link: '/shop',
+    image: '/images/triple-banner-2.png',
+    backgroundColor: '#e05c0b',
+    textColor: 'light',
+  },
+  {
+    subtitle: 'From $199',
+    title: 'BLUE WHEEL',
+    description: 'XP/RANGER XP 900',
+    link: '/shop',
+    image: '/images/triple-banner-3.png',
+    backgroundColor: '#f4f4f4',
+    textColor: 'dark',
+  },
+];
+
 /**
  * Builds the full structural view model for the homepage.
  *
@@ -150,11 +183,15 @@ export function saveHomepageCustomization(data: HomepageCustomization): void {
  *   `getHomepageCustomization()`.  When omitted, all defaults are used.
  */
 export function buildHomepageView(customization?: HomepageCustomization): HomepageView {
+  // Migration logic: If the saved triple banners don't have backgroundColor (meaning they are old),
+  // override them with the defaults so the layout doesn't break.
+  const hasValidTripleBanners = customization?.tripleBanners && customization.tripleBanners[0]?.backgroundColor;
+  
   return {
     heroSlides: customization?.heroSlides ?? DEFAULT_HERO_SLIDES,
     rightBanners: customization?.rightBanners,
     sidebarBanner: customization?.sidebarBanner,
-    tripleBanners: customization?.tripleBanners,
+    tripleBanners: hasValidTripleBanners ? customization.tripleBanners : (DEFAULT_TRIPLE_BANNERS as [RightBanner, RightBanner, RightBanner]),
     showTriplePromoBanners: customization?.showTriplePromoBanners ?? true,
   };
 }

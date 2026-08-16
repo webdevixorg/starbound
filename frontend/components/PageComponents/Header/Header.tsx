@@ -48,13 +48,6 @@ interface HeaderMenuItemWithMegaMenu extends HeaderMenuItemBase {
 
 type HeaderMenuItem = HeaderMenuItemWithSubItems | HeaderMenuItemWithMegaMenu;
 
-// Fix User type to include name property
-interface User {
-  id: string;
-  name?: string;
-  email?: string;
-  // Add other user properties as needed
-}
 
 interface HeaderProps {
   layout?: 'default' | 'dashboard' | 'full-width';
@@ -68,7 +61,7 @@ const Header: React.FC<HeaderProps> = ({
   const router = useRouter();
   const pathname = usePathname();
   const { state: cartState } = useCart();
-  const { isAuthenticated, user, signout } = useAuth();
+  const { isAuthenticated, signout } = useAuth();
   const { wishlistCount } = useWishlist();
 
   // State management
@@ -92,6 +85,18 @@ const Header: React.FC<HeaderProps> = ({
     [cartState.items]
   );
 
+  const cartTotalAmount = useMemo(
+    () =>
+      cartState.items
+        ? cartState.items.reduce(
+            (total: number, item: { price: number; quantity: number }) =>
+              total + (item.price * item.quantity || 0),
+            0
+          )
+        : 0,
+    [cartState.items]
+  );
+
   // Event handlers
   const toggleDrawer = useCallback(() => {
     setIsDrawerOpen((prev) => !prev);
@@ -108,14 +113,7 @@ const Header: React.FC<HeaderProps> = ({
 
 
 
-  const handleSignOut = useCallback(async () => {
-    try {
-      await signout();
-      router.push('/');
-    } catch (error) {
-      console.error('Sign out error:', error);
-    }
-  }, [signout, router]);
+
 
   // Effects
   useEffect(() => {
@@ -222,88 +220,75 @@ const Header: React.FC<HeaderProps> = ({
               </div>
 
               {/* Right Section */}
-              <div className="flex items-center space-x-2 lg:space-x-4">
+              <div className="flex items-center space-x-1">
                 
                 {/* Contact Info */}
-                <div className="hidden xl:flex flex-col text-right mr-2">
-                  <span className="text-xs text-gray-500 font-medium">Need Help?</span>
-                  <span className="text-sm text-[#e05c0b] font-bold">9876-543-210</span>
+                <div className="hidden xl:flex flex-col text-left mr-2">
+                  <span className="text-sm text-gray-800 leading-tight">Need Help?</span>
+                  <span className="text-sm text-[#e05c0b] font-bold leading-tight">9876-543-210</span>
+                </div>
+
+                {/* User Menu - Desktop */}
+                <div className="hidden md:flex items-center">
+                  {isAuthenticated ? (
+                    <Link
+                      href="/profile/dashboard"
+                      className="p-1.5 relative group hover:bg-gray-100 rounded-full transition-colors flex items-center"
+                      title="Profile Dashboard"
+                    >
+                      <div className="relative p-1">
+                        <UserIcon className="w-6 h-6 text-gray-700 group-hover:text-[#e05c0b] transition-colors" />
+                      </div>
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/signin"
+                      className="p-1.5 relative group hover:bg-gray-100 rounded-full transition-colors flex items-center"
+                      title="Sign In"
+                    >
+                      <div className="relative p-1">
+                        <UserIcon className="w-6 h-6 text-gray-700 group-hover:text-[#e05c0b] transition-colors" />
+                      </div>
+                    </Link>
+                  )}
                 </div>
 
                 {/* Wishlist Button */}
                 <button
                   onClick={toggleWishlist}
-                  className="p-2.5 relative group hover:bg-gray-100 rounded-full transition-colors"
+                  className="p-1.5 relative group hover:bg-gray-100 rounded-full transition-colors"
                   aria-label={`Wishlist (${wishlistCount} items)`}
                 >
-                  <HeartIcon className="w-6 h-6 text-gray-700 group-hover:text-red-500 transition-colors" />
-                  {wishlistCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-medium animate-pulse">
+                  <div className="relative p-1">
+                    <HeartIcon className="w-6 h-6 text-gray-700 group-hover:text-[#e05c0b] transition-colors" />
+                    <span className="absolute -top-1 -right-1 bg-[#e05c0b] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-medium">
                       {wishlistCount > 99 ? '99+' : wishlistCount}
                     </span>
-                  )}
+                  </div>
                 </button>
 
                 {/* Cart Button */}
                 <button
                   onClick={toggleCart}
-                  className="p-2.5 relative group hover:bg-gray-100 rounded-full transition-colors"
+                  className="flex items-center space-x-2 p-1.5 hover:bg-gray-100 rounded-full md:rounded-lg transition-colors group"
                   aria-label={`Shopping cart (${cartItemCount} items)`}
                 >
-                  <CartIcon className="w-6 h-6 text-gray-700 group-hover:text-blue-500 transition-colors" />
-                  {cartItemCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-medium animate-pulse">
+                  <div className="relative p-1">
+                    <CartIcon className="w-6 h-6 text-gray-700 group-hover:text-[#e05c0b] transition-colors" />
+                    <span className="absolute -top-1 -right-1 bg-[#e05c0b] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-medium">
                       {cartItemCount > 99 ? '99+' : cartItemCount}
                     </span>
-                  )}
+                  </div>
+                  <div className="hidden lg:flex flex-col text-left mr-2">
+                    <span className="text-sm font-bold text-gray-800 leading-tight">My Cart</span>
+                    <span className="text-sm text-gray-500 leading-tight">${cartTotalAmount.toFixed(2)}</span>
+                  </div>
                 </button>
-
-                {/* User Menu - Desktop */}
-                <div className="hidden md:flex items-center space-x-3">
-                  {isAuthenticated ? (
-                    <div className="flex items-center space-x-3">
-                      <Link
-                        href="/profile/dashboard"
-                        className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors group"
-                      >
-                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition-colors">
-                          <UserIcon className="w-4 h-4 text-blue-600" />
-                        </div>
-                        {(user as unknown as User)?.name && (
-                          <span className="text-sm font-medium text-gray-700 hidden lg:block">
-                            {(user as unknown as User).name!.split(' ')[0]}
-                          </span>
-                        )}
-                      </Link>
-                      <button
-                        onClick={handleSignOut}
-                        className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        Sign Out
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center space-x-2">
-                      <Link
-                        href="/signin"
-                        className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      >
-                        Sign In
-                      </Link>
-                      <Link
-                        href="/signup"
-                        className="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-lg transition-colors"
-                      >
-                        Sign Up
-                      </Link>
-                    </div>
-                  )}
-                </div>
 
                 {/* Mobile Menu Button */}
                 <button
                   onClick={toggleDrawer}
-                  className="md:hidden p-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="lg:hidden p-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
                   aria-label="Open menu"
                 >
                   <MenuIcon className="w-6 h-6" />
@@ -341,7 +326,7 @@ const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed top-0 right-0 z-50 w-80 h-full bg-white shadow-2xl transition-transform duration-300 ease-in-out transform ${
+        className={`fixed top-0 right-0 z-[101] w-80 h-full bg-white shadow-2xl transition-transform duration-300 ease-in-out transform ${
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -366,7 +351,7 @@ const Header: React.FC<HeaderProps> = ({
             </svg>
           </button>
           <ErrorBoundary>
-            <SideBarMobile />
+            <SideBarMobile menuItems={menuItems as any} />
           </ErrorBoundary>
         </div>
       </div>
@@ -374,7 +359,7 @@ const Header: React.FC<HeaderProps> = ({
       {/* Backdrop for mobile sidebar */}
       {isDrawerOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 z-[100] lg:hidden"
           onClick={toggleDrawer}
           aria-label="Close menu"
         />

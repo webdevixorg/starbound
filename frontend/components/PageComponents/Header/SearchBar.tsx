@@ -9,7 +9,7 @@ import React, {
   Suspense,
 } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import SearchIcon from '@/components/UI/Icons/Search';
+
 import { fetchCategories } from '@/services/api';
 import { Category } from '@/types/types';
 import Skeleton from 'react-loading-skeleton';
