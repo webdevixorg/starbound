@@ -2,7 +2,7 @@
 import axios from 'axios';
 import { NEXT_PUBLIC_API_URL } from '@/utils/env';
 
-const API_URL = NEXT_PUBLIC_API_URL;
+const API_URL = (NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 const axiosInstanceNoAuth = axios.create({
   baseURL: API_URL,

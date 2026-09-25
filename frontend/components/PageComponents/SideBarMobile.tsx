@@ -101,9 +101,9 @@ const MobileMenuProducts = ({ products, layout, label }: { products?: string[], 
           <div className="flex-1 min-w-0">
             <h5 className="text-xs font-semibold text-gray-900 truncate group-hover:text-[#e05c0b] transition-colors">{product.title}</h5>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-sm font-bold text-[#e05c0b]">${parseFloat(product.price).toFixed(2)}</span>
-              {product.compare_at_price && parseFloat(product.compare_at_price) > parseFloat(product.price) && (
-                <span className="text-[10px] text-gray-400 line-through">${parseFloat(product.compare_at_price).toFixed(2)}</span>
+              <span className="text-sm font-bold text-[#e05c0b]">${Number(product.price).toFixed(2)}</span>
+              {product.compare_price && Number(product.compare_price) > Number(product.price) && (
+                <span className="text-[10px] text-gray-400 line-through">${Number(product.compare_price).toFixed(2)}</span>
               )}
             </div>
           </div>
@@ -128,12 +128,12 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
   let promoImage1: MegaMenuImage | null = null;
   let promoImage2: MegaMenuImage | null = null;
   
-  menuItems.forEach(item => {
+  for (const item of menuItems) {
     if (item.megaMenu && item.images && item.images.length > 0) {
       if (!promoImage1) promoImage1 = item.images[0];
       if (!promoImage2 && item.images.length > 1) promoImage2 = item.images[1];
     }
-  });
+  }
 
   const categories = [
     { label: 'Accessories', sub: [] },
@@ -249,17 +249,34 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
                                 <img src={img.url} alt={img.alt || "Promo"} className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 group-hover:scale-105" />
                                 <div className="relative z-10 w-full pr-2">
                                   {img.badge && (
-                                    <span className={`inline-block text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide mb-2 shadow-sm ${img.textColor === 'light' ? 'bg-black/20 text-white' : 'bg-white text-gray-900'}`}>
+                                    <span className="inline-block text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide mb-2 shadow-sm bg-white text-gray-900">
                                       {img.badge}
                                     </span>
                                   )}
                                   {img.title && (
-                                    <h3 className={`font-bold text-sm leading-tight mb-1 ${img.textColor === 'light' ? 'text-white' : 'text-gray-900'}`}>
+                                    <h3 
+                                      className={`font-bold text-sm leading-tight mb-1 ${!img.textColor ? 'text-gray-900' : ''}`}
+                                      style={img.textColor ? { color: img.textColor } : undefined}
+                                    >
                                       {img.title}
                                     </h3>
                                   )}
-                                  {img.subtitle && <p className={`text-[11px] mb-1 ${img.textColor === 'light' ? 'text-white/90' : 'text-gray-600'}`}>{img.subtitle}</p>}
-                                  {img.price && <div className="text-[#e05c0b] font-bold text-sm mt-1">{img.price}</div>}
+                                  {img.subtitle && (
+                                    <p 
+                                      className={`text-[11px] mb-1 ${!img.textColor ? 'text-gray-600' : ''}`}
+                                      style={img.textColor ? { color: img.textColor } : undefined}
+                                    >
+                                      {img.subtitle}
+                                    </p>
+                                  )}
+                                  {img.price && (
+                                    <div 
+                                      className={`font-bold text-sm mt-1 ${!img.textColor ? 'text-[#e05c0b]' : ''}`}
+                                      style={img.textColor ? { color: img.textColor } : undefined}
+                                    >
+                                      {img.price}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             </Link>
@@ -292,10 +309,18 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
                   <span className="inline-block bg-white text-[#cb3636] text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wide mb-3 shadow-sm">
                     {promoImage2?.badge || 'Special Sale'}
                   </span>
-                  <h3 className="text-white font-bold text-lg leading-tight mb-1">
+                  <h3 
+                    className={`font-bold text-lg leading-tight mb-1 ${!promoImage2?.textColor ? 'text-white' : ''}`}
+                    style={promoImage2?.textColor ? { color: promoImage2.textColor } : undefined}
+                  >
                     {promoImage2?.title || 'Up To 30% Off'}
                   </h3>
-                  <p className="text-white/90 text-sm">{promoImage2?.subtitle || 'New Arrivals'}</p>
+                  <p 
+                    className={`text-sm ${!promoImage2?.textColor ? 'text-white/90' : 'opacity-90'}`}
+                    style={promoImage2?.textColor ? { color: promoImage2.textColor } : undefined}
+                  >
+                    {promoImage2?.subtitle || 'New Arrivals'}
+                  </p>
                 </div>
               </div>
             </div>

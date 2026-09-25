@@ -60,7 +60,9 @@ export default function FrontPageSettings() {
           if (config.sidebarBanner) {
             setSidebarBanner(config.sidebarBanner);
           }
-          setTripleBanners(view.tripleBanners);
+          if (view.tripleBanners) {
+            setTripleBanners(view.tripleBanners);
+          }
           if (config.showTriplePromoBanners !== undefined) {
             setShowTriplePromoBanners(config.showTriplePromoBanners);
           }
@@ -94,7 +96,9 @@ export default function FrontPageSettings() {
       if (customization.sidebarBanner) {
         setSidebarBanner(customization.sidebarBanner);
       }
-      setTripleBanners(view.tripleBanners);
+      if (view.tripleBanners) {
+        setTripleBanners(view.tripleBanners);
+      }
       if (customization.showTriplePromoBanners !== undefined) {
         setShowTriplePromoBanners(customization.showTriplePromoBanners);
       }

@@ -32,15 +32,17 @@ const SignInContent: React.FC = () => {
   // Get return URL from query parameters
   const returnUrl = searchParams.get('returnUrl');
 
-  // Redirect to return URL or dashboard if already signed in
+  // Redirect to admin or profile dashboard if signed in
   useEffect(() => {
     if (!loading && isAuthenticated && role !== null) {
-      const destination = returnUrl
-        ? decodeURIComponent(returnUrl)
-        : (role === 'admin' || role === 'staff')
-        ? '/admin'
-        : '/profile/dashboard';
-      navigate.push(destination);
+      if (role === 'admin' || role === 'staff') {
+        navigate.push('/admin');
+      } else {
+        const destination = returnUrl
+          ? decodeURIComponent(returnUrl)
+          : '/profile/dashboard';
+        navigate.push(destination);
+      }
     }
   }, [isAuthenticated, loading, role, navigate, returnUrl]);
 

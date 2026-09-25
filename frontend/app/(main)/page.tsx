@@ -350,7 +350,7 @@ export default function HomePage() {
           {/* Main Splide Slider (Left, 9 Columns) */}
           <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-[5px] overflow-hidden shadow-md">
             {loading ? (
-              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-auto lg:h-full bg-gray-200 animate-pulse rounded-[5px]" />
+              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-[21/9] min-h-[300px] bg-gray-200 animate-pulse rounded-[5px]" />
             ) : (
               <Splide
               options={{
@@ -419,7 +419,7 @@ export default function HomePage() {
           </div>
 
           {/* Right Banner promos (3 Columns on large screens) */}
-          <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-6 w-[90%] sm:w-4/5 lg:w-full mx-auto">
+          <div className="col-span-12 lg:col-span-4 xl:col-span-3 hidden lg:flex flex-col gap-6 w-[90%] sm:w-4/5 lg:w-full mx-auto">
             {loading ? (
               <>
                 <div className="flex-1 w-full rounded-[5px] bg-gray-200 animate-pulse min-h-[120px]" />
@@ -794,8 +794,8 @@ export default function HomePage() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-sm font-black uppercase text-gray-900">Worldwide Shipping</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Free shipping on orders above $100</p>
+                <h3 className="text-sm font-black uppercase text-gray-900">Islandwide Delivery</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Free delivery on orders above Rs. 5000</p>
               </div>
             </div>
 
@@ -890,7 +890,7 @@ export default function HomePage() {
           <div className="text-center lg:text-left">
             <span className="text-[10px] font-black uppercase tracking-widest text-orange-200">Exclusive Voucher</span>
             <h2 className="text-2xl md:text-3xl font-black uppercase text-white mt-1 leading-tight">
-              Join Our Newsletter For $10 Off
+              Join Our Newsletter
             </h2>
             <p className="text-orange-100 text-xs mt-1.5 font-medium">
               Get our latest news and special sales delivered right to your inbox.

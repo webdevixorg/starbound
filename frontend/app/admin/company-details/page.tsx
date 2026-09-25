@@ -270,6 +270,18 @@ export default function CompanyDetails() {
                 <p className="text-xs text-gray-500 mt-2 ml-1">This appears in the footer and SEO metadata.</p>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Top Bar Announcement</label>
+                <textarea
+                  value={(company as any).top_bar_announcement || ''}
+                  onChange={(e) => handleCompanyChange('top_bar_announcement' as any, e.target.value)}
+                  rows={3}
+                  className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none resize-none transition-all duration-300 font-mono text-sm"
+                  placeholder="e.g. Get Upto 25% Cashback On First Order: GET25OFF - <a href='/shop'>SHOP NOW</a>"
+                />
+                <p className="text-xs text-gray-500 mt-2 ml-1">This appears at the very top of the site header. HTML is allowed.</p>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-2 ml-1">Support Email</label>

@@ -3,12 +3,15 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 import SafeImage from '@/components/UI/SafeImage';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const TopBar = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
+  
+  const { topBarAnnouncement } = useSiteSettings();
 
   // Load values from localStorage on client side
   useEffect(() => {
@@ -35,12 +38,7 @@ const TopBar = () => {
     <nav className="relative bg-surface-muted text-gray-700 py-2 border-b border-gray-200 z-50 text-sm">
       <div className="container mx-auto flex justify-between items-center px-4 sm:px-8">
         <div className="flex items-center space-x-2">
-          <span>
-            Get Upto 25% Cashback On First Order: GET25OFF -{' '}
-            <Link href="/shop" className="underline hover:text-[#e05c0b]">
-              SHOP NOW
-            </Link>
-          </span>
+          <span dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }} />
         </div>
 
         <div className="flex items-center space-x-6">

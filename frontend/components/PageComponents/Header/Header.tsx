@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import NextImage from 'next/image';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import UserIcon from '@/components/UI/Icons/User';
 import HeartIcon from '@/components/UI/Icons/Heart';
 import CartIcon from '@/components/UI/Icons/Cart';
@@ -58,10 +58,9 @@ const Header: React.FC<HeaderProps> = ({
   layout = 'default',
   className = '',
 }) => {
-  const router = useRouter();
   const pathname = usePathname();
   const { state: cartState } = useCart();
-  const { isAuthenticated, signout } = useAuth();
+  const { isAuthenticated, role } = useAuth();
   const { wishlistCount } = useWishlist();
 
   // State management
@@ -232,9 +231,9 @@ const Header: React.FC<HeaderProps> = ({
                 <div className="hidden md:flex items-center">
                   {isAuthenticated ? (
                     <Link
-                      href="/profile/dashboard"
+                      href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/dashboard'}
                       className="p-1.5 relative group hover:bg-gray-100 rounded-full transition-colors flex items-center"
-                      title="Profile Dashboard"
+                      title={role === 'admin' || role === 'staff' ? 'Admin Dashboard' : 'Profile Dashboard'}
                     >
                       <div className="relative p-1">
                         <UserIcon className="w-6 h-6 text-gray-700 group-hover:text-[#e05c0b] transition-colors" />

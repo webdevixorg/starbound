@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { NEXT_PUBLIC_API_URL } from '@/utils/env';
+import axiosInstance from './AxiosInstance';
+import axiosInstanceNoAuth from './AxiosInstanceNoAuth';
 
 // Adjust interface properties based on what your models define
 export interface SiteConfiguration {
@@ -14,7 +14,7 @@ export interface SiteConfiguration {
 
 export const fetchSiteSettings = async (): Promise<SiteConfiguration> => {
   try {
-    const response = await axios.get(`${NEXT_PUBLIC_API_URL}/site-settings/`);
+    const response = await axiosInstanceNoAuth.get('site-settings/');
     return response.data;
   } catch (error) {
     console.error('Error fetching site settings:', error);
@@ -22,13 +22,19 @@ export const fetchSiteSettings = async (): Promise<SiteConfiguration> => {
   }
 };
 
-export const updateSiteSettings = async (data: Partial<SiteConfiguration>, token: string): Promise<SiteConfiguration> => {
+export const updateSiteSettings = async (
+  data: Partial<SiteConfiguration>,
+  token?: string
+): Promise<SiteConfiguration> => {
   try {
-    const response = await axios.put(`${NEXT_PUBLIC_API_URL}/site-settings/`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const config = token
+      ? {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      : undefined;
+    const response = await axiosInstance.put('site-settings/', data, config);
     return response.data;
   } catch (error) {
     console.error('Error updating site settings:', error);
