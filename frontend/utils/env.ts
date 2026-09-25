@@ -34,7 +34,7 @@ export const NEXT_PUBLIC_API_URL = getPublicEnv(
   process.env.NEXT_PUBLIC_API_URL,
   'http://127.0.0.1:8000/api',
   true
-);
+).replace(/\/+$/, '');
 export const NEXT_PUBLIC_WEBSITE_URL = getPublicEnv(
   'NEXT_PUBLIC_WEBSITE_URL',
   process.env.NEXT_PUBLIC_WEBSITE_URL,

@@ -226,7 +226,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                    <svg className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                    <div className="flex flex-col">
                      <span className="font-semibold text-gray-900">Free Shipping & Returns :</span>
-                     <span className="text-gray-600">Available on all orders over $99.</span>
+                     <span className="text-gray-600">Available on all orders over Rs.5000.</span>
                    </div>
                 </div>
                 <div className="flex items-start gap-3">

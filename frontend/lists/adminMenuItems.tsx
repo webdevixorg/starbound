@@ -79,7 +79,7 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin', 'staff'],
   },
   {
-    href: '/profile/dashboard',
+    href: '/profile/edit-profile',
     icon: <User size={20} />,
     text: 'My Profile',
     alert: false,

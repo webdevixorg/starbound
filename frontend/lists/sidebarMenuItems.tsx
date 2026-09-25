@@ -16,8 +16,6 @@ import SupportIcon from '@/components/UI/Icons/Support';
 import FeedBackIcon from '@/components/UI/Icons/FeedBack';
 import HistoryIcon from '@/components/UI/Icons/History';
 import DashBoardIcon from '@/components/UI/Icons/DashBoard';
-import ArticleIcon from '@/components/UI/Icons/Article';
-import ProductIcon from '@/components/UI/Icons/Product';
 
 /**
  * Interface defining the structure of submenu items
@@ -171,54 +169,19 @@ const supportItems: MenuItem[] = [
 ];
 
 /**
- * Site management items for administrators
- * Contains global configuration like site settings and company details
- */
-const siteManagementItems: MenuItem[] = [
-  {
-    href: '/admin/site-settings',
-    icon: <CogWheelIcon size={20} />,
-    text: 'Site Settings',
-    alert: false,
-    type: ['admin', 'staff'],
-    subLinks: [
-      {
-        href: '/admin/site-settings/front-page',
-        icon: <ArticleIcon size={20} />,
-        label: 'Front Page Settings',
-      },
-      {
-        href: '/admin/site-settings/footer',
-        icon: <ArticleIcon size={20} />,
-        label: 'Footer Settings',
-      },
-    ],
-  },
-  {
-    href: '/admin/company-details',
-    icon: <ArticleIcon size={20} />,
-    text: 'Company Details',
-    alert: false,
-    type: ['admin', 'staff'],
-  },
-];
-
-/**
  * Combined sidebar menu items array
- * Merges all menu item categories into a single array for the sidebar
+ * Merges customer menu item categories into a single array for the profile sidebar
  * Order:
  * 1. Main menu items (dashboard, orders, etc.)
  * 2. Personal information items (profile, settings)
  * 3. Notification items (messages, alerts)
  * 4. Support items (help, feedback)
- * 5. Site management items (admin only)
  */
 const sidebarMenuItems: MenuItem[] = [
   ...menuItems,
   ...personalInfoItems,
   ...notificationsItems,
   ...supportItems,
-  ...siteManagementItems,
 ];
 
 export default sidebarMenuItems;

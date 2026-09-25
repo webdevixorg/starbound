@@ -363,9 +363,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                     {/* Content */}
                     <div className="relative z-10 w-2/3 flex flex-col h-full justify-center">
                       {img.badge && (
-                        <span className={`inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full mb-4 self-start shadow-sm ${
-                          idx % 2 === 0 ? 'bg-white text-gray-800' : 'bg-white text-[#cb3636]'
-                        }`}>
+                        <span className="inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full mb-4 self-start shadow-sm bg-white text-gray-900">
                           {img.badge}
                         </span>
                       )}

@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useUserRole } from '@/hooks/useAuthRedirect';
 import { useWishlist } from '@/context/WishlistContext';
@@ -187,9 +188,17 @@ const RecentList: React.FC<{
 };
 
 export default function AutomotiveDashboard() {
-  const { user, role: _role } = useAuth();
+  const router = useRouter();
+  const { user, role, loading: authLoading } = useAuth();
   const { isClient: isClientRole } = useUserRole();
   const { wishlist } = useWishlist();
+
+  // If user is admin or staff, always route to /admin
+  useEffect(() => {
+    if (!authLoading && (role === 'admin' || role === 'staff')) {
+      router.replace('/admin');
+    }
+  }, [authLoading, role, router]);
 
   // Profile dashboard only shows user stats
   const isAdminOrStaff = false;

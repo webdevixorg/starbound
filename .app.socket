@@ -1,0 +1,10 @@
+[Unit]
+Description=gunicorn socket for starbound
+
+[Socket]
+ListenStream=/run/starbound.sock
+SocketUser=webdevix
+SocketGroup=www-data
+
+[Install]
+WantedBy=sockets.target

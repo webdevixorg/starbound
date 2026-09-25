@@ -25,6 +25,12 @@ axiosInstance.interceptors.request.use(
         config.headers.Authorization = `Bearer ${token}`;
       }
     }
+    
+    // Clean up double slashes in URL
+    if (config.url) {
+      config.url = config.url.replace(/([^:]\/)\/+/g, "$1");
+    }
+    
     return config;
   },
   (error) => {
@@ -81,16 +87,24 @@ axiosInstance.interceptors.response.use(
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
             isRefreshing = false;
+            // Reject all queued requests
+            refreshSubscribers.forEach((cb) => cb(''));
+            refreshSubscribers = [];
             window.location.href = '/signin';
+            return Promise.reject(refreshError);
           }
         } else {
            // No refresh token available, force logout
            localStorage.removeItem('access_token');
            isRefreshing = false;
+           // Reject all queued requests
+           refreshSubscribers.forEach((cb) => cb(''));
+           refreshSubscribers = [];
            window.location.href = '/signin';
+           return Promise.reject(new Error('No refresh token'));
         }
       }
-    } // <-- Missing closing brace for if (error.response?.status === 401)
+    } 
     
     // If it's a generic API error (500 or network error) and we're in the browser
     if (typeof window !== 'undefined' && error.response && error.response.status !== 401) {

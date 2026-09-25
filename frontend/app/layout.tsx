@@ -1,4 +1,6 @@
 import React from 'react';
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import '@/app/globals.css';
 import '@splidejs/react-splide/css';
 import '@/styles/main.scss';
@@ -6,7 +8,7 @@ import Providers from '@/components/Providers';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ScrollToTopButton from '@/components/Common/ScrollToTopButton';
-import { Inter } from 'next/font/google';
+import { NEXT_PUBLIC_WEBSITE_URL } from '@/utils/env';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -16,7 +18,8 @@ const inter = Inter({
   adjustFontFallback: true,
 });
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL(NEXT_PUBLIC_WEBSITE_URL || 'https://logivis.com'),
   title: {
     template: '%s | Logivis Automotive',
     default: 'Logivis Automotive - Premium Auto Services & Parts',
