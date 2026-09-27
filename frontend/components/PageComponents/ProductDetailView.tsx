@@ -68,19 +68,34 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
           {/* Right Column: Product Buy Box (7 columns) */}
           <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-lg p-0 md:p-4">
             
-            <div className="flex justify-between items-start mb-2">
-              <h1 className="text-2xl font-bold text-gray-900">
-                {product.title}
-              </h1>
+            <div className="flex flex-col mb-2">
+              {product.categories && product.categories.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {product.categories.map((category) => (
+                    <Link
+                      key={category.id}
+                      href={`/shop/categories/${category.slug}`}
+                      className="text-[11px] font-bold text-[#e05c0b] hover:text-white bg-orange-50 hover:bg-[#e05c0b] border border-orange-200 hover:border-[#e05c0b] px-2.5 py-1 rounded transition-colors uppercase tracking-wider"
+                    >
+                      {category.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              <div className="flex justify-between items-start">
+                <h1 className="text-2xl font-bold text-gray-900 leading-tight pr-4">
+                  {product.title}
+                </h1>
               {role === 'admin' && (
                 <Link
                   href={`/admin/products/add-product?slug=${product.slug}`}
-                  className="text-sm font-medium text-[#e05c0b] hover:underline flex items-center gap-1 shrink-0"
+                  className="text-sm font-medium text-[#e05c0b] hover:underline flex items-center gap-1 shrink-0 mt-1"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                   Edit Product
                 </Link>
               )}
+              </div>
             </div>
             
             {/* Ratings and Reviews Count */}
@@ -106,13 +121,12 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             </div>
             
             {/* Short Description */}
-            <div className="text-sm text-gray-600 leading-relaxed mb-6">
-              <ul className="list-disc pl-5 space-y-1">
-                <li>Filters gases and reduces engine noise emissions.</li>
-                <li>Form structure and outer appearance of vehicle.</li>
-                <li>Improve driver comfort and interior design appeal.</li>
-              </ul>
-            </div>
+            {product.short_description && (
+              <div 
+                className="text-sm text-gray-600 leading-relaxed mb-6 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
+                dangerouslySetInnerHTML={{ __html: product.short_description }}
+              />
+            )}
 
             {/* Pricing Section */}
             <div className="flex flex-col mb-6">
@@ -220,6 +234,8 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                  </div>
               </div>
 
+
+
               {/* Informational Blocks */}
               <div className="flex flex-col gap-3 mt-4 border-t border-gray-200 pt-6 text-sm">
                 <div className="flex items-start gap-3">
@@ -250,78 +266,266 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         </div>
 
         {/* Tabbed Info section: Description, Product Details, Reviews */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden mb-12">
-          <div className="flex border-b border-gray-200">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-200/90 overflow-hidden mb-12 min-h-[540px] flex flex-col">
+          {/* Enhanced Tab Navigation Header */}
+          <div className="flex border-b border-gray-200 bg-gray-50/80 px-2 sm:px-6 pt-2 overflow-x-auto gap-2">
             <button
               onClick={() => setActiveTab('description')}
-              className={`px-6 py-4 text-sm font-semibold uppercase tracking-wider transition-all border-b-2 ${
+              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'description'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white'
-                  : 'border-transparent text-gray-700 hover:text-[#e05c0b]'
+                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              Description
+              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h7" />
+              </svg>
+              <span>Description</span>
             </button>
+
             <button
               onClick={() => setActiveTab('specifications')}
-              className={`px-6 py-4 text-sm font-semibold uppercase tracking-wider transition-all border-b-2 ${
+              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'specifications'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white'
-                  : 'border-transparent text-gray-700 hover:text-[#e05c0b]'
+                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              Product Details
+              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>Technical Specifications</span>
             </button>
+
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`px-6 py-4 text-sm font-semibold uppercase tracking-wider transition-all border-b-2 ${
+              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'reviews'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white'
-                  : 'border-transparent text-gray-700 hover:text-[#e05c0b]'
+                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              Reviews ({product.reviews_count || 0})
+              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+              <span>Reviews</span>
+              <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold transition-colors ${
+                activeTab === 'reviews'
+                  ? 'bg-[#e05c0b] text-white'
+                  : 'bg-gray-200 text-gray-700'
+              }`}>
+                {product.reviews_count || 0}
+              </span>
             </button>
           </div>
 
-          <div className="p-6 md:p-8">
+          {/* Tab Content Body with Generous Minimum Height & Premium Typography */}
+          <div className="p-8 sm:p-12 md:p-14 flex-1 flex flex-col justify-start">
             {activeTab === 'description' && (
-              <div className="prose max-w-none text-sm text-gray-600 leading-relaxed">
-                {product.description ? (
-                  <div className="mb-4" dangerouslySetInnerHTML={{ __html: product.description }} />
-                ) : (
-                  <p className="mb-4">No detailed description available.</p>
+              <div className="space-y-10">
+                {/* Dynamic Product Highlights Grid */}
+                {product.highlights && product.highlights.length > 0 && (
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.min(product.highlights.length, 4)} gap-4`}>
+                    {product.highlights.map((highlight, hIdx) => {
+                      const getHighlightSvg = (iconName?: string) => {
+                        switch (iconName) {
+                          case 'bolt':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />;
+                          case 'clock':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />;
+                          case 'badge':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />;
+                          case 'wrench':
+                            return (
+                              <>
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </>
+                            );
+                          case 'lock':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />;
+                          case 'star':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />;
+                          case 'leaf':
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />;
+                          case 'shield':
+                          default:
+                            return <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />;
+                        }
+                      };
+
+                      return (
+                        <div key={hIdx} className="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80 hover:border-orange-500/30 hover:bg-orange-50/20 transition-all duration-300 group shadow-sm">
+                          <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#e05c0b] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              {getHighlightSvg(highlight.icon)}
+                            </svg>
+                          </div>
+                          <h4 className="font-extrabold text-sm text-slate-900 mb-1">{highlight.title}</h4>
+                          <p className="text-xs text-slate-500 leading-relaxed">{highlight.description}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
+
+                {/* Main Prose Section */}
+                <div className="relative pl-6 border-l-2 border-[#e05c0b]/40">
+                  <div className="product-description-content max-w-none">
+                    {product.description ? (
+                      <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                    ) : (
+                      <div className="py-12 text-center text-gray-400">
+                        <p className="text-lg">No detailed description available for this product.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Compatible Vehicles */}
+                {product.compatible_vehicles_detail && product.compatible_vehicles_detail.length > 0 && (
+                  <div className="pt-8 border-t border-gray-200/80">
+                    <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm">
+                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200">
+                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#e05c0b] flex items-center justify-center shrink-0">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="text-base font-extrabold uppercase tracking-wider text-slate-900">
+                            Compatible Vehicles
+                          </h4>
+                          <p className="text-xs text-slate-500">Supported makes, models, and specific variants for this product.</p>
+                        </div>
+                      </div>
+                      
+                      <div className="overflow-x-auto border border-gray-200 rounded-xl shadow-sm bg-white">
+                        <table className="min-w-full text-sm">
+                          <thead className="bg-gray-50 border-b border-gray-200">
+                            <tr>
+                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/4">Make</th>
+                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/4">Model</th>
+                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/2">Variants</th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-white">
+                            {(() => {
+                              const groupedByMake = product.compatible_vehicles_detail.reduce((acc, vehicle) => {
+                                const make = vehicle.grandparent_name || 'Unknown Make';
+                                const model = vehicle.parent_name || 'Unknown Model';
+                                if (!acc[make]) acc[make] = {};
+                                if (!acc[make][model]) acc[make][model] = [];
+                                acc[make][model].push(vehicle);
+                                return acc;
+                              }, {} as Record<string, Record<string, typeof product.compatible_vehicles_detail>>);
+
+                              return Object.entries(groupedByMake).map(([make, modelsObj], makeIdx) => {
+                                const models = Object.entries(modelsObj);
+                                return models.map(([model, variants], modelIdx) => (
+                                  <tr key={`${makeIdx}-${modelIdx}`} className="hover:bg-slate-50 transition-colors border-b border-gray-100 last:border-b-0">
+                                    {modelIdx === 0 && (
+                                      <td className="px-4 py-3.5 align-top whitespace-nowrap bg-white border-r border-gray-100" rowSpan={models.length}>
+                                        <span className="text-gray-900 font-bold">{make}</span>
+                                      </td>
+                                    )}
+                                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                      <span className="text-gray-700 font-medium">{model}</span>
+                                    </td>
+                                    <td className="px-4 py-3.5">
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {variants.map((v) => (
+                                          <span key={v.id} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                            {v.name}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ));
+                              });
+                            })()}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Additional Information Section */}
                 {product.additional_info && (
-                  <div dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                  <div className="pt-8 border-t border-gray-200/80">
+                    <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm">
+                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200">
+                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#e05c0b] flex items-center justify-center shrink-0">
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="text-base font-extrabold uppercase tracking-wider text-slate-900">
+                            Installation & Maintenance Guidelines
+                          </h4>
+                          <p className="text-xs text-slate-500">Important manufacturer instructions and recommended service intervals</p>
+                        </div>
+                      </div>
+                      <div className="prose max-w-none text-slate-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                    </div>
+                  </div>
                 )}
               </div>
             )}
 
             {activeTab === 'specifications' && (
-              <div className="overflow-x-auto text-sm">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Reference</h3>
-                {product.specifications && product.specifications.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200 border rounded-sm overflow-hidden">
-                    <tbody className="divide-y divide-gray-200">
-                      {product.specifications.map((spec, idx) => (
-                        <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                          <td className="px-6 py-4 font-semibold text-gray-700 w-1/3 border-r border-gray-200">
-                            {spec.name}
-                          </td>
-                          <td className="px-6 py-4 text-gray-600">{spec.value}</td>
-                        </tr>
-                      ))}
+              <div className="space-y-6 w-full">
+                <div className="overflow-x-auto rounded-2xl border border-gray-200/90 shadow-sm bg-white">
+                  <table className="w-full text-left text-sm md:text-base divide-y divide-gray-200">
+                    <thead className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 text-white text-xs uppercase tracking-wider">
+                      <tr>
+                        <th className="py-5 px-8 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
+                        <th className="py-5 px-8 font-bold">Standard Value / Parameter</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                      {(() => {
+                        const specs = product.specifications && product.specifications.length > 0 
+                          ? product.specifications 
+                          : [
+                              product.brand_name ? { name: 'Brand / Manufacturer', value: product.brand_name } : null,
+                              product.full_model_name || product.model_name ? { name: 'Model Compatibility', value: product.full_model_name || product.model_name } : null,
+                              product.sku ? { name: 'Part Number / SKU', value: product.sku } : null,
+                              product.categories && product.categories.length > 0 ? { name: 'Product Category', value: product.categories.map(c => c.name).join(', ') } : null,
+                              { name: 'Stock Availability', value: product.in_stock !== false ? (product.stock_quantity ? `${product.stock_quantity} Units In Stock` : 'In Stock') : 'Out of Stock' },
+                            ].filter(Boolean) as Array<{ name: string; value: string }>;
+
+                        return specs.length > 0 ? specs.map((spec, idx) => (
+                          <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'} hover:bg-orange-50/40 transition-colors`}>
+                            <td className="py-5 px-8 font-semibold text-gray-900 border-r border-gray-100 text-sm md:text-base">
+                              <div className="flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-[#e05c0b]/70 shrink-0"></span>
+                                <span>{spec.name}</span>
+                              </div>
+                            </td>
+                            <td className="py-5 px-8 text-gray-700 font-medium text-sm md:text-base">
+                              {spec.value}
+                            </td>
+                          </tr>
+                        )) : (
+                          <tr>
+                            <td colSpan={2} className="py-8 px-8 text-center text-gray-500 italic">
+                              No technical specifications available for this product.
+                            </td>
+                          </tr>
+                        );
+                      })()}
                     </tbody>
                   </table>
-                ) : (
-                  <p className="text-gray-500">No specific product details available.</p>
-                )}
+                </div>
               </div>
             )}
 
             {activeTab === 'reviews' && (
-              <div>
+              <div className="w-full py-2">
                 <ReviewsSystem product={product} />
               </div>
             )}

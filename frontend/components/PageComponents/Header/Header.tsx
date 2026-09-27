@@ -13,6 +13,7 @@ import { useAuth } from '@/context/AuthContext';
 import ErrorBoundary from '@/components/UI/ErrorBoundary';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useSelectedVehicle } from '@/context/VehicleContext';
 import { headerMenuItems } from '@/lists/headerMenuItems';
 import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import SideBarMobile from '@/components/PageComponents/SideBarMobile';
@@ -62,6 +63,7 @@ const Header: React.FC<HeaderProps> = ({
   const { state: cartState } = useCart();
   const { isAuthenticated, role } = useAuth();
   const { wishlistCount } = useWishlist();
+  const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
   // State management
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -298,6 +300,28 @@ const Header: React.FC<HeaderProps> = ({
             {/* Mobile Search Bar - Visible below top row on small screens */}
             <div className="lg:hidden mt-3 w-full">
               <SearchBar />
+              {selectedVehicle && (
+                <div className="mt-2.5 flex items-center justify-between bg-orange-50 border border-orange-200/90 px-3 py-1.5 rounded-xl text-xs shadow-2xs">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+                    <span className="text-[#e05c0b] font-bold shrink-0">Vehicle:</span>
+                    <Link
+                      href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
+                      className="font-bold text-gray-900 hover:text-[#e05c0b] hover:underline truncate"
+                    >
+                      {selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearSelectedVehicle}
+                    className="text-gray-400 hover:text-red-600 p-0.5 text-xs font-bold shrink-0 ml-2"
+                    aria-label="Clear selected vehicle"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -314,8 +338,21 @@ const Header: React.FC<HeaderProps> = ({
                   ))}
                 </ul>
               </div>
-              <div className="text-white font-bold text-sm flex items-center gap-2">
-                <span className="opacity-80">%</span> Weekly Deal
+              <div className="flex items-center gap-3">
+                {selectedVehicle && (
+                  <Link
+                    href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
+                    className="text-white text-xs font-semibold flex items-center gap-1.5 bg-black/20 hover:bg-black/30 border border-white/25 px-3 py-1 rounded-full transition-colors shadow-2xs"
+                    title={`Viewing parts for ${selectedVehicle.brand} ${selectedVehicle.model}`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="opacity-90">Vehicle:</span>
+                    <span className="font-extrabold">{selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}</span>
+                  </Link>
+                )}
+                <div className="text-white font-bold text-sm flex items-center gap-2">
+                  <span className="opacity-80">%</span> Weekly Deal
+                </div>
               </div>
             </div>
           </div>

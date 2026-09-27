@@ -9,6 +9,7 @@ const SplideSlide = SplideSlideOriginal;
 import '@splidejs/react-splide/css';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import DealAndFeaturedSection from '@/components/PageComponents/DealAndFeaturedSection';
+import VehiclePartsFinder from '@/components/PageComponents/VehiclePartsFinder';
 import { fetchBrands } from '@/services/apiEntities';
 import { reviewService } from '@/services/reviewService';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
@@ -19,6 +20,7 @@ import { fetchBanners, Banner } from '@/services/apiBanners';
 import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageCustomization';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 import { fetchSiteSettings } from '@/services/apiSiteSettings';
+import { useSelectedVehicle } from '@/context/VehicleContext';
 
 // Types for structural items
 interface BrandLogo {
@@ -132,6 +134,8 @@ export default function HomePage() {
   });
   const [dealProduct, setDealProduct] = useState<Product | null>(null);
   const [homepageView, setHomepageView] = useState(() => buildHomepageView());
+  const { selectedVehicle } = useSelectedVehicle();
+  const [productsLoading, setProductsLoading] = useState(true);
 
   // Calculate target date (7 days from load)
   useEffect(() => {
@@ -175,31 +179,6 @@ export default function HomePage() {
         }
 
         setHomepageView(buildHomepageView(customization));
-
-        const [trendingRes, bestRes, newRes] = await Promise.all([
-          fetchProductsForSections('popular', 8).catch(() => null),
-          fetchProductsForSections('featured', 8).catch(() => null),
-          fetchProductsForSections('latest', 8).catch(() => null),
-        ]);
-
-        setTrendingProducts(trendingRes?.results?.length ? trendingRes.results : []);
-        setBestSellers(bestRes?.results?.length ? bestRes.results : []);
-        setNewArrivals(newRes?.results?.length ? newRes.results : []);
-
-        let selectedDealProduct: Product | null = null;
-        if (customization.dealProductId) {
-          try {
-            selectedDealProduct = await fetchProductById(customization.dealProductId);
-          } catch (error) {
-            console.error('Failed to load customized deal product:', error);
-          }
-        }
-
-        if (!selectedDealProduct && trendingRes?.results?.length) {
-          selectedDealProduct = trendingRes.results[0];
-        }
-
-        setDealProduct(selectedDealProduct);
 
         const [fetchedBrands, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
           fetchBrands({ has_image: true, no_page: true }).catch(() => []),
@@ -319,6 +298,38 @@ export default function HomePage() {
     loadAllData();
   }, []);
 
+  // Fetch products reacting to vehicle context
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setProductsLoading(true);
+        const brand = selectedVehicle?.brand || null;
+        const model = selectedVehicle?.model || null;
+
+        const [trendingRes, bestRes, newRes] = await Promise.all([
+          fetchProductsForSections('popular', 8, brand, model).catch(() => null),
+          fetchProductsForSections('featured', 8, brand, model).catch(() => null),
+          fetchProductsForSections('latest', 8, brand, model).catch(() => null),
+        ]);
+
+        const trending = trendingRes?.results?.length ? trendingRes.results : [];
+        setTrendingProducts(trending);
+        setBestSellers(bestRes?.results?.length ? bestRes.results : []);
+        setNewArrivals(newRes?.results?.length ? newRes.results : []);
+
+        if (!dealProduct && trending.length > 0) {
+          setDealProduct(trending[0]);
+        }
+      } catch (error) {
+        console.error('Error loading products for sections:', error);
+      } finally {
+        setProductsLoading(false);
+      }
+    };
+
+    loadProducts();
+  }, [selectedVehicle?.brand, selectedVehicle?.model, dealProduct]);
+
   // Categories are now fetched from API via state
 
   // Active products selection based on tab
@@ -347,10 +358,15 @@ export default function HomePage() {
       {/* 1. HERO SLIDER & SIDEBAR BANNER SECTION */}
       <section className="max-w-[1700px] w-full lg:w-[98%] mx-auto px-2 sm:px-4 py-8 relative z-0">
         <div className="grid grid-cols-12 gap-6">
-          {/* Main Splide Slider (Left, 9 Columns) */}
-          <div className="col-span-12 lg:col-span-8 xl:col-span-9 rounded-[5px] overflow-hidden shadow-md">
+          {/* Left: Vehicle Parts Search Section (1/3 Width - 4 Columns) */}
+          <div className="col-span-12 lg:col-span-4 flex flex-col justify-center">
+            <VehiclePartsFinder />
+          </div>
+
+          {/* Right: Main Splide Slider (2/3 Width - 8 Columns) */}
+          <div className="col-span-12 lg:col-span-8 rounded-2xl overflow-hidden shadow-md flex flex-col justify-center">
             {loading ? (
-              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-[21/9] min-h-[300px] bg-gray-200 animate-pulse rounded-[5px]" />
+              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[360px] bg-gray-200 animate-pulse rounded-2xl" />
             ) : (
               <Splide
               options={{
@@ -384,27 +400,27 @@ export default function HomePage() {
             >
               {homepageView.heroSlides.map((slide) => (
                 <SplideSlide key={slide.title || slide.badge || slide.link}>
-                  <div className="relative w-full h-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[160px]">
+                  <div className="relative w-full h-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[220px] sm:min-h-[300px] lg:min-h-[460px]">
                     <img loading="lazy"
                       src={slide.image || '/images/placeholder.jpg'}
                       alt={slide.title || 'Featured slide'}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/70 md:from-black/40 via-black/30 md:via-black/10 to-transparent flex items-center pl-6 sm:pl-10 md:pl-16">
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/70 md:from-black/40 via-black/30 md:via-black/10 to-transparent flex items-center pl-6 sm:pl-10 md:pl-12">
                       <div className="max-w-[280px] sm:max-w-sm md:max-w-md text-white">
                         <span className={`font-black uppercase text-[10px] md:text-xs tracking-widest px-2.5 py-1 md:px-3 rounded-[5px] ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
                           {slide.badge}
                         </span>
-                        <h1 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase mt-2 md:mt-3 leading-[1.1] md:leading-tight tracking-tight text-white whitespace-pre-line">
+                        <h1 className="text-xl sm:text-2xl md:text-4xl font-black uppercase mt-2 md:mt-3 leading-[1.15] md:leading-tight tracking-tight text-white whitespace-pre-line">
                           {slide.title}
                         </h1>
                         <p className="text-gray-100 text-xs sm:text-sm mt-2 md:mt-3 font-medium line-clamp-2 md:line-clamp-none">
                           {slide.description}
                         </p>
-                        <div className="mt-5 md:mt-6">
+                        <div className="mt-4 md:mt-6">
                           <Link
                             href={slide.link || '/shop'}
-                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-6 py-2.5 md:px-8 md:py-3.5 rounded-[5px] transition-all shadow-lg hover:shadow-orange-600/30"
+                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-5 py-2 md:px-7 md:py-3 rounded-[5px] transition-all shadow-lg hover:shadow-orange-600/30"
                           >
                             {slide.ctaText}
                           </Link>
@@ -415,53 +431,6 @@ export default function HomePage() {
                 </SplideSlide>
               ))}
             </Splide>
-            )}
-          </div>
-
-          {/* Right Banner promos (3 Columns on large screens) */}
-          <div className="col-span-12 lg:col-span-4 xl:col-span-3 hidden lg:flex flex-col gap-6 w-[90%] sm:w-4/5 lg:w-full mx-auto">
-            {loading ? (
-              <>
-                <div className="flex-1 w-full rounded-[5px] bg-gray-200 animate-pulse min-h-[120px]" />
-                <div className="flex-1 w-full rounded-[5px] bg-gray-200 animate-pulse min-h-[120px]" />
-              </>
-            ) : (
-              ['home_right_top', 'home_right_bottom'].map((pos, idx) => {
-              const customBanner = homepageView.rightBanners?.[idx];
-              const backendBanner = banners.find(b => b.position === pos);
-              
-              // Only render if we have either a custom banner with a title or a backend banner
-              if (!(customBanner?.title || customBanner?.image) && !backendBanner) return null;
-              
-              const title = customBanner?.title || backendBanner?.title;
-              const subtitle = customBanner?.subtitle || backendBanner?.subtitle;
-              const link = customBanner?.link || backendBanner?.link || '#';
-              
-              let imgUrl = customBanner?.image;
-              if (!imgUrl && backendBanner) {
-                const rawImgUrl = backendBanner.images && backendBanner.images.length > 0 ? backendBanner.images[0].image_path : '';
-                imgUrl = rawImgUrl ? getPublicImageUrl('banners', backendBanner.id, rawImgUrl) : '';
-              }
-              
-              return (
-                <div key={pos} className="relative flex-1 group rounded-[5px] overflow-hidden min-h-[120px] shadow-sm">
-                  {imgUrl && (
-                    <img loading="lazy"
-                      src={imgUrl}
-                      alt={title || ''}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  )}
-                  <div className="absolute inset-0 p-6 flex flex-col justify-center bg-black/5">
-                    {subtitle && <span className="text-xs font-black uppercase text-[#e05c0b]">{subtitle}</span>}
-                    {title && <h3 className="text-lg font-black text-gray-900 uppercase mt-1 leading-tight" dangerouslySetInnerHTML={{ __html: title }} />}
-                    <Link href={link} className="text-xs font-extrabold text-gray-900 underline uppercase mt-3 hover:text-[#e05c0b] transition-colors">
-                      Shop Now
-                    </Link>
-                  </div>
-                </div>
-              );
-            })
             )}
           </div>
         </div>
@@ -588,7 +557,7 @@ export default function HomePage() {
         </div>
 
         {/* Product Cards Grid */}
-        {loading ? (
+        {productsLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
             {Array.from({ length: 5 }).map((_, idx) => (
               <div key={idx} className="bg-white border border-gray-200 rounded-3xl h-96 animate-pulse" />

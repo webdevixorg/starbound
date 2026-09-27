@@ -44,16 +44,16 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
             return (
               <div
                 key={`image-${image.order}-${index}`}
-                className={`thumbnail-item relative border cursor-pointer transition-colors w-20 h-20 md:h-24 md:w-24 shrink-0 ${
+                className={`thumbnail-item relative cursor-pointer transition-all duration-300 w-20 h-20 md:h-24 md:w-24 shrink-0 rounded-xl overflow-hidden ${
                   isSelected
-                    ? 'border-black'
-                    : 'border-gray-200 hover:border-gray-400'
+                    ? 'ring-1 ring-black shadow-md scale-100 opacity-100'
+                    : 'ring-1 ring-gray-200 hover:ring-black/40 hover:scale-[1.03] opacity-70 hover:opacity-100'
                 }`}
                 onClick={() => handleThumbnailClick(image)}
               >
-                <div className="relative w-full h-full bg-white">
+                <div className="relative w-full h-full bg-white flex items-center justify-center">
                   <SafeImage
-                    className="w-full h-full object-cover p-0.5"
+                    className="w-full h-full object-cover"
                     imagePath={image.image_path}
                     contentType="products"
                     contentId={product.id}
@@ -70,7 +70,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
 
       {/* Large Main Image */}
       {selectedImage && (
-        <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white border border-gray-200 group">
+        <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden group">
           <div
             className={`relative w-full h-full transition-opacity duration-300 ${
               fadeIn ? 'opacity-100' : 'opacity-0'
@@ -90,8 +90,8 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
           </div>
           
           {/* Zoom icon */}
-          <div className="absolute bottom-4 right-4 bg-white border border-gray-200 text-gray-500 w-10 h-10 flex items-center justify-center rounded-sm hover:text-black hover:border-black cursor-pointer transition-colors shadow-sm opacity-0 group-hover:opacity-100">
-             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+          <div className="absolute bottom-6 right-6 bg-white/80 backdrop-blur-md border border-white/50 text-gray-700 w-12 h-12 flex items-center justify-center rounded-full hover:bg-white hover:text-[#e05c0b] hover:shadow-lg hover:scale-110 cursor-pointer transition-all duration-300 shadow-md opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 z-10">
+             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
           </div>
         </div>
       )}

@@ -170,7 +170,7 @@ export default function BrandModelSelector({
                   </div>
                 ))
               ) : (
-                <div className="px-3 py-2 text-gray-500">No brands found</div>
+                <div className="px-3 py-2 text-gray-500">No makers found</div>
               )}
             </div>
           )}

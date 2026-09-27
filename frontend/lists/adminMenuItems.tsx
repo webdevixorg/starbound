@@ -67,6 +67,11 @@ const adminMenuItems: MenuItem[] = [
         icon: '',
         label: 'Product Categories',
       },
+      {
+        href: '/admin/entities',
+        icon: '',
+        label: 'Vehicle Makers',
+      },
     ],
     alert: false,
     type: ['admin'],

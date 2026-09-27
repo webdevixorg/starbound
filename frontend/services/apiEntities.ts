@@ -9,7 +9,10 @@ export interface Entity {
   image_url?: string;
   type: 'brand' | 'model' | 'variant' | 'other';
   parent?: number;
+  parent_name?: string;
+  grandparent_name?: string;
   children?: Entity[];
+  is_popular?: boolean;
 }
 
 /**
@@ -27,22 +30,61 @@ export const fetchBrands = async (params?: Record<string, any>): Promise<Entity[
   }
 };
 
+export const fetchBrandsPaginated = async (params?: Record<string, any>): Promise<{ results: Entity[], count: number }> => {
+  try {
+    const response = await axiosInstanceNoAuth.get('/entities/', {
+      params: { type: 'brand', ...params },
+    });
+    return {
+      results: response.data.results || response.data,
+      count: response.data.count || 0
+    };
+  } catch (error) {
+    console.error('Error fetching paginated brands:', error);
+    throw error;
+  }
+};
+
 /**
  * Fetch models for a specific brand
  */
 export const fetchModelsByBrand = async (
-  brandSlug: string
+  brandSlug: string,
+  params?: Record<string, any>
 ): Promise<Entity[]> => {
   try {
     const response = await axiosInstanceNoAuth.get('/entities/', {
       params: {
         type: 'model',
         parent__slug: brandSlug,
+        ...params
       },
     });
     return response.data.results || response.data;
   } catch (error) {
     console.error(`Error fetching models for brand ${brandSlug}:`, error);
+    throw error;
+  }
+};
+
+/**
+ * Fetch variants/engines for a specific model
+ */
+export const fetchVariantsByModel = async (
+  modelSlug: string,
+  params?: Record<string, any>
+): Promise<Entity[]> => {
+  try {
+    const response = await axiosInstanceNoAuth.get('/entities/', {
+      params: {
+        type: 'variant',
+        parent__slug: modelSlug,
+        ...params
+      },
+    });
+    return response.data.results || response.data;
+  } catch (error) {
+    console.error(`Error fetching variants for model ${modelSlug}:`, error);
     throw error;
   }
 };

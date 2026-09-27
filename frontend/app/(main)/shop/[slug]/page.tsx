@@ -41,87 +41,66 @@ const ProductDetailSkeleton: React.FC = () => {
 
       <div className="container mx-auto">
         <div className="mb-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Product Gallery Skeleton */}
-            <div>
-              {/* Main Image Skeleton */}
-              <div className="main-image relative w-full h-[485px] mb-4">
-                <Skeleton height="100%" />
-              </div>
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+          
+          {/* Left Column: Product Gallery Skeleton (6 columns) */}
+          <div className="lg:col-span-6 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col justify-between">
+            <div className="product-gallery flex flex-col-reverse md:flex-row gap-4 w-full">
               {/* Thumbnail Gallery Skeleton */}
-              <div className="thumbnail-gallery flex space-x-2 overflow-x-auto">
+              <div className="thumbnail-gallery flex md:flex-col gap-3 shrink-0 mt-4 md:mt-0 p-0.5">
                 {Array.from({ length: 4 }, (_, index) => (
-                  <div key={index} className="w-20 h-20 flex-shrink-0">
-                    <Skeleton height="100%" />
+                  <div key={index} className="w-20 h-20 md:h-24 md:w-24 shrink-0 rounded-xl overflow-hidden">
+                    <Skeleton height="100%" borderRadius="0.75rem" />
                   </div>
                 ))}
               </div>
+
+              {/* Main Image Skeleton */}
+              <div className="main-image relative w-full h-[400px] md:h-[550px] flex-grow rounded-2xl md:rounded-[2rem] overflow-hidden">
+                <Skeleton height="100%" borderRadius="2rem" />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Product Details Skeleton (6 columns) */}
+          <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-lg p-0 md:p-4 space-y-4">
+            {/* Title and Edit Link */}
+            <div className="flex justify-between items-start mb-2">
+              <Skeleton width="85%" height={36} />
             </div>
 
-            {/* Product Details Skeleton */}
-            <div className="px-4 space-y-4">
-              {/* Title and Edit Link */}
-              <div className="flex justify-between items-center mb-2">
-                <Skeleton width="75%" height={28} />
-                <Skeleton width={48} height={20} />
-              </div>
+            {/* Rating Skeleton */}
+            <div className="flex items-center space-x-2 mb-4">
+              <Skeleton circle width={16} height={16} count={5} inline style={{ marginRight: '4px' }} />
+              <Skeleton width={100} height={16} />
+            </div>
 
-              {/* Rating Skeleton */}
-              <div className="flex items-center space-x-2 mb-4">
-                <Skeleton circle width={16} height={16} count={5} />
-                <Skeleton width={80} height={16} />
-              </div>
+            {/* Description Skeleton */}
+            <div className="space-y-2 mb-6">
+              <Skeleton count={3} height={16} />
+            </div>
 
-              {/* Price Skeleton */}
-              <div className="mb-4">
-                <Skeleton width={128} height={24} />
-              </div>
+            {/* Price Skeleton */}
+            <div className="mb-6">
+              <Skeleton width={140} height={32} />
+            </div>
 
-              {/* Description Skeleton */}
-              <div className="space-y-2 mb-8">
-                <Skeleton count={3} />
-              </div>
+            {/* Action Buttons Skeleton */}
+            <div className="flex space-x-4 py-2 mb-4">
+              <Skeleton width={120} height={48} borderRadius="9999px" />
+              <Skeleton width={140} height={48} borderRadius="9999px" />
+            </div>
 
-              {/* Quantity and Cart Skeleton */}
-              <div className="cart flex items-center mb-4">
-                <div className="quantity flex items-center border border-gray-300 mr-4">
-                  <Skeleton width={32} height={32} />
-                  <Skeleton width={40} height={32} />
-                  <Skeleton width={32} height={32} />
+            {/* Features List Skeleton */}
+            <div className="space-y-3 mb-6 mt-4 border-t pt-6">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex items-center">
+                  <Skeleton circle width={20} height={20} className="mr-3" />
+                  <Skeleton width={200} height={18} />
                 </div>
-                <Skeleton width={128} height={40} />
-              </div>
-
-              {/* Action Buttons Skeleton */}
-              <div className="flex space-x-4 py-2 mb-4 border-b">
-                <Skeleton width={96} height={32} />
-                <Skeleton width={128} height={32} />
-              </div>
-
-              {/* Features List Skeleton */}
-              <div className="space-y-2 mb-4">
-                {Array.from({ length: 2 }, (_, index) => (
-                  <div key={index} className="flex items-center">
-                    <Skeleton circle width={16} height={16} className="mr-2" />
-                    <Skeleton width={256} height={16} />
-                  </div>
-                ))}
-              </div>
-
-              {/* Payment Methods Skeleton */}
-              <Skeleton width={192} height={32} className="mb-4" />
-
-              {/* Product Meta Skeleton */}
-              <div className="space-y-2 text-sm">
-                <Skeleton width={128} height={16} />
-                <Skeleton width={192} height={16} />
-                <Skeleton width={160} height={16} />
-              </div>
-
-              {/* Share Section Skeleton */}
-              <Skeleton width={144} height={32} />
+              ))}
             </div>
+          </div>
           </div>
 
           {/* Tabs Skeleton */}

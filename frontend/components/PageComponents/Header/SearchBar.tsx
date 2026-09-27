@@ -304,12 +304,36 @@ function SearchBarContent({
     return 'All Categories';
   }, [selectedCategory, selectedSubCategory, categories]);
 
+  const POPULAR_SL_SEARCHES = useMemo(
+    () => [
+      'Toyota Premio 260',
+      'Honda Vezel RU3 Cabin Filter',
+      'Suzuki Wagon R Stingray',
+      'Toyota Aqua Hybrid Oil Filter',
+      'Honda Fit GP5',
+      'Nissan Leaf EV',
+      'BMW 120d Coupe E82',
+      'Toyota Land Cruiser Prado',
+      'Suzuki Alto / Japanese',
+      'Toyota Corolla Axio',
+      'Mitsubishi Montero / Outlander',
+      'Honda Grace Hybrid Filter',
+    ],
+    []
+  );
+
   const filteredSuggestions = useMemo(() => {
-    if (!query.trim()) return searchHistory;
-    return searchHistory.filter((item) =>
+    if (!query.trim()) {
+      return searchHistory.length > 0 ? searchHistory : POPULAR_SL_SEARCHES.slice(0, 5);
+    }
+    const historyMatches = searchHistory.filter((item) =>
       item.toLowerCase().includes(query.toLowerCase())
     );
-  }, [query, searchHistory]);
+    const vehicleMatches = POPULAR_SL_SEARCHES.filter((item) =>
+      item.toLowerCase().includes(query.toLowerCase())
+    );
+    return Array.from(new Set([...historyMatches, ...vehicleMatches])).slice(0, 8);
+  }, [query, searchHistory, POPULAR_SL_SEARCHES]);
 
   // Responsive classes based on variant
   const containerClasses = useMemo(() => {

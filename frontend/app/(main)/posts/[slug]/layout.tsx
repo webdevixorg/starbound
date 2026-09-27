@@ -1,4 +1,5 @@
-import { Metadata } from 'next';
+import React from 'react';
+import type { Metadata } from 'next';
 import { fetchPostBySlug } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import SafeImage from '@/components/UI/SafeImage';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { useSelectedVehicle } from '@/context/VehicleContext';
 
 const TopBar = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
@@ -12,6 +13,7 @@ const TopBar = () => {
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
   
   const { topBarAnnouncement } = useSiteSettings();
+  const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
   // Load values from localStorage on client side
   useEffect(() => {
@@ -35,10 +37,52 @@ const TopBar = () => {
   }, [selectedLanguage]);
 
   return (
-    <nav className="relative bg-surface-muted text-gray-700 py-2 border-b border-gray-200 z-50 text-sm">
-      <div className="container mx-auto flex justify-between items-center px-4 sm:px-8">
-        <div className="flex items-center space-x-2">
-          <span dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }} />
+    <nav className="relative bg-surface-muted text-gray-700 py-1.5 border-b border-gray-200 z-50 text-xs sm:text-sm">
+      <div className="container mx-auto flex justify-between items-center px-4 sm:px-8 gap-4">
+        {/* Left / Vehicle Status */}
+        <div className="flex items-center space-x-3 min-w-0">
+          {selectedVehicle ? (
+            <div className="flex items-center gap-1.5 bg-orange-50/90 hover:bg-orange-100/90 border border-orange-200/90 text-gray-800 px-2.5 py-0.5 rounded-full text-xs font-semibold shadow-2xs transition-all">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+              <span className="text-[#e05c0b] font-bold shrink-0">Vehicle:</span>
+              <Link
+                href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
+                className="hover:text-[#e05c0b] hover:underline font-extrabold text-slate-900 truncate max-w-[180px] sm:max-w-xs"
+                title={`${selectedVehicle.brand} ${selectedVehicle.model} ${selectedVehicle.engine ? `(${selectedVehicle.engine})` : ''}`}
+              >
+                {selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}
+              </Link>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  clearSelectedVehicle();
+                }}
+                className="text-gray-400 hover:text-red-600 hover:bg-white rounded-full p-0.5 transition-colors ml-0.5"
+                title="Clear vehicle filter"
+                aria-label="Clear vehicle"
+              >
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          ) : topBarAnnouncement ? (
+            <span
+              className="truncate text-xs text-gray-600"
+              dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }}
+            />
+          ) : (
+            <Link
+              href="/#vehicle-finder"
+              className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#e05c0b] font-medium transition-colors"
+            >
+              <span className="text-[#e05c0b]">🚗</span>
+              <span className="hidden sm:inline">Select your vehicle for guaranteed fitment</span>
+              <span className="sm:hidden">Select vehicle</span>
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center space-x-6">

@@ -1,0 +1,765 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { fetchBrands, fetchModelsByBrand, fetchVariantsByModel, Entity } from '@/services/apiEntities';
+import { useSelectedVehicle } from '@/context/VehicleContext';
+
+// Comprehensive vehicle catalog dataset with Sri Lankan popular brands & models prioritized at top
+
+
+
+
+export default function VehiclePartsFinder() {
+  const router = useRouter();
+  const { selectedVehicle, setSelectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
+
+  // Selection states
+  const [selectedBrand, setSelectedBrand] = useState('Toyota');
+  const [selectedModel, setSelectedModel] = useState('');
+  const [selectedEngine, setSelectedEngine] = useState('');
+  const initialSynced = useRef(false);
+
+  // Sync from saved storage on mount
+  useEffect(() => {
+    if (selectedVehicle && !initialSynced.current) {
+      initialSynced.current = true;
+      if (selectedVehicle.brand) setSelectedBrand(selectedVehicle.brand);
+      if (selectedVehicle.model) setSelectedModel(selectedVehicle.model);
+      if (selectedVehicle.engine) setSelectedEngine(selectedVehicle.engine);
+    }
+  }, [selectedVehicle]);
+
+  // Search keyword inside finder
+  const [finderSearchText, setFinderSearchText] = useState('');
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
+
+  // Available lists
+  const [availableBrands, setAvailableBrands] = useState<string[]>([]);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [availableEngines, setAvailableEngines] = useState<string[]>([]);
+  const [fullEntityTree, setFullEntityTree] = useState<Entity[]>([]);
+  
+  const popularBrands = useMemo(() => {
+    const brands = fullEntityTree
+      .filter(brand => brand.is_popular)
+      .map(brand => ({ label: brand.name, brand: brand.name }));
+      
+    // Sort to prioritize Sri Lanka's absolute most common ones first
+    const topTier = ['Toyota', 'Suzuki', 'Honda', 'Nissan', 'Mitsubishi'];
+    brands.sort((a, b) => {
+      const indexA = topTier.indexOf(a.brand);
+      const indexB = topTier.indexOf(b.brand);
+      if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+      if (indexA !== -1) return -1;
+      if (indexB !== -1) return 1;
+      return a.brand.localeCompare(b.brand);
+    });
+    
+    return brands;
+  }, [fullEntityTree]);
+
+  // Assistance modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [customVin, setCustomVin] = useState('');
+  const [customModel, setCustomModel] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [inquirySent, setInquirySent] = useState(false);
+
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  // Close search suggestions dropdown on outside click
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setShowSearchSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  // Initialize brands from API
+  useEffect(() => {
+    fetchBrands({ no_page: true })
+      .then((entities: Entity[]) => {
+        setFullEntityTree(entities || []);
+        if (entities && entities.length > 0) {
+          const apiBrands = entities.map((b) => b.name);
+          setAvailableBrands(apiBrands);
+        } else {
+          setAvailableBrands([]);
+        }
+      })
+      .catch(() => {
+        setAvailableBrands([]);
+      });
+  }, []);
+
+  // Update models when brand changes
+  useEffect(() => {
+    if (!selectedBrand) {
+      setAvailableModels([]);
+      setSelectedModel('');
+      setAvailableEngines([]);
+      setSelectedEngine('');
+      return;
+    }
+
+    // Attempt to find maker in the loaded tree first
+    const brandEntity = fullEntityTree.find((b) => b.name === selectedBrand);
+    if (brandEntity && brandEntity.children && brandEntity.children.length > 0) {
+      const modelsList = brandEntity.children.map((c) => c.name);
+      setAvailableModels(modelsList);
+      setSelectedModel(modelsList[0] || '');
+    } else {
+      // Dynamic fallback (if tree is not loaded correctly or pagination issues)
+      fetchModelsByBrand(selectedBrand.toLowerCase().replace(/[^a-z0-9]/g, '-'))
+        .then((entities) => {
+          if (entities && entities.length > 0) {
+            const list = entities.map((m) => m.name);
+            setAvailableModels(list);
+            setSelectedModel(list[0] || '');
+          } else {
+            setAvailableModels([]);
+            setSelectedModel('');
+          }
+        })
+        .catch(() => {
+          setAvailableModels([]);
+          setSelectedModel('');
+        });
+    }
+  }, [selectedBrand, fullEntityTree]);
+
+  // Update engines/variants when model changes
+  useEffect(() => {
+    if (!selectedBrand || !selectedModel) {
+      setAvailableEngines([]);
+      setSelectedEngine('');
+      return;
+    }
+
+    const brandEntity = fullEntityTree.find((b) => b.name === selectedBrand);
+    const modelEntity = brandEntity?.children?.find((m) => m.name === selectedModel);
+    
+    if (modelEntity && modelEntity.children && modelEntity.children.length > 0) {
+      const enginesList = modelEntity.children.map((c) => c.name);
+      setAvailableEngines(enginesList);
+      setSelectedEngine(enginesList[0] || '');
+    } else {
+      fetchVariantsByModel(selectedModel.toLowerCase().replace(/[^a-z0-9]/g, '-'))
+        .then((entities) => {
+          if (entities && entities.length > 0) {
+            const list = entities.map((m) => m.name);
+            setAvailableEngines(list);
+            setSelectedEngine(list[0] || '');
+          } else {
+            setAvailableEngines([]);
+            setSelectedEngine('');
+          }
+        })
+        .catch(() => {
+          setAvailableEngines([]);
+          setSelectedEngine('');
+        });
+    }
+  }, [selectedBrand, selectedModel, fullEntityTree]);
+
+  // Flattened vehicle index for instant universal searching
+  const flattenedVehicles = useMemo(() => {
+    const list: Array<{
+      brand: string;
+      model: string;
+      engine: string;
+      searchKey: string;
+    }> = [];
+
+    fullEntityTree.forEach((brand) => {
+      if (brand.children) {
+        brand.children.forEach((model) => {
+          if (model.children && model.children.length > 0) {
+            model.children.forEach((variant) => {
+              list.push({
+                brand: brand.name,
+                model: model.name,
+                engine: variant.name,
+                searchKey: `${brand.name} ${model.name} ${variant.name}`.toLowerCase(),
+              });
+            });
+          } else {
+            list.push({
+              brand: brand.name,
+              model: model.name,
+              engine: '',
+              searchKey: `${brand.name} ${model.name}`.toLowerCase(),
+            });
+          }
+        });
+      }
+    });
+    
+    return list;
+  }, [fullEntityTree]);
+
+  // Filtered live search suggestions
+  const liveSearchResults = useMemo(() => {
+    const clean = finderSearchText.trim().toLowerCase();
+    if (!clean) return [];
+    return flattenedVehicles
+      .filter((v) => v.searchKey.includes(clean))
+      .slice(0, 8);
+  }, [finderSearchText, flattenedVehicles]);
+
+  const handleSelectSearchResult = (result: {
+    brand: string;
+    model: string;
+    engine: string;
+  }) => {
+    setSelectedBrand(result.brand);
+    setSelectedModel(result.model);
+    setSelectedEngine(result.engine);
+    setSelectedVehicle({
+      brand: result.brand,
+      model: result.model,
+      engine: result.engine,
+    });
+    setFinderSearchText('');
+    setShowSearchSuggestions(false);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedBrand && selectedModel) {
+      setSelectedVehicle({
+        brand: selectedBrand,
+        model: selectedModel,
+        engine: selectedEngine,
+      });
+    }
+    const queryParams = new URLSearchParams();
+    if (selectedBrand) queryParams.set('brand', selectedBrand);
+    if (selectedModel) queryParams.set('model', selectedModel);
+    if (selectedEngine && !selectedEngine.startsWith('All Engine')) {
+      queryParams.set('engine', selectedEngine);
+    }
+    const shortModel = selectedModel ? selectedModel.split('(')[0].trim() : '';
+    const searchKeyword = [selectedBrand, shortModel].filter(Boolean).join(' ');
+    if (searchKeyword) {
+      queryParams.set('query', searchKeyword);
+    }
+    router.push(`/shop?${queryParams.toString()}`);
+  };
+
+  const handleInstantDirectSearch = (keyword: string) => {
+    if (!keyword.trim()) return;
+    router.push(`/shop?query=${encodeURIComponent(keyword.trim())}`);
+  };
+
+  const handleInquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setInquirySent(true);
+    setTimeout(() => {
+      setIsModalOpen(false);
+      setInquirySent(false);
+      setCustomVin('');
+      setCustomModel('');
+      setContactEmail('');
+    }, 2500);
+  };
+
+  const [activeTab, setActiveTab] = useState<'dropdown' | 'quicksearch'>('dropdown');
+
+  return (
+    <div className="w-full h-full flex flex-col justify-center">
+      <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200 p-5 sm:p-6 text-gray-900 relative overflow-hidden h-full flex flex-col justify-between transition-shadow duration-300">
+        {/* Subtle decorative background gradient */}
+        <div className="absolute -right-16 -top-16 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Top Header */}
+        <div className="relative z-10 border-b border-gray-100 pb-3 mb-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#e05c0b] border border-orange-200/80 flex items-center justify-center shadow-xs shrink-0">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M19 19H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2zM9 19v-4a2 2 0 012-2h2a2 2 0 012 2v4M9 9h.01M15 9h.01"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-black uppercase tracking-tight text-gray-900">
+                  Find Car Parts
+                </h2>
+                <p className="text-[11px] text-gray-500 font-medium">
+                  Guaranteed fitment for your chassis
+                </p>
+              </div>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Fitment Guarantee
+            </div>
+          </div>
+
+          {/* Mode Switcher Tabs */}
+          <div className="mt-3.5 grid grid-cols-2 p-1 bg-gray-100/90 rounded-xl border border-gray-200/70">
+            <button
+              type="button"
+              onClick={() => setActiveTab('dropdown')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                activeTab === 'dropdown'
+                  ? 'bg-white text-[#e05c0b] shadow-xs border border-gray-200/60'
+                  : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>By Vehicle</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('quicksearch')}
+              className={`py-1.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                activeTab === 'quicksearch'
+                  ? 'bg-white text-[#e05c0b] shadow-xs border border-gray-200/60'
+                  : 'text-gray-500 hover:text-gray-900'
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Chassis / Model</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Tab 1: 3-Step Vehicle Select */}
+        {activeTab === 'dropdown' && (
+          <form onSubmit={handleSearch} className="relative z-10 flex-1 flex flex-col justify-between space-y-3.5">
+            <div className="space-y-3">
+              {/* Make / Brand */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    1. Maker
+                  </label>
+                  <span className="text-[10px] text-gray-400 font-medium">Select Make</span>
+                </div>
+                <div className="relative">
+                  <select
+                    value={selectedBrand}
+                    onChange={(e) => setSelectedBrand(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>Select Brand</option>
+                    {availableBrands.map((brand) => (
+                      <option key={brand} value={brand} className="bg-white text-gray-900">
+                        {brand}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Model / Series */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    2. Model / Series
+                  </label>
+                  <span className="text-[10px] text-gray-400 font-medium">Select Model</span>
+                </div>
+                <div className="relative">
+                  <select
+                    value={selectedModel}
+                    onChange={(e) => {
+                      const newModel = e.target.value;
+                      setSelectedModel(newModel);
+                      if (selectedBrand && newModel) {
+                        setSelectedVehicle({
+                          brand: selectedBrand,
+                          model: newModel,
+                          engine: selectedEngine,
+                        });
+                      }
+                    }}
+                    disabled={!selectedBrand}
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <option value="" disabled>Select Model</option>
+                    {availableModels.map((model) => (
+                      <option key={model} value={model} className="bg-white text-gray-900">
+                        {model}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Motor / Engine */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    3. Motor / Engine Variant
+                  </label>
+                  <span className="text-[10px] text-gray-400 font-medium">Select Engine</span>
+                </div>
+                <div className="relative">
+                  <select
+                    value={selectedEngine}
+                    onChange={(e) => {
+                      const newEngine = e.target.value;
+                      setSelectedEngine(newEngine);
+                      if (selectedBrand && selectedModel) {
+                        setSelectedVehicle({
+                          brand: selectedBrand,
+                          model: selectedModel,
+                          engine: newEngine,
+                        });
+                      }
+                    }}
+                    disabled={!selectedModel}
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <option value="" disabled>Select Engine</option>
+                    {availableEngines.map((engine) => (
+                      <option key={engine} value={engine} className="bg-white text-gray-900">
+                        {engine}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Popular Makes */}
+              <div className="pt-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                  <span className="text-[10px] uppercase font-bold text-gray-400 whitespace-nowrap">Popular:</span>
+                  {popularBrands.slice(0, 6).map((preset) => (
+                    <button
+                      key={preset.brand}
+                      type="button"
+                      onClick={() => setSelectedBrand(preset.brand)}
+                      className={`px-2.5 py-0.5 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
+                        selectedBrand === preset.brand
+                          ? 'bg-orange-50 border-orange-300 text-[#e05c0b] shadow-xs'
+                          : 'bg-gray-100 border-gray-200/80 text-gray-600 hover:bg-gray-200/80 hover:text-gray-900'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Submit CTA */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="w-full py-3 px-4 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] active:scale-[0.99] text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-orange-600/30 flex items-center justify-center gap-2 group"
+              >
+                <span>Find Compatible Parts</span>
+                <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Tab 2: Direct Chassis / Model Keyword Search */}
+        {activeTab === 'quicksearch' && (
+          <div className="relative z-10 flex-1 flex flex-col justify-between space-y-3.5" ref={searchBoxRef}>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                  Search by Model, Chassis Code or Engine
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                    <svg className="w-4 h-4 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    value={finderSearchText}
+                    onChange={(e) => {
+                      setFinderSearchText(e.target.value);
+                      setShowSearchSuggestions(true);
+                    }}
+                    onFocus={() => setShowSearchSuggestions(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (liveSearchResults.length > 0) {
+                          handleSelectSearchResult(liveSearchResults[0]);
+                          setActiveTab('dropdown');
+                        } else {
+                          handleInstantDirectSearch(finderSearchText);
+                        }
+                      }
+                    }}
+                    placeholder="e.g. Premio NZT260, Vezel RU3, Wagon R, Fit GP5..."
+                    className="w-full pl-10 pr-20 py-2.5 text-xs sm:text-sm bg-gray-50/90 border border-gray-300/80 hover:border-gray-400 focus:border-[#e05c0b] focus:ring-2 focus:ring-orange-500/20 focus:bg-white rounded-xl text-gray-900 placeholder:text-gray-400 outline-none transition-all"
+                  />
+                  {finderSearchText && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFinderSearchText('');
+                        setShowSearchSuggestions(false);
+                      }}
+                      className="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 text-xs"
+                    >
+                      ✕
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleInstantDirectSearch(finderSearchText)}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#e05c0b] hover:bg-[#c94f08] text-white text-[11px] font-bold uppercase rounded-lg transition-all shadow-xs"
+                  >
+                    Go
+                  </button>
+                </div>
+
+                {/* Suggestions Dropdown */}
+                {showSearchSuggestions && finderSearchText.trim().length > 0 && (
+                  <div className="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden z-50 max-h-56 overflow-y-auto divide-y divide-gray-100">
+                    {liveSearchResults.length > 0 ? (
+                      liveSearchResults.map((item, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            handleSelectSearchResult(item);
+                            setActiveTab('dropdown');
+                          }}
+                          className="w-full text-left px-3.5 py-2.5 hover:bg-orange-50/60 transition-colors flex items-center justify-between group"
+                        >
+                          <div>
+                            <div className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-orange-100 text-[#e05c0b] border border-orange-200 font-bold">
+                                {item.brand}
+                              </span>
+                              <span>{item.model}</span>
+                            </div>
+                            <p className="text-[10px] text-gray-500 mt-0.5 truncate max-w-[240px] sm:max-w-xs font-medium">{item.engine}</p>
+                          </div>
+                          <span className="text-[10px] font-bold text-[#e05c0b] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pl-2">
+                            Select &rarr;
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <div className="p-3.5 text-center">
+                        <p className="text-xs text-gray-600 font-medium">
+                          No exact match for &ldquo;{finderSearchText}&rdquo;
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleInstantDirectSearch(finderSearchText)}
+                          className="mt-1 inline-block text-[11px] font-bold text-[#e05c0b] hover:underline"
+                        >
+                          Search all shop parts for &ldquo;{finderSearchText}&rdquo; &rarr;
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Quick suggestions tags */}
+              <div>
+                <span className="text-[10px] uppercase font-bold text-gray-400 mb-1.5 block">
+                  Quick Examples:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Toyota Premio 260', 'Honda Vezel RU3', 'Suzuki Wagon R', 'Honda Fit GP5', 'Toyota Aqua'].map((example) => (
+                    <button
+                      key={example}
+                      type="button"
+                      onClick={() => {
+                        setFinderSearchText(example);
+                        handleInstantDirectSearch(example);
+                      }}
+                      className="px-2.5 py-1 text-[11px] font-medium bg-gray-100 hover:bg-orange-50 text-gray-700 hover:text-[#e05c0b] rounded-lg border border-gray-200 hover:border-orange-200 transition-all"
+                    >
+                      {example}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Direct Shop Search Button */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => handleInstantDirectSearch(finderSearchText || 'car parts')}
+                className="w-full py-3 px-4 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] active:scale-[0.99] text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-orange-600/30 flex items-center justify-center gap-2"
+              >
+                <span>Search Parts Catalog</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Footer Assistance Prompt */}
+        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+          {selectedVehicle ? (
+            <div className="flex items-center gap-1.5 text-[11px] text-gray-700 font-medium truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="truncate">
+                Saved: <strong className="text-gray-900">{selectedVehicle.brand} • {selectedVehicle.model.split('(')[0].trim()}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={clearSelectedVehicle}
+                className="text-[10px] text-gray-400 hover:text-red-500 font-bold ml-1 hover:underline shrink-0"
+                title="Clear saved vehicle"
+              >
+                Clear
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="truncate">
+                {selectedBrand} {selectedModel ? `• ${selectedModel.split('(')[0].trim()}` : ''}
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="text-[11px] font-bold uppercase tracking-wider text-[#e05c0b] hover:text-orange-700 hover:underline transition-colors flex items-center gap-1 shrink-0 ml-auto"
+          >
+            <span>Can&rsquo;t find your car?</span>
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Vehicle Inquiry Assistance Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 text-gray-900 relative">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
+              aria-label="Close modal"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-2xl bg-orange-100 text-[#e05c0b] flex items-center justify-center font-bold">
+                🚗
+              </div>
+              <div>
+                <h3 className="text-xl font-extrabold text-slate-900">Vehicle Parts Assistance</h3>
+                <p className="text-xs text-gray-500">We will find the exact OEM part for your chassis/VIN</p>
+              </div>
+            </div>
+
+            {inquirySent ? (
+              <div className="py-8 text-center space-y-2">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">
+                  ✓
+                </div>
+                <h4 className="font-bold text-slate-900 text-base">Inquiry Submitted!</h4>
+                <p className="text-xs text-gray-500">Our automotive specialists will verify your part fitment and reach out shortly.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleInquirySubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                    Chassis Number or VIN (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={customVin}
+                    onChange={(e) => setCustomVin(e.target.value)}
+                    placeholder="e.g. RU3-1029384, NZT260-01928, or WBA1J..."
+                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                    Vehicle Make, Model &amp; Year <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={customModel}
+                    onChange={(e) => setCustomModel(e.target.value)}
+                    required
+                    placeholder="e.g. Toyota Premio 2018, Honda Vezel RU3 2016, or Suzuki Wagon R 2017"
+                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                    Your Contact Email / Phone <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    required
+                    placeholder="e.g. name@example.com or +94 77 123 4567"
+                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="w-full py-3 px-6 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all"
+                  >
+                    Request Part Fitment Assistance
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
