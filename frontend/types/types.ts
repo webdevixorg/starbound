@@ -184,6 +184,15 @@ export interface BaseProduct {
   description: string;
   short_description: string;
   additional_info: string;
+  specifications?: Array<{
+    name: string;
+    value: string;
+  }>;
+  highlights?: Array<{
+    title: string;
+    description: string;
+    icon?: string;
+  }>;
   sku: string;
   status: string;
   created_at: string;
@@ -202,6 +211,8 @@ export interface Entity {
   description?: string;
   type: 'brand' | 'model' | 'variant' | 'other';
   parent?: number;
+  parent_name?: string;
+  grandparent_name?: string;
   children?: Entity[];
 }
 
@@ -227,6 +238,11 @@ export interface ProductMetadata {
     name: string;
     value: string;
   }>;
+  highlights?: Array<{
+    title: string;
+    description: string;
+    icon?: string;
+  }>;
   brand?: number; // Brand ID
   model?: number; // Model ID
   brand_detail?: Entity; // Full brand object
@@ -234,6 +250,8 @@ export interface ProductMetadata {
   brand_name?: string; // Brand name
   model_name?: string; // Model name
   full_model_name?: string; // Brand + Model name
+  compatible_vehicles?: number[];
+  compatible_vehicles_detail?: Entity[];
 }
 
 // Location interfaces
@@ -438,7 +456,9 @@ export interface Filter {
     | 'sublocations'
     | 'subcategories'
     | 'price'
-    | 'query';
+    | 'query'
+    | 'brand'
+    | 'model';
   id: number;
   name: string;
   min?: number;

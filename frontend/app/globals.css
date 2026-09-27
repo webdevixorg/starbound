@@ -98,3 +98,119 @@ html {
     background: #94a3b8;
   }
 }
+
+/* Elegant Product Rich Content & Specification Tables */
+.product-description-content table,
+.product-specs-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 1.5rem 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.product-description-content th,
+.product-specs-table th {
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid #e2e8f0;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.product-description-content td,
+.product-specs-table td {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.product-description-content tr:last-child td,
+.product-specs-table tr:last-child td {
+  border-bottom: none;
+}
+
+.product-description-content tr:nth-child(even) td,
+.product-specs-table tr:nth-child(even) td {
+  background-color: #fafbfd;
+}
+
+.product-description-content tr:hover td,
+.product-specs-table tr:hover td {
+  background-color: #f1f5f9;
+  transition: background-color 0.15s ease-in-out;
+}
+
+/* Beautiful Product Description Prose Styling */
+.product-description-content {
+  color: #334155;
+  font-size: 1.025rem;
+  line-height: 1.85;
+}
+
+.product-description-content p {
+  margin-bottom: 1.25rem;
+  color: #334155;
+}
+
+.product-description-content p:first-of-type {
+  font-size: 1.075rem;
+  color: #1e293b;
+  font-weight: 450;
+  line-height: 1.9;
+}
+
+.product-description-content h1,
+.product-description-content h2,
+.product-description-content h3,
+.product-description-content h4 {
+  color: #0f172a;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.015em;
+}
+
+.product-description-content ul {
+  margin: 1.25rem 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.product-description-content ul li {
+  position: relative;
+  padding-left: 1.85rem;
+  color: #334155;
+  line-height: 1.75;
+}
+
+.product-description-content ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background-color: #e05c0b;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px rgba(224, 92, 11, 0.2);
+}
+
+.product-description-content strong,
+.product-description-content b {
+  color: #0f172a;
+  font-weight: 650;
+}
+
+

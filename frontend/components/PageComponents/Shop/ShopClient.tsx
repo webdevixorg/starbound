@@ -21,6 +21,7 @@ import { useProducts } from '@/hooks/useProducts';
 import useFilters from '@/hooks/useFilters';
 import ShopPageSkeleton from '@/components/PageComponents/Shop/ShopPageSkeleton';
 import { siteConfig } from '@/config/site';
+import { useSelectedVehicle } from '@/context/VehicleContext';
 
 const ShopClient: React.FC = () => {
   const router = useRouter();
@@ -136,10 +137,19 @@ const ShopClient: React.FC = () => {
     fetchInitialData();
   }, []);
 
-  // Trigger fetch when filters, orderBy, or page change
+  const { selectedVehicle } = useSelectedVehicle();
+
+  // Trigger fetch when filters, orderBy, page, or vehicle selection changes
   useEffect(() => {
-    debouncedFetchData(orderBy, page, filters);
-  }, [orderBy, page, filters, debouncedFetchData]);
+    const allFilters = [...filters];
+    if (selectedVehicle?.brand) {
+      allFilters.push({ type: 'brand', id: 0, name: selectedVehicle.brand });
+    }
+    if (selectedVehicle?.model) {
+      allFilters.push({ type: 'model', id: 0, name: selectedVehicle.model });
+    }
+    debouncedFetchData(orderBy, page, allFilters);
+  }, [orderBy, page, filters, selectedVehicle?.brand, selectedVehicle?.model, debouncedFetchData]);
 
   // Handle URL pathname for category routing
   useEffect(() => {

@@ -44,6 +44,8 @@ export const fetchProducts = async (
       }
     } else if (filter.type === 'query' && filter.name) {
       url += `&query=${encodeURIComponent(filter.name)}`;
+    } else if ((filter.type === 'brand' || filter.type === 'model') && filter.name) {
+      url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(filter.name)}`;
     } else {
       url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(
         filter.id || ''
@@ -62,13 +64,19 @@ export const fetchProducts = async (
 
 export const fetchProductsForSections = async (
   filter: string,
-  count: number
+  count: number,
+  brandName?: string | null,
+  modelName?: string | null
 ): Promise<{
   results: Product[];
 }> => {
   try {
+    const params: any = { count };
+    if (brandName) params.brand = brandName;
+    if (modelName) params.model = modelName;
+
     const response = await axiosInstanceNoAuth.get(`/products/f/${filter}/`, {
-      params: { count },
+      params,
     });
     const data = response.data;
     // Handle both paginated {results: [...]} and plain array [...] responses

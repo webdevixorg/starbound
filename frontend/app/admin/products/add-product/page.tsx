@@ -21,7 +21,7 @@ import {
 import DOMPurify from 'dompurify';
 import { Category, Image, ImageFile, ProductData, Entity } from '@/types/types';
 import GalleryImageUpload from '@/components/Forms/Input/GalleryImageUpload';
-import BrandModelSelector from '@/components/Forms/Input/BrandModelSelector';
+import CompatibleVehicleSelector from '@/components/Forms/Input/CompatibleVehicleSelector';
 import {
   capitalizeFirstLetter,
   formatDateToISOString,
@@ -94,10 +94,67 @@ export default function AddProductPage() {
   const [sku, setSku] = useState<string>('');
   const [stockQuantity, setStockQuantity] = useState<number | null>(null);
   const [originalPrice, setOriginalPrice] = useState<number | null>(null);
+  const [specifications, setSpecifications] = useState<Array<{ name: string; value: string }>>([
+    { name: '', value: '' }
+  ]);
+  const [highlights, setHighlights] = useState<Array<{ title: string; description: string; icon?: string }>>([
+    { title: '', description: '', icon: 'shield' }
+  ]);
 
-  // Brand and Model states
-  const [selectedBrand, setSelectedBrand] = useState<Entity | null>(null);
-  const [selectedModel, setSelectedModel] = useState<Entity | null>(null);
+  // Compatible Vehicles state
+  const [compatibleVehicles, setCompatibleVehicles] = useState<Entity[]>([]);
+
+  // Specification management helpers
+  const handleAddSpecification = (name: string = '', value: string = '') => {
+    setSpecifications((prev) => [...prev, { name, value }]);
+  };
+
+  const handleRemoveSpecification = (index: number) => {
+    setSpecifications((prev) => {
+      const updated = prev.filter((_, i) => i !== index);
+      return updated.length > 0 ? updated : [{ name: '', value: '' }];
+    });
+  };
+
+  const handleSpecificationChange = (
+    index: number,
+    field: 'name' | 'value',
+    val: string
+  ) => {
+    setSpecifications((prev) => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: val };
+      return updated;
+    });
+  };
+
+  // Highlights management helpers
+  const handleAddHighlight = (
+    title: string = '',
+    description: string = '',
+    icon: string = 'shield'
+  ) => {
+    setHighlights((prev) => [...prev, { title, description, icon }]);
+  };
+
+  const handleRemoveHighlight = (index: number) => {
+    setHighlights((prev) => {
+      const updated = prev.filter((_, i) => i !== index);
+      return updated.length > 0 ? updated : [{ title: '', description: '', icon: 'shield' }];
+    });
+  };
+
+  const handleHighlightChange = (
+    index: number,
+    field: 'title' | 'description' | 'icon',
+    val: string
+  ) => {
+    setHighlights((prev) => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: val };
+      return updated;
+    });
+  };
 
   // Add this state and ref to your component's state declarations
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
@@ -251,6 +308,8 @@ export default function AddProductPage() {
     stock_quantity?: number;
     additional_info?: string;
     short_description?: string;
+    specifications?: Array<{ name: string; value: string }>;
+    highlights?: Array<{ title: string; description: string; icon?: string }>;
     sku?: string;
     images: Image[];
     categories: Category[];
@@ -293,6 +352,7 @@ export default function AddProductPage() {
           );
           setStatus(fetchedProduct.status);
           setSelectedCategories(fetchedProduct.categories);
+          setCompatibleVehicles(fetchedProduct.compatible_vehicles_detail || []);
           setGalleryImages(
             fetchedProduct.images
               .map((image) => ({
@@ -306,6 +366,24 @@ export default function AddProductPage() {
           );
           setAdditionalInfo(fetchedProduct.additional_info || '');
           setShortDescription(fetchedProduct.short_description || '');
+          if (
+            fetchedProduct.specifications &&
+            Array.isArray(fetchedProduct.specifications) &&
+            fetchedProduct.specifications.length > 0
+          ) {
+            setSpecifications(fetchedProduct.specifications);
+          } else {
+            setSpecifications([{ name: '', value: '' }]);
+          }
+          if (
+            fetchedProduct.highlights &&
+            Array.isArray(fetchedProduct.highlights) &&
+            fetchedProduct.highlights.length > 0
+          ) {
+            setHighlights(fetchedProduct.highlights);
+          } else {
+            setHighlights([{ title: '', description: '', icon: 'shield' }]);
+          }
           setPrice(fetchedProduct.price || null);
           setOriginalPrice(fetchedProduct.original_price || null);
           setStockQuantity(fetchedProduct.stock_quantity || null);
@@ -316,12 +394,6 @@ export default function AddProductPage() {
             brand_detail?: Entity;
             model_detail?: Entity;
           };
-          if (productWithEntities.brand_detail) {
-            setSelectedBrand(productWithEntities.brand_detail);
-          }
-          if (productWithEntities.model_detail) {
-            setSelectedModel(productWithEntities.model_detail);
-          }
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -467,6 +539,66 @@ export default function AddProductPage() {
     }
   }, []);
 
+  const generateNomenclatureTitle = () => {
+    if (!title.trim() || !sku.trim()) {
+      setError('Please enter a base product title and SKU first to generate nomenclature.');
+      setShowErrorModal(true);
+      return;
+    }
+    if (compatibleVehicles.length === 0) {
+      setError('Please add at least one compatible vehicle first.');
+      setShowErrorModal(true);
+      return;
+    }
+
+    // Group vehicles by make and model
+    const groupedVehicles = compatibleVehicles.reduce((acc, vehicle) => {
+      const make = vehicle.grandparent_name || 'Unknown Make';
+      const model = vehicle.parent_name || 'Unknown Model';
+      const key = `${make} ${model}`;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(vehicle.name);
+      return acc;
+    }, {} as Record<string, string[]>);
+
+    // Build the string: e.g., Honda Vezel RU3/RU4, Nissan Leaf ZE1
+    const groupedEntries = Object.entries(groupedVehicles);
+    let vehiclesString = '';
+
+    const formatEntry = (makeModel: string, variants: string[]) => {
+      // If a model has more than 2 variants, omit the variants in the title to keep it short
+      if (variants.length > 2) {
+        return makeModel;
+      }
+      return `${makeModel} ${variants.join('/')}`;
+    };
+
+    if (groupedEntries.length > 2) {
+      // If there are more than 2 Make/Models, list the first two and summarize the rest
+      const firstTwo = groupedEntries
+        .slice(0, 2)
+        .map(([makeModel, variants]) => formatEntry(makeModel, variants))
+        .join(', ');
+      vehiclesString = `${firstTwo} & ${groupedEntries.length - 2} more`;
+    } else {
+      // List all of them separated by ' & '
+      vehiclesString = groupedEntries
+        .map(([makeModel, variants]) => formatEntry(makeModel, variants))
+        .join(' & ');
+    }
+
+    // Extract base product name if it already has the generated format (e.g. splitting by " - ")
+    const baseTitle = title.split(' - ')[0].trim();
+
+    const newTitle = `${baseTitle} - ${sku} for ${vehiclesString}`;
+    setTitle(newTitle);
+    
+    // Auto-update slug
+    setPostSlug(slugify(newTitle));
+    
+    alert('Product title updated with nomenclature format!');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -486,10 +618,13 @@ export default function AddProductPage() {
         stock_quantity?: number | null;
         additional_info?: string;
         short_description?: string;
+        specifications?: Array<{ name: string; value: string }>;
+        highlights?: Array<{ title: string; description: string; icon?: string }>;
         sku?: string;
         location?: number;
         sublocation?: number;
         categories_write?: number[];
+        compatible_vehicles?: number[];
       };
 
       let response;
@@ -525,6 +660,12 @@ export default function AddProductPage() {
         content_type_id: contentTypeId ?? 0,
         additional_info: DOMPurify.sanitize(additionalInfo),
         short_description: shortDescription.trim(),
+        specifications: specifications.filter(
+          (s) => s.name.trim() !== '' || s.value.trim() !== ''
+        ),
+        highlights: highlights.filter(
+          (h) => h.title.trim() !== '' || h.description.trim() !== ''
+        ),
         price: price ?? 0,
         original_price: originalPrice ?? 0,
         stock_quantity: stockQuantity ?? 0,
@@ -532,8 +673,9 @@ export default function AddProductPage() {
         sku: sku.trim(),
         location: 1,
         sublocation: 1,
-        brand: selectedBrand?.id,
-        model: selectedModel?.id,
+        brand: null,
+        model: null,
+        compatible_vehicles: compatibleVehicles.map((v) => v.id),
       };
 
       if (isEditing && slug) {
@@ -806,12 +948,25 @@ export default function AddProductPage() {
                 <div className="space-y-6">
                   {/* Title */}
                   <div>
-                    <label
-                      className="block text-sm font-medium text-slate-600 mb-2"
-                      htmlFor="title"
-                    >
-                      Product Title <span className="text-red-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-2">
+                      <label
+                        className="block text-sm font-medium text-slate-600"
+                        htmlFor="title"
+                      >
+                        Product Title <span className="text-red-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={generateNomenclatureTitle}
+                        className="text-xs flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 rounded-lg font-semibold transition-colors"
+                        title="Generates title based on Base Title, SKU and Compatible Vehicles"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Auto-Generate Name
+                      </button>
+                    </div>
                     <input
                       id="title"
                       type="text"
@@ -1048,18 +1203,289 @@ export default function AddProductPage() {
                 </div>
               </div>
 
-              {/* Brand and Model Selection */}
+              {/* Compatible Vehicles */}
               <div className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
                 <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
-                  Brand & Model
+                  Compatible Vehicles (Variants)
                 </h2>
-                <BrandModelSelector
-                  selectedBrandId={selectedBrand?.id}
-                  selectedModelId={selectedModel?.id}
-                  onBrandChange={setSelectedBrand}
-                  onModelChange={setSelectedModel}
-                  disabled={saving}
-                />
+                
+                <div className="border-gray-100 pt-2">
+                  <CompatibleVehicleSelector 
+                    selectedVehicles={compatibleVehicles}
+                    onChange={setCompatibleVehicles}
+                  />
+                </div>
+              </div>
+
+              {/* Technical Specifications Section */}
+              <div id="specifications" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-800 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                      </svg>
+                      Technical Specifications & Parameters (Table Arrangement)
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Structured technical specifications display as a table in the product details page. Keep the Product Description below purely for product overviews and descriptive copy.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddSpecification()}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#e05c0b] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#c94f08] transition-all shadow-sm shrink-0"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Specification Row
+                  </button>
+                </div>
+
+                {/* Quick-add suggestions */}
+                <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                    Quick-Add Suggested Parameters:
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      'Manufacturer',
+                      'Brand',
+                      'Item Model / Part Number',
+                      'Product Dimensions',
+                      'Item Weight',
+                      'Thread Size',
+                      'Outer Diameter',
+                      'Height',
+                      'Micron Rating',
+                      'Gasket Material',
+                      'Anti-Drainback Valve',
+                      'Bypass Valve Setting',
+                      'Warranty Coverage',
+                    ].map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => {
+                          const last = specifications[specifications.length - 1];
+                          if (last && !last.name && !last.value) {
+                            handleSpecificationChange(specifications.length - 1, 'name', tag);
+                          } else {
+                            handleAddSpecification(tag, '');
+                          }
+                        }}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#e05c0b] hover:text-[#e05c0b] hover:shadow-sm font-medium transition-all"
+                      >
+                        + {tag}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Structured Table UI for Specifications */}
+                <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm bg-white">
+                  <table className="w-full text-left divide-y divide-slate-200">
+                    <thead className="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                      <tr>
+                        <th className="py-3.5 px-4 font-bold w-12 text-center">#</th>
+                        <th className="py-3.5 px-4 font-bold w-2/5">Technical Parameter / Field</th>
+                        <th className="py-3.5 px-4 font-bold">Standard Value / Detail</th>
+                        <th className="py-3.5 px-4 font-bold w-16 text-center">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {specifications.map((spec, index) => (
+                        <tr key={index} className={`${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'} hover:bg-orange-50/20 transition-colors`}>
+                          <td className="py-3 px-4 text-center text-xs font-bold text-slate-400">
+                            {index + 1}
+                          </td>
+                          <td className="py-3 px-4">
+                            <input
+                              type="text"
+                              value={spec.name}
+                              onChange={(e) => handleSpecificationChange(index, 'name', e.target.value)}
+                              placeholder="e.g. Thread Size, Dimensions"
+                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] font-semibold text-slate-800 transition-all placeholder:font-normal placeholder:text-slate-400"
+                            />
+                          </td>
+                          <td className="py-3 px-4">
+                            <input
+                              type="text"
+                              value={spec.value}
+                              onChange={(e) => handleSpecificationChange(index, 'value', e.target.value)}
+                              placeholder="e.g. M20 x 1.5, 295 g, 20 Microns"
+                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-700 transition-all placeholder:text-slate-400"
+                            />
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSpecification(index)}
+                              className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors inline-flex items-center justify-center"
+                              title="Delete row"
+                              aria-label="Delete row"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-4 flex justify-between items-center">
+                  <span className="text-xs text-slate-500">
+                    Total Specifications: <strong className="text-slate-800">{specifications.filter(s => s.name || s.value).length}</strong> parameter(s) configured
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAddSpecification()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Another Row
+                  </button>
+                </div>
+              </div>
+
+              {/* Product Key Highlights (Description Cards) */}
+              <div id="highlights" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-tight text-slate-800 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                      Product Key Highlights (Description Cards)
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Customize the 4 visual feature cards displayed at the top of the product Description tab.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddHighlight()}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#e05c0b] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#c94f08] transition-all shadow-sm shrink-0"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Highlight Card
+                  </button>
+                </div>
+
+                {/* Quick-add presets */}
+                <div className="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
+                    Quick-Add Suggested Presets:
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { title: 'OEM Precision Fit', desc: 'Direct replacement designed to exact manufacturer engineering specifications.', icon: 'shield' },
+                      { title: 'High-Efficiency Media', desc: 'Synthetic micro-glass blend traps microscopic abrasives down to 20 microns.', icon: 'bolt' },
+                      { title: 'Instant Startup Flow', desc: 'Silicone anti-drainback valve ensures immediate pressurized oil circulation.', icon: 'clock' },
+                      { title: 'Quality Certified', desc: 'Manufactured to ISO 9001 and SAE standards with 12-month coverage.', icon: 'badge' },
+                      { title: 'Heavy-Duty Casing', desc: 'High-strength cold-rolled steel shell resists burst pressure > 280 PSI.', icon: 'lock' },
+                      { title: 'Eco-Friendly Filtration', desc: 'Extended service life reduces waste and promotes optimal fuel economy.', icon: 'leaf' },
+                    ].map((preset, pIdx) => (
+                      <button
+                        key={pIdx}
+                        type="button"
+                        onClick={() => {
+                          const last = highlights[highlights.length - 1];
+                          if (last && !last.title && !last.description) {
+                            handleHighlightChange(highlights.length - 1, 'title', preset.title);
+                            handleHighlightChange(highlights.length - 1, 'description', preset.desc);
+                            handleHighlightChange(highlights.length - 1, 'icon', preset.icon);
+                          } else {
+                            handleAddHighlight(preset.title, preset.desc, preset.icon);
+                          }
+                        }}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#e05c0b] hover:text-[#e05c0b] hover:shadow-sm font-medium transition-all"
+                      >
+                        + {preset.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Dynamic Highlights List */}
+                <div className="space-y-4">
+                  {highlights.map((item, index) => (
+                    <div
+                      key={index}
+                      className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl hover:border-slate-300 transition-all flex flex-col md:flex-row items-stretch md:items-center gap-3"
+                    >
+                      <div className="w-full md:w-36 shrink-0">
+                        <label className="block text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1">
+                          Card Icon
+                        </label>
+                        <select
+                          value={item.icon || 'shield'}
+                          onChange={(e) => handleHighlightChange(index, 'icon', e.target.value)}
+                          className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-800 font-medium transition-all"
+                        >
+                          <option value="shield">🛡️ Shield / OEM</option>
+                          <option value="bolt">⚡ Bolt / Efficiency</option>
+                          <option value="clock">⏱️ Clock / Speed</option>
+                          <option value="badge">📜 Badge / Certified</option>
+                          <option value="wrench">🔧 Wrench / Fitment</option>
+                          <option value="lock">🔒 Lock / Pressure</option>
+                          <option value="star">⭐ Star / Premium</option>
+                          <option value="leaf">🍃 Leaf / Eco</option>
+                        </select>
+                      </div>
+
+                      <div className="flex-1">
+                        <label className="block text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1">
+                          Card Title
+                        </label>
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => handleHighlightChange(index, 'title', e.target.value)}
+                          placeholder="e.g. OEM Precision Fit"
+                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] font-bold text-slate-900 transition-all placeholder:font-normal placeholder:text-slate-400"
+                        />
+                      </div>
+
+                      <div className="flex-1 md:flex-[1.5]">
+                        <label className="block text-[11px] uppercase tracking-wider font-bold text-slate-500 mb-1">
+                          Card Description / Summary
+                        </label>
+                        <input
+                          type="text"
+                          value={item.description}
+                          onChange={(e) => handleHighlightChange(index, 'description', e.target.value)}
+                          placeholder="e.g. Direct replacement designed to exact engineering specifications."
+                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-700 transition-all placeholder:text-slate-400"
+                        />
+                      </div>
+
+                      <div className="flex items-end md:items-center pt-2 md:pt-5 justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveHighlight(index)}
+                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors inline-flex items-center justify-center"
+                          title="Delete card"
+                          aria-label="Delete card"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Description */}
