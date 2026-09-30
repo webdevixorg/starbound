@@ -364,74 +364,103 @@ export default function HomePage() {
           </div>
 
           {/* Right: Main Splide Slider (2/3 Width - 8 Columns) */}
-          <div className="col-span-12 lg:col-span-8 rounded-2xl overflow-hidden shadow-md flex flex-col justify-center">
+          <div className="col-span-12 lg:col-span-8 rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-200 flex flex-col justify-center relative transition-shadow duration-300 h-full group bg-gray-100">
             {loading ? (
-              <div className="w-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[360px] bg-gray-200 animate-pulse rounded-2xl" />
+              <div className="w-full h-full min-h-[360px] bg-gray-200 animate-pulse rounded-2xl" />
             ) : (
-              <Splide
-              options={{
-                type: 'fade',
-                rewind: true,
-                autoplay: true,
-                interval: 5000,
-                arrows: true,
-                pagination: true,
-                speed: 800,
-                height: '100%',
-                breakpoints: {
-                  640: {
+              <div className="h-full w-full [&_.splide\_\_track]:h-full [&_.splide\_\_list]:h-full">
+                <Splide
+                  options={{
+                    type: 'fade',
+                    rewind: true,
+                    autoplay: true,
+                    interval: 6000,
+                    arrows: true,
+                    pagination: true,
+                    speed: 1000,
                     height: '100%',
-                    arrows: false,
-                  },
-                  768: {
-                    height: '100%',
-                    arrows: false, // Hide arrows on mobile for better touch experience
-                  },
-                  1024: {
-                    height: '100%',
-                  }
-                },
-                classes: {
-                  pagination: 'splide__pagination !bottom-4 md:!bottom-6 z-20 gap-2',
-                  page: 'splide__pagination__page !w-2 !h-2 md:!w-2.5 md:!h-2.5 !bg-white/40 !rounded-full transition-all duration-300 [&.is-active]:!bg-[#e05c0b] [&.is-active]:!w-6 md:[&.is-active]:!w-8 [&.is-active]:!rounded-full',
-                  arrow: 'splide__arrow !bg-black/10 hover:!bg-[#e05c0b] !text-white !w-10 !h-10 !opacity-80 hover:!opacity-100 transition-all hidden md:flex',
-                },
-              }}
-            >
-              {homepageView.heroSlides.map((slide) => (
-                <SplideSlide key={slide.title || slide.badge || slide.link}>
-                  <div className="relative w-full h-full aspect-[4/3] sm:aspect-video lg:aspect-auto min-h-[220px] sm:min-h-[300px] lg:min-h-[460px]">
-                    <img loading="lazy"
-                      src={slide.image || '/images/placeholder.jpg'}
-                      alt={slide.title || 'Featured slide'}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/70 md:from-black/40 via-black/30 md:via-black/10 to-transparent flex items-center pl-6 sm:pl-10 md:pl-12">
-                      <div className="max-w-[280px] sm:max-w-sm md:max-w-md text-white">
-                        <span className={`font-black uppercase text-[10px] md:text-xs tracking-widest px-2.5 py-1 md:px-3 rounded-[5px] ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white/95'}`}>
-                          {slide.badge}
-                        </span>
-                        <h1 className="text-xl sm:text-2xl md:text-4xl font-black uppercase mt-2 md:mt-3 leading-[1.15] md:leading-tight tracking-tight text-white whitespace-pre-line">
-                          {slide.title}
-                        </h1>
-                        <p className="text-gray-100 text-xs sm:text-sm mt-2 md:mt-3 font-medium line-clamp-2 md:line-clamp-none">
-                          {slide.description}
-                        </p>
-                        <div className="mt-4 md:mt-6">
-                          <Link
-                            href={slide.link || '/shop'}
-                            className="inline-block bg-[#e05c0b] hover:bg-orange-700 text-white font-extrabold uppercase text-[11px] md:text-xs tracking-wider px-5 py-2 md:px-7 md:py-3 rounded-[5px] transition-all shadow-lg hover:shadow-orange-600/30"
-                          >
-                            {slide.ctaText}
-                          </Link>
+                    breakpoints: {
+                      640: {
+                        height: '100%',
+                        arrows: false,
+                      },
+                      768: {
+                        height: '100%',
+                        arrows: false,
+                      },
+                      1024: {
+                        height: '100%',
+                      }
+                    },
+                    classes: {
+                      pagination: 'splide__pagination !bottom-4 md:!bottom-6 z-20 gap-2',
+                      page: 'splide__pagination__page !w-2 !h-2 md:!w-2.5 md:!h-2.5 !bg-white/40 !rounded-full transition-all duration-300 [&.is-active]:!bg-[#e05c0b] [&.is-active]:!w-6 md:[&.is-active]:!w-8 [&.is-active]:!rounded-full',
+                      arrow: 'splide__arrow !bg-black/20 hover:!bg-[#e05c0b] !text-white !w-10 !h-10 !opacity-0 group-hover:!opacity-100 transition-all duration-300 hidden md:flex backdrop-blur-sm',
+                    },
+                  }}
+                >
+                  {homepageView.heroSlides.map((slide) => (
+                    <SplideSlide key={slide.title || slide.badge || slide.link}>
+                      <div className="h-full hero-slide relative w-full min-h-[220px] sm:min-h-[300px] lg:min-h-[460px] group/slide overflow-hidden">
+                        <img loading="lazy"
+                          src={slide.image || '/images/placeholder.jpg'}
+                          alt={slide.title || 'Featured slide'}
+                          className="w-full h-full object-cover transition-transform duration-[10000ms] group-hover/slide:scale-105 absolute inset-0"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-r from-black/80 md:from-black/60 via-black/40 md:via-black/20 to-transparent flex items-center pl-6 sm:pl-10 md:pl-14">
+                          <div className="max-w-[280px] sm:max-w-sm md:max-w-lg text-white">
+                            <span className={`hero-anim hero-badge inline-block font-black uppercase text-[10px] md:text-[11px] tracking-[0.15em] px-3 py-1 md:px-4 md:py-1.5 rounded-lg mb-3 shadow-lg backdrop-blur-md opacity-0 translate-y-4 transition-all duration-700 ease-out ${slide.invertBadge ? 'text-white bg-[#e05c0b]/90 border border-[#e05c0b]/50' : 'text-[#e05c0b] bg-white/95 border border-white/50'}`}>
+                              {slide.badge}
+                            </span>
+                            <h1 className="hero-anim hero-title text-2xl sm:text-3xl md:text-5xl font-black uppercase mt-1 leading-[1.1] md:leading-[1.15] tracking-tight text-white whitespace-pre-line drop-shadow-lg opacity-0 translate-y-6 transition-all duration-700 ease-out">
+                              {slide.title}
+                            </h1>
+                            <p className="hero-anim hero-desc text-gray-100/90 text-xs sm:text-sm md:text-base mt-3 md:mt-4 font-medium line-clamp-2 md:line-clamp-none max-w-[85%] drop-shadow-md opacity-0 translate-y-4 transition-all duration-700 ease-out">
+                              {slide.description}
+                            </p>
+                            <div className="hero-anim hero-btn mt-5 md:mt-8 flex items-center gap-4 opacity-0 translate-y-4 transition-all duration-700 ease-out">
+                              <Link
+                                href={slide.link || '/shop'}
+                                className="inline-flex items-center justify-center bg-[#e05c0b] hover:bg-orange-700 text-white font-black uppercase text-[11px] md:text-xs tracking-wider px-6 py-2.5 md:px-8 md:py-3.5 rounded-xl transition-all shadow-lg hover:shadow-orange-600/40 active:scale-[0.98] group/btn"
+                              >
+                                <span>{slide.ctaText}</span>
+                                <svg className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                              </Link>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                </SplideSlide>
-              ))}
-            </Splide>
+                    </SplideSlide>
+                  ))}
+                </Splide>
+              </div>
             )}
+
+            {/* Custom Styles for Splide Active Transitions */}
+            <style jsx global>{`
+              .splide__slide.is-active .hero-badge {
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+                transition-delay: 100ms;
+              }
+              .splide__slide.is-active .hero-title {
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+                transition-delay: 250ms;
+              }
+              .splide__slide.is-active .hero-desc {
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+                transition-delay: 400ms;
+              }
+              .splide__slide.is-active .hero-btn {
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+                transition-delay: 550ms;
+              }
+            `}</style>
           </div>
         </div>
       </section>
@@ -520,7 +549,9 @@ export default function HomePage() {
         {/* Tab Headers */}
         <div className="flex flex-col sm:flex-row items-center justify-between pb-4 mb-4 md:mb-8 gap-4">
           <div className="flex items-center gap-1.5">
-            <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Trending Products</h2>
+            <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">
+              {activeTab === 'bestsellers' ? 'Best Sellers' : activeTab === 'newarrivals' ? 'New Arrivals' : 'Trending Products'}
+            </h2>
           </div>
           <div className="flex overflow-x-auto no-scrollbar w-full sm:w-auto pb-2 sm:pb-0 gap-2 md:gap-4">
             <button

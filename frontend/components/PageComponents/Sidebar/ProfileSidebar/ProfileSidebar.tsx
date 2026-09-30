@@ -21,7 +21,7 @@ export default function Sidebar({ children }: SidebarProps) {
 
   return (
     <aside className={`h-full transition-all duration-300 ${expanded ? 'w-64' : 'w-20'} shrink-0`}>
-      <nav className="h-full flex flex-col bg-white/70 backdrop-blur-xl border-r border-gray-100 shadow-[2px_0_10px_rgba(0,0,0,0.02)] relative z-20">
+      <nav className="h-full flex flex-col bg-white/80 backdrop-blur-2xl border-r border-white/60 shadow-[4px_0_24px_rgba(0,0,0,0.02)] relative z-20">
         
         {/* Top Branding Section */}
         <div className="p-4 flex items-center justify-between border-b border-gray-100/50 min-h-[72px]">

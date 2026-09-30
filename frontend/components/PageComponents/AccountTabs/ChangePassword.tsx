@@ -75,16 +75,16 @@ const ChangePasswordTab: React.FC<Props> = ({
     <>
       {/* Header Section */}
       <div className="mb-8">
-        <div className="flex items-center mb-4">
-          <div className="p-3 bg-blue-100 rounded-lg mr-4">
-            <ShieldCheckIcon className="h-6 w-6 text-blue-600" />
+        <div className="flex items-center mb-6">
+          <div className="p-3 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl mr-4 shadow-lg shadow-gray-900/20 text-[#e05c0b]">
+            <ShieldCheckIcon className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-2xl font-bold text-gray-900">
+            <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
               Change Password
             </h3>
-            <p className="text-gray-600">
-              Keep your account secure by using a strong, unique password
+            <p className="text-sm font-medium text-gray-500 mt-1">
+              Create your new password
             </p>
           </div>
         </div>
@@ -94,14 +94,14 @@ const ChangePasswordTab: React.FC<Props> = ({
         {/* Current Password */}
         <div className="space-y-2">
           <label
-            className="block text-sm font-medium text-gray-900"
+            className="block text-sm font-semibold text-gray-700"
             htmlFor="current_password"
           >
-            Current Password
+            Enter Existing Password
           </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400" />
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
             </div>
             <input
               id="current_password"
@@ -109,8 +109,8 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.current ? 'text' : 'password'}
               value={formData.current_password}
               onChange={handleChange}
-              className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              placeholder="Enter your current password"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              placeholder="Enter your existing password"
             />
             <button
               type="button"
@@ -133,14 +133,14 @@ const ChangePasswordTab: React.FC<Props> = ({
         {/* New Password */}
         <div className="space-y-2">
           <label
-            className="block text-sm font-medium text-gray-900"
+            className="block text-sm font-semibold text-gray-700"
             htmlFor="new_password"
           >
-            New Password
+            Enter New Password
           </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400" />
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
             </div>
             <input
               id="new_password"
@@ -148,8 +148,8 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.new ? 'text' : 'password'}
               value={formData.new_password}
               onChange={handleChange}
-              className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              placeholder="Enter a strong new password"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              placeholder="Enter your new password"
             />
             <button
               type="button"
@@ -163,6 +163,11 @@ const ChangePasswordTab: React.FC<Props> = ({
                 <EyeIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
               )}
             </button>
+          </div>
+          
+          <div className="text-sm text-gray-500 space-y-1">
+            <p>Password length should be at least 8 characters.</p>
+            <p>Password should contain both numeric and alphabetic characters.</p>
           </div>
 
           {/* Password Strength Indicator */}
@@ -201,14 +206,14 @@ const ChangePasswordTab: React.FC<Props> = ({
         {/* Confirm Password */}
         <div className="space-y-2">
           <label
-            className="block text-sm font-medium text-gray-900"
+            className="block text-sm font-semibold text-gray-700"
             htmlFor="confirm_password"
           >
-            Confirm New Password
+            Confirm Password
           </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400" />
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
             </div>
             <input
               id="confirm_password"
@@ -216,8 +221,8 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.confirm ? 'text' : 'password'}
               value={formData.confirm_password}
               onChange={handleChange}
-              className="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-              placeholder="Confirm your new password"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              placeholder="Enter your new password again"
             />
             <button
               type="button"
@@ -474,7 +479,7 @@ const ChangePasswordTab: React.FC<Props> = ({
         <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
           <button
             type="button"
-            className="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
+            className="px-6 py-3 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors shadow-sm"
           >
             Cancel
           </button>
@@ -483,7 +488,7 @@ const ChangePasswordTab: React.FC<Props> = ({
             disabled={
               isLoading || !passwordsMatch || passwordStrength.strength < 3
             }
-            className="group inline-flex items-center px-6 py-3 text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
+            className="group inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
           >
             {isLoading ? (
               <>

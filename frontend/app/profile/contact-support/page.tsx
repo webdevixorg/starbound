@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -8,11 +10,11 @@ import ModalAlert from '@/components/Modals/ModalAlert';
 import { contactSupportAPI, SupportTicket } from '@/services/apiSupport';
 
 const STATUS_COLORS = {
-  open: 'bg-blue-100 text-blue-800',
-  in_progress: 'bg-yellow-100 text-yellow-800',
-  resolved: 'bg-green-100 text-green-800',
-  closed: 'bg-gray-100 text-gray-800',
-  reopened: 'bg-purple-100 text-purple-800',
+  open: 'bg-sky-100/80 text-sky-800 border border-sky-200/80',
+  in_progress: 'bg-amber-100/80 text-amber-800 border border-amber-200/80',
+  resolved: 'bg-emerald-100/80 text-emerald-800 border border-emerald-200/80',
+  closed: 'bg-slate-100/80 text-slate-800 border border-slate-200/80',
+  reopened: 'bg-purple-100/80 text-purple-800 border border-purple-200/80',
 } as const;
 
 interface HelpCenterState {
@@ -42,10 +44,10 @@ const TICKET_CATEGORIES = [
 ] as const;
 
 const PRIORITY_LEVELS = [
-  { value: 'low', label: 'Low', color: 'bg-green-100 text-green-800' },
-  { value: 'medium', label: 'Medium', color: 'bg-yellow-100 text-yellow-800' },
-  { value: 'high', label: 'High', color: 'bg-orange-100 text-orange-800' },
-  { value: 'urgent', label: 'Urgent', color: 'bg-red-100 text-red-800' },
+  { value: 'low', label: 'Low', color: 'bg-emerald-100/80 text-emerald-800 border border-emerald-200/80' },
+  { value: 'medium', label: 'Medium', color: 'bg-amber-100/80 text-amber-800 border border-amber-200/80' },
+  { value: 'high', label: 'High', color: 'bg-orange-100/80 text-orange-800 border border-orange-200/80' },
+  { value: 'urgent', label: 'Urgent', color: 'bg-rose-100/80 text-rose-800 border border-rose-200/80' },
 ] as const;
 
 export default function HelpCenterPage() {
@@ -161,32 +163,40 @@ export default function HelpCenterPage() {
     [state.tickets]
   );
 
-  // Memoized sidebar component
+  // Sidebar component
   const Sidebar = useMemo(
     () => (
-      <div className="w-64 bg-white border-r border-gray-200 h-full">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Help Center</h2>
-          <p className="text-sm text-gray-600 mt-1">
+      <div className="w-full lg:w-72 bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 shrink-0 h-fit">
+        <div className="pb-4 mb-4 border-b border-gray-100">
+          <h2 className="text-lg font-bold text-gray-900">Help Center</h2>
+          <p className="text-xs font-medium text-gray-500 mt-0.5">
             Manage your support tickets
           </p>
         </div>
 
-        <nav className="p-4">
-          <ul className="space-y-2">
+        <nav>
+          <ul className="space-y-1.5">
             {HELP_CATEGORIES.map((category) => (
               <li key={category.id}>
                 <button
                   onClick={() => handleTabChange(category.id)}
-                  className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                  className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-200 ${
                     activeTab === category.id
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white shadow-md shadow-orange-500/20'
+                      : 'text-gray-600 hover:bg-white/80 hover:text-gray-900'
                   }`}
                 >
-                  <span className="mr-3">{category.icon}</span>
-                  {category.label}
-                  <span className="ml-auto bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">
+                  <div className="flex items-center gap-3">
+                    <span>{category.icon}</span>
+                    <span>{category.label}</span>
+                  </div>
+                  <span
+                    className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                      activeTab === category.id
+                        ? 'bg-white/20 text-white'
+                        : 'bg-gray-100 text-gray-600'
+                    }`}
+                  >
                     {getTicketCount(category.id)}
                   </span>
                 </button>
@@ -195,10 +205,10 @@ export default function HelpCenterPage() {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-gray-200">
+        <div className="pt-6 mt-6 border-t border-gray-100">
           <button
             onClick={() => router.push('/profile/contact-support/new')}
-            className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+            className="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-orange-500/20 transition-all"
           >
             <svg
               className="w-4 h-4 mr-2"
@@ -224,25 +234,14 @@ export default function HelpCenterPage() {
   // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="flex">
-          <div className="w-64 bg-white border-r border-gray-200">
-            <div className="animate-pulse p-6">
-              <div className="h-6 bg-gray-200 rounded mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-            </div>
-          </div>
-          <div className="flex-1 p-8">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-              <div className="space-y-4">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="bg-white p-4 rounded-lg shadow">
-                    <div className="h-6 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                ))}
-              </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6 animate-pulse">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 bg-gray-200 rounded-xl shrink-0"></div>
+            <div className="space-y-2">
+              <div className="h-6 bg-gray-200 rounded-lg w-48"></div>
+              <div className="h-3.5 bg-gray-200 rounded-md w-32"></div>
             </div>
           </div>
         </div>
@@ -252,7 +251,8 @@ export default function HelpCenterPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         <div className="flex items-center justify-center min-h-[400px]">
           <LoadingSpinner />
         </div>
@@ -265,56 +265,84 @@ export default function HelpCenterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="flex">
-        {Sidebar}
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
 
-        {/* Main Content */}
-        <div className="flex-1">
-          {/* Header */}
-          <div className="bg-white border-b border-gray-200 px-8 py-6">
-            <div className="flex items-center justify-between">
+        {/* Header Card */}
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
+                />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                Contact Support
+              </h1>
+              <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                Manage your support tickets and get assistance.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => router.push('/profile/contact-support/new')}
+            className="inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 shadow-md shadow-orange-500/20 transition-all"
+          >
+            <svg
+              className="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            New Ticket
+          </button>
+        </div>
+
+        {/* Content Layout */}
+        <div className="flex flex-col lg:flex-row gap-8">
+          {Sidebar}
+
+          {/* Main Content */}
+          <div className="flex-1 bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 sm:p-8">
+            <div className="flex items-center justify-between pb-6 mb-6 border-b border-gray-100">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-xl font-bold text-gray-900">
                   {HELP_CATEGORIES.find((c) => c.id === activeTab)?.label ||
                     'Help Center'}
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                </h2>
+                <p className="text-xs font-medium text-gray-500 mt-1">
                   {state.filteredTickets.length} ticket
                   {state.filteredTickets.length !== 1 ? 's' : ''} found
                 </p>
               </div>
-
-              <button
-                onClick={() => router.push('/profile')}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-                Back to Profile
-              </button>
             </div>
-          </div>
 
-          {/* Tickets List */}
-          <div className="p-8">
+            {/* Error Alert */}
             {state.error && !state.showErrorModal && (
-              <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="mb-6 bg-red-50/80 backdrop-blur-md border border-red-200 rounded-2xl p-4 shadow-sm">
                 <div className="flex">
                   <div className="flex-shrink-0">
                     <svg
-                      className="h-5 w-5 text-red-400"
+                      className="h-5 w-5 text-red-500"
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -326,12 +354,13 @@ export default function HelpCenterPage() {
                     </svg>
                   </div>
                   <div className="ml-3">
-                    <p className="text-sm text-red-700">{state.error}</p>
+                    <p className="text-sm font-medium text-red-700">{state.error}</p>
                   </div>
                 </div>
               </div>
             )}
 
+            {/* Tickets List */}
             {state.filteredTickets.length > 0 ? (
               <div className="space-y-4">
                 {state.filteredTickets.map((ticket) => {
@@ -339,54 +368,52 @@ export default function HelpCenterPage() {
                   return (
                     <div
                       key={ticket.id}
-                      className="bg-white rounded-lg shadow border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
+                      className="bg-white/80 hover:bg-white rounded-2xl border border-gray-200/80 p-6 shadow-sm hover:shadow-md transition-all cursor-pointer group"
                       onClick={() =>
                         router.push(`/profile/contact-support/${ticket.id}`)
                       }
                     >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-3 mb-2">
-                            <h3 className="text-lg font-medium text-gray-900">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
+                            <h3 className="text-base font-bold text-gray-900 group-hover:text-[#e05c0b] transition-colors">
                               {ticket.subject}
                             </h3>
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
                                 STATUS_COLORS[ticket.status]
                               }`}
                             >
-                              {ticket.status.replace('-', ' ')}
+                              {ticket.status.replace('_', ' ')}
                             </span>
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${priorityBadge.color}`}
+                              className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${priorityBadge.color}`}
                             >
-                              {priorityBadge.label}
+                              {priorityBadge.label} Priority
                             </span>
                           </div>
 
-                          <p className="text-sm text-gray-600 mb-3">
+                          <p className="text-xs font-medium text-gray-500 mb-3">
                             Category:{' '}
-                            {TICKET_CATEGORIES.find(
-                              (c) => c.value === ticket.category
-                            )?.label || ticket.category}
+                            <span className="font-semibold text-gray-700">
+                              {TICKET_CATEGORIES.find(
+                                (c) => c.value === ticket.category
+                              )?.label || ticket.category}
+                            </span>
                           </p>
 
-                          <div className="flex items-center text-sm text-gray-500 space-x-4">
-                            <span>
-                              Created: {formatDate(ticket.created_at)}
-                            </span>
+                          <div className="flex flex-wrap items-center text-xs font-medium text-gray-400 gap-x-4 gap-y-1">
+                            <span>Created: {formatDate(ticket.created_at)}</span>
                             <span>•</span>
-                            <span>Ticket ID: {ticket.ticket_id}</span>
+                            <span>ID: #{ticket.ticket_id}</span>
                             <span>•</span>
-                            <span>
-                              Updated: {formatDate(ticket.updated_at)}
-                            </span>
+                            <span>Updated: {formatDate(ticket.updated_at)}</span>
                           </div>
                         </div>
 
-                        <div className="ml-4">
+                        <div className="w-8 h-8 rounded-full bg-orange-50 text-[#e05c0b] flex items-center justify-center group-hover:bg-[#e05c0b] group-hover:text-white transition-all shrink-0">
                           <svg
-                            className="w-5 h-5 text-gray-400"
+                            className="w-4 h-4"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -405,10 +432,10 @@ export default function HelpCenterPage() {
                 })}
               </div>
             ) : (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+              <div className="text-center py-16">
+                <div className="w-16 h-16 bg-orange-50 text-[#e05c0b] rounded-2xl mx-auto mb-4 flex items-center justify-center border border-orange-100">
                   <svg
-                    className="w-8 h-8 text-gray-400"
+                    className="w-8 h-8"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -421,17 +448,17 @@ export default function HelpCenterPage() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                <h3 className="text-lg font-bold text-gray-900 mb-1">
                   No tickets found
                 </h3>
-                <p className="text-gray-600 mb-4">
+                <p className="text-sm text-gray-500 mb-6 max-w-sm mx-auto">
                   {activeTab === 'all'
                     ? "You haven't created any support tickets yet."
-                    : `No ${activeTab.replace('-', ' ')} tickets found.`}
+                    : `No ${activeTab.replace('_', ' ')} tickets found.`}
                 </p>
                 <button
                   onClick={() => router.push('/profile/contact-support/new')}
-                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-orange-500/25 transition-all"
                 >
                   <svg
                     className="w-4 h-4 mr-2"
@@ -452,7 +479,6 @@ export default function HelpCenterPage() {
             )}
           </div>
         </div>
-      </div>
 
       {/* Error Modal */}
       <ModalAlert

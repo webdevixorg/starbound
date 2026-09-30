@@ -52,16 +52,34 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                 onClick={() => handleThumbnailClick(image)}
               >
                 <div className="relative w-full h-full bg-white flex items-center justify-center">
-                  <SafeImage
-                    className="w-full h-full object-cover"
-                    imagePath={image.image_path}
-                    contentType="products"
-                    contentId={product.id}
-                    optimizedSize="thumb"
-                    alt={`${product.title} - Thumbnail ${image.order}`}
-                    fill
-                    sizes="96px"
-                  />
+                  {image.image_path.toLowerCase().match(/\.(mp4|webm)$/) ? (
+                    <>
+                      <video
+                        className="w-full h-full object-cover"
+                        src={image.image_path}
+                        muted
+                        loop
+                        playsInline
+                        autoPlay
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <span className="bg-black/60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider backdrop-blur-sm">
+                          360&deg;
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <SafeImage
+                      className="w-full h-full object-cover"
+                      imagePath={image.image_path}
+                      contentType="products"
+                      contentId={product.id}
+                      optimizedSize="thumb"
+                      alt={`${product.title} - Thumbnail ${image.order}`}
+                      fill
+                      sizes="96px"
+                    />
+                  )}
                 </div>
               </div>
             );
@@ -72,21 +90,32 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
       {selectedImage && (
         <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden group">
           <div
-            className={`relative w-full h-full transition-opacity duration-300 ${
+            className={`relative w-full h-full transition-opacity duration-300 flex items-center justify-center ${
               fadeIn ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <SafeImage
-              alt={product.title}
-              className="object-contain p-2"
-              imagePath={selectedImage.image_path}
-              contentType="products"
-              contentId={product.id}
-              optimizedSize="full"
-              fill={true}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority={true} // Add priority for LCP optimization
-            />
+            {selectedImage.image_path.toLowerCase().match(/\.(mp4|webm)$/) ? (
+              <video
+                className="w-full h-full object-contain p-2 cursor-grab active:cursor-grabbing"
+                src={selectedImage.image_path}
+                muted
+                loop
+                playsInline
+                autoPlay
+              />
+            ) : (
+              <SafeImage
+                alt={product.title}
+                className="object-contain p-2"
+                imagePath={selectedImage.image_path}
+                contentType="products"
+                contentId={product.id}
+                optimizedSize="full"
+                fill={true}
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority={true}
+              />
+            )}
           </div>
           
           {/* Zoom icon */}

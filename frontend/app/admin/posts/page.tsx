@@ -258,7 +258,7 @@ const PostsListPage: React.FC = () => {
         <button
           key="first"
           onClick={() => handlePageChange(status, 1)}
-          className="relative inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          className="relative inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-l-md hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
         >
           First
         </button>
@@ -271,7 +271,7 @@ const PostsListPage: React.FC = () => {
         <button
           key="prev"
           onClick={() => handlePageChange(status, currentPage - 1)}
-          className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
         >
           <svg
             className="w-5 h-5"
@@ -299,7 +299,7 @@ const PostsListPage: React.FC = () => {
             i === currentPage
               ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
               : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-          } focus:z-10 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500`}
+          } focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500`}
         >
           {i}
         </button>
@@ -312,7 +312,7 @@ const PostsListPage: React.FC = () => {
         <button
           key="next"
           onClick={() => handlePageChange(status, currentPage + 1)}
-          className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          className="relative inline-flex items-center px-2 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
         >
           <svg
             className="w-5 h-5"
@@ -336,7 +336,7 @@ const PostsListPage: React.FC = () => {
         <button
           key="last"
           onClick={() => handlePageChange(status, totalPageCount)}
-          className="relative inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          className="relative inline-flex items-center px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-r-md hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
         >
           Last
         </button>
@@ -357,38 +357,34 @@ const PostsListPage: React.FC = () => {
 
   if (loading && contentLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <LoadingSpinner />
-        </div>
+      <div className="mx-auto relative z-10">
+        <LoadingSpinner />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg
-                  className="h-5 w-5 text-red-400"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <div className="mt-2 text-sm text-red-700">
-                  <p>{error}</p>
-                </div>
+      <div className="mx-auto relative z-10">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg
+                className="h-5 w-5 text-red-400"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">Error</h3>
+              <div className="mt-2 text-sm text-red-700">
+                <p>{error}</p>
               </div>
             </div>
           </div>
@@ -398,14 +394,13 @@ const PostsListPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
         {/* Header */}
         <div className="mb-10">
           <div className="flex items-center justify-between">
             <div className="space-y-2">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+                <div className="p-2 bg-gradient-to-br from-[#e05c0b] to-orange-500 rounded-xl shadow-lg">
                   <svg
                     className="w-6 h-6 text-white"
                     fill="none"
@@ -430,7 +425,7 @@ const PostsListPage: React.FC = () => {
             </div>
             <Link
               href="/admin/posts/add-post"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
             >
               + Add Post
             </Link>
@@ -459,7 +454,7 @@ const PostsListPage: React.FC = () => {
             </div>
             <input
               type="text"
-              className="block w-full pl-12 pr-12 py-3 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-300"
+              className="block w-full pl-12 pr-12 py-3 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent transition-all duration-200 hover:border-gray-300"
               placeholder="Search posts by title, description, or content..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
@@ -582,7 +577,7 @@ const PostsListPage: React.FC = () => {
                   <div className="mt-6">
                     <Link
                       href="/admin/posts/add-post"
-                      className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
+                      className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-[#e05c0b] hover:bg-orange-600"
                     >
                       + Add your first post
                     </Link>
@@ -973,8 +968,7 @@ const PostsListPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
 };
 
 export default PostsListPage;

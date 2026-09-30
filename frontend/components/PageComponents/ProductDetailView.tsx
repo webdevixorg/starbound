@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic';
 import ProductGallery from './ProductGallery';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const ReviewsSystem = dynamic(() => import('./Review'), {
   loading: () => <p className="text-gray-500 py-8 text-center">Loading reviews...</p>,
@@ -26,6 +27,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const { dispatch } = useCart();
   const { showToast } = useToast();
   const { role } = useAuth();
+  const { convertPrice } = useSiteSettings();
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
 
@@ -71,7 +73,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             <div className="flex flex-col mb-2">
               {product.categories && product.categories.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-2">
-                  {product.categories.map((category) => (
+                  {product.categories
+                    .filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart'))
+                    .map((category) => (
                     <Link
                       key={category.id}
                       href={`/shop/categories/${category.slug}`}
@@ -132,12 +136,12 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             <div className="flex flex-col mb-6">
               <div className="flex items-baseline gap-3">
                 <span className="text-[28px] font-bold text-gray-900">
-                  {formatCurrency(product.price)}
+                  {convertPrice(product.price).formatted}
                 </span>
                 {product.compare_price && (
                   <>
                     <span className="text-base text-gray-500 line-through">
-                      {formatCurrency(product.compare_price)}
+                      {convertPrice(product.compare_price).formatted}
                     </span>
                     <span className="bg-[#e05c0b] text-white text-xs px-2 py-0.5 font-semibold rounded-sm">
                       SAVE {discountPercent}%

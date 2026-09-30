@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -380,19 +382,17 @@ const CategoriesPage: React.FC = () => {
   // Show loading spinner during initial load
   if (loading && contentLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -446,7 +446,7 @@ const CategoriesPage: React.FC = () => {
             <select
               value={currentContentType}
               onChange={(e) => handleTypeSwitch(e.target.value)}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-[#e05c0b]"
             >
               <option value="post">Post Categories</option>
               <option value="product">Product Categories</option>
@@ -479,7 +479,7 @@ const CategoriesPage: React.FC = () => {
         </div>
 
         {/* Main Content */}
-        <div className="bg-white shadow rounded-lg overflow-hidden">
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
           {/* Loading Overlay */}
           {submitting && (
             <div className="absolute inset-0 bg-white bg-opacity-60 flex items-center justify-center z-50">
@@ -512,7 +512,7 @@ const CategoriesPage: React.FC = () => {
                       image: null,
                     });
                   }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
+                  className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
                 >
                   {showAddForm ? (
                     <>
@@ -566,7 +566,7 @@ const CategoriesPage: React.FC = () => {
                         type="text"
                         value={newCategory.name}
                         onChange={handleNameChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                         placeholder="Enter category name"
                         required
                       />
@@ -584,7 +584,7 @@ const CategoriesPage: React.FC = () => {
                             slug: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                         placeholder="category-slug"
                         required
                       />
@@ -604,7 +604,7 @@ const CategoriesPage: React.FC = () => {
                         }))
                       }
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                       placeholder="Enter category description"
                     />
                   </div>
@@ -625,7 +625,7 @@ const CategoriesPage: React.FC = () => {
                             : null,
                         }))
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                     >
                       <option value="">None (Top Level)</option>
                       {categories.map((cat) => (
@@ -686,7 +686,7 @@ const CategoriesPage: React.FC = () => {
                           setSelectedImagePreview(file ? URL.createObjectURL(file) : '');
                           setNewCategory((prev) => ({ ...prev, image: file }));
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                       />
                       <p className="mt-2 text-xs text-gray-500">
                         Select a new file to replace the current image.
@@ -768,7 +768,7 @@ const CategoriesPage: React.FC = () => {
                   </p>
                   <button
                     onClick={() => setShowAddForm(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                   >
                     Add First Category
                   </button>
@@ -833,7 +833,6 @@ const CategoriesPage: React.FC = () => {
             )}
           </div>
         </div>
-      </div>
 
       {/* Error Modal */}
       <ModalAlert

@@ -726,28 +726,25 @@ export default function OrdersPage() {
     []
   );
 
-  // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="bg-white rounded-lg">
-              <div className="p-4 border-b border-gray-200">
-                <div className="h-4 bg-gray-200 rounded w-full"></div>
-              </div>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="p-4 border-b border-gray-200">
-                  <div className="flex space-x-4">
-                    <div className="h-4 bg-gray-200 rounded w-20"></div>
-                    <div className="h-4 bg-gray-200 rounded w-32"></div>
-                    <div className="h-4 bg-gray-200 rounded w-24"></div>
-                    <div className="h-4 bg-gray-200 rounded w-16"></div>
-                  </div>
-                </div>
-              ))}
+      <div className="mx-auto">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="bg-white rounded-lg">
+            <div className="p-4 border-b border-gray-200">
+              <div className="h-4 bg-gray-200 rounded w-full"></div>
             </div>
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="p-4 border-b border-gray-200">
+                <div className="flex space-x-4">
+                  <div className="h-4 bg-gray-200 rounded w-20"></div>
+                  <div className="h-4 bg-gray-200 rounded w-32"></div>
+                  <div className="h-4 bg-gray-200 rounded w-24"></div>
+                  <div className="h-4 bg-gray-200 rounded w-16"></div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -756,11 +753,9 @@ export default function OrdersPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="mx-auto">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -776,42 +771,41 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
         {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-                  <svg
-                    className="w-6 h-6 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                    />
-                  </svg>
-                </div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex items-center justify-between relative z-10">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+                <svg
+                  className="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
                   {isClientRole ? 'My Orders' : 'All Orders'}
                 </h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                  {state.filteredOrders.length} order
+                  {state.filteredOrders.length !== 1 ? 's' : ''} found
+                  {isClientRole ? '' : ' across all customers'}
+                </p>
               </div>
-              <p className="text-lg text-gray-600 ml-11">
-                {state.filteredOrders.length} order
-                {state.filteredOrders.length !== 1 ? 's' : ''} found
-                {isClientRole ? '' : ' across all customers'}
-              </p>
             </div>
 
             <button
-              onClick={() => router.push('/profile')}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
+              onClick={() => router.push('/admin')}
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-gray-700 hover:text-[#e05c0b] hover:bg-white/60 backdrop-blur-md border border-gray-200/50 hover:border-white/80 hover:shadow-sm transition-all duration-300 gap-2"
             >
               <svg
                 className="w-4 h-4"
@@ -826,14 +820,19 @@ export default function OrdersPage() {
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to Profile
+              Back to Dashboard
             </button>
           </div>
+          {/* Decorative gradient overlay */}
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
         </div>
 
+        {/* Main Content Card */}
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
+          
         {state.orders.length > 0 && (
           /* Controls */
-          <div className="bg-white rounded-lg shadow mb-6 p-4">
+          <div className="p-6 border-b border-gray-200/50 bg-white/40">
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
               {/* Search */}
               <div className="flex-1 max-w-md">
@@ -858,7 +857,7 @@ export default function OrdersPage() {
                     placeholder="Search orders..."
                     value={state.searchQuery}
                     onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -868,7 +867,7 @@ export default function OrdersPage() {
                 <select
                   value={state.filterBy}
                   onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                 >
                   {FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -881,7 +880,7 @@ export default function OrdersPage() {
                 <select
                   value={state.sortBy}
                   onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -896,8 +895,8 @@ export default function OrdersPage() {
 
         {/* Content */}
         {state.filteredOrders.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+          <div className="text-center py-20 px-6">
+            <div className="w-20 h-20 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-6 flex items-center justify-center">
               <svg
                 className="w-8 h-8 text-gray-400"
                 fill="none"
@@ -923,7 +922,7 @@ export default function OrdersPage() {
             {!state.searchQuery && (
               <button
                 onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] transition-colors"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -944,10 +943,10 @@ export default function OrdersPage() {
           </div>
         ) : (
           /* Orders Table */
-          <div className="bg-white rounded-lg shadow overflow-hidden">
+          <div className="w-full">
             {/* Bulk Actions Toolbar */}
             {!isClientRole && state.showBulkActions && (
-              <div className="bg-gray-50 px-6 py-3 border-b border-gray-200">
+              <div className="bg-gray-50/50 px-6 py-3 border-b border-gray-200/50">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
                     <span className="text-sm text-gray-700">
@@ -959,21 +958,21 @@ export default function OrdersPage() {
                     <button
                       onClick={() => handleBulkUpdate('confirmed')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+                      className="inline-flex items-center px-4 py-2 border border-green-300/50 text-sm leading-4 font-medium rounded-xl text-green-700 bg-green-50/50 hover:bg-green-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
                     >
                       Confirm Selected
                     </button>
                     <button
                       onClick={() => handleBulkUpdate('processing')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="inline-flex items-center px-4 py-2 border border-[#e05c0b]/20 text-sm leading-4 font-medium rounded-xl text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50"
                     >
                       Process Selected
                     </button>
                     <button
                       onClick={() => handleBulkUpdate('shipped')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50"
+                      className="inline-flex items-center px-4 py-2 border border-purple-300/50 text-sm leading-4 font-medium rounded-xl text-purple-700 bg-purple-50/50 hover:bg-purple-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50"
                     >
                       Ship Selected
                     </button>
@@ -985,7 +984,7 @@ export default function OrdersPage() {
                           showBulkActions: false,
                         }))
                       }
-                      className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      className="inline-flex items-center px-4 py-2 border border-gray-200/50 text-sm leading-4 font-medium rounded-xl text-gray-700 bg-white/60 hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Cancel
                     </button>
@@ -996,7 +995,7 @@ export default function OrdersPage() {
 
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+                <thead className="bg-gray-50/50">
                   <tr>
                     {!isClientRole && (
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -1035,11 +1034,11 @@ export default function OrdersPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-200/50">
                   {state.filteredOrders.map((order) => (
                     <React.Fragment key={order.id}>
                       <tr
-                        className="hover:bg-gray-50 cursor-pointer"
+                        className="hover:bg-white/40 cursor-pointer transition-colors"
                         onClick={() => toggleExpanded(order.id)}
                       >
                         {!isClientRole && (
@@ -1145,7 +1144,7 @@ export default function OrdersPage() {
                                         'confirmed'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-3 py-1.5 border border-blue-200/50 text-xs font-medium rounded-lg text-blue-700 bg-blue-50/50 hover:bg-blue-100 transition-colors"
                                     title="Confirm Order"
                                   >
                                     ✓ Confirm
@@ -1161,7 +1160,7 @@ export default function OrdersPage() {
                                         'processing'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-purple-700 bg-purple-100 border border-purple-200 rounded-md hover:bg-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    className="inline-flex items-center px-3 py-1.5 border border-purple-200/50 text-xs font-medium rounded-lg text-purple-700 bg-purple-50/50 hover:bg-purple-100 transition-colors"
                                     title="Start Processing"
                                   >
                                     ⚙️ Process
@@ -1177,7 +1176,7 @@ export default function OrdersPage() {
                                         'shipped'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-indigo-700 bg-indigo-100 border border-indigo-200 rounded-md hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    className="inline-flex items-center px-3 py-1.5 border border-indigo-200/50 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100 transition-colors"
                                     title="Mark as Shipped"
                                   >
                                     🚚 Ship
@@ -1193,7 +1192,7 @@ export default function OrdersPage() {
                                         'delivered'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 border border-green-200 rounded-md hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    className="inline-flex items-center px-3 py-1.5 border border-green-200/50 text-xs font-medium rounded-lg text-green-700 bg-green-50/50 hover:bg-green-100 transition-colors"
                                     title="Mark as Delivered"
                                   >
                                     ✅ Deliver
@@ -1206,7 +1205,7 @@ export default function OrdersPage() {
                                     e.stopPropagation();
                                     handlePrintInvoice(order.id);
                                   }}
-                                  className="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                                  className="inline-flex items-center px-3 py-1.5 border border-gray-200/50 text-xs font-medium rounded-lg text-gray-700 bg-gray-50/50 hover:bg-gray-100 transition-colors"
                                   title="Print Invoice"
                                 >
                                   🖨️ Print
@@ -1221,7 +1220,7 @@ export default function OrdersPage() {
                                       e.stopPropagation();
                                       handleReorder(order.id);
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-3 py-1.5 border border-blue-200/50 text-xs font-medium rounded-lg text-blue-700 bg-blue-50/50 hover:bg-blue-100 transition-colors"
                                     title="Reorder Items"
                                   >
                                     🔄 Reorder
@@ -1233,7 +1232,7 @@ export default function OrdersPage() {
                                     e.stopPropagation();
                                     handlePrintInvoice(order.id);
                                   }}
-                                  className="inline-flex items-center px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                                  className="inline-flex items-center px-3 py-1.5 border border-gray-200/50 text-xs font-medium rounded-lg text-gray-700 bg-gray-50/50 hover:bg-gray-100 transition-colors"
                                   title="Download Invoice"
                                 >
                                   📄 Invoice
@@ -1250,7 +1249,7 @@ export default function OrdersPage() {
                                   handleCancelOrder(order.id);
                                 }}
                                 disabled={state.cancellingOrder === order.id}
-                                className="inline-flex items-center px-2 py-1 text-xs font-medium text-red-700 bg-red-100 border border-red-200 rounded-md hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+                                className="inline-flex items-center px-3 py-1.5 border border-red-200/50 text-xs font-medium rounded-lg text-red-600 bg-red-50/50 hover:bg-red-100 transition-colors disabled:opacity-50"
                                 title="Cancel Order"
                               >
                                 {state.cancellingOrder === order.id
@@ -1279,7 +1278,7 @@ export default function OrdersPage() {
                                 state.expandedOrderId === order.id ? 1 : 0,
                             }}
                           >
-                            <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+                            <div className="px-6 py-4 bg-white/40 border-t border-gray-200/50">
                               {/* Order Items */}
                               <div className="mb-6">
                                 <h4 className="text-lg font-medium text-gray-900 mb-4">

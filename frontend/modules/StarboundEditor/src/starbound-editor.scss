@@ -54,9 +54,8 @@ $color-pale-pink: #ff69b4;
     width: 100%;
     margin: 0;
     padding: 12px;
-    border: 1px solid $color-gray-4;
-    border-radius: 8px 8px 0 0;
-    background-color: $color-white;
+    background-color: #f8fafc; /* slate-50 to match other inputs */
+    border-bottom: 1px solid #e2e8f0; /* slate-200 divider */
     color: $color-gray-2;
   }
 
@@ -158,9 +157,7 @@ $color-pale-pink: #ff69b4;
 
   .ProseMirror {
     padding: 16px 14px 18px;
-    border: 1px solid $color-gray-4;
-    border-top: 0;
-    border-radius: 0 0 8px 8px;
+    background-color: $color-white;
     height: 400px;
     max-height: 400px;
     overflow: auto; // Keep wide content like tables scrollable inside the editor

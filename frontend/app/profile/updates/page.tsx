@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, {
   useEffect,
@@ -281,19 +283,19 @@ export default function UpdatesPage() {
   const UpdateItem = useMemo(() => {
     const Component = React.memo<{ update: Update }>(({ update }) => (
       <div
-        className={`p-4 border border-gray-200 rounded-lg cursor-pointer transition-all duration-200 hover:shadow-md ${
+        className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer ${
           update.is_read
-            ? 'bg-white opacity-75'
-            : 'bg-green-50 border-green-200 shadow-sm'
+            ? 'bg-white/50 border-white/60 hover:bg-white/80 opacity-85'
+            : 'bg-white/90 border-orange-200/80 shadow-md shadow-orange-500/5 hover:bg-white'
         }`}
         onClick={() => handleUpdateClick(update)}
       >
-        <div className="flex items-start space-x-3">
+        <div className="flex items-start space-x-4">
           <div className="flex-shrink-0">
-            <div className="w-10 h-10 rounded-full overflow-hidden">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-white shadow-sm">
               <SafeImage
                 alt={update.profile_image}
-                className="relative rounded-full h-10 w-10 object-cover"
+                className="relative rounded-2xl h-12 w-12 object-cover"
                 images={[
                   {
                     image_path: getPublicImageUrl(
@@ -303,32 +305,32 @@ export default function UpdatesPage() {
                     ),
                   },
                 ]}
-                width={40}
-                height={40}
+                width={48}
+                height={48}
               />
             </div>
           </div>
 
           <div className="flex-1 min-w-0">
             <p
-              className={`text-sm ${
-                update.is_read ? 'text-gray-600' : 'text-gray-900 font-medium'
+              className={`text-sm sm:text-base leading-relaxed ${
+                update.is_read ? 'text-gray-600' : 'text-gray-900 font-semibold'
               }`}
             >
               {update.message}
             </p>
 
-            <div className="flex items-center justify-between mt-2">
-              <span className="text-xs text-gray-500">
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-xs font-medium text-gray-400">
                 {getTimeAgoString(update.timestamp)}
               </span>
 
               {!update.is_read && (
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <div className="w-2.5 h-2.5 bg-[#e05c0b] rounded-full ring-4 ring-orange-100 animate-pulse"></div>
               )}
 
               {state.markingAsRead[update.id] && (
-                <InlineLoaderIcon className="w-4 h-4" />
+                <InlineLoaderIcon className="w-4 h-4 text-[#e05c0b]" />
               )}
             </div>
           </div>
@@ -343,24 +345,27 @@ export default function UpdatesPage() {
   // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="bg-white p-4 rounded-lg shadow">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-                    <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/4"></div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6 animate-pulse">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 bg-gray-200 rounded-xl shrink-0"></div>
+            <div className="space-y-2">
+              <div className="h-6 bg-gray-200 rounded-lg w-48"></div>
+              <div className="h-3.5 bg-gray-200 rounded-md w-32"></div>
             </div>
           </div>
+        </div>
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 space-y-4 animate-pulse">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="p-5 rounded-2xl bg-white/40 border border-white/60 flex items-center space-x-4">
+              <div className="w-12 h-12 bg-gray-200 rounded-2xl"></div>
+              <div className="flex-1 space-y-2">
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-3 bg-gray-200 rounded w-1/4"></div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -368,11 +373,10 @@ export default function UpdatesPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -385,14 +389,15 @@ export default function UpdatesPage() {
   const unreadCount = state.updates.filter((u) => !u.is_read).length;
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+
+        {/* Header Card */}
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
               <svg
-                className="w-6 h-6 text-white"
+                className="w-5 h-5 text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -406,10 +411,10 @@ export default function UpdatesPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
                 Updates
               </h1>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
                 {unreadCount > 0
                   ? `You have ${unreadCount} unread update${
                       unreadCount !== 1 ? 's' : ''
@@ -419,34 +424,31 @@ export default function UpdatesPage() {
             </div>
           </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center space-x-4 mt-6">
-            {unreadCount > 0 && (
-              <button
-                onClick={handleMarkAllAsRead}
-                disabled={state.markingAsRead.all}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {state.markingAsRead.all ? (
-                  <>
-                    <InlineLoaderIcon className="mr-2" />
-                    Marking all...
-                  </>
-                ) : (
-                  'Mark all as read'
-                )}
-              </button>
-            )}
-          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={handleMarkAllAsRead}
+              disabled={state.markingAsRead.all}
+              className="inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl hover:from-[#c85008] hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 shadow-md shadow-orange-500/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {state.markingAsRead.all ? (
+                <>
+                  <InlineLoaderIcon className="mr-2 w-4 h-4" />
+                  Marking all...
+                </>
+              ) : (
+                'Mark all as read'
+              )}
+            </button>
+          )}
         </div>
 
         {/* Error Alert */}
         {state.error && !state.showErrorModal && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="mb-6 bg-red-50/80 backdrop-blur-md border border-red-200 rounded-2xl p-4 shadow-sm">
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg
-                  className="h-5 w-5 text-red-400"
+                  className="h-5 w-5 text-red-500"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -458,17 +460,17 @@ export default function UpdatesPage() {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <div className="mt-2 text-sm text-red-700">
+                <h3 className="text-sm font-semibold text-red-800">Error</h3>
+                <div className="mt-1 text-sm text-red-700">
                   <p>{state.error}</p>
                 </div>
-                <div className="mt-3">
+                <div className="mt-2">
                   <button
                     type="button"
                     onClick={() =>
                       setState((prev) => ({ ...prev, error: null }))
                     }
-                    className="text-red-800 hover:text-red-600 text-sm underline"
+                    className="text-red-800 hover:text-red-600 text-sm font-medium underline"
                   >
                     Dismiss
                   </button>
@@ -479,9 +481,9 @@ export default function UpdatesPage() {
         )}
 
         {/* Updates List */}
-        <div className="bg-white rounded-lg">
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
           {state.updates.length > 0 ? (
-            <div className="p-6">
+            <div className="p-6 sm:p-8">
               <div className="space-y-4">
                 {state.updates.map((update) => (
                   <UpdateItem key={update.id} update={update} />
@@ -492,19 +494,19 @@ export default function UpdatesPage() {
               {state.hasMore && (
                 <div ref={updatesEndRef} className="mt-8 text-center">
                   {state.isFetchingMore ? (
-                    <div className="flex items-center justify-center space-x-2">
-                      <InlineLoaderIcon />
-                      <span className="text-gray-600">
+                    <div className="flex items-center justify-center space-x-2 py-3">
+                      <InlineLoaderIcon className="w-5 h-5 text-[#e05c0b]" />
+                      <span className="text-sm font-medium text-gray-600">
                         Loading more updates...
                       </span>
                     </div>
                   ) : (
                     <button
                       onClick={handleLoadMore}
-                      className="inline-flex items-center px-6 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                      className="inline-flex items-center px-6 py-3 border border-gray-200/80 text-sm font-semibold rounded-xl text-gray-700 bg-white/80 hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 shadow-sm transition-all"
                     >
                       <svg
-                        className="w-4 h-4 mr-2"
+                        className="w-4 h-4 mr-2 text-gray-500"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -516,17 +518,17 @@ export default function UpdatesPage() {
                           d="M19 9l-7 7-7-7"
                         />
                       </svg>
-                      Show More Travel Updates
+                      Show More Updates
                     </button>
                   )}
                 </div>
               )}
             </div>
           ) : (
-            <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+            <div className="p-16 text-center">
+              <div className="w-16 h-16 bg-orange-50 text-[#e05c0b] rounded-2xl mx-auto mb-4 flex items-center justify-center border border-orange-100">
                 <svg
-                  className="w-8 h-8 text-gray-400"
+                  className="w-8 h-8"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -539,16 +541,15 @@ export default function UpdatesPage() {
                   />
                 </svg>
               </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
+              <h3 className="text-lg font-bold text-gray-900 mb-1">
                 No updates yet
               </h3>
-              <p className="text-gray-600">
-                When you receive updates, they&apos;ll appear here.
+              <p className="text-sm text-gray-500 max-w-sm mx-auto">
+                When you receive updates, they&apos;ll appear here in real time.
               </p>
             </div>
           )}
         </div>
-      </div>
 
       {/* Error Modal */}
       <ModalAlert

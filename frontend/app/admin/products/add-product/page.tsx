@@ -18,6 +18,7 @@ import {
   fetchProductBySlug,
   updateProduct,
 } from '@/services/apiProducts';
+import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import DOMPurify from 'dompurify';
 import { Category, Image, ImageFile, ProductData, Entity } from '@/types/types';
 import GalleryImageUpload from '@/components/Forms/Input/GalleryImageUpload';
@@ -45,6 +46,77 @@ interface UploadedImageData {
   originalName: string;
 }
 
+const FormattedNumberInput = ({
+  id,
+  value,
+  onChange,
+  onBlur,
+  className,
+  placeholder,
+  isInteger = false,
+}: {
+  id: string;
+  value: number | null;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: () => void;
+  className?: string;
+  placeholder?: string;
+  isInteger?: boolean;
+}) => {
+  const [localValue, setLocalValue] = useState<string>('');
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (!isFocused) {
+      if (value === null || value === undefined || isNaN(Number(value)) || value.toString() === '') {
+        setLocalValue('');
+      } else {
+        setLocalValue(Number(value).toLocaleString('en-US', { maximumFractionDigits: isInteger ? 0 : 2 }));
+      }
+    }
+  }, [value, isFocused, isInteger]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    const filtered = isInteger ? raw.replace(/[^0-9,-]/g, '') : raw.replace(/[^0-9,.-]/g, '');
+    setLocalValue(filtered);
+    
+    const numericStr = filtered.replace(/,/g, '');
+    onChange({
+      ...e,
+      target: {
+        ...e.target,
+        value: numericStr,
+      },
+    } as any);
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    if (value !== null && value !== undefined && !isNaN(Number(value)) && value.toString() !== '') {
+      setLocalValue(value.toString());
+    }
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+    if (onBlur) onBlur();
+  };
+
+  return (
+    <input
+      id={id}
+      type="text"
+      value={localValue}
+      onChange={handleChange}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      className={className}
+      placeholder={placeholder}
+    />
+  );
+};
+
 export default function AddProductPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,7 +126,7 @@ export default function AddProductPage() {
   const { contentTypes, loading: contentLoading } = useContent();
 
   // Determine if we're editing or creating
-  const isEditing = Boolean(slug);
+  const [isEditing, setIsEditing] = useState<boolean>(Boolean(slug));
   const pageTitle = isEditing ? 'Edit Product' : 'Add New Product';
   const pageDescription = isEditing
     ? 'Update your product information'
@@ -84,6 +156,7 @@ export default function AddProductPage() {
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
   const [showErrorModal, setShowErrorModal] = useState<boolean>(false);
   const [isClient, setIsClient] = useState(false);
+  const [baseCurrencySymbol, setBaseCurrencySymbol] = useState<string>('$');
   const [expandedCategories, setExpandedCategories] = useState<Set<number>>(
     new Set()
   );
@@ -92,6 +165,7 @@ export default function AddProductPage() {
   const [shortDescription, setShortDescription] = useState<string>('');
   const [price, setPrice] = useState<number | null>(null);
   const [sku, setSku] = useState<string>('');
+  const [partNumber, setPartNumber] = useState<string>('');
   const [stockQuantity, setStockQuantity] = useState<number | null>(null);
   const [originalPrice, setOriginalPrice] = useState<number | null>(null);
   const [specifications, setSpecifications] = useState<Array<{ name: string; value: string }>>([
@@ -238,6 +312,21 @@ export default function AddProductPage() {
       errors.price = 'Valid price is required';
     }
 
+    if (!sku.trim()) {
+      errors.sku = 'SKU is required';
+    }
+
+    const shortDescTextLen = shortDescription.replace(/<[^>]*>/g, '').trim().length;
+    if (!shortDescription.trim()) {
+      errors.shortDescription = 'Short description is required';
+    } else if (shortDescTextLen > 500) {
+      errors.shortDescription = `Short description cannot exceed 500 characters (currently ${shortDescTextLen} characters)`;
+    }
+
+    if (!partNumber.trim()) {
+      errors.partNumber = 'Part number is required';
+    }
+
     setValidationErrors(errors);
     
     // Scroll to the first error if there are any
@@ -253,7 +342,7 @@ export default function AddProductPage() {
     }
 
     return Object.keys(errors).length === 0;
-  }, [title, description, additionalInfo, selectedCategories, price]);
+  }, [title, description, additionalInfo, selectedCategories, price, sku, shortDescription, partNumber]);
 
   // Reset form when creating new product
   useEffect(() => {
@@ -275,6 +364,7 @@ export default function AddProductPage() {
       setOriginalPrice(null);
       setStockQuantity(null);
       setSku('');
+      setPartNumber('');
       setValidationErrors({});
     }
   }, [isEditing, isClient]);
@@ -311,6 +401,8 @@ export default function AddProductPage() {
     specifications?: Array<{ name: string; value: string }>;
     highlights?: Array<{ title: string; description: string; icon?: string }>;
     sku?: string;
+    part_number?: string;
+    compatible_vehicles_detail?: any[];
     images: Image[];
     categories: Category[];
     date: string;
@@ -336,6 +428,20 @@ export default function AddProductPage() {
           contentTypeId
         );
         setCategories(fetchedCategories);
+
+        // Fetch base currency
+        try {
+          const siteSettingsData = await fetchSiteSettings();
+          const currencyCode = siteSettingsData?.company_details?.currency || 'USD';
+          const formatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: currencyCode,
+          });
+          const symbol = formatter.formatToParts(0).find((x) => x.type === 'currency')?.value || '$';
+          setBaseCurrencySymbol(symbol);
+        } catch (e) {
+          console.error("Failed to fetch base currency", e);
+        }
 
         // Fetch product data if editing
         if (isEditing && slug) {
@@ -384,10 +490,17 @@ export default function AddProductPage() {
           } else {
             setHighlights([{ title: '', description: '', icon: 'shield' }]);
           }
-          setPrice(fetchedProduct.price || null);
-          setOriginalPrice(fetchedProduct.original_price || null);
+          // If sale_price exists, that is the current price, and 'price' is the original price.
+          if (fetchedProduct.sale_price && fetchedProduct.sale_price > 0) {
+            setPrice(fetchedProduct.sale_price);
+            setOriginalPrice(fetchedProduct.price);
+          } else {
+            setPrice(fetchedProduct.price || null);
+            setOriginalPrice(null);
+          }
           setStockQuantity(fetchedProduct.stock_quantity || null);
           setSku(fetchedProduct.sku || '');
+          setPartNumber(fetchedProduct.part_number || '');
 
           // Set brand and model if available
           const productWithEntities = fetchedProduct as ExtendedProduct & {
@@ -395,14 +508,26 @@ export default function AddProductPage() {
             model_detail?: Entity;
           };
         }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        setError(
-          isEditing
-            ? 'Error fetching product data'
-            : 'Error fetching categories'
-        );
-        setShowErrorModal(true);
+      } catch (error: any) {
+        if (isEditing && error?.response?.status === 404) {
+          // If the product doesn't exist, gracefully fall back to "create" mode
+          console.warn('Product not found, falling back to creation mode.');
+          setIsEditing(false);
+          if (slug) {
+            setPostSlug(slug);
+            // Optionally, pre-fill title based on slug
+            const generatedTitle = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+            setTitle(generatedTitle);
+          }
+        } else {
+          console.error('Error fetching data:', error);
+          setError(
+            isEditing
+              ? 'Error fetching product data'
+              : 'Error fetching categories'
+          );
+          setShowErrorModal(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -540,8 +665,13 @@ export default function AddProductPage() {
   }, []);
 
   const generateNomenclatureTitle = () => {
-    if (!title.trim() || !sku.trim()) {
-      setError('Please enter a base product title and SKU first to generate nomenclature.');
+    if (selectedCategories.length === 0) {
+      setError('Please select at least one category to auto-generate the base title.');
+      setShowErrorModal(true);
+      return;
+    }
+    if (!partNumber.trim()) {
+      setError('Please enter a Part Number first to generate nomenclature.');
       setShowErrorModal(true);
       return;
     }
@@ -587,16 +717,14 @@ export default function AddProductPage() {
         .join(' & ');
     }
 
-    // Extract base product name if it already has the generated format (e.g. splitting by " - ")
-    const baseTitle = title.split(' - ')[0].trim();
+    // Extract base product name from the most specific selected category
+    const baseTitle = selectedCategories[selectedCategories.length - 1].name;
 
-    const newTitle = `${baseTitle} - ${sku} for ${vehiclesString}`;
+    const newTitle = `${baseTitle} - ${partNumber} for ${vehiclesString}`;
     setTitle(newTitle);
     
     // Auto-update slug
     setPostSlug(slugify(newTitle));
-    
-    alert('Product title updated with nomenclature format!');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -621,10 +749,14 @@ export default function AddProductPage() {
         specifications?: Array<{ name: string; value: string }>;
         highlights?: Array<{ title: string; description: string; icon?: string }>;
         sku?: string;
+        part_number?: string;
         location?: number;
         sublocation?: number;
         categories_write?: number[];
+        brand?: number | null;
+        model?: number | null;
         compatible_vehicles?: number[];
+        compatible_vehicles_write?: number[];
       };
 
       let response;
@@ -655,7 +787,7 @@ export default function AddProductPage() {
         status,
         categories: selectedCategories.map((category) => category.id),
         categories_write: selectedCategories.map((category) => category.id),
-        user: user ? user.id.toString() : '',
+        user: user?.id ? String(user.id) : undefined,
         contentType: contentType,
         content_type_id: contentTypeId ?? 0,
         additional_info: DOMPurify.sanitize(additionalInfo),
@@ -666,16 +798,17 @@ export default function AddProductPage() {
         highlights: highlights.filter(
           (h) => h.title.trim() !== '' || h.description.trim() !== ''
         ),
-        price: price ?? 0,
-        original_price: originalPrice ?? 0,
+        price: originalPrice && originalPrice > 0 ? originalPrice : (price ?? 0),
+        sale_price: originalPrice && originalPrice > 0 ? price : null,
         stock_quantity: stockQuantity ?? 0,
-        compare_price: originalPrice ?? price ?? 0, // Added compare_price property
         sku: sku.trim(),
+        part_number: partNumber.trim(),
         location: 1,
         sublocation: 1,
-        brand: null,
-        model: null,
+        brand: undefined,
+        model: undefined,
         compatible_vehicles: compatibleVehicles.map((v) => v.id),
+        compatible_vehicles_write: compatibleVehicles.map((v) => v.id),
       };
 
       if (isEditing && slug) {
@@ -799,7 +932,7 @@ export default function AddProductPage() {
   if (!isClient) {
     return (
       <div className="min-h-screen bg-slate-50/50">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mx-auto">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -823,7 +956,7 @@ export default function AddProductPage() {
   if (loading && contentLoading) {
     return (
       <div className="min-h-screen bg-slate-50/50">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mx-auto">
           <div className="flex items-center justify-center min-h-[400px]">
             <LoadingSpinner />
           </div>
@@ -834,7 +967,7 @@ export default function AddProductPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -881,12 +1014,12 @@ export default function AddProductPage() {
                 {isEditing ? 'Cancel' : 'Back to Products'}
               </button>
 
-              {isEditing && (
+              {isEditing && status?.toLowerCase() !== 'draft' ? (
                 <Link
                   href={`/shop/${slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-medium transition-all inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-medium transition-all inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 >
                   <svg
                     className="w-4 h-4"
@@ -903,7 +1036,27 @@ export default function AddProductPage() {
                   </svg>
                   View Product
                 </Link>
-              )}
+              ) : isEditing ? (
+                <span
+                  className="bg-gray-100 text-gray-400 cursor-not-allowed px-4 py-2 rounded-xl font-medium inline-flex items-center justify-center gap-2 border border-gray-200 select-none opacity-70"
+                  title="Draft products cannot be viewed on store"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                    />
+                  </svg>
+                  View Product
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -959,7 +1112,7 @@ export default function AddProductPage() {
                         type="button"
                         onClick={generateNomenclatureTitle}
                         className="text-xs flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 rounded-lg font-semibold transition-colors"
-                        title="Generates title based on Base Title, SKU and Compatible Vehicles"
+                        title="Generates title based on Category, Part Number and Compatible Vehicles"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -972,10 +1125,10 @@ export default function AddProductPage() {
                       type="text"
                       value={title}
                       onChange={handleTitleChange}
-                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 ${
+                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 transition-all duration-300 ${
                         validationErrors.title
-                          ? 'border-red-300'
-                          : 'border-gray-300'
+                          ? 'border-red-300 focus:border-red-500 focus:ring-red-500/10'
+                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#e05c0b]/10'
                       }`}
                       placeholder="Enter product title"
                       onBlur={() => {
@@ -983,10 +1136,12 @@ export default function AddProductPage() {
                           setValidationErrors((prev) => ({ ...prev, title: 'Product title is required' }));
                         }
                       }}
-                      required
                     />
                     {validationErrors.title && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
                         {validationErrors.title}
                       </p>
                     )}
@@ -1006,7 +1161,7 @@ export default function AddProductPage() {
                             type="text"
                             value={postSlug}
                             onChange={(e) => setPostSlug(e.target.value)}
-                            className="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 focus:border-blue-500"
+                            className="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300 focus:border-blue-500"
                             placeholder="product-slug"
                           />
                           <button
@@ -1063,26 +1218,65 @@ export default function AddProductPage() {
                       </p>
                     )}
                   </div>
-
-                  {/* Short Description */}
-                  <div>
-                    <label
-                      className="block text-sm font-medium text-slate-600 mb-2"
-                      htmlFor="shortDescription"
-                    >
-                      Short Description
-                    </label>
-                    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-                      <StarBoundTextEditor
-                        value={shortDescription}
-                        onChange={setShortDescription}
-                      />
-                    </div>
-                    <p className="mt-1 text-xs text-gray-500">
-                      Rich text and HTML are supported for this field.
-                    </p>
-                  </div>
                 </div>
+              </div>
+
+              {/* Short Description */}
+              <div id="shortDescription" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
+                  <StarBoundTextEditor
+                    value={shortDescription}
+                    onChange={(val) => {
+                      setShortDescription(val);
+                      const textLen = val.replace(/<[^>]*>/g, '').trim().length;
+                      if (!val.trim()) {
+                        setValidationErrors((prev) => ({ ...prev, shortDescription: 'Short description is required' }));
+                      } else if (textLen > 500) {
+                        setValidationErrors((prev) => ({
+                          ...prev,
+                          shortDescription: `Short description cannot exceed 500 characters (currently ${textLen} characters)`
+                        }));
+                      } else {
+                        setValidationErrors((prev) => ({ ...prev, shortDescription: '' }));
+                      }
+                    }}
+                    title="Short Description"
+                    required={true}
+                    hasError={!!validationErrors.shortDescription}
+                  />
+
+                  <div className="flex items-center justify-between mt-2.5">
+                    <p className="text-xs text-gray-500">
+                      Rich text and HTML supported. Max 500 characters.
+                    </p>
+                    {(() => {
+                      const len = shortDescription.replace(/<[^>]*>/g, '').trim().length;
+                      const remaining = 500 - len;
+                      const isOver = len > 500;
+                      const isWarning = len > 460 && len <= 500;
+                      return (
+                        <span
+                          className={`text-xs font-semibold px-2.5 py-0.5 rounded-full transition-all duration-200 ${
+                            isOver
+                              ? 'bg-red-100 text-red-700 ring-1 ring-red-300'
+                              : isWarning
+                              ? 'bg-amber-100 text-amber-700 ring-1 ring-amber-300'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {len} / 500 ({remaining >= 0 ? `${remaining} remaining` : `${Math.abs(remaining)} over limit`})
+                        </span>
+                      );
+                    })()}
+                  </div>
+
+                {validationErrors.shortDescription && (
+                  <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1 font-medium">
+                    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    {validationErrors.shortDescription}
+                  </p>
+                )}
               </div>
 
               {/* Pricing */}
@@ -1099,33 +1293,32 @@ export default function AddProductPage() {
                     >
                       Price <span className="text-red-500">*</span>
                     </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-                        $
+                    <div className={`flex items-center border rounded-xl bg-slate-50 overflow-hidden transition-all duration-300 focus-within:bg-white focus-within:ring-4 ${
+                      validationErrors.price
+                        ? 'border-red-300 focus-within:border-red-500 focus-within:ring-red-500/10'
+                        : 'border-slate-200 focus-within:border-blue-500 focus-within:ring-blue-500/10'
+                    }`}>
+                      <span className="pl-3 pr-2 text-gray-500 whitespace-nowrap select-none">
+                        {baseCurrencySymbol}
                       </span>
-                      <input
+                      <FormattedNumberInput
                         id="price"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={price ?? ''}
+                        value={price}
                         onChange={handlePriceChange}
-                        className={`w-full pl-8 pr-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300 ${
-                          validationErrors.price
-                            ? 'border-red-300'
-                            : 'border-gray-300'
-                        }`}
+                        className="w-full py-2 pr-3 bg-transparent focus:outline-none"
                         placeholder="0.00"
                         onBlur={() => {
                           if (!price || price <= 0) {
                             setValidationErrors((prev) => ({ ...prev, price: 'Valid price is required' }));
                           }
                         }}
-                        required
                       />
                     </div>
                     {validationErrors.price && (
-                      <p className="mt-1 text-sm text-red-600">
+                      <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
                         {validationErrors.price}
                       </p>
                     )}
@@ -1138,22 +1331,19 @@ export default function AddProductPage() {
                     >
                       Original Price
                     </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
-                        $
+                    <div className="flex items-center border border-slate-200 rounded-xl bg-slate-50 overflow-hidden transition-all duration-300 focus-within:bg-white focus-within:ring-4 focus-within:border-blue-500 focus-within:ring-blue-500/10">
+                      <span className="pl-3 pr-2 text-gray-500 whitespace-nowrap select-none">
+                        {baseCurrencySymbol}
                       </span>
-                      <input
+                      <FormattedNumberInput
                         id="originalPrice"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={originalPrice ?? ''}
+                        value={originalPrice}
                         onChange={(e) =>
                           setOriginalPrice(
                             e.target.value ? Number(e.target.value) : null
                           )
                         }
-                        className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
+                        className="w-full py-2 pr-3 bg-transparent focus:outline-none"
                         placeholder="0.00"
                       />
                     </div>
@@ -1169,17 +1359,16 @@ export default function AddProductPage() {
                     >
                       Stock Quantity
                     </label>
-                    <input
+                    <FormattedNumberInput
                       id="stockQuantity"
-                      type="number"
-                      min="0"
-                      value={stockQuantity ?? ''}
+                      isInteger={true}
+                      value={stockQuantity}
                       onChange={(e) =>
                         setStockQuantity(
                           e.target.value ? Number(e.target.value) : null
                         )
                       }
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300"
                       placeholder="0"
                     />
                   </div>
@@ -1189,16 +1378,67 @@ export default function AddProductPage() {
                       className="block text-sm font-medium text-slate-600 mb-2"
                       htmlFor="sku"
                     >
-                      SKU
+                      SKU <span className="text-red-500">*</span>
                     </label>
                     <input
                       id="sku"
                       type="text"
                       value={sku}
-                      onChange={(e) => setSku(e.target.value)}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
+                      onChange={(e) => {
+                        setSku(e.target.value);
+                        if (e.target.value.trim()) {
+                          setValidationErrors((prev) => ({ ...prev, sku: '' }));
+                        }
+                      }}
+                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 transition-all duration-300 ${
+                        validationErrors.sku
+                          ? 'border-red-300 focus:border-red-500'
+                          : 'border-slate-200 focus:border-blue-500'
+                      }`}
                       placeholder="Product SKU"
                     />
+                    {validationErrors.sku && (
+                      <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        {validationErrors.sku}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      className="block text-sm font-medium text-slate-600 mb-2"
+                      htmlFor="partNumber"
+                    >
+                      Part Number <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="partNumber"
+                      type="text"
+                      value={partNumber}
+                      onChange={(e) => {
+                        setPartNumber(e.target.value);
+                        if (e.target.value.trim()) {
+                          setValidationErrors((prev) => ({ ...prev, partNumber: '' }));
+                        }
+                      }}
+                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 transition-all duration-300 ${
+                        validationErrors.partNumber
+                          ? 'border-red-300 focus:border-red-500 focus:ring-red-500/10'
+                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#e05c0b]/10'
+                      }`}
+                      placeholder="e.g., 15400-RTA-003"
+                    />
+                    {validationErrors.partNumber && (
+                      <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        {validationErrors.partNumber}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1490,23 +1730,18 @@ export default function AddProductPage() {
 
               {/* Description */}
               <div id="description" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
-                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
-                  Product Description <span className="text-red-500">*</span>
-                </h2>
-                <div
-                  className={`rounded-xl overflow-hidden shadow-sm ${
-                    validationErrors.description
-                      ? 'border-red-300'
-                      : 'border-gray-300'
-                  }`}
-                >
                   <StarBoundTextEditor
                     value={description}
                     onChange={handleDescriptionChange}
+                    title="Product Description"
+                    required={true}
+                    hasError={!!validationErrors.description}
                   />
-                </div>
                 {validationErrors.description && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
                     {validationErrors.description}
                   </p>
                 )}
@@ -1514,22 +1749,18 @@ export default function AddProductPage() {
 
               {/* Additional Information */}
               <div id="additionalInfo" className="bg-white/80 backdrop-blur-xl shadow-sm ring-1 ring-gray-900/5 rounded-2xl p-6">
-                <h2 className="text-lg font-semibold tracking-tight text-slate-800 mb-6">
-                  Additional Information <span className="text-red-500">*</span>
-                </h2>
-                <div className={`rounded-xl overflow-hidden shadow-sm ${
-                    validationErrors.additionalInfo
-                      ? 'border-red-300'
-                      : 'border-gray-300'
-                  }`}
-                >
                   <StarBoundTextEditor
                     value={additionalInfo}
                     onChange={handleAdditionalInfoChange}
+                    title="Additional Information"
+                    required={true}
+                    hasError={!!validationErrors.additionalInfo}
                   />
-                </div>
                 {validationErrors.additionalInfo && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1.5 text-sm text-red-500 flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
                     {validationErrors.additionalInfo}
                   </p>
                 )}
@@ -1561,7 +1792,7 @@ export default function AddProductPage() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') setIsEditingDate(false);
                       }}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-300"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300"
                     />
                   ) : (
                     <button
@@ -1589,7 +1820,7 @@ export default function AddProductPage() {
                       type="button"
                       id="status-button"
                       onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
-                      className="relative w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-left shadow-sm transition-all duration-300 ease-in-out hover:border-gray-400 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+                      className="relative w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-left shadow-sm transition-all duration-300 ease-in-out hover:border-gray-400 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10"
                     >
                       <span className="block truncate capitalize">
                         {status}
@@ -1652,7 +1883,7 @@ export default function AddProductPage() {
                   type="submit"
                   onClick={handleSubmit}
                   disabled={saving || loading}
-                  className={`w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium text-[12px] xs:text-base py-2.5 md:py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 ring-1 ring-inset ring-white/10`}
+                  className={`w-full bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium text-[12px] xs:text-base py-2.5 md:py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 ring-1 ring-inset ring-white/10`}
                 >
                   {saving ? (
                     <>
@@ -1783,7 +2014,7 @@ export default function AddProductPage() {
                               type="checkbox"
                               checked={isParentChecked}
                               onChange={() => handleCategoryChange(category)}
-                              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                              className="h-4 w-4 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
                             />
                             <span className="text-sm font-medium text-gray-800">
                               {category.name}
@@ -1822,7 +2053,7 @@ export default function AddProductPage() {
                                     onChange={() =>
                                       handleCategoryChange(subcategory)
                                     }
-                                    className="h-3 w-3 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                    className="h-3 w-3 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
                                   />
                                   <span className="text-xs text-gray-600 group-hover:text-gray-800">
                                     {subcategory.name}
@@ -1841,7 +2072,10 @@ export default function AddProductPage() {
               )}
 
               {validationErrors.categories && (
-                <p className="mt-2 text-sm text-red-600">
+                <p className="mt-2 text-sm text-red-500 flex items-center gap-1">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
                   {validationErrors.categories}
                 </p>
               )}
@@ -1895,6 +2129,13 @@ export default function AddProductPage() {
         }}
         confirmText="OK"
         cancelText=""
+        extraText={status?.toLowerCase() !== 'draft' ? "View Product" : undefined}
+        onExtraAction={status?.toLowerCase() !== 'draft' ? () => {
+          setShowSuccessModal(false);
+          if (postSlug) {
+            window.open(`/shop/${postSlug}`, '_blank');
+          }
+        } : undefined}
       />
     </div>
   );

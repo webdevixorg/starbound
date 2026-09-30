@@ -1,7 +1,10 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
   fetchUserOrders,
@@ -538,24 +541,25 @@ export default function OrdersPage() {
   // Loading skeleton for SSR compatibility
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6 animate-pulse"></div>
-          <TableSkeleton columns={6} rows={5} />
-        </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="h-8 bg-gray-200 rounded w-1/4 mb-6 animate-pulse"></div>
+        <TableSkeleton columns={6} rows={5} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        
+
         {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex items-center gap-3.5 relative z-10">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
               <svg
-                className="w-6 h-6 text-white"
+                className="w-5 h-5 text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -569,20 +573,25 @@ export default function OrdersPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
                 My Orders
               </h1>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
                 Track your order status, download invoices, and manage your
                 purchases
               </p>
             </div>
           </div>
+          {/* Decorative gradient overlay */}
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
         </div>
 
-        {state.orders.length > 0 && (
-          /* Controls */
-          <div className="bg-white rounded-lg shadow mb-6 p-4">
+        {/* Main Content Card */}
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
+          
+          {state.orders.length > 0 && (
+            /* Controls */
+            <div className="p-6 border-b border-gray-200/50 bg-white/40">
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
               {/* Search */}
               <div className="flex-1 max-w-md">
@@ -607,7 +616,7 @@ export default function OrdersPage() {
                     placeholder="Search orders..."
                     value={state.searchQuery}
                     onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors"
                   />
                 </div>
               </div>
@@ -617,7 +626,7 @@ export default function OrdersPage() {
                 <select
                   value={state.filterBy}
                   onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/50 backdrop-blur-sm"
                 >
                   {FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -630,7 +639,7 @@ export default function OrdersPage() {
                 <select
                   value={state.sortBy}
                   onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/50 backdrop-blur-sm"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -645,8 +654,8 @@ export default function OrdersPage() {
 
         {/* Content */}
         {state.filteredOrders.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+          <div className="text-center py-20 px-6">
+            <div className="w-20 h-20 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-6 flex items-center justify-center">
               <svg
                 className="w-8 h-8 text-gray-400"
                 fill="none"
@@ -672,7 +681,7 @@ export default function OrdersPage() {
             {!state.searchQuery && (
               <button
                 onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b]"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -693,7 +702,7 @@ export default function OrdersPage() {
           </div>
         ) : (
           /* Orders Table */
-          <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+          <div className="w-full">
             {/* Bulk Actions Toolbar - Disabled for Customer View */}
             {/* {state.showBulkActions && (
               <div className="bg-gray-50 px-6 py-3 border-b border-gray-200">
@@ -703,7 +712,7 @@ export default function OrdersPage() {
 
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+                <thead className="bg-white/40 backdrop-blur-md border-b border-gray-200/50">
                   <tr>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Order
@@ -725,11 +734,11 @@ export default function OrdersPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-transparent divide-y divide-gray-200/50">
                   {state.filteredOrders.map((order) => (
                     <React.Fragment key={order.id}>
                       <tr
-                        className="hover:bg-gray-50 cursor-pointer"
+                        className="hover:bg-white/50 transition-colors cursor-pointer"
                         onClick={() => toggleExpanded(order.id)}
                       >
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -808,7 +817,7 @@ export default function OrdersPage() {
                                   e.stopPropagation();
                                   handlePrintInvoice(order.id);
                                 }}
-                                className="inline-flex items-center px-3 py-1 text-xs font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                                className="inline-flex items-center px-3 py-1.5 border border-gray-200/50 text-xs font-medium rounded-lg text-gray-700 bg-gray-50/50 hover:bg-gray-100 transition-colors"
                                 title="Print Invoice"
                               >
                                 �️ Print
@@ -824,7 +833,7 @@ export default function OrdersPage() {
                                   handleCancelOrder(order.id);
                                 }}
                                 disabled={state.cancellingOrder === order.id}
-                                className="inline-flex items-center px-2 py-1 text-xs font-medium text-red-700 bg-red-100 border border-red-200 rounded-md hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+                                className="inline-flex items-center px-3 py-1.5 border border-red-200/50 text-xs font-medium rounded-lg text-red-600 bg-red-50/50 hover:bg-red-100 transition-colors disabled:opacity-50"
                                 title="Cancel Order"
                               >
                                 {state.cancellingOrder === order.id
@@ -853,7 +862,7 @@ export default function OrdersPage() {
                                 state.expandedOrderId === order.id ? 1 : 0,
                             }}
                           >
-                            <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+                            <div className="p-6 bg-white/40 backdrop-blur-md border-t border-gray-200/50">
                               {/* Order Items */}
                               <div className="mb-6">
                                 <h4 className="text-lg font-medium text-gray-900 mb-4">
@@ -863,7 +872,7 @@ export default function OrdersPage() {
                                   {order.order_data.map((item, index) => (
                                     <div
                                       key={index}
-                                      className="flex items-center space-x-4 bg-white p-4 rounded-lg"
+                                      className="flex items-center space-x-4 bg-white/60 p-4 rounded-2xl shadow-sm border border-white/60"
                                     >
                                       <div className="flex-shrink-0">
                                         {item.image_url ? (
@@ -936,7 +945,7 @@ export default function OrdersPage() {
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {/* Billing Information */}
-                                <div className="bg-white p-4 rounded-lg">
+                                <div className="bg-white/60 backdrop-blur-md p-5 rounded-2xl border border-white/60 shadow-sm">
                                   <h4 className="text-lg font-medium text-gray-900 mb-3">
                                     Billing Information
                                   </h4>
@@ -975,7 +984,7 @@ export default function OrdersPage() {
                                 {/* Shipping Information */}
                                 {order.ship_to_different_address &&
                                 order.shipping_data ? (
-                                  <div className="bg-white p-4 rounded-lg">
+                                  <div className="bg-white/60 backdrop-blur-md p-5 rounded-2xl border border-white/60 shadow-sm">
                                     <h4 className="text-lg font-medium text-gray-900 mb-3">
                                       Shipping Information
                                     </h4>
@@ -1015,7 +1024,7 @@ export default function OrdersPage() {
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="bg-white p-4 rounded-lg">
+                                  <div className="bg-white/60 backdrop-blur-md p-5 rounded-2xl border border-white/60 shadow-sm">
                                     <h4 className="text-lg font-medium text-gray-900 mb-3">
                                       Delivery Information
                                     </h4>

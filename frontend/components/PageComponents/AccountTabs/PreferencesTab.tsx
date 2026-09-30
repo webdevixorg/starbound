@@ -99,10 +99,25 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
 
   return (
     <>
-      <h3 className="text-2xl font-bold mb-6 text-gray-900">Preferences</h3>
-      <p className="text-gray-600 mb-6">
-        Customize your experience with language, theme, and display preferences.
-      </p>
+      {/* Header Section */}
+      <div className="mb-8">
+        <div className="flex items-center mb-6">
+          <div className="p-3 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl mr-4 shadow-lg shadow-gray-900/20 text-[#e05c0b]">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
+              Preferences
+            </h3>
+            <p className="text-sm font-medium text-gray-500 mt-1">
+              Customize your experience with language, theme, and display preferences.
+            </p>
+          </div>
+        </div>
+      </div>
 
       {error && (
         <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
@@ -140,7 +155,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
             name="language"
             value={formData.language}
             onChange={handleChange}
-            className="form-select mt-1 block w-full border border-gray-300 rounded-md p-3 hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="form-select mt-1 block w-full pl-4 pr-10 py-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-gray-700 font-medium"
           >
             <option value="en">English</option>
             <option value="es">Español</option>
@@ -165,7 +180,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
             name="theme"
             value={formData.theme}
             onChange={handleChange}
-            className="form-select mt-1 block w-full border border-gray-300 rounded-md p-3 hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="form-select mt-1 block w-full pl-4 pr-10 py-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-gray-700 font-medium"
           >
             <option value="light">Light</option>
             <option value="dark">Dark</option>
@@ -184,7 +199,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
             name="timezone"
             value={formData.timezone}
             onChange={handleChange}
-            className="form-select mt-1 block w-full border border-gray-300 rounded-md p-3 hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="form-select mt-1 block w-full pl-4 pr-10 py-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-gray-700 font-medium"
           >
             <option value="UTC">UTC</option>
             <option value="America/New_York">Eastern Time (ET)</option>
@@ -213,7 +228,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
             name="dateFormat"
             value={formData.dateFormat}
             onChange={handleChange}
-            className="form-select mt-1 block w-full border border-gray-300 rounded-md p-3 hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="form-select mt-1 block w-full pl-4 pr-10 py-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-gray-700 font-medium"
           >
             <option value="MM/DD/YYYY">MM/DD/YYYY (12/31/2023)</option>
             <option value="DD/MM/YYYY">DD/MM/YYYY (31/12/2023)</option>
@@ -247,11 +262,18 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
           </select>
         </div>
 
-        <div className="flex justify-end pt-4">
+        <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200 mt-8">
+          <button
+            type="button"
+            className="px-6 py-3 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors shadow-sm"
+            onClick={() => setFormData(initialData || formData)}
+          >
+            Cancel
+          </button>
           <button
             type="submit"
             disabled={saving}
-            className="group inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
+            className="group inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
           >
             {saving ? (
               <>
@@ -280,7 +302,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
             ) : (
               <>
                 <svg
-                  className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:scale-110"
+                  className="w-5 h-5 mr-2 transition-transform duration-300 group-hover:scale-110"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

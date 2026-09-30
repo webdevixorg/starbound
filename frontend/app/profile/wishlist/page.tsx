@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
@@ -127,14 +129,12 @@ export default function WishlistPage() {
   // Loading states
   if (authLoading || loading || isLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        {' '}
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="text-center">
-              <LoadingSpinner />
-              <p className="mt-4 text-gray-600">Loading your wishlist...</p>
-            </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <LoadingSpinner />
+            <p className="mt-4 text-gray-600">Loading your wishlist...</p>
           </div>
         </div>
       </div>
@@ -147,21 +147,16 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Breadcrumbs */}
-        <div className="mb-8">
-          <BreadcrumbsComponent />
-        </div>
-
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex items-center justify-between relative z-10">
+            <div>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                   <svg
-                    className="w-6 h-6 text-white"
+                    className="w-5 h-5 text-white"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -174,20 +169,22 @@ export default function WishlistPage() {
                     />
                   </svg>
                 </div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
-                  My Wishlist
-                </h1>
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                    My Wishlist
+                  </h1>
+                  <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                    {wishlist.length} {wishlist.length === 1 ? 'item' : 'items'}{' '}
+                    saved for later
+                  </p>
+                </div>
               </div>
-              <p className="text-lg text-gray-600 ml-11">
-                {wishlist.length} {wishlist.length === 1 ? 'item' : 'items'}{' '}
-                saved for later
-              </p>
             </div>
 
             {wishlist.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                className="inline-flex items-center px-5 py-2.5 border border-red-200/50 text-sm font-medium rounded-xl text-red-700 bg-red-50/50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors backdrop-blur-sm shadow-sm"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -206,10 +203,12 @@ export default function WishlistPage() {
               </button>
             )}
           </div>
+          {/* Decorative gradient overlay */}
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
         </div>
 
         {/* Wishlist Content */}
-        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
           {wishlist.length === 0 ? (
             <EmptyState 
               title="Your wishlist is empty"
@@ -237,8 +236,8 @@ export default function WishlistPage() {
             <div className="overflow-hidden">
               {/* Desktop View */}
               <div className="hidden lg:block">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full divide-y divide-gray-200/50">
+                  <thead className="bg-white/40 backdrop-blur-md border-b border-gray-200/50">
                     <tr>
                       <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Product
@@ -257,11 +256,11 @@ export default function WishlistPage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-transparent divide-y divide-gray-200/50">
                     {wishlist.map((item: WishlistItem) => (
                       <tr
                         key={item.id}
-                        className="hover:bg-gray-50 transition-colors"
+                        className="hover:bg-white/50 transition-colors"
                       >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center">
@@ -364,13 +363,13 @@ export default function WishlistPage() {
                           <div className="flex items-center justify-end space-x-2">
                             <Link
                               href={getProductUrl(item.product)}
-                              className="text-blue-600 hover:text-blue-900 transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 border border-[#e05c0b]/20 text-xs font-medium rounded-lg text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors"
                             >
                               View
                             </Link>
                             <button
                               onClick={() => handleRemoveClick(item)}
-                              className="text-red-600 hover:text-red-900 transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 border border-red-200/50 text-xs font-medium rounded-lg text-red-600 bg-red-50/50 hover:bg-red-100 transition-colors"
                             >
                               Remove
                             </button>
@@ -388,7 +387,7 @@ export default function WishlistPage() {
                   {wishlist.map((item: WishlistItem) => (
                     <div
                       key={item.id}
-                      className="border border-gray-200 rounded-lg p-4"
+                      className="bg-white/40 backdrop-blur-sm border border-gray-200/50 rounded-2xl p-5 shadow-sm"
                     >
                       <div className="flex space-x-4">
                         <div className="flex-shrink-0">
@@ -456,13 +455,13 @@ export default function WishlistPage() {
                             <div className="flex space-x-2">
                               <Link
                                 href={getProductUrl(item.product)}
-                                className="text-blue-600 hover:text-blue-900 text-sm font-medium transition-colors"
+                                className="inline-flex items-center px-3 py-1.5 border border-[#e05c0b]/20 text-xs font-medium rounded-lg text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors"
                               >
                                 View
                               </Link>
                               <button
                                 onClick={() => handleRemoveClick(item)}
-                                className="text-red-600 hover:text-red-900 text-sm font-medium transition-colors"
+                                className="inline-flex items-center px-3 py-1.5 border border-red-200/50 text-xs font-medium rounded-lg text-red-600 bg-red-50/50 hover:bg-red-100 transition-colors"
                               >
                                 Remove
                               </button>
@@ -477,7 +476,6 @@ export default function WishlistPage() {
             </div>
           )}
         </div>
-      </div>
       {/* Delete Confirmation Modal */}
       <ModalAlert
         isOpen={showDeleteModal}

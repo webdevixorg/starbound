@@ -9,9 +9,11 @@ import QuickViewIcon from '@/components/UI/Icons/QuickView';
 import QuickViewModal from '@/components/Modals/QuickView';
 import { getPublicImageUrl } from '@/helpers/media';
 import SafeImage from '../UI/SafeImage';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const { convertPrice } = useSiteSettings();
 
   return (
     <div className="product-card product-card-list relative bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col md:flex-row overflow-hidden">
@@ -134,12 +136,12 @@ const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
               <div>
                 {product.sale_price && product.sale_price > product.price && (
                   <span className="text-sm text-gray-400 line-through mr-2">
-                    {formatCurrency(product.sale_price)}
+                    {convertPrice(product.sale_price).formatted}
                   </span>
                 )}
                 <span className="text-xl font-bold text-green-600">
                   {product.price
-                    ? formatCurrency(product.price)
+                    ? convertPrice(product.price).formatted
                     : 'Contact for Price'}
                 </span>
               </div>

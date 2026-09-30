@@ -160,6 +160,33 @@ export const fetchProductById = async (productId: number) => {
   }
 };
 
+const formatApiError = (error: any, fallbackMessage: string): Error => {
+  if (axios.isAxiosError(error) && error.response?.data) {
+    const data = error.response.data;
+    if (typeof data === 'string') {
+      return new Error(data);
+    }
+    if (typeof data === 'object' && data !== null) {
+      if (typeof data.message === 'string') return new Error(data.message);
+      if (typeof data.detail === 'string') return new Error(data.detail);
+      if (typeof data.error === 'string') return new Error(data.error);
+
+      const errMsgs: string[] = [];
+      for (const [key, value] of Object.entries(data)) {
+        if (Array.isArray(value)) {
+          errMsgs.push(`${key}: ${value.join(', ')}`);
+        } else if (typeof value === 'string') {
+          errMsgs.push(`${key}: ${value}`);
+        }
+      }
+      if (errMsgs.length > 0) {
+        return new Error(errMsgs.join(' | '));
+      }
+    }
+  }
+  return new Error(error?.message || fallbackMessage);
+};
+
 export const createProduct = async (data: ProductData): Promise<Product> => {
   try {
     const response = await axiosInstance.post(
@@ -169,12 +196,7 @@ export const createProduct = async (data: ProductData): Promise<Product> => {
     return response.data;
   } catch (error) {
     console.error('Error creating product:', error);
-    if (axios.isAxiosError(error) && error.response) {
-      throw new Error(
-        error.response.data.message || 'Failed to create product'
-      );
-    }
-    throw error;
+    throw formatApiError(error, 'Failed to create product');
   }
 };
 
@@ -189,11 +211,8 @@ export const updateProduct = async (
     );
     return response.data;
   } catch (error) {
-    console.error('Error updating post:', error);
-    if (axios.isAxiosError(error) && error.response) {
-      throw new Error(error.response.data.message || 'Failed to update post');
-    }
-    throw new Error('An unexpected error occurred while updating the post');
+    console.error('Error updating product:', error);
+    throw formatApiError(error, 'Failed to update product');
   }
 };
 

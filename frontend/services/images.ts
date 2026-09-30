@@ -17,6 +17,25 @@ const mimeToExt: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+export async function fetchUrlImage(url: string): Promise<{ file: File; image_path: string }> {
+  try {
+    const response = await axiosInstance.post('/images/fetch-url/', { url });
+    const { image_base64, filename } = response.data;
+    
+    const res = await fetch(`data:image/jpeg;base64,${image_base64}`);
+    const blob = await res.blob();
+    const file = new File([blob], filename, { type: 'image/jpeg' });
+    
+    return {
+      file,
+      image_path: URL.createObjectURL(file)
+    };
+  } catch (error) {
+    console.error('Error fetching URL image:', error);
+    throw error;
+  }
+}
+
 export async function uploadImage(
   file: File,
   title: string,
@@ -138,7 +157,7 @@ export const saveUserImageUrlToDB = async (
   order: number
 ) => {
   const payload = {
-    image_path: url, // Supabase public URL
+    image_path: url,
     alt: title,
     object_id: id,
     order: order,
@@ -146,13 +165,15 @@ export const saveUserImageUrlToDB = async (
   };
 
   try {
-    const response = await axiosInstance.post('/images/user/', payload, {
+    // /user-images/ → UserImageViewSet → creates in app_user_image table
+    // which is what Profile.image FK references
+    const response = await axiosInstance.post('/user-images/', payload, {
       headers: {
         'Content-Type': 'application/json',
       },
     });
 
-    if (response.status !== 201) {
+    if (response.status !== 200 && response.status !== 201) {
       throw new Error('Image save failed');
     }
 
