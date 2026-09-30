@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -729,25 +731,24 @@ export default function OrdersPage() {
   // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="bg-white rounded-lg">
-              <div className="p-4 border-b border-gray-200">
-                <div className="h-4 bg-gray-200 rounded w-full"></div>
-              </div>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="p-4 border-b border-gray-200">
-                  <div className="flex space-x-4">
-                    <div className="h-4 bg-gray-200 rounded w-20"></div>
-                    <div className="h-4 bg-gray-200 rounded w-32"></div>
-                    <div className="h-4 bg-gray-200 rounded w-24"></div>
-                    <div className="h-4 bg-gray-200 rounded w-16"></div>
-                  </div>
-                </div>
-              ))}
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="bg-white rounded-lg">
+            <div className="p-4 border-b border-gray-200">
+              <div className="h-4 bg-gray-200 rounded w-full"></div>
             </div>
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="p-4 border-b border-gray-200">
+                <div className="flex space-x-4">
+                  <div className="h-4 bg-gray-200 rounded w-20"></div>
+                  <div className="h-4 bg-gray-200 rounded w-32"></div>
+                  <div className="h-4 bg-gray-200 rounded w-24"></div>
+                  <div className="h-4 bg-gray-200 rounded w-16"></div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -756,11 +757,10 @@ export default function OrdersPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -776,14 +776,14 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         {/* Header */}
         <div className="mb-10">
           <div className="flex items-center justify-between">
             <div className="space-y-2">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+                <div className="p-2 bg-gradient-to-br from-[#e05c0b] to-orange-500 rounded-xl shadow-lg">
                   <svg
                     className="w-6 h-6 text-white"
                     fill="none"
@@ -858,7 +858,7 @@ export default function OrdersPage() {
                     placeholder="Search orders..."
                     value={state.searchQuery}
                     onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -868,7 +868,7 @@ export default function OrdersPage() {
                 <select
                   value={state.filterBy}
                   onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                 >
                   {FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -881,7 +881,7 @@ export default function OrdersPage() {
                 <select
                   value={state.sortBy}
                   onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -923,7 +923,7 @@ export default function OrdersPage() {
             {!state.searchQuery && (
               <button
                 onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] transition-colors"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -966,7 +966,7 @@ export default function OrdersPage() {
                     <button
                       onClick={() => handleBulkUpdate('processing')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#e05c0b] hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50"
                     >
                       Process Selected
                     </button>
@@ -1145,7 +1145,7 @@ export default function OrdersPage() {
                                         'confirmed'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]"
                                     title="Confirm Order"
                                   >
                                     ✓ Confirm
@@ -1221,7 +1221,7 @@ export default function OrdersPage() {
                                       e.stopPropagation();
                                       handleReorder(order.id);
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]"
                                     title="Reorder Items"
                                   >
                                     🔄 Reorder
@@ -1497,7 +1497,6 @@ export default function OrdersPage() {
             </div>
           </div>
         )}
-      </div>
 
       {/* Error Modal */}
       <ModalAlert

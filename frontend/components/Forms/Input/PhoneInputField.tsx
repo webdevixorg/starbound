@@ -16,12 +16,13 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   label,
   value,
   onChange,
+  disabled,
 }) => {
   return (
     <div className="form-group">
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
       >
         {label}
       </label>
@@ -29,6 +30,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         country="us"
         value={value}
         onChange={onChange}
+        disabled={disabled}
         inputProps={{
           id,
           name: id,
@@ -36,15 +38,17 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         }}
         inputStyle={{
           width: '100%',
-          borderRadius: '6px',
-          border: '1px solid #d1d5db',
-          padding: '10px 12px 10px 50px',
-          height: '40px',
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+          borderRadius: '0.75rem', // rounded-xl
+          border: '1px solid #e5e7eb', // gray-200
+          padding: '12px 16px 12px 48px', // matched padding
+          height: '46px', // Matches py-3 approx
+          boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+          fontSize: '0.875rem',
         }}
         buttonStyle={{
-          borderRadius: '6px 0 0 6px',
-          border: '1px solid #d1d5db',
+          borderRadius: '0.75rem 0 0 0.75rem',
+          border: '1px solid #e5e7eb',
+          backgroundColor: '#f9fafb',
         }}
       />
     </div>

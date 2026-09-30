@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -193,28 +195,27 @@ const ForumPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex flex-col lg:flex-row gap-8">
-            <div className="lg:w-2/3 space-y-6">
-              <Skeleton height={40} width={300} />
-              <Skeleton height={80} className="rounded-2xl" />
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-white/80 rounded-2xl border border-gray-200/50 p-6 flex gap-4">
-                  <Skeleton circle width={48} height={48} />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton width="30%" height={24} />
-                    <Skeleton width="80%" height={16} />
-                    <Skeleton width="40%" height={16} />
-                  </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex flex-col lg:flex-row gap-8">
+          <div className="lg:w-2/3 space-y-6">
+            <Skeleton height={40} width={300} />
+            <Skeleton height={80} className="rounded-2xl" />
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="bg-white/80 rounded-2xl border border-gray-200/50 p-6 flex gap-4">
+                <Skeleton circle width={48} height={48} />
+                <div className="flex-1 space-y-2">
+                  <Skeleton width="30%" height={24} />
+                  <Skeleton width="80%" height={16} />
+                  <Skeleton width="40%" height={16} />
                 </div>
-              ))}
-            </div>
-            <aside className="lg:w-1/3 space-y-6">
-              <Skeleton height={200} className="rounded-2xl" />
-              <Skeleton height={300} className="rounded-2xl" />
-            </aside>
+              </div>
+            ))}
           </div>
+          <aside className="lg:w-1/3 space-y-6">
+            <Skeleton height={200} className="rounded-2xl" />
+            <Skeleton height={300} className="rounded-2xl" />
+          </aside>
         </div>
       </div>
     );
@@ -223,8 +224,9 @@ const ForumPage: React.FC = () => {
   // Redirect if not authenticated
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="min-h-screen bg-slate-50 selection:bg-[#e05c0b]/20 selection:text-[#e05c0b]">
+        <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
           <div className="flex items-center justify-center min-h-[50vh]">
             <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 shadow-sm p-8 text-center max-w-md">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -263,41 +265,60 @@ const ForumPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
           <div className="lg:w-2/3 space-y-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  My Forum Threads
-                </h1>
-                <p className="text-gray-600">
-                  Manage and view all your forum discussions
-                </p>
-              </div>
-              <Link
-                href="/forum/create"
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg 
-                       transition-all duration-200 ease-out font-medium text-sm shadow-sm hover:shadow-md active:scale-95"
-              >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+            <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                      My Forum Threads
+                    </h1>
+                    <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                      Manage and view all your forum discussions
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/forum/create"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white rounded-xl font-semibold text-xs sm:text-sm shadow-md shadow-orange-500/20 hover:shadow-orange-500/30 transition-all self-start sm:self-auto"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-                New Thread
-              </Link>
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  New Thread
+                </Link>
+              </div>
+              <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
             </div>
 
             {/* Search & Filters */}
@@ -321,7 +342,7 @@ const ForumPage: React.FC = () => {
                       placeholder="Search threads..."
                       className="w-full px-4 py-2.5 bg-gray-50/50 border border-gray-200/60 rounded-xl text-sm 
                              placeholder:text-gray-400 text-gray-900
-                             focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/30 focus:bg-white/80
+                             focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500/30 focus:bg-white/80
                              transition-all duration-200 ease-out"
                     />
                   </div>
@@ -330,7 +351,7 @@ const ForumPage: React.FC = () => {
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
                       className="px-4 py-2.5 bg-gray-50/50 border border-gray-200/60 rounded-xl text-sm text-gray-900
-                             focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/30 focus:bg-white/80
+                             focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500/30 focus:bg-white/80
                              transition-all duration-200 ease-out"
                     >
                       <option value="all">All Categories</option>
@@ -762,7 +783,6 @@ const ForumPage: React.FC = () => {
           </aside>
         </div>
       </div>
-    </div>
   );
 };
 

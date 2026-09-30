@@ -141,7 +141,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-slate-50 selection:bg-[#e05c0b]/20 selection:text-[#e05c0b] relative overflow-hidden">
       {/* Error Banner */}
       {error && (
         <div className="bg-red-50 border-l-4 border-red-400 p-4">
@@ -180,7 +180,10 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
 
       {/* Lazy load components */}
       <LazyDashboardHeader onError={setError} />
-      <div className="profile-content">
+            {/* Elegant Background Elements */}
+      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#e05c0b]/5 blur-[150px] rounded-full pointer-events-none z-0"></div>
+      <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-gray-400/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
+      <div className="profile-content relative z-10">
         <div className="flex min-h-[calc(100vh-64px)]">
           {/* Sidebar */}
           <div className="hidden lg:block w-64 bg-white border-r border-gray-200">
@@ -192,7 +195,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
 
           {/* Main content */}
           <div className="flex-1 flex flex-col">
-            <main className="flex-1 bg-white">{children}</main>
+            <main className="flex-1 bg-transparent mx-auto p-6 sm:p-8 relative z-10 w-full">{children}</main>
           </div>
         </div>
       </div>

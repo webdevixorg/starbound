@@ -75,6 +75,7 @@ const Footer: React.FC = () => {
                   width={120}
                   height={40}
                   className="h-10 w-auto"
+                  style={{ width: 'auto', height: '40px' }}
                 />
               </a>
               <a href="#" className="transition-transform hover:scale-105 shrink-0">
@@ -84,6 +85,7 @@ const Footer: React.FC = () => {
                   width={135}
                   height={40}
                   className="h-10 w-auto"
+                  style={{ width: 'auto', height: '40px' }}
                 />
               </a>
             </div>

@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -209,31 +211,29 @@ export default function ReviewDashboardPage() {
       minute: '2-digit',
     });
   }, []);
-
   // ✅ Loading states
   if (!isClient || authLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-6 bg-gray-200 rounded w-1/4 mb-8"></div>
-            <div className="h-12 bg-gray-200 rounded w-1/2 mb-8"></div>
-            <div className="bg-white rounded-lg">
-              <div className="p-4 border-b border-gray-200">
-                <div className="h-4 bg-gray-200 rounded w-full"></div>
-              </div>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="p-4 border-b border-gray-200">
-                  <div className="flex space-x-4">
-                    <div className="h-10 w-10 bg-gray-200 rounded-full"></div>
-                    <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                    </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="animate-pulse">
+          <div className="h-6 bg-gray-200 rounded w-1/4 mb-8"></div>
+          <div className="h-12 bg-gray-200 rounded w-1/2 mb-8"></div>
+          <div className="bg-white rounded-lg">
+            <div className="p-4 border-b border-gray-200">
+              <div className="h-4 bg-gray-200 rounded w-full"></div>
+            </div>
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="p-4 border-b border-gray-200">
+                <div className="flex space-x-4">
+                  <div className="h-10 w-10 bg-gray-200 rounded-full"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-4 bg-gray-200 rounded w-1/2"></div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -242,13 +242,12 @@ export default function ReviewDashboardPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="text-center">
-              <LoadingSpinner />
-              <p className="mt-4 text-gray-600">Loading reviews...</p>
-            </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <LoadingSpinner />
+            <p className="mt-4 text-gray-600">Loading reviews...</p>
           </div>
         </div>
       </div>
@@ -267,8 +266,8 @@ export default function ReviewDashboardPage() {
     state.sortBy !== 'newest';
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
         {/* Breadcrumbs */}
         <div className="mb-8">
           <BreadcrumbsComponent />
@@ -276,7 +275,7 @@ export default function ReviewDashboardPage() {
         {/* Header */}
         <div className="mb-10">
           <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+            <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-lg">
               <svg
                 className="w-6 h-6 text-white"
                 fill="none"
@@ -292,7 +291,7 @@ export default function ReviewDashboardPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
                 Review Management
               </h1>
               <p className="mt-1 text-sm text-gray-600">
@@ -335,7 +334,7 @@ export default function ReviewDashboardPage() {
           <button
             onClick={handleRefresh} // ✅ Use separate refresh function
             disabled={state.loading}
-            className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+            className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50"
           >
             <svg
               className="w-4 h-4 mr-1"
@@ -408,7 +407,6 @@ export default function ReviewDashboardPage() {
             />
           </>
         )}
-      </div>
 
       {/* ✅ Response Modal */}
       <ReviewResponseModal

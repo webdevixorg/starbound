@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, {
   useEffect,
@@ -352,23 +354,22 @@ export default function NotificationsPage() {
   // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="space-y-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="bg-white p-4 rounded-lg shadow">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-                    <div className="flex-1 space-y-2">
-                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                      <div className="h-3 bg-gray-200 rounded w-1/4"></div>
-                    </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="space-y-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="bg-white p-4 rounded-lg shadow">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div className="h-3 bg-gray-200 rounded w-1/4"></div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -377,11 +378,10 @@ export default function NotificationsPage() {
 
   if (state.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -394,48 +394,16 @@ export default function NotificationsPage() {
   const unreadCount = state.notifications.filter((n) => !n.is_read).length;
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                Notifications
-              </h1>
-              <p className="mt-1 text-sm text-gray-600">
-                {unreadCount > 0
-                  ? `You have ${unreadCount} unread notification${
-                      unreadCount !== 1 ? 's' : ''
-                    }`
-                  : 'All caught up! No new notifications'}
-              </p>
-            </div>
-
-            <div className="flex items-center space-x-4">
-              {unreadCount > 0 && (
-                <button
-                  onClick={handleMarkAllAsRead}
-                  disabled={state.markingAsRead.all}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {state.markingAsRead.all ? (
-                    <>
-                      <InlineLoaderIcon className="mr-2" />
-                      Marking all...
-                    </>
-                  ) : (
-                    'Mark all as read'
-                  )}
-                </button>
-              )}
-
-              <button
-                onClick={() => router.push('/profile')}
-                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
-              >
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                 <svg
-                  className="w-4 h-4"
+                  className="w-5 h-5 text-white"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -444,22 +412,52 @@ export default function NotificationsPage() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                   />
                 </svg>
-                Back to Profile
-              </button>
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                  Notifications
+                </h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                  {unreadCount > 0
+                    ? `You have ${unreadCount} unread notification${
+                        unreadCount !== 1 ? 's' : ''
+                      }`
+                    : 'All caught up! No new notifications'}
+                </p>
+              </div>
             </div>
+
+            {unreadCount > 0 && (
+              <button
+                onClick={handleMarkAllAsRead}
+                disabled={state.markingAsRead.all}
+                className="inline-flex items-center px-4 py-2.5 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white rounded-xl font-semibold text-xs sm:text-sm shadow-md shadow-orange-500/20 hover:shadow-orange-500/30 transition-all disabled:opacity-50"
+              >
+                {state.markingAsRead.all ? (
+                  <>
+                    <InlineLoaderIcon className="mr-2" />
+                    Marking all...
+                  </>
+                ) : (
+                  'Mark all as read'
+                )}
+              </button>
+            )}
           </div>
+          {/* Decorative gradient overlay */}
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
         </div>
 
         {/* Error Alert */}
         {state.error && !state.showErrorModal && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
+          <div className="mb-6 bg-red-50/80 backdrop-blur-sm border border-red-200/60 rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
                 <svg
-                  className="h-5 w-5 text-red-400"
+                  className="h-5 w-5 text-red-500"
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -469,30 +467,21 @@ export default function NotificationsPage() {
                     clipRule="evenodd"
                   />
                 </svg>
+                <p className="text-sm font-medium text-red-800">{state.error}</p>
               </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <div className="mt-2 text-sm text-red-700">
-                  <p>{state.error}</p>
-                </div>
-                <div className="mt-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setState((prev) => ({ ...prev, error: null }))
-                    }
-                    className="text-red-800 hover:text-red-600 text-sm underline"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setState((prev) => ({ ...prev, error: null }))}
+                className="text-xs font-semibold text-red-800 hover:underline"
+              >
+                Dismiss
+              </button>
             </div>
           </div>
         )}
 
-        {/* Notifications List */}
-        <div className="bg-white rounded-lg">
+        {/* Notifications Main Card */}
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
           {state.notifications.length > 0 ? (
             <div className="p-6">
               <div className="space-y-4">
@@ -508,16 +497,16 @@ export default function NotificationsPage() {
               {state.hasMore && (
                 <div ref={notificationsEndRef} className="mt-8 text-center">
                   {state.isFetchingMore ? (
-                    <div className="flex items-center justify-center space-x-2">
+                    <div className="flex items-center justify-center space-x-2 py-2">
                       <InlineLoaderIcon />
-                      <span className="text-gray-600">
+                      <span className="text-gray-600 text-sm">
                         Loading more notifications...
                       </span>
                     </div>
                   ) : (
                     <button
                       onClick={handleLoadMore}
-                      className="inline-flex items-center px-6 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                      className="inline-flex items-center px-6 py-3 border border-gray-200 text-sm font-semibold rounded-xl text-gray-700 bg-white/70 hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#e05c0b] transition-all shadow-sm"
                     >
                       <svg
                         className="w-4 h-4 mr-2"
@@ -539,8 +528,8 @@ export default function NotificationsPage() {
               )}
             </div>
           ) : (
-            <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+            <div className="text-center py-20 px-6">
+              <div className="w-20 h-20 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-6 flex items-center justify-center">
                 <svg
                   className="w-8 h-8 text-gray-400"
                   fill="none"
@@ -551,7 +540,7 @@ export default function NotificationsPage() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M15 17h5l-5 5-5-5h5v-5a7.5 7.5 0 01-15 0V7c0-3.866 3.134-7 7-7s7 3.134 7 7v10z"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                   />
                 </svg>
               </div>
@@ -564,7 +553,6 @@ export default function NotificationsPage() {
             </div>
           )}
         </div>
-      </div>
 
       {/* Error Modal */}
       <ModalAlert

@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -209,7 +211,7 @@ export default function SettingsPage() {
           <div className="animate-pulse">
             <div className="mb-10 flex items-center justify-between">
               <div className="flex items-center space-x-3">
-                <div className="h-10 w-10 bg-gradient-to-br from-blue-200 to-indigo-200 rounded-xl"></div>
+                <div className="h-10 w-10 bg-gradient-to-br from-orange-200 to-orange-300 rounded-xl"></div>
                 <div className="space-y-2">
                   <div className="h-8 bg-gradient-to-r from-gray-200 to-gray-300 rounded w-64"></div>
                   <div className="h-4 bg-gray-200 rounded w-80"></div>
@@ -252,7 +254,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-center min-h-[500px]">
             <div className="text-center">
               <div className="relative mb-6">
-                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/25">
+                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#e05c0b] to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/25">
                   <svg
                     className="w-8 h-8 text-white animate-pulse"
                     fill="none"
@@ -320,39 +322,37 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50">
-      <div className="mx-auto bg-white px-4 sm:px-6 lg:px-8 py-8">
+    <div className="relative z-10 mx-auto">
+        <ProfileBreadcrumbs />
         {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-                  <svg
-                    className="w-6 h-6 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                </div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
-                  Account Settings
-                </h1>
-              </div>
-              <p className="text-lg text-gray-600 ml-11">
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                Account Settings
+              </h1>
+              <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
                 Manage your account preferences and security settings
               </p>
             </div>
@@ -361,7 +361,7 @@ export default function SettingsPage() {
 
         {/* Error Alert */}
         {error && !showErrorModal && (
-          <div className="mb-8 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200/60 rounded-2xl p-6 shadow-lg shadow-red-500/10 backdrop-blur-sm">
+          <div className="mb-8 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200/60 rounded-2xl p-6 shadow-lg shadow-red-500/10 backdrop-blur-sm relative z-10">
             <div className="flex">
               <div className="flex-shrink-0">
                 <div className="p-2 bg-red-100 rounded-xl">
@@ -398,7 +398,7 @@ export default function SettingsPage() {
         )}
 
         {/* Settings Content */}
-        <div className="bg-white/70 backdrop-blur-sm border border-white/60 overflow-hidden">
+        <div className="bg-white/80 backdrop-blur-2xl rounded-3xl border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
           {/* Tabs Navigation */}
           <TabsNavigation
             activeTab={activeTab}
@@ -406,11 +406,10 @@ export default function SettingsPage() {
           />
 
           {/* Tab Content */}
-          <div className="p-8">
+          <div className="p-8 md:p-10">
             <div className="max-w-3xl">{renderContent()}</div>
           </div>
         </div>
-      </div>
 
       {/* Modals */}
       <ModalAlert

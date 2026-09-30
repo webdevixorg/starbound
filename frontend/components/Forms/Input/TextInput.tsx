@@ -17,12 +17,13 @@ const TextInput: React.FC<TextInputProps> = ({
   value,
   onChange,
   type = 'text',
+  disabled,
 }) => {
   return (
     <div className="form-group">
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+        className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2"
       >
         {label}
       </label>
@@ -32,7 +33,8 @@ const TextInput: React.FC<TextInputProps> = ({
         name={name}
         value={value}
         onChange={onChange}
-        className="mt-1 block w-full p-2 rounded-md border border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+        disabled={disabled}
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors text-sm"
       />
     </div>
   );

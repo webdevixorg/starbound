@@ -24,8 +24,16 @@ const BreadcrumbsComponent = ({
 
   // Helper function to render the category breadcrumb
   const renderCategory = () => {
-    const categories = product?.categories || post?.categories;
+    let categories = product?.categories || post?.categories;
+    
     if (categories) {
+      if (Array.isArray(categories)) {
+        categories = categories.filter((category: any) => !category?.name?.toLowerCase().replace(/\s+/g, '').includes('autopart'));
+        if (categories.length === 0) return null;
+      } else if (typeof categories === 'string' && (categories as string).toLowerCase().replace(/\s+/g, '').includes('autopart')) {
+        return null;
+      }
+
       const categoryNames = Array.isArray(categories)
         ? categories.map((category) => category.name).join(', ')
         : categories;

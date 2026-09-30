@@ -1,9 +1,12 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import NextImage from 'next/image';
+import Link from 'next/link';
 import { fetchProfile, updateProfile } from '@/services/api';
 import { saveUserImageUrlToDB, uploadImage } from '@/services/images';
 import LoadingSpinner from '@/components/Common/Loading';
@@ -53,14 +56,6 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const validateForm = (formData: ProfileFormData): ValidationErrors => {
   const errors: ValidationErrors = {};
 
-  if (!formData.first_name.trim()) {
-    errors.first_name = 'First name is required';
-  }
-
-  if (!formData.last_name.trim()) {
-    errors.last_name = 'Last name is required';
-  }
-
   if (formData.date_of_birth && isNaN(Date.parse(formData.date_of_birth))) {
     errors.date_of_birth = 'Please select a valid date';
   }
@@ -96,6 +91,7 @@ export default function EditProfilePage() {
 
   const [imagePreview, setImagePreview] = useState<string>('');
   const [originalImageUrl, setOriginalImageUrl] = useState<string>('');
+  const [profileId, setProfileId] = useState<number>(0);
 
   // Memoized values
   const isFormDisabled = useMemo(
@@ -105,10 +101,9 @@ export default function EditProfilePage() {
 
   const canSubmit = useMemo(
     () =>
-      uiState.hasChanges &&
       !isFormDisabled &&
       Object.keys(validationErrors).length === 0,
-    [uiState.hasChanges, isFormDisabled, validationErrors]
+    [isFormDisabled, validationErrors]
   );
 
   // Update UI state helper
@@ -124,8 +119,8 @@ export default function EditProfilePage() {
       const data = await fetchProfile();
 
       const profileData: Profile = {
-        first_name: data.user?.first_name || '',
-        last_name: data.user?.last_name || '',
+        first_name: data.user?.first_name || data.first_name || '',
+        last_name: data.user?.last_name || data.last_name || '',
         bio: data.bio || '',
         image_path: data.image_path || '',
         phone: data.phone || '',
@@ -141,6 +136,8 @@ export default function EditProfilePage() {
       const imageUrl = data.image_path || '';
       setImagePreview(imageUrl);
       setOriginalImageUrl(imageUrl);
+      // Store profile ID for image uploads (Profile.id ≠ User.id)
+      if (data.id) setProfileId(data.id);
 
       return { success: true, error: null };
     } catch (error) {
@@ -294,8 +291,8 @@ export default function EditProfilePage() {
               imageResponse = await saveUserImageUrlToDB(
                 uploadedImageData.url,
                 uploadedImageData.title || 'profile-image',
-                uploadedImageData.contentId || user?.id || 0,
-                3,
+                profileId || user?.id || 0,
+                11, // Profile content type ID
                 1
               );
             }
@@ -312,24 +309,26 @@ export default function EditProfilePage() {
           }
         }
 
-        // Prepare profile data as FormData
-        const profileData = new FormData();
-        profileData.append('first_name', formData.first_name);
-        profileData.append('last_name', formData.last_name);
-        if (formData.bio) profileData.append('bio', formData.bio);
-        if (imageResponse) profileData.append('image_id', imageResponse.id);
-        if (formData.phone) profileData.append('phone', formData.phone);
-        if (formData.address) profileData.append('address', formData.address);
-        if (formData.city) profileData.append('city', formData.city);
-        if (formData.region) profileData.append('region', formData.region);
-        if (formData.postal_code)
-          profileData.append('postal_code', formData.postal_code);
-        if (formData.country) profileData.append('country', formData.country);
-        if (formData.date_of_birth)
-          profileData.append('date_of_birth', formData.date_of_birth);
+        // Prepare profile data as JSON
+        // Backend reads first_name/last_name from nested 'user' key
+        const profilePayload: Record<string, any> = {
+          user: {
+            first_name: formData.first_name,
+            last_name: formData.last_name,
+          },
+          bio: formData.bio || '',
+          phone: formData.phone || '',
+          address: formData.address || '',
+          city: formData.city || '',
+          region: formData.region || '',
+          postal_code: formData.postal_code || '',
+          country: formData.country || '',
+        };
+        if (formData.date_of_birth) profilePayload.date_of_birth = formData.date_of_birth;
+        if (imageResponse) profilePayload.image_id = imageResponse.id;
 
         // Update profile
-        await updateProfile(profileData);
+        await updateProfile(profilePayload);
 
         // Success
         updateUIState({
@@ -367,33 +366,12 @@ export default function EditProfilePage() {
 
   if (uiState.loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[500px]">
-            <div className="text-center">
-              <div className="relative mb-6">
-                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/25">
-                  <svg
-                    className="w-8 h-8 text-white animate-pulse"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                    />
-                  </svg>
-                </div>
-                <LoadingSpinner />
-              </div>
-              <p className="text-lg font-medium text-gray-700">
-                Loading your profile...
-              </p>
-              <p className="text-gray-500 mt-2">This won&apos;t take long</p>
-            </div>
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <LoadingSpinner />
+            <p className="mt-4 text-gray-600">Loading your profile...</p>
           </div>
         </div>
       </div>
@@ -405,19 +383,19 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <PageHeader />
+    <div className="mx-auto relative z-10">
+      <ProfileBreadcrumbs />
+      <PageHeader />
 
-        {uiState.error && !uiState.showErrorModal && (
-          <ErrorAlert
-            error={uiState.error}
-            onDismiss={() => updateUIState({ error: null })}
-          />
-        )}
+      {uiState.error && !uiState.showErrorModal && (
+        <ErrorAlert
+          error={uiState.error}
+          onDismiss={() => updateUIState({ error: null })}
+        />
+      )}
 
-        <div className="bg-white/70 backdrop-blur-sm rounded-2xl border border-white/60 overflow-hidden">
-          <form onSubmit={handleSubmit} className="p-8 space-y-10">
+      <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+        <form onSubmit={handleSubmit} className="p-8 space-y-10">
             <ProfilePictureSection
               imagePreview={imagePreview}
               uploadingImage={uiState.uploadingImage}
@@ -425,6 +403,7 @@ export default function EditProfilePage() {
               onImageChange={handleImageChange}
               onImageDelete={handleImageDelete}
               user={user}
+              profileId={profileId}
               disabled={isFormDisabled}
             />
 
@@ -459,7 +438,6 @@ export default function EditProfilePage() {
             />
           </form>
         </div>
-      </div>
 
       <Modals
         showErrorModal={uiState.showErrorModal}
@@ -477,44 +455,21 @@ export default function EditProfilePage() {
 // Optimized Sub-components with React.memo
 const LoadingSkeleton = React.memo(function LoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="animate-pulse">
-          <div className="mb-10 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="h-10 w-10 bg-gradient-to-br from-blue-200 to-indigo-200 rounded-xl"></div>
-              <div className="space-y-2">
-                <div className="h-8 bg-gradient-to-r from-gray-200 to-gray-300 rounded w-64"></div>
-                <div className="h-4 bg-gray-200 rounded w-80"></div>
-              </div>
-            </div>
-            <div className="h-12 w-36 bg-white/60 rounded-xl border border-gray-200/40"></div>
-          </div>
-          <div className="bg-white/60 backdrop-blur-sm rounded-2xl shadow-xl border border-white/40 overflow-hidden p-8">
-            <div className="space-y-8">
-              <div className="flex items-center space-x-6">
-                <div className="w-32 h-32 bg-gradient-to-br from-gray-200 to-gray-300 rounded-full"></div>
-                <div className="space-y-3">
-                  <div className="h-5 bg-gray-300 rounded w-40"></div>
-                  <div className="h-4 bg-gray-200 rounded w-32"></div>
-                  <div className="h-10 bg-gradient-to-r from-blue-200 to-indigo-200 rounded-lg w-28"></div>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {Array.from({ length: 8 }, (_, i) => (
-                  <div key={i} className="space-y-3">
-                    <div className="h-4 bg-gray-300 rounded w-24"></div>
-                    <div className="h-12 bg-gradient-to-r from-gray-200 to-gray-300 rounded-lg"></div>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-4">
-                <div className="h-5 bg-gray-300 rounded w-32"></div>
-                <div className="h-24 bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg"></div>
-              </div>
-            </div>
+    <div className="mx-auto relative z-10">
+      <ProfileBreadcrumbs />
+      <div className="p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6 animate-pulse">
+        <div className="flex items-center gap-4">
+          <div className="w-11 h-11 bg-gray-200 rounded-xl shrink-0"></div>
+          <div className="space-y-2">
+            <div className="h-6 bg-gray-200 rounded-lg w-56"></div>
+            <div className="h-3.5 bg-gray-200 rounded-md w-40"></div>
           </div>
         </div>
+      </div>
+      <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-8 animate-pulse space-y-6">
+        <div className="h-10 bg-gray-200 rounded-xl w-full"></div>
+        <div className="h-24 bg-gray-200 rounded-xl w-full"></div>
+        <div className="h-32 bg-gray-200 rounded-xl w-full"></div>
       </div>
     </div>
   );
@@ -522,34 +477,34 @@ const LoadingSkeleton = React.memo(function LoadingSkeleton() {
 
 const PageHeader = React.memo(function PageHeader() {
   return (
-    <div className="mb-10">
-      <div className="flex items-center justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-              <svg
-                className="w-6 h-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
-            </div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
-              Edit Profile
-            </h1>
-          </div>
-          <p className="text-lg text-gray-600 ml-11">
-            Update your personal information and preferences
+    <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+      <div className="flex items-center gap-4 relative z-10">
+        <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+          <svg
+            className="w-5 h-5 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+            Edit Profile
+          </h1>
+          <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+            Update your personal information, contact details, and account preferences
           </p>
         </div>
       </div>
+      {/* Decorative gradient overlay */}
+      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
     </div>
   );
 });
@@ -602,6 +557,7 @@ const ProfilePictureSection = React.memo<{
   onImageChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onImageDelete: () => void;
   user: User;
+  profileId: number;
   disabled: boolean;
 }>(function ProfilePictureSection({
   imagePreview,
@@ -610,6 +566,7 @@ const ProfilePictureSection = React.memo<{
   onImageChange,
   onImageDelete,
   user,
+  profileId,
   disabled,
 }) {
   return (
@@ -619,32 +576,34 @@ const ProfilePictureSection = React.memo<{
       </h3>
       <div className="flex items-center space-x-6">
         <div className="relative">
-          {imagePreview.startsWith('blob:') ? (
-            <NextImage
-              src={imagePreview}
-              alt={user.first_name || 'Profile'}
-              width={128}
-              height={128}
-              className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-              unoptimized
-            />
+          {imagePreview ? (
+            imagePreview.startsWith('blob:') ? (
+              <NextImage
+                src={imagePreview}
+                alt={user.first_name || 'Profile'}
+                width={128}
+                height={128}
+                className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+                unoptimized
+              />
+            ) : (
+              <SafeImage
+                alt={user.first_name || 'Profile'}
+                className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+                images={[{ image_path: getPublicImageUrl('profiles', user.id, imagePreview) }]}
+                fallback="/images/placeholder.jpg"
+                width={128}
+                height={128}
+              />
+            )
           ) : (
-            <SafeImage
-              alt={user.first_name}
-              className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-              images={[
-                {
-                  image_path: getPublicImageUrl(
-                    'profiles',
-                    user.id,
-                    imagePreview
-                  ),
-                },
-              ]}
-              fallback="/placeholder-product.png"
-              width={500}
-              height={150}
-            />
+            <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-[#e05c0b] to-orange-400 flex items-center justify-center border-4 border-orange-100 shadow-lg shadow-orange-500/20">
+              <span className="text-white font-bold text-4xl select-none">
+                {user.first_name
+                  ? `${user.first_name.charAt(0)}${user.last_name ? user.last_name.charAt(0) : ''}`.toUpperCase()
+                  : 'U'}
+              </span>
+            </div>
           )}
 
           {imagePreview && (
@@ -679,10 +638,10 @@ const ProfilePictureSection = React.memo<{
         <div className="flex flex-col space-y-2">
           <label
             htmlFor="image"
-            className={`inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white cursor-pointer transition-colors ${
+            className={`inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-xl text-white cursor-pointer transition-colors ${
               disabled
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700'
+                : 'bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] shadow-md shadow-orange-500/20'
             }`}
           >
             {uploadingImage ? (
@@ -839,7 +798,7 @@ const BioSection = React.memo<{
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
         placeholder="Tell us about yourself..."
       />
     </div>
@@ -936,15 +895,15 @@ const ActionButtons = React.memo<{
   onDiscard,
 }) {
   return (
-    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+    <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200 mt-8">
       <button
         type="button"
         onClick={onDiscard}
         disabled={isDisabled || !hasChanges} // Use hasChanges here
-        className="inline-flex items-center px-6 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="inline-flex items-center px-6 py-3 border border-gray-300 text-sm font-semibold rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
       >
         <svg
-          className="w-4 h-4 mr-2"
+          className="w-5 h-5 mr-2"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -961,17 +920,17 @@ const ActionButtons = React.memo<{
       <button
         type="submit"
         disabled={!canSubmit}
-        className="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="group inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
       >
         {saving || uploadingImage ? (
           <>
-            <InlineLoaderIcon className="mr-2" />
+            <InlineLoaderIcon className="mr-3" />
             {uploadingImage ? 'Uploading Image...' : 'Saving...'}
           </>
         ) : (
           <>
             <svg
-              className="w-4 h-4 mr-2"
+              className="w-5 h-5 mr-2 transition-transform duration-300 group-hover:scale-110"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

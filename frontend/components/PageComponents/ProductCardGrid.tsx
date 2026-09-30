@@ -11,6 +11,7 @@ import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import { useCart } from '@/context/CartContext';
 import useToast from '@/hooks/useToast';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 
 // Skeleton component for loading state
@@ -128,6 +129,7 @@ const ProductCardGrid: React.FC<{
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const { dispatch } = useCart();
   const { showToast } = useToast();
+  const { convertPrice } = useSiteSettings();
 
   const hasSecondImage = product.images && product.images.length > 1;
 
@@ -199,11 +201,11 @@ const ProductCardGrid: React.FC<{
 
           <div className="flex items-baseline gap-2">
             <span className="text-sm font-black text-orange-600">
-              {formatCurrency(product.price)}
+              {convertPrice(product.price).formatted}
             </span>
             {product.compare_price && (
               <span className="text-[10px] text-gray-400 line-through">
-                {formatCurrency(product.compare_price)}
+                {convertPrice(product.compare_price).formatted}
               </span>
             )}
           </div>
@@ -363,11 +365,11 @@ const ProductCardGrid: React.FC<{
           {/* Price */}
           <div className="flex items-baseline gap-2 mb-4">
             <span className="text-[16px] font-bold text-[#e05c0b]">
-              {formatCurrency(product.price)}
+              {convertPrice(product.price).formatted}
             </span>
             {product.compare_price && (
               <span className="text-[13px] text-gray-400 line-through">
-                {formatCurrency(product.compare_price)}
+                {convertPrice(product.compare_price).formatted}
               </span>
             )}
           </div>

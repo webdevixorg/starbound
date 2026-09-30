@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -298,7 +300,7 @@ const CreateThreadPage: React.FC = () => {
                                ${
                                  errors.title
                                    ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500/30'
-                                   : 'border-gray-200/60 focus:ring-blue-500/20 focus:border-blue-500/30'
+                                   : 'border-gray-200/60 focus:ring-[#e05c0b]/20 focus:border-blue-500/30'
                                }`}
                     />
                     {errors.title && (
@@ -353,7 +355,7 @@ const CreateThreadPage: React.FC = () => {
                                    ${
                                      errors.category
                                        ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500/30'
-                                       : 'border-gray-200/60 focus:ring-blue-500/20 focus:border-blue-500/30'
+                                       : 'border-gray-200/60 focus:ring-[#e05c0b]/20 focus:border-blue-500/30'
                                    }`}
                         >
                           <option value="">Select a category...</option>
@@ -422,7 +424,7 @@ const CreateThreadPage: React.FC = () => {
                                ${
                                  errors.content
                                    ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500/30'
-                                   : 'border-gray-200/60 focus:ring-blue-500/20 focus:border-blue-500/30'
+                                   : 'border-gray-200/60 focus:ring-[#e05c0b]/20 focus:border-blue-500/30'
                                }`}
                     />
                     {errors.content && (

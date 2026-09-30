@@ -17,6 +17,7 @@ import { fetchUserForumPosts, fetchForumThreads } from '@/services/forum';
 import LoadingSpinner from '@/components/Common/Loading';
 import SummaryCard from '@/components/PageComponents/Dashboard/SummeryCard';
 import SafeImage from '@/components/UI/SafeImage';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
 import { getPublicImageUrl } from '@/helpers/media';
 import { ForumPost, Conversation } from '@/types/types';
 import { Review } from '@/types/review';
@@ -52,137 +53,133 @@ const RecentList: React.FC<{
   viewAllLink,
 }) => {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-          {title}
-        </h2>
-        {viewAllLink && (
-          <Link
-            href={viewAllLink}
-            className="text-sm text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 flex items-center gap-1"
-          >
-            View All
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+    <div className="bg-white/60 backdrop-blur-2xl border border-white/40 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-gray-900">
+            {title}
+          </h2>
+          {viewAllLink && (
+            <Link
+              href={viewAllLink}
+              className="text-sm font-semibold text-[#e05c0b] hover:text-orange-600 transition-colors flex items-center gap-1"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </Link>
+              View All
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </Link>
+          )}
+        </div>
+
+        {items.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="text-4xl mb-3 opacity-80">{emptyIcon}</div>
+            <p className="text-sm font-medium text-gray-500">{emptyMessage}</p>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {items.slice(0, 5).map((item) => (
+              <li
+                key={item.id}
+                className="group bg-white/80 hover:bg-white rounded-2xl border border-gray-100 hover:border-orange-200/80 p-4 transition-all duration-200 shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center space-x-4">
+                  {showImage && item.image && (
+                    <div className="relative flex-shrink-0">
+                      <div className="relative overflow-hidden rounded-xl bg-gray-100 ring-2 ring-white w-12 h-12">
+                        <SafeImage
+                          alt={item.title}
+                          className="object-cover w-full h-full transform group-hover:scale-110 transition-transform duration-300"
+                          images={[
+                            {
+                              image_path: getPublicImageUrl(
+                                'products',
+                                typeof item.id === 'string'
+                                  ? parseInt(item.id, 10)
+                                  : item.id,
+                                item.image
+                              ),
+                            },
+                          ]}
+                          width={48}
+                          height={48}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex-1 min-w-0">
+                    <Link
+                      href={
+                        item.slug
+                          ? `${linkBase}/${item.slug}`
+                          : `${linkBase}/${item.id}`
+                      }
+                      className="block focus:outline-none"
+                    >
+                      <h3 className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#e05c0b] transition-colors">
+                        {item.title}
+                      </h3>
+                      {item.subtitle && (
+                        <p className="text-xs text-gray-500 truncate mt-0.5 font-medium">
+                          {item.subtitle}
+                        </p>
+                      )}
+                    </Link>
+                  </div>
+
+                  {showDate && item.date && (
+                    <div className="flex-shrink-0 text-right">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-gray-100/80 text-gray-600">
+                        {new Date(item.date).toLocaleDateString(undefined, {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Link
+                      href={
+                        item.slug
+                          ? `${linkBase}/${item.slug}`
+                          : `${linkBase}/${item.id}`
+                      }
+                      className="p-1.5 rounded-lg text-[#e05c0b] hover:bg-orange-50 transition-colors inline-block"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-
-      {items.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-4xl mb-4">{emptyIcon}</div>
-          <p className="text-sm text-gray-500">{emptyMessage}</p>
-        </div>
-      ) : (
-        <ul className="space-y-3">
-          {items.slice(0, 5).map((item) => (
-            <li
-              key={item.id}
-              className="group relative bg-gradient-to-r from-gray-50/50 to-blue-50/30 hover:from-blue-50/80 hover:to-indigo-50/60 
-                         rounded-xl border border-gray-100 hover:border-blue-200/60 p-4 transition-all duration-300 
-                         hover:shadow-lg hover:shadow-blue-100/40 transform hover:-translate-y-0.5"
-            >
-              <div className="flex items-center space-x-4">
-                {showImage && item.image && (
-                  <div className="relative flex-shrink-0">
-                    <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 ring-2 ring-white">
-                      <SafeImage
-                        alt={item.title}
-                        className="relative h-14 w-14 object-cover transition-transform duration-300 group-hover:scale-110"
-                        sizes="(max-width: 768px) 30vw, 33vw"
-                        images={[
-                          {
-                            image_path: getPublicImageUrl(
-                              'products',
-                              typeof item.id === 'string'
-                                ? parseInt(item.id, 10)
-                                : item.id,
-                              item.image
-                            ),
-                          },
-                        ]}
-                        width={400}
-                        height={300}
-                      />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-300 rounded-xl"></div>
-                    </div>
-                    <div className="absolute -inset-1 rounded-xl bg-gradient-to-r from-blue-400/20 to-indigo-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-sm"></div>
-                  </div>
-                )}
-
-                <div className="flex-1 min-w-0 space-y-1">
-                  <Link
-                    href={`${linkBase}/${item.slug || item.id}`}
-                    className="block group-hover:text-blue-700 transition-colors duration-200"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-sm font-semibold text-gray-900 group-hover:text-blue-800 transition-colors duration-200 truncate leading-5">
-                          {item.title}
-                        </h4>
-
-                        {item.subtitle && (
-                          <p className="text-xs text-gray-500 mt-1 truncate font-medium">
-                            {item.subtitle}
-                          </p>
-                        )}
-
-                        {item.price && (
-                          <div className="flex items-center mt-2">
-                            <span className="text-lg font-bold text-emerald-600 group-hover:text-emerald-700 transition-colors duration-200">
-                              {item.price}
-                            </span>
-                          </div>
-                        )}
-
-                        {showDate && item.date && (
-                          <p className="text-xs text-gray-400 mt-1">
-                            {item.date}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex-shrink-0 ml-3 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
-                        <svg
-                          className="w-4 h-4 text-blue-500"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 5l7 7-7 7"
-                          />
-                        </svg>
-                      </div>
-                    </div>
-                  </Link>
-
-                  <div className="h-px bg-gradient-to-r from-transparent via-blue-200/0 to-transparent group-hover:via-blue-200/60 transition-all duration-300 mt-3"></div>
-                </div>
-              </div>
-
-              <div className="absolute top-0 right-0 w-8 h-8 overflow-hidden">
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-blue-100/0 to-indigo-100/0 group-hover:from-blue-100/80 group-hover:to-indigo-100/80 rotate-45 transition-all duration-300"></div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 };
@@ -386,37 +383,15 @@ export default function AutomotiveDashboard() {
 
   if (!isClient) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-white p-6 border border-gray-200 rounded-lg"
-              >
-                <div className="h-4 bg-gray-200 rounded w-2/3 mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-            {[...Array(4)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-white border border-gray-200 rounded-lg p-6"
-              >
-                <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
-                <div className="space-y-2">
-                  {[...Array(3)].map((_, j) => (
-                    <div
-                      key={j}
-                      className="h-4 bg-gray-200 rounded w-full"
-                    ></div>
-                  ))}
-                </div>
-              </div>
-            ))}
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6 animate-pulse">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 bg-gray-200 rounded-xl shrink-0"></div>
+            <div className="space-y-2">
+              <div className="h-6 bg-gray-200 rounded-lg w-56"></div>
+              <div className="h-3.5 bg-gray-200 rounded-md w-40"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -425,20 +400,24 @@ export default function AutomotiveDashboard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <LoadingSpinner />
+      <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 mx-auto">
-      {/* Elegant Header */}
-      <div className="mb-10">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg">
+    <div className="mx-auto relative z-10">
+        <ProfileBreadcrumbs />
+
+        {/* Header Card */}
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex items-center gap-4">
+          <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
             <svg
-              className="w-6 h-6 text-white"
+              className="w-5 h-5 text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -452,175 +431,164 @@ export default function AutomotiveDashboard() {
             </svg>
           </div>
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
               Welcome back, {user?.first_name || 'User'}!
             </h1>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
               Here&apos;s what&apos;s happening with your automotive journey.
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Summary Cards - Role-based content */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-        {/* Orders Card - Different for client vs admin/staff */}
-        <SummaryCard
-          title={isClientRole ? 'My Orders' : 'Total Orders'}
-          count={orderCount}
-          href={isClientRole ? "/profile/my-orders" : "/admin/orders"}
-          color="blue"
-          icon="orders"
-        />
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <SummaryCard
+            title={isClientRole ? 'My Orders' : 'Total Orders'}
+            count={orderCount}
+            href={isClientRole ? '/profile/my-orders' : '/admin/orders'}
+            color="blue"
+            icon="orders"
+          />
 
-        {/* Wishlist - Show for all users */}
-        <SummaryCard
-          title="Wishlist Items"
-          count={wishlist.length}
-          href="/profile/wishlist"
-          color="green"
-          icon="wishlist"
-        />
+          <SummaryCard
+            title="Wishlist Items"
+            count={wishlist.length}
+            href="/profile/wishlist"
+            color="green"
+            icon="wishlist"
+          />
 
-        {/* Reviews Card - Different for client vs admin/staff */}
-        <SummaryCard
-          title={isClientRole ? 'My Reviews' : 'All Reviews'}
-          count={reviewsCount}
-          href={isClientRole ? '/profile/my-reviews' : '/profile/reviews'}
-          color="yellow"
-          icon="reviews"
-        />
+          <SummaryCard
+            title={isClientRole ? 'My Reviews' : 'All Reviews'}
+            count={reviewsCount}
+            href={isClientRole ? '/profile/my-reviews' : '/profile/reviews'}
+            color="yellow"
+            icon="reviews"
+          />
 
-        {/* Forum Posts - Show for all users */}
-        <SummaryCard
-          title="Forum Posts"
-          count={forumPosts.length}
-          href="/profile/forum"
-          color="purple"
-          icon="forum"
-        />
-      </div>
-
-      {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <RecentList
-          title="Recently Visited Products"
-          items={visited}
-          linkBase="/shop"
-          showImage
-          emptyIcon="🛍️"
-          emptyMessage="No recent product visits."
-          viewAllLink="/profile/history"
-        />
-
-        <RecentList
-          title={
-            isAdminOrStaff ? 'Recent Forum Posts' : 'My Recent Forum Posts'
-          }
-          items={forumPosts}
-          linkBase="/forum"
-          showDate
-          emptyIcon="💬"
-          emptyMessage={
-            isAdminOrStaff ? 'No recent forum posts.' : 'No recent forum posts.'
-          }
-          viewAllLink={isAdminOrStaff ? '/forum' : '/profile/forum'}
-        />
-
-        <RecentList
-          title={isAdminOrStaff ? 'Recent Messages' : 'Recent Messages'}
-          items={recentMessages}
-          linkBase="/profile/messages"
-          showDate
-          emptyIcon="📨"
-          emptyMessage="No recent messages."
-          viewAllLink="/profile/messages"
-        />
-
-        <RecentList
-          title={isAdminOrStaff ? 'Recent Comments' : 'Recent Comments'}
-          items={userReviews}
-          linkBase="/shop"
-          showDate
-          emptyIcon="⭐"
-          emptyMessage="No recent reviews or comments."
-          viewAllLink="/profile/reviews"
-        />
-      </div>
-
-      {/* Quick Actions - Role-based actions */}
-      <div className="mt-16 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-2xl p-8 shadow-lg border border-blue-100">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-6">
-          Quick Actions
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {/* Shop Parts - Show for all users */}
-          <Link
-            href="/shop"
-            className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl text-center hover:shadow-xl hover:bg-white transition-all duration-300 border border-white/50 hover:border-blue-200 transform hover:-translate-y-1"
-          >
-            <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
-              🛒
-            </div>
-            <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-700 transition-colors">
-              Shop Parts
-            </div>
-          </Link>
-
-          {/* Orders - Different text for different roles */}
-          <Link
-            href="/profile/my-orders"
-            className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl text-center hover:shadow-xl hover:bg-white transition-all duration-300 border border-white/50 hover:border-blue-200 transform hover:-translate-y-1"
-          >
-            <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
-              📦
-            </div>
-            <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-700 transition-colors">
-              {isClientRole ? 'My Orders' : 'Manage Orders'}
-            </div>
-          </Link>
-
-          {/* Wishlist - Show for clients, Reviews for admin/staff */}
-          {isClientRole ? (
-            <Link
-              href="/profile/wishlist"
-              className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl text-center hover:shadow-xl hover:bg-white transition-all duration-300 border border-white/50 hover:border-blue-200 transform hover:-translate-y-1"
-            >
-              <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
-                ❤️
-              </div>
-              <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-700 transition-colors">
-                My Wishlist
-              </div>
-            </Link>
-          ) : (
-            <Link
-              href="/profile/reviews"
-              className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl text-center hover:shadow-xl hover:bg-white transition-all duration-300 border border-white/50 hover:border-blue-200 transform hover:-translate-y-1"
-            >
-              <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
-                ⭐
-              </div>
-              <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-700 transition-colors">
-                Manage Reviews
-              </div>
-            </Link>
-          )}
-
-          {/* Forum - Show for all users */}
-          <Link
-            href="/forum"
-            className="group bg-white/80 backdrop-blur-sm p-6 rounded-xl text-center hover:shadow-xl hover:bg-white transition-all duration-300 border border-white/50 hover:border-blue-200 transform hover:-translate-y-1"
-          >
-            <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">
-              💬
-            </div>
-            <div className="text-sm font-semibold text-gray-700 group-hover:text-blue-700 transition-colors">
-              Forum
-            </div>
-          </Link>
+          <SummaryCard
+            title="Forum Posts"
+            count={forumPosts.length}
+            href="/profile/forum"
+            color="purple"
+            icon="forum"
+          />
         </div>
-      </div>
+
+        {/* Recent Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <RecentList
+            title="Recently Visited Products"
+            items={visited}
+            linkBase="/shop"
+            showImage
+            emptyIcon="🛍️"
+            emptyMessage="No recent product visits."
+            viewAllLink="/profile/history"
+          />
+
+          <RecentList
+            title={
+              isAdminOrStaff ? 'Recent Forum Posts' : 'My Recent Forum Posts'
+            }
+            items={forumPosts}
+            linkBase="/forum"
+            showDate
+            emptyIcon="💬"
+            emptyMessage="No recent forum posts."
+            viewAllLink={isAdminOrStaff ? '/forum' : '/profile/forum'}
+          />
+
+          <RecentList
+            title="Recent Messages"
+            items={recentMessages}
+            linkBase="/profile/messages"
+            showDate
+            emptyIcon="📨"
+            emptyMessage="No recent messages."
+            viewAllLink="/profile/messages"
+          />
+
+          <RecentList
+            title="Recent Reviews & Comments"
+            items={userReviews}
+            linkBase="/shop"
+            showDate
+            emptyIcon="⭐"
+            emptyMessage="No recent reviews or comments."
+            viewAllLink={isClientRole ? '/profile/my-reviews' : '/profile/reviews'}
+          />
+        </div>
+
+        {/* Quick Actions */}
+        <div className="mt-12 bg-white/60 backdrop-blur-2xl rounded-3xl p-8 border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+          <h2 className="text-2xl font-extrabold text-gray-900 mb-6">
+            Quick Actions
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <Link
+              href="/shop"
+              className="group bg-white/80 hover:bg-white p-6 rounded-2xl text-center border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all duration-200"
+            >
+              <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                🛒
+              </div>
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                Shop Parts
+              </div>
+            </Link>
+
+            <Link
+              href="/profile/my-orders"
+              className="group bg-white/80 hover:bg-white p-6 rounded-2xl text-center border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all duration-200"
+            >
+              <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                📦
+              </div>
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                {isClientRole ? 'My Orders' : 'Manage Orders'}
+              </div>
+            </Link>
+
+            {isClientRole ? (
+              <Link
+                href="/profile/wishlist"
+                className="group bg-white/80 hover:bg-white p-6 rounded-2xl text-center border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all duration-200"
+              >
+                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                  ❤️
+                </div>
+                <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                  My Wishlist
+                </div>
+              </Link>
+            ) : (
+              <Link
+                href="/profile/reviews"
+                className="group bg-white/80 hover:bg-white p-6 rounded-2xl text-center border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all duration-200"
+              >
+                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                  ⭐
+                </div>
+                <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                  Manage Reviews
+                </div>
+              </Link>
+            )}
+
+            <Link
+              href="/forum"
+              className="group bg-white/80 hover:bg-white p-6 rounded-2xl text-center border border-gray-100 hover:border-orange-200 shadow-sm hover:shadow-md transition-all duration-200"
+            >
+              <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
+                💬
+              </div>
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                Forum
+              </div>
+            </Link>
+          </div>
+        </div>
     </div>
   );
 }

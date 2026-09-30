@@ -13,6 +13,21 @@ export const getPublicImageUrl = (
     return imagePath;
   }
 
+  if (imagePath.startsWith('/media/')) {
+    // Image stored on Supabase — strip /media/ prefix
+    const filepath = imagePath.replace(/^\/media\//, '');
+    const cleanName = filepath.replace(/(_full|_medium|_thumb)\.webp(_full|_medium|_thumb)\.webp$/, '$2.webp');
+    // Ensure we don't duplicate the contentType/postId if the filepath somehow already contains it
+    if (filepath.startsWith(`${contentType}/`)) {
+        return `${baseUrl.replace(/\/$/, '')}/${cleanName}`;
+    }
+    return `${baseUrl.replace(/\/$/, '')}/${contentType}/${postId}/${cleanName}`;
+  }
+
+  if (imagePath.startsWith('/images/') || imagePath.startsWith('/img/')) {
+    return imagePath;
+  }
+
   // Extract just the filename to ignore any relative paths like /media/ or /uploads/
   let cleanPath = imagePath.split('/').pop() || imagePath;
   

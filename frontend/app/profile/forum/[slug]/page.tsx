@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -466,7 +468,7 @@ const ThreadPage: React.FC = () => {
                     rows={6}
                     className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200/60 rounded-xl text-sm 
                              placeholder:text-gray-400 text-gray-900 resize-none
-                             focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/30 focus:bg-white/80
+                             focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500/30 focus:bg-white/80
                              transition-all duration-200 ease-out"
                   />
                   <div className="flex justify-end mt-4">

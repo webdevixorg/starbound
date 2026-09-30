@@ -1,4 +1,6 @@
 'use client';
+import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
+
 
 import React, {
   useEffect,
@@ -427,12 +429,10 @@ export default function ChatPage() {
   // Loading skeleton for SSR compatibility
   if (!state.isClient) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="container">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-            <div className="bg-white rounded-lg shadow h-96"></div>
-          </div>
+      <div className="container">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="bg-white rounded-lg shadow h-96"></div>
         </div>
       </div>
     );
@@ -440,11 +440,9 @@ export default function ChatPage() {
 
   if (state.isLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
@@ -455,35 +453,31 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="">
-        {/* Header */}
-        <div className="p-4">
-          <h1 className="text-3xl font-bold text-gray-900">Messages</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Stay connected with your conversations
-          </p>
+    <div className="h-[calc(100vh-70px)] sm:h-[calc(100vh-85px)] min-h-[600px] flex flex-col overflow-hidden">
+      <div className="mx-auto px-4 py-2 sm:px-6 sm:py-3 relative z-10 w-full h-full flex flex-col min-h-0">
+        <div className="shrink-0 mb-2">
+          <ProfileBreadcrumbs />
         </div>
 
         {/* Chat Container */}
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="flex h-full">
+        <div className="flex-1 min-h-0 bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10 flex flex-col">
+          <div className="flex h-full min-h-0 flex-1">
             {/* Conversations Sidebar */}
-            <div className="w-1/3 border-r border-gray-200 flex flex-col">
-              <div className="p-4 border-b border-gray-200" ref={headerRef}>
-                <h2 className="text-lg font-semibold text-gray-900">
+            <div className="w-1/3 border-r border-gray-200/50 flex flex-col bg-white/40 h-full min-h-0">
+              <div className="p-4 border-b border-gray-200/50 shrink-0" ref={headerRef}>
+                <h2 className="text-lg font-bold text-gray-900">
                   Conversations
                 </h2>
               </div>
 
-              <div className="flex-1 overflow-y-auto">
+              <div className="flex-1 min-h-0 overflow-y-auto">
                 {state.conversations.length > 0 ? (
                   state.conversations.map((conversation) => (
                     <div
                       key={conversation.id}
-                      className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
+                      className={`p-4 border-b border-gray-100/50 cursor-pointer hover:bg-white/50 transition-colors ${
                         state.selectedConversation?.id === conversation.id
-                          ? 'bg-blue-50 border-blue-200'
+                          ? 'bg-white/80 font-semibold border-l-4 border-l-[#e05c0b]'
                           : ''
                       }`}
                       onClick={() => handleConversationSelect(conversation)}
@@ -499,7 +493,7 @@ export default function ChatPage() {
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 text-center text-gray-500">
+                  <div className="p-8 text-center text-gray-500 text-sm">
                     No conversations found
                   </div>
                 )}
@@ -507,19 +501,19 @@ export default function ChatPage() {
             </div>
 
             {/* Chat Window */}
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col bg-transparent h-full min-h-0">
               {state.selectedConversation ? (
                 <>
                   {/* Chat Header */}
-                  <div className="p-4 border-b border-gray-200 bg-white">
-                    <h2 className="text-lg font-semibold text-gray-900">
+                  <div className="p-4 border-b border-gray-200/50 bg-white/40 shrink-0">
+                    <h2 className="text-lg font-bold text-gray-900">
                       {getConversationTitle(state.selectedConversation)}
                     </h2>
                   </div>
 
                   {/* Messages Area */}
                   <div
-                    className="flex-1 overflow-y-auto p-4 space-y-4 overflow-y-scroll"
+                    className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4"
                     ref={chatMessagesRef}
                   >
                     {state.selectedConversation.messages.length > 0 ? (
@@ -527,14 +521,14 @@ export default function ChatPage() {
                         state.selectedConversation.messages
                       )
                     ) : (
-                      <div className="text-center text-gray-500 mt-8">
+                      <div className="text-center text-gray-500 mt-8 text-sm">
                         No messages yet. Start the conversation!
                       </div>
                     )}
                   </div>
 
                   {/* Message Input */}
-                  <div className="p-4 border-t border-gray-200 bg-white">
+                  <div className="p-4 border-t border-gray-200/50 bg-white/60 backdrop-blur-md shrink-0">
                     <div className="flex items-center space-x-2">
                       <button
                         className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
@@ -551,7 +545,7 @@ export default function ChatPage() {
                           onChange={handleInputChange}
                           onKeyDown={handleKeyDown}
                           disabled={state.isSending}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
+                          className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/60 backdrop-blur-sm text-sm disabled:opacity-50"
                         />
                       </div>
 
@@ -572,7 +566,7 @@ export default function ChatPage() {
                       <button
                         onClick={handleSendMessage}
                         disabled={!state.messageInput.trim() || state.isSending}
-                        className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="p-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white rounded-xl hover:shadow-lg hover:shadow-orange-500/30 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                         title="Send message"
                       >
                         <PaperPlaneIcon />
@@ -581,9 +575,9 @@ export default function ChatPage() {
                   </div>
                 </>
               ) : (
-                <div className="flex-1 flex items-center justify-center text-gray-500">
+                <div className="flex-1 flex items-center justify-center text-gray-500 p-8">
                   <div className="text-center">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <div className="w-16 h-16 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-4 flex items-center justify-center">
                       <svg
                         className="w-8 h-8 text-gray-400"
                         fill="none"
@@ -598,9 +592,9 @@ export default function ChatPage() {
                         />
                       </svg>
                     </div>
-                    <p className="text-lg font-medium">Select a conversation</p>
-                    <p className="text-sm">
-                      Choose a conversation to start chatting
+                    <p className="text-lg font-medium text-gray-900">Select a conversation</p>
+                    <p className="text-sm text-gray-500 mt-1">
+                      Choose a conversation from the left to start chatting
                     </p>
                   </div>
                 </div>

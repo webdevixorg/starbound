@@ -9,26 +9,27 @@ import { useSelectedVehicle } from '@/context/VehicleContext';
 const TopBar = () => {
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [selectedLanguage, setSelectedLanguage] = useState('EN');
   
-  const { topBarAnnouncement } = useSiteSettings();
+  const { topBarAnnouncement, selectedCurrency, setSelectedCurrency } = useSiteSettings();
   const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
-  // Load values from localStorage on client side
+  const supportedCurrencies = [
+    'USD - US $',
+    'EUR - €',
+    'GBP - £',
+    'AUD - A$',
+    'CAD - C$',
+    'LKR - රු',
+    'INR - ₹'
+  ];
+
+  // Load language from localStorage on client side
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setSelectedCurrency(localStorage.getItem('currency') || 'USD');
       setSelectedLanguage(localStorage.getItem('language') || 'EN');
     }
   }, []);
-
-  // Save to localStorage when values change
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('currency', selectedCurrency);
-    }
-  }, [selectedCurrency]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -104,29 +105,20 @@ const TopBar = () => {
               {selectedCurrency} <span>&#9662;</span>
             </button>
             {currencyOpen && (
-              <ul className="absolute bg-white text-gray-900 mt-2 shadow-md rounded-md py-2 w-28">
-                <li>
-                  <button
-                    onClick={() => {
-                      setSelectedCurrency('EUR');
-                      setCurrencyOpen(false);
-                    }}
-                    className="block px-4 py-1 hover:bg-gray-200 w-full text-left"
-                  >
-                    EUR
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => {
-                      setSelectedCurrency('USD');
-                      setCurrencyOpen(false);
-                    }}
-                    className="block px-4 py-1 hover:bg-gray-200 w-full text-left"
-                  >
-                    USD
-                  </button>
-                </li>
+              <ul className="absolute z-[100] right-0 bg-white text-gray-900 mt-2 shadow-lg rounded-md py-2 w-28 border border-gray-100">
+                {supportedCurrencies.map((curr) => (
+                  <li key={curr}>
+                    <button
+                      onClick={() => {
+                        setSelectedCurrency(curr);
+                        setCurrencyOpen(false);
+                      }}
+                      className={`block px-4 py-1.5 hover:bg-gray-100 w-full text-left transition-colors ${selectedCurrency === curr ? 'bg-orange-50 text-[#e05c0b] font-medium' : ''}`}
+                    >
+                      {curr}
+                    </button>
+                  </li>
+                ))}
               </ul>
             )}
           </div>

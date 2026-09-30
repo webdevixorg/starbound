@@ -11,11 +11,17 @@ import './starbound-editor.scss';
 interface StarBoundTextEditorProps {
   value: string;
   onChange: (value: string) => void;
+  title?: string;
+  required?: boolean;
+  hasError?: boolean;
 }
 
 const StarBoundTextEditor: React.FC<StarBoundTextEditorProps> = ({
   value,
   onChange,
+  title,
+  required,
+  hasError,
 }) => {
   const [isHtmlView, setIsHtmlView] = useState<boolean>(false);
   const [htmlContent, setHtmlContent] = useState<string>('');
@@ -200,40 +206,64 @@ const StarBoundTextEditor: React.FC<StarBoundTextEditorProps> = ({
 
   return (
     <div className="starbound-editor">
-      <div className="flex justify-end mb-4">
+      <div className={`flex items-center justify-between ${title ? 'mb-6' : 'mb-4'}`}>
+        {title ? (
+          <h2 className="text-lg font-semibold tracking-tight text-slate-800 m-0">
+            {title} {required && <span className="text-red-500">*</span>}
+          </h2>
+        ) : (
+          <div />
+        )}
         <button
           type="button"
           onClick={handleToggleView}
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-4 rounded focus:outline-none focus:shadow-outline transition-colors"
+          className="text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 py-1.5 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors flex items-center gap-2"
           disabled={!isEditorReady}
         >
-          {isHtmlView ? 'Switch to Rich Text Editor' : 'Switch to HTML View'}
+          {isHtmlView ? (
+            <>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              Switch to Rich Text
+            </>
+          ) : (
+            <>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              HTML View
+            </>
+          )}
         </button>
       </div>
-
-      {isHtmlView ? (
-        <div
-          className="border border-gray-300 rounded p-2 bg-white"
-          style={{ height: '500px' }}
-        >
-          <textarea
-            ref={textareaRef}
-            className="w-full h-full resize-none border-none focus:outline-none font-mono text-sm"
-            value={htmlContent}
-            onChange={handleHtmlChange}
-            placeholder="Enter HTML content..."
-            spellCheck={false}
-          />
-        </div>
-      ) : (
-        <div className="h-96 border border-gray-300 rounded">
-          <TextEditor
-            key={`editor-${isEditorReady}`}
-            content={htmlContent}
-            getHtml={handleGetStyledTextHtml}
-          />
-        </div>
-      )}
+      <div className={`overflow-hidden shadow-sm border rounded-xl transition-all duration-300 ${
+        hasError ? 'border-red-300 ring-4 ring-red-500/10' : 'border-slate-200 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10'
+      }`}>
+        {isHtmlView ? (
+          <div
+            className="p-2 bg-white"
+            style={{ height: '500px' }}
+          >
+            <textarea
+              ref={textareaRef}
+              className="w-full h-full resize-none border-none focus:outline-none font-mono text-sm"
+              value={htmlContent}
+              onChange={handleHtmlChange}
+              placeholder="Enter HTML content..."
+              spellCheck={false}
+            />
+          </div>
+        ) : (
+          <div>
+            <TextEditor
+              key={`editor-${isEditorReady}`}
+              content={htmlContent}
+              getHtml={handleGetStyledTextHtml}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

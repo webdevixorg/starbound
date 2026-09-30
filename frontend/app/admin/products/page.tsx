@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useContent } from '@/context/ContentContext';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { changePostStatus, deletePost } from '@/services/api';
 import { fetchPostsAuth } from '@/services/api';
 import { Product } from '@/types/types';
@@ -15,6 +16,15 @@ import { stripHtmlTags } from '@/helpers/common';
 const ProductsListPage: React.FC = () => {
   const pathname = usePathname();
   const { contentTypes, loading: contentLoading } = useContent();
+  const { baseCurrency } = useSiteSettings();
+
+  const formatPrice = (price: number) => {
+    const code = (baseCurrency || 'USD').match(/[A-Z]{3}/)?.[0] || 'USD';
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: code,
+    }).format(price);
+  };
 
   const [contentTypeId, setContentTypeId] = useState<number>(0);
   const [contentType, setContentType] = useState<string>('');
@@ -340,38 +350,34 @@ const ProductsListPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <LoadingSpinner />
-        </div>
+      <div className="mx-auto relative z-10">
+        <LoadingSpinner />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg
-                  className="h-5 w-5 text-red-400"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Error</h3>
-                <div className="mt-2 text-sm text-red-700">
-                  <p>{error}</p>
-                </div>
+      <div className="mx-auto relative z-10">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <svg
+                className="h-5 w-5 text-red-400"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">Error</h3>
+              <div className="mt-2 text-sm text-red-700">
+                <p>{error}</p>
               </div>
             </div>
           </div>
@@ -381,16 +387,155 @@ const ProductsListPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
+    <div className="mx-auto relative z-10">
+        {/* Header Card */}
+        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+            <div className="flex items-center gap-3.5">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+                <svg
+                  className="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                  Products
+                </h1>
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+                  Manage product listings, drafts, inventory, pricing and status
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/admin/products/add-product"
+              className="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+            >
+              + Add New Product
+            </Link>
+          </div>
+          {/* Decorative gradient overlay */}
+          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
+        </div>
+
+        {/* Main Content Glassmorphism Card */}
+        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
+          {/* Controls Bar */}
+          <div className="p-6 border-b border-gray-200/50 bg-white/40">
+            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
+              {/* Search */}
+              <div className="w-full lg:max-w-md">
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <svg
+                      className={`h-5 w-5 ${isSearching ? 'text-[#e05c0b]' : 'text-gray-400'}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    className="block w-full pl-10 pr-10 py-3 border border-gray-200/80 rounded-xl leading-5 bg-white/80 placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-all duration-200"
+                    placeholder="Search products by title, description..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                  />
+                  {searchInput && (
+                    <button
+                      onClick={() => {
+                        setSearchInput('');
+                        setSearchQuery('');
+                      }}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Filter Tabs */}
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide w-full lg:w-auto bg-gray-100/70 p-1.5 rounded-2xl border border-gray-200/50">
+                {[
+                  { id: 'published', label: 'Published', count: productCounts.published },
+                  { id: 'draft', label: 'Draft', count: productCounts.draft },
+                  { id: 'archived', label: 'Archived', count: productCounts.archived },
+                  { id: 'deleted', label: 'Trash', count: productCounts.deleted },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 whitespace-nowrap flex items-center gap-2 ${
+                      activeTab === tab.id
+                        ? 'bg-white text-gray-900 shadow-sm'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] ${
+                        activeTab === tab.id
+                          ? 'bg-[#e05c0b]/10 text-[#e05c0b] font-bold'
+                          : 'bg-gray-200/70 text-gray-600'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Bulk Trash Actions */}
+          {activeTab === 'deleted' && posts.length > 0 && (
+            <div className="flex justify-between items-center px-6 py-3 bg-red-50/50 border-b border-red-100">
+              <span className="text-xs text-red-700 font-medium">
+                {selectedIds.length} item(s) selected in Trash
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleDeleteSelected}
+                  disabled={selectedIds.length === 0}
+                  className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all disabled:opacity-50 shadow-sm"
+                >
+                  Delete Selected
+                </button>
+                <button
+                  onClick={handleEmptyTrash}
+                  className="bg-white text-red-600 border border-red-200 hover:bg-red-50 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm"
+                >
+                  Empty Trash
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="p-6">
+            {posts && posts.length === 0 ? (
+              <div className="text-center py-20 px-6">
+                <div className="w-20 h-20 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-6 flex items-center justify-center">
                   <svg
-                    className="w-6 h-6 text-white"
+                    className="w-8 h-8 text-gray-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -403,173 +548,7 @@ const ProductsListPage: React.FC = () => {
                     />
                   </svg>
                 </div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-indigo-900 bg-clip-text text-transparent">
-                  My Products
-                </h1>
-              </div>
-              <p className="text-lg text-gray-600 ml-11">
-                Manage your product listings and inventory
-              </p>
-            </div>
-            <Link
-              href="/admin/products/add-product"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              + Add Product
-            </Link>
-          </div>
-        </div>
-
-        {/* Search Bar */}
-        <div className="mb-8">
-          <div className="relative max-w-lg">
-            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <svg
-                className={`h-5 w-5 transition-colors duration-200 ${
-                  isSearching ? 'text-blue-500' : 'text-gray-400'
-                }`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              className="block w-full pl-12 pr-12 py-3 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 hover:border-gray-300"
-              placeholder="Search products by title, description, or category..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-            {isSearching && (
-              <div className="absolute inset-y-0 right-12 flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
-              </div>
-            )}
-            {searchInput && (
-              <button
-                onClick={() => {
-                  setSearchInput('');
-                  setSearchQuery('');
-                }}
-                className="absolute inset-y-0 right-0 pr-4 flex items-center group"
-                aria-label="Clear search"
-              >
-                <svg
-                  className="h-5 w-5 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-          {searchQuery && (
-            <div className="mt-2 text-sm text-gray-600">
-              Searching for:{' '}
-              <span className="font-medium text-gray-900">
-                &ldquo;{searchQuery}&rdquo;
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Tabs */}
-        <div className="bg-white rounded-lg">
-          <div className="border-b border-gray-200">
-            <nav className="flex overflow-x-auto scrollbar-hide scroll-smooth">
-              <button
-                onClick={() => setActiveTab('published')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === 'published'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Published ({productCounts.published})
-              </button>
-              <button
-                onClick={() => setActiveTab('draft')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === 'draft'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Draft ({productCounts.draft})
-              </button>
-              <button
-                onClick={() => setActiveTab('archived')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === 'archived'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Archived ({productCounts.archived})
-              </button>
-              <button
-                onClick={() => setActiveTab('deleted')}
-                className={`py-4 px-6 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === 'deleted'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Trash ({productCounts.deleted})
-              </button>
-            </nav>
-          </div>
-
-          {/* Content */}
-          {activeTab === 'deleted' && posts.length > 0 && (
-            <div className="flex justify-start mb-4 pt-4 pr-6 space-x-2">
-              <button
-                onClick={handleDeleteSelected}
-                disabled={selectedIds.length === 0}
-                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md font-medium transition-colors disabled:opacity-50"
-              >
-                Delete Selected
-              </button>
-              <Link
-                href="#"
-                onClick={(e) => { e.preventDefault(); handleEmptyTrash(); }}
-                className="text-red-600 hover:text-red-700 font-medium transition-colors"
-              >
-                Empty Trash
-              </Link>
-            </div>
-          )}
-          <div className="p-6">
-            {posts && posts.length === 0 ? (
-              <div className="text-center py-12">
-                <svg
-                  className="mx-auto h-12 w-12 text-gray-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m13-8H7"
-                  />
-                </svg>
-                <h3 className="mt-2 text-sm font-medium text-gray-900">
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
                   No{' '}
                   {activeTab === 'published'
                     ? 'published'
@@ -578,22 +557,20 @@ const ProductsListPage: React.FC = () => {
                       : activeTab}{' '}
                   products
                 </h3>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="text-gray-600 mb-6 max-w-sm mx-auto text-sm">
                   {activeTab === 'published'
-                    ? 'Get started by creating a new product.'
+                    ? 'Get started by creating your first product listing.'
                     : activeTab === 'deleted'
-                      ? 'No products in trash.'
-                      : `No ${activeTab} products.`}
+                      ? 'No products currently in trash.'
+                      : `No ${activeTab} products found.`}
                 </p>
                 {activeTab === 'published' && (
-                  <div className="mt-6">
-                    <Link
-                      href="/admin/products/add-product"
-                      className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"
-                    >
-                      + Add your first product
-                    </Link>
-                  </div>
+                  <Link
+                    href="/admin/products/add-product"
+                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all duration-200"
+                  >
+                    + Add your first product
+                  </Link>
                 )}
               </div>
             ) : (
@@ -697,7 +674,12 @@ const ProductsListPage: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex flex-wrap gap-1">
                               {/* Fix 2: Proper key handling for categories */}
-                              {post.categories.map((category) => (
+                              {post.categories
+                                .filter((category) => {
+                                  const name = typeof category === 'object' ? category.name : category;
+                                  return name && !name.toLowerCase().replace(/\s+/g, '').includes('autopart');
+                                })
+                                .map((category) => (
                                 <span
                                   key={
                                     typeof category === 'object'
@@ -716,7 +698,7 @@ const ProductsListPage: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {/* Fix 3: Safe property access for price */}
                             {post.price
-                              ? `$${post.price}`
+                              ? formatPrice(post.price)
                               : 'Contact for Price'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
@@ -736,12 +718,23 @@ const ProductsListPage: React.FC = () => {
                             {new Date(post.created_at).toLocaleDateString()}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <Link
-                              href={`/${viewType}/${post.slug}`}
-                              className="text-blue-600 hover:text-blue-900"
-                            >
-                              View
-                            </Link>
+                            {post.status?.toLowerCase() === 'draft' || activeTab === 'draft' ? (
+                              <span
+                                className="text-gray-400 cursor-not-allowed select-none"
+                                title="Draft products cannot be viewed on store"
+                              >
+                                View
+                              </span>
+                            ) : (
+                              <Link
+                                href={`/${viewType}/${post.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:text-blue-900"
+                              >
+                                View
+                              </Link>
+                            )}
                             <Link
                               href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                               className="text-indigo-600 hover:text-indigo-900"
@@ -840,7 +833,7 @@ const ProductsListPage: React.FC = () => {
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">
                             {post.price
-                              ? `$${post.price}`
+                              ? formatPrice(post.price)
                               : 'Contact for Price'}
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap">
@@ -858,12 +851,23 @@ const ProductsListPage: React.FC = () => {
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex flex-col space-y-1">
-                              <Link
-                                href={`/${viewType}/${post.slug}`}
-                                className="text-blue-600 hover:text-blue-900 text-xs"
-                              >
-                                View
-                              </Link>
+                              {post.status?.toLowerCase() === 'draft' || activeTab === 'draft' ? (
+                                <span
+                                  className="text-gray-400 text-xs cursor-not-allowed select-none"
+                                  title="Draft products cannot be viewed on store"
+                                >
+                                  View
+                                </span>
+                              ) : (
+                                <Link
+                                  href={`/${viewType}/${post.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-900 text-xs"
+                                >
+                                  View
+                                </Link>
+                              )}
                               <Link
                                 href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                 className="text-indigo-600 hover:text-indigo-900 text-xs"
@@ -960,7 +964,7 @@ const ProductsListPage: React.FC = () => {
                           <div className="flex items-center justify-between mt-2">
                             <span className="text-sm font-medium text-gray-900">
                               {post.price
-                                ? `$${post.price}`
+                                ? formatPrice(post.price)
                                 : 'Contact for Price'}
                             </span>
                             <span className="text-xs text-gray-500">
@@ -970,12 +974,23 @@ const ProductsListPage: React.FC = () => {
 
                           <div className="flex items-center justify-between mt-3 pt-2 border-t border-gray-100">
                             <div className="flex space-x-3">
-                              <Link
-                                href={`/${viewType}/${post.slug}`}
-                                className="text-blue-600 hover:text-blue-900 text-xs font-medium"
-                              >
-                                View
-                              </Link>
+                              {post.status?.toLowerCase() === 'draft' || activeTab === 'draft' ? (
+                                <span
+                                  className="text-gray-400 text-xs font-medium cursor-not-allowed select-none"
+                                  title="Draft products cannot be viewed on store"
+                                >
+                                  View
+                                </span>
+                              ) : (
+                                <Link
+                                  href={`/${viewType}/${post.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-900 text-xs font-medium"
+                                >
+                                  View
+                                </Link>
+                              )}
                               <Link
                                 href={`/admin/${contentType}s/add-product?slug=${post.slug}`}
                                 className="text-indigo-600 hover:text-indigo-900 text-xs font-medium"
@@ -1161,8 +1176,7 @@ const ProductsListPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
 };
 
 export default ProductsListPage;

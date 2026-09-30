@@ -10,7 +10,7 @@ type SummaryCardProps = {
   count: number | string;
   href: string;
   color: 'blue' | 'green' | 'yellow' | 'purple'; // Added purple
-  icon?: 'orders' | 'wishlist' | 'reviews' | 'forum'; // Added forum
+  icon?: 'orders' | 'wishlist' | 'reviews' | 'forum' | 'products';
 };
 
 const SummaryCard = ({
@@ -62,11 +62,28 @@ const SummaryCard = ({
     </svg>
   );
 
+  const BoxIcon = ({ className }: { className?: string }) => (
+    <svg
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+      />
+    </svg>
+  );
+
   const iconMap: Record<string, React.ReactNode> = {
     orders: <CartIcon className="w-8 h-8" stroke="#3b82f6" />,
     wishlist: <HeartIcon className="w-8 h-8" stroke="#10b981" />,
     reviews: <ShieldIcon />,
     forum: <ForumIcon className="w-8 h-8" stroke="#8b5cf6" />,
+    products: <BoxIcon className="w-8 h-8 text-blue-500" />,
   };
 
   return (

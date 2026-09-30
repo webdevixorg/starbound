@@ -431,7 +431,7 @@ const AddPostPage: React.FC = () => {
   if (!isClient) {
     return (
       <div className="p-6 bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mx-auto relative z-10">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
             <div className="flex space-x-6">
@@ -454,19 +454,16 @@ const AddPostPage: React.FC = () => {
 
   if (loading && contentLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-center min-h-[400px]">
-            <LoadingSpinner />
-          </div>
+      <div className="mx-auto relative z-10">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <LoadingSpinner />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto relative z-10">
         <div className="flex gap-6">
           {/* Main Content */}
           <div className="w-3/4">
@@ -499,7 +496,7 @@ const AddPostPage: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500 transition-colors"
                   placeholder="Enter post title..."
                 />
               </div>
@@ -519,7 +516,7 @@ const AddPostPage: React.FC = () => {
                           type="text"
                           value={postSlug}
                           onChange={(e) => setPostSlug(e.target.value)}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
                           placeholder="product-slug"
                         />
                         <button
@@ -616,7 +613,7 @@ const AddPostPage: React.FC = () => {
                           setIsEditingDate(false);
                         }
                       }}
-                      className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                      className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
                     />
                   ) : (
                     <span
@@ -639,7 +636,7 @@ const AddPostPage: React.FC = () => {
                     id="status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                    className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -653,7 +650,7 @@ const AddPostPage: React.FC = () => {
                   type="submit"
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="w-full py-3 px-4 text-sm font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 flex items-center justify-center transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                  className="w-full py-3 px-4 text-sm font-semibold rounded-lg text-white bg-[#e05c0b] hover:bg-orange-600 disabled:bg-blue-400 flex items-center justify-center transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
                 >
                   {loading ? (
                     <>
@@ -780,7 +777,7 @@ const AddPostPage: React.FC = () => {
                                 type="checkbox"
                                 checked={isParentChecked}
                                 onChange={() => handleCategoryChange(category)}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                className="h-4 w-4 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
                               />
                               <span className="text-sm font-medium text-gray-800">
                                 {category.name}
@@ -820,7 +817,7 @@ const AddPostPage: React.FC = () => {
                                         onChange={() =>
                                           handleCategoryChange(subcategory)
                                         }
-                                        className="h-3 w-3 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                        className="h-3 w-3 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
                                       />
                                       <span className="text-xs text-gray-600 group-hover:text-gray-800">
                                         {subcategory.name}
@@ -866,7 +863,6 @@ const AddPostPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
 
       {/* Modals */}
       <ModalAlert

@@ -44,19 +44,19 @@ export function SidebarItem({
   return (
     <li className="relative group/item">
       <div
-        className={`relative flex items-center justify-between py-2.5 px-3 font-medium rounded-xl cursor-pointer transition-all duration-300 ${
+        className={`relative flex items-center justify-between py-2.5 px-3 font-semibold rounded-xl cursor-pointer transition-all duration-300 overflow-hidden ${
           isActive
-            ? 'bg-orange-50 text-[#e05c0b]'
-            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            ? 'bg-gradient-to-r from-gray-900 to-gray-800 text-white shadow-lg shadow-gray-900/20 ring-1 ring-gray-900/10'
+            : 'text-gray-600 hover:bg-white hover:text-gray-900 hover:shadow-sm ring-1 ring-transparent hover:ring-gray-900/5'
         }`}
         onClick={handleMainItemClick}
       >
-        {/* Left Orange Accent Line for Active State (When Expanded) */}
-        {isActive && expanded && (
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[#e05c0b] rounded-r-full" />
+        {/* Subtle inner gradient glow for active state */}
+        {isActive && (
+          <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-50" />
         )}
         
-        <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap w-full">
+        <div className="flex items-center gap-3 overflow-hidden whitespace-nowrap w-full relative z-10">
           {/* Notification Dot */}
           {alert && (
             <div
@@ -113,25 +113,22 @@ export function SidebarItem({
       {/* Submenu */}
       {subLinks && expanded && (
         <div 
-          className={`overflow-hidden transition-all duration-300 ease-in-out ${isSubmenuOpen ? 'max-h-96 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}
+          className={`overflow-hidden transition-all duration-500 ease-in-out ${isSubmenuOpen ? 'max-h-96 opacity-100 mt-1 mb-1' : 'max-h-0 opacity-0'}`}
         >
-          <ul className="relative space-y-1 py-1 pl-4 before:absolute before:left-[21px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-gray-200">
+          <ul className="relative space-y-1 py-1 pl-11 before:absolute before:left-[23px] before:top-1 before:bottom-2 before:w-[2px] before:bg-gray-200/80 before:rounded-full">
             {subLinks.map((subLink) => {
               const isSubActive = pathname === subLink.href;
               return (
                 <li key={subLink.href} className="relative z-10">
                   <Link
                     href={subLink.href}
-                    className={`flex items-center text-sm py-2 px-3 rounded-xl transition-all duration-300 pl-8 relative ${
+                    className={`flex items-center text-[13px] py-1.5 px-3 transition-colors duration-150 ${
                       isSubActive
-                        ? 'text-gray-900 font-semibold bg-gray-50'
-                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50/50'
+                        ? 'text-gray-900 font-bold'
+                        : 'text-gray-600 font-normal hover:text-gray-900'
                     }`}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {/* Active sub-item indicator dot */}
-                    <div className={`absolute left-[-2.5px] top-1/2 -translate-y-1/2 w-[7px] h-[7px] rounded-full transition-colors duration-300 ${isSubActive ? 'bg-[#e05c0b]' : 'bg-gray-300'}`} />
-                    
                     <span className="truncate">{subLink.label}</span>
                   </Link>
                 </li>

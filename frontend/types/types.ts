@@ -471,8 +471,10 @@ export interface ModalProps {
   message?: string;
   onClose: () => void;
   onConfirm?: () => void;
+  onExtraAction?: () => void;
   confirmText?: string;
   cancelText?: string;
+  extraText?: string;
 }
 
 export interface Visit {

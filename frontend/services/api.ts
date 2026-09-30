@@ -112,7 +112,7 @@ export const fetchUser = async (): Promise<User> => {
   }
 };
 
-export const fetchProfile = async (): Promise<Profile> => {
+export const fetchProfile = async (): Promise<any> => {
   try {
     const response = await axiosInstance.get('/profile/');
     return response.data;
@@ -125,14 +125,14 @@ export const fetchProfile = async (): Promise<Profile> => {
   }
 };
 
-export const updateProfile = async (profileData: FormData): Promise<void> => {
+export const updateProfile = async (profileData: Record<string, any>): Promise<void> => {
   try {
-    // Make a PUT request to update the profile using axiosInstance
-    await axiosInstance.put('/profile/', profileData);
+    await axiosInstance.patch('/profile/', profileData, {
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (error) {
-    // Log any errors that occur during the request
     console.error('Error updating profile:', error);
-    throw error; // Re-throw the error for further handling if needed
+    throw error;
   }
 };
 
