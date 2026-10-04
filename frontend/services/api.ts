@@ -136,6 +136,27 @@ export const updateProfile = async (profileData: Record<string, any>): Promise<v
   }
 };
 
+export const fetchStaffProfile = async (): Promise<any> => {
+  try {
+    const response = await axiosInstance.get('/staff/dispatch/profile/');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching staff profile:', error);
+    throw error;
+  }
+};
+
+export const updateStaffProfile = async (profileData: Record<string, any>): Promise<void> => {
+  try {
+    await axiosInstance.patch('/staff/dispatch/profile/', profileData, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch (error) {
+    console.error('Error updating staff profile:', error);
+    throw error;
+  }
+};
+
 export const fetchAccountSettings = async (): Promise<AccountSettings> => {
   try {
     const response = await axiosInstance.get('/account');

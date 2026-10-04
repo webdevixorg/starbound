@@ -77,11 +77,37 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin'],
   },
   {
+    href: '#',
+    icon: <ProductIcon size={20} />,
+    text: 'Service Operations',
+    subLinks: [
+      {
+        href: '/admin/service-centers',
+        icon: '',
+        label: 'Service Centers',
+      },
+      {
+        href: '/admin/service-types',
+        icon: '',
+        label: 'Service Types',
+      },
+    ],
+    alert: false,
+    type: ['admin'],
+  },
+  {
     href: '/admin/media',
     icon: <ImageIcon size={20} />,
     text: 'Media Library',
     alert: false,
     type: ['admin', 'staff'],
+  },
+  {
+    href: '/admin/staff',
+    icon: <User size={20} />,
+    text: 'Platform Staff',
+    alert: false,
+    type: ['admin'],
   },
   {
     href: '/profile/edit-profile',

@@ -64,7 +64,7 @@ export default function WishlistPage() {
   // Redirect if not authenticated
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push('/auth/login?redirect=/profile/wishlist');
+      router.push('/signin?redirect=/profile/wishlist');
     }
   }, [authLoading, user, router]);
 

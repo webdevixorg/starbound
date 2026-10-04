@@ -114,7 +114,7 @@ export function useAuthRedirect(
       } else if (userRole === 'client') {
         router.push('/profile/dashboard');
       } else {
-        router.push('/auth/login');
+        router.push('/signin');
       }
       return;
     }
@@ -124,7 +124,7 @@ export function useAuthRedirect(
       console.log(
         `User groups: ${user.groups}, required group: ${requiredGroup}`
       );
-      router.push('/auth/login');
+      router.push('/signin');
       return;
     }
   }, [
@@ -170,7 +170,7 @@ export function useAdminAuth(redirectTo?: string) {
   return useAuthRedirect({
     requiredRole: 'admin',
     requiredGroup: 1, // Admin group
-    redirectTo: redirectTo || '/auth/login',
+    redirectTo: redirectTo || '/signin',
   });
 }
 
@@ -178,7 +178,7 @@ export function useCustomerAuth(redirectTo?: string) {
   return useAuthRedirect({
     requiredRole: 'client',
     requiredGroup: 3, // Client group (updated)
-    redirectTo: redirectTo || '/auth/login',
+    redirectTo: redirectTo || '/signin',
   });
 }
 
@@ -187,7 +187,7 @@ export function useStaffAuth(redirectTo?: string) {
   return useAuthRedirect({
     requiredRole: 'staff',
     requiredGroup: 2, // Staff group (updated)
-    redirectTo: redirectTo || '/auth/login',
+    redirectTo: redirectTo || '/signin',
   });
 }
 
@@ -222,7 +222,7 @@ export function useAdminOnlyAuth(redirectTo?: string) {
 
     if (!user) {
       console.log('🔒 useAdminOnlyAuth: No user found, redirecting to login');
-      router.push(redirectTo || '/auth/login');
+      router.push(redirectTo || '/signin');
       return;
     }
 
@@ -248,7 +248,7 @@ export function useAdminOnlyAuth(redirectTo?: string) {
         router.push('/staff/dashboard');
       } else {
         console.log('🔒 useAdminOnlyAuth: Redirecting to login');
-        router.push('/auth/login');
+        router.push('/signin');
       }
       return;
     }
@@ -306,7 +306,7 @@ export function useStaffOnlyAuth(redirectTo?: string) {
 
     if (!user) {
       console.log('🔒 useStaffOnlyAuth: No user found, redirecting to login');
-      router.push(redirectTo || '/auth/login');
+      router.push(redirectTo || '/signin');
       return;
     }
 
@@ -332,7 +332,7 @@ export function useStaffOnlyAuth(redirectTo?: string) {
         router.push('/admin');
       } else {
         console.log('🔒 useStaffOnlyAuth: Redirecting to login');
-        router.push('/auth/login');
+        router.push('/signin');
       }
       return;
     }
@@ -392,7 +392,7 @@ export function useAdminOrStaffAuth(redirectTo?: string) {
       console.log(
         '🔒 useAdminOrStaffAuth: No user found, redirecting to login'
       );
-      router.push(redirectTo || '/auth/login');
+      router.push(redirectTo || '/signin');
       return;
     }
 
@@ -416,7 +416,7 @@ export function useAdminOrStaffAuth(redirectTo?: string) {
         router.push('/profile/dashboard');
       } else {
         console.log('🔒 useAdminOrStaffAuth: Redirecting to login');
-        router.push('/auth/login');
+        router.push('/signin');
       }
       return;
     }
@@ -447,7 +447,7 @@ export function useAdminOrStaffAuth(redirectTo?: string) {
 export function useAnyAuth(redirectTo?: string) {
   return useAuthRedirect({
     requireAuth: true, // Any authenticated user
-    redirectTo: redirectTo || '/auth/login',
+    redirectTo: redirectTo || '/signin',
   });
 }
 
