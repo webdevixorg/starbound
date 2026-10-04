@@ -54,7 +54,8 @@ export interface AuthContextType {
   signin: (tokens: { access: string; refresh: string }) => void;
   signout: () => void;
   user: User | null;
-  role: 'admin' | 'staff' | 'client' | null;
+  role: string | null;
+  staffType: string | null;
   profile: Profile | null;
 }
 

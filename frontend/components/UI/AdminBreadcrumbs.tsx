@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 export default function AdminBreadcrumbs() {
   const pathname = usePathname();
   
-  if (!pathname || pathname === '/admin/signin') return null;
+  if (!pathname || pathname === '/signin') return null;
 
   const pathSegments = pathname.split('/').filter(Boolean);
   

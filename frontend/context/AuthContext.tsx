@@ -32,7 +32,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [role, setRole] = useState<'admin' | 'staff' | 'client' | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+  const [staffType, setStaffType] = useState<string | null>(null);
   const [showSignOutModal, setShowSignOutModal] = useState(false);
   const [isInitialCheckDone, setIsInitialCheckDone] = useState(false);
 
@@ -54,18 +55,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       setUser(userData ?? null);
       setProfile(profileData);
 
-      if (Array.isArray(userData?.groups)) {
-        if (userData.groups.includes(1)) {
-          setRole('admin'); // Group 1 = Admin
-        } else if (userData.groups.includes(2)) {
-          setRole('staff'); // Group 2 = Staff
-        } else if (userData.groups.includes(3)) {
-          setRole('client'); // Group 3 = Client
-        } else {
-          setRole('client'); // default to client
+      // Read role directly from the access token where we placed it in tokens.py
+      const token = localStorage.getItem('access_token');
+      if (token) {
+        try {
+          const decoded: any = jwtDecode(token);
+          setRole(decoded.role || 'client');
+          setStaffType(decoded.staff_type || null);
+        } catch (e) {
+          setRole('client');
+          setStaffType(null);
         }
       } else {
         setRole(null);
+        setStaffType(null);
       }
     } catch (error: any) {
       // Network error (backend unreachable) — no error.response exists
@@ -86,11 +89,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setIsAuthenticated(false);
         setUser(null);
         setRole(null);
+        setStaffType(null);
         setProfile(null);
       } else {
         // For other errors, just clear user data but keep authentication state
         setUser(null);
         setRole(null);
+        setStaffType(null);
       }
     } finally {
       setLoading(false);
@@ -108,6 +113,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         setIsAuthenticated(false);
         setUser(null);
         setRole(null);
+        setStaffType(null);
       } else {
         setIsAuthenticated(true);
         // Do not set loading to false here; the second useEffect will handle fetching details
@@ -127,6 +133,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       setUser(null);
       setProfile(null);
       setRole(null);
+      setStaffType(null);
       setLoading(false);
     }
   }, [isAuthenticated, fetchUserDetails, isInitialCheckDone]);
@@ -157,6 +164,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     setIsAuthenticated(false);
     setUser(null);
     setRole(null);
+    setStaffType(null);
     router.push('/signin');
   };
 
@@ -168,6 +176,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         user,
         profile,
         role,
+        staffType,
         signin,
         signout,
       }}

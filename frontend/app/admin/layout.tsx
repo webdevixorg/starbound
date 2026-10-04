@@ -51,12 +51,12 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
 
   // Check authentication status with error handling
   useEffect(() => {
-    if (pathname === '/admin/signin') return;
+    if (pathname === '/signin') return;
 
     try {
       if (!loading) {
         if (!isAuthenticated) {
-          router.push('/admin/signin');
+          router.push('/signin');
         } else if (role !== 'admin' && role !== 'staff') {
           router.push('/profile/dashboard');
         }
@@ -79,7 +79,7 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
             return true;
           }
           return Array.isArray(item.type)
-            ? role !== null && item.type.includes(role)
+            ? role !== null && (item.type as any[]).includes(role)
             : item.type === role;
         })
         .filter((item) => {
@@ -100,7 +100,7 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
   }, [role, sidebarMenuItems]);
 
   // Bypass layout for the signin page
-  if (pathname === '/admin/signin') {
+  if (pathname === '/signin') {
     return children;
   }
 
@@ -138,7 +138,7 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
             You do not have the required permissions to access the secure administrative dashboard.
           </p>
           <Link
-            href={!isAuthenticated ? "/admin/signin" : "/profile/dashboard"}
+            href={!isAuthenticated ? "/signin" : "/profile/dashboard"}
             className="block w-full px-6 py-3.5 bg-gray-900 hover:bg-[#e05c0b] text-white font-semibold rounded-xl border border-transparent transition-all duration-300 shadow-[0_4px_15px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(224,92,11,0.2)] hover:-translate-y-0.5"
           >
             {!isAuthenticated ? "Authenticate Sequence" : "Return to Profile"}

@@ -178,3 +178,33 @@ export const deleteEntity = async (id: number): Promise<void> => {
     throw error;
   }
 };
+
+/**
+ * Fetch all active service types from workflows endpoint
+ */
+export const fetchServiceTypes = async (params?: Record<string, any>): Promise<any[]> => {
+  try {
+    const response = await axiosInstance.get('/service-types/', {
+      params: { ...params },
+    });
+    return response.data.results || response.data;
+  } catch (error) {
+    console.error('Error fetching service types:', error);
+    throw error;
+  }
+};
+
+export const fetchServiceTypesPaginated = async (params?: Record<string, any>): Promise<{ results: any[], count: number }> => {
+  try {
+    const response = await axiosInstance.get('/service-types/', {
+      params: { ...params },
+    });
+    return {
+      results: response.data.results || response.data,
+      count: response.data.count || 0
+    };
+  } catch (error) {
+    console.error('Error fetching paginated service types:', error);
+    throw error;
+  }
+};

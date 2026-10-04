@@ -27,7 +27,7 @@ const SignInContent: React.FC = () => {
 
   const navigate = useRouter();
   const searchParams = useSearchParams();
-  const { signin, isAuthenticated, loading, role } = useAuth();
+  const { signin, isAuthenticated, loading, role, staffType } = useAuth();
 
   // Get return URL from query parameters
   const returnUrl = searchParams.get('returnUrl');
@@ -35,8 +35,18 @@ const SignInContent: React.FC = () => {
   // Redirect to admin or profile dashboard if signed in
   useEffect(() => {
     if (!loading && isAuthenticated && role !== null) {
-      if (role === 'admin' || role === 'staff') {
+      if (role === 'admin') {
         navigate.push('/admin');
+      } else if (role === 'supplier') {
+        navigate.push('/portal/supplier');
+      } else if (role === 'service_center') {
+        navigate.push('/portal/service-center');
+      } else if (role === 'staff') {
+        if (staffType === 'operations_manager') navigate.push('/portal/staff/ops');
+        else if (staffType === 'customer_support') navigate.push('/portal/staff/support');
+        else if (staffType === 'warehouse_staff') navigate.push('/portal/staff/warehouse');
+        else if (staffType === 'admin_staff') navigate.push('/portal/staff/admin');
+        else navigate.push('/portal/staff'); // delivery agent
       } else {
         const destination = returnUrl
           ? decodeURIComponent(returnUrl)
@@ -44,7 +54,7 @@ const SignInContent: React.FC = () => {
         navigate.push(destination);
       }
     }
-  }, [isAuthenticated, loading, role, navigate, returnUrl]);
+  }, [isAuthenticated, loading, role, staffType, navigate, returnUrl]);
 
   // Load saved credentials
   useEffect(() => {
@@ -133,9 +143,20 @@ const SignInContent: React.FC = () => {
             </Link>
 
             <div className="p-8 rounded-2xl bg-white shadow">
-              <h3 className="text-3xl font-extrabold text-gray-800 mb-8">
-                Sign in
-              </h3>
+              <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
+                <h3 className="text-3xl font-extrabold text-gray-800">
+                  Sign in
+                </h3>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <button type="button" onClick={() => { setUsername('admin'); setPassword('admin123'); }} className="px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded border border-gray-300 transition-colors">Admin</button>
+                  <button type="button" onClick={() => { setUsername('supplier'); setPassword('supplier123'); }} className="px-2 py-1 bg-orange-100 text-orange-800 hover:bg-orange-200 rounded border border-orange-300 transition-colors">Supplier</button>
+                  <button type="button" onClick={() => { setUsername('service'); setPassword('service123'); }} className="px-2 py-1 bg-blue-100 text-blue-800 hover:bg-blue-200 rounded border border-blue-300 transition-colors">Center</button>
+                  <button type="button" onClick={() => { setUsername('Ops'); setPassword('ops123'); }} className="px-2 py-1 bg-indigo-100 text-indigo-800 hover:bg-indigo-200 rounded border border-indigo-300 transition-colors">Ops Staff</button>
+                  <button type="button" onClick={() => { setUsername('Agent'); setPassword('agent123'); }} className="px-2 py-1 bg-green-100 text-green-800 hover:bg-green-200 rounded border border-green-300 transition-colors">Agent</button>
+                  <button type="button" onClick={() => { setUsername('Support'); setPassword('support123'); }} className="px-2 py-1 bg-purple-100 text-purple-800 hover:bg-purple-200 rounded border border-purple-300 transition-colors">Support</button>
+                  <button type="button" onClick={() => { setUsername('Warehouse'); setPassword('warehouse123'); }} className="px-2 py-1 bg-yellow-100 text-yellow-800 hover:bg-yellow-200 rounded border border-yellow-300 transition-colors">Warehouse</button>
+                </div>
+              </div>
 
               <form className="space-y-4" onSubmit={handleSubmit}>
                 {/* Username */}
