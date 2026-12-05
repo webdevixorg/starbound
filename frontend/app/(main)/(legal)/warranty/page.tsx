@@ -502,11 +502,11 @@ export default function WarrantyPage() {
               </h3>
               <div className="space-y-3">
                 {[
-                  { title: 'Product Registration', href: '/register-product' },
-                  { title: 'Service Centers', href: '/service-centers' },
-                  { title: 'User Manuals', href: '/manuals' },
-                  { title: 'FAQ', href: '/faq' },
-                  { title: 'Return Policy', href: '/returns' },
+                  { title: 'Contact Support', href: '/support' },
+                  { title: 'Book Service', href: '/book-service' },
+                  { title: 'User Manuals', href: '/user-manuals' },
+                  { title: 'FAQ & Help Center', href: '/help-center' },
+                  { title: 'Terms & Conditions', href: '/terms-of-use' },
                 ].map((link) => (
                   <Link
                     key={link.title}
@@ -553,17 +553,17 @@ export default function WarrantyPage() {
                   </svg>
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Register Your Product
+                  Warranty Support
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
-                  Register your purchase to activate warranty coverage and
-                  receive important updates.
+                  Have questions about your warranty or need help filing a claim?
+                  Our support team is ready to assist.
                 </p>
                 <Link
-                  href="/register-product"
+                  href="/support"
                   className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
                 >
-                  Register Now
+                  Contact Support
                   <svg
                     className="w-4 h-4 ml-2"
                     fill="none"

@@ -21,6 +21,7 @@ import {
 export default function ServiceCenterDashboard() {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [centerName, setCenterName] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,6 +41,15 @@ export default function ServiceCenterDashboard() {
   });
 
   useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await axiosInstance.get('/service-center/request/profile/');
+        setCenterName(res.data.center_name);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchProfile();
     fetchRequests();
   }, []);
 
@@ -189,6 +199,10 @@ export default function ServiceCenterDashboard() {
 
   return (
     <div className="space-y-6">
+      <div className="mb-2">
+        <h1 className="text-2xl font-black text-slate-900">{centerName ? `${centerName} Dashboard` : 'Service Center Dashboard'}</h1>
+        <p className="text-slate-500 text-sm">Manage parts requisitions and track local supplier fulfillments.</p>
+      </div>
       {/* Metric Cards Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4">

@@ -211,7 +211,7 @@ const StepCard = ({
             </button>
             {step.id === 1 && (
               <Link
-                href="/auth/register"
+                href="/signup"
                 className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium transition-colors"
               >
                 Sign Up Now
@@ -373,7 +373,7 @@ export default function GettingStartedPage() {
                 Connect with other users and share experiences.
               </p>
               <Link
-                href="/community"
+                href="/forum"
                 className="text-blue-600 hover:text-blue-700 font-medium"
               >
                 Join Discussions →

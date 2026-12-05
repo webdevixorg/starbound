@@ -205,3 +205,7 @@ rsync-exclude.txt
 # Exclude configuration directory
 config/
 data/
+
+# Local product generator scripts
+.product_generator/
+app_improvements/

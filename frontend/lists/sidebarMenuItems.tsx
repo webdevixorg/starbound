@@ -16,6 +16,7 @@ import SupportIcon from '@/components/UI/Icons/Support';
 import FeedBackIcon from '@/components/UI/Icons/FeedBack';
 import HistoryIcon from '@/components/UI/Icons/History';
 import DashBoardIcon from '@/components/UI/Icons/DashBoard';
+import { Wallet, Car } from 'lucide-react';
 
 /**
  * Interface defining the structure of submenu items
@@ -93,6 +94,20 @@ const menuItems: MenuItem[] = [
     href: '/profile/forum',
     icon: <HistoryIcon size={20} />,
     text: 'Forum',
+    alert: false,
+    type: ['all'],
+  },
+  {
+    href: '/profile/vehicles',
+    icon: <Car size={20} />,
+    text: 'My Vehicles',
+    alert: false,
+    type: ['all'],
+  },
+  {
+    href: '/profile/wallet',
+    icon: <Wallet size={20} />,
+    text: 'Wallet & Payments',
     alert: false,
     type: ['all'],
   },

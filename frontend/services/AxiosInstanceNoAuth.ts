@@ -11,8 +11,11 @@ const axiosInstanceNoAuth = axios.create({
 axiosInstanceNoAuth.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Suppress global toast on 404 (Not Found) or when explicitly configured to skip
+    const skipToast = (error?.config as any)?.skipGlobalToast || error?.response?.status === 404;
+
     // If it's a generic API error (500 or network error) and we're in the browser
-    if (typeof window !== 'undefined' && error.response) {
+    if (typeof window !== 'undefined' && error.response && !skipToast) {
       import('react-toastify').then(({ toast }) => {
         const message = error.response?.data?.detail || error.response?.data?.message;
         if (message) {

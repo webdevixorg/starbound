@@ -63,9 +63,11 @@ const MobileMenuProducts = ({ products, layout, label }: { products?: string[], 
     const loadProducts = async () => {
       try {
         if (products && products.length > 0) {
-          const promises = products.map(slug => fetchProductBySlug(slug));
+          const promises = products.map(slug => 
+            fetchProductBySlug(slug, false, { skipGlobalToast: true }).catch(() => null)
+          );
           const results = await Promise.all(promises);
-          setFeaturedProducts(results.filter(Boolean));
+          setFeaturedProducts(results.filter((p): p is Product => p !== null));
         } else {
           const data = await fetchFeaturedAds();
           if (data && data.length > 0) {

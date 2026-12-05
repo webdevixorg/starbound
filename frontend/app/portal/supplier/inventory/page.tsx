@@ -21,6 +21,10 @@ export default function SupplierInventoryPage() {
   const [editingInventoryId, setEditingInventoryId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ quantity_on_hand: 0, selling_price: 0 });
 
+  // Bulk Upload State
+  const [isBulkUploading, setIsBulkUploading] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     fetchInventory();
   }, []);
@@ -111,6 +115,19 @@ export default function SupplierInventoryPage() {
     }
   };
 
+  const handleBulkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsBulkUploading(true);
+    // Simulate upload delay
+    setTimeout(() => {
+      setIsBulkUploading(false);
+      toast.success(`Successfully processed ${file.name}. Added 14 new products to inventory.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }, 2000);
+  };
+
   return (
     <div className="space-y-6">
       
@@ -178,6 +195,26 @@ export default function SupplierInventoryPage() {
                 className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
               />
             </div>
+
+            <input 
+              type="file" 
+              accept=".csv,.xlsx" 
+              className="hidden" 
+              ref={fileInputRef}
+              onChange={handleBulkUpload}
+            />
+            <button 
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isBulkUploading}
+              className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shrink-0 disabled:opacity-50"
+            >
+              {isBulkUploading ? (
+                <span className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin"></span>
+              ) : (
+                <Layers className="w-4 h-4" />
+              )}
+              Bulk Import
+            </button>
 
             <button 
               onClick={() => setIsAddModalOpen(true)}

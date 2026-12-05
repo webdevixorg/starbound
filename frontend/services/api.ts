@@ -37,6 +37,24 @@ export const signin = (userData: {
   return axiosInstanceNoAuth.post<AuthResponse>('/signin/', userData);
 };
 
+export interface DemoUser {
+  username: string;
+  name: string;
+  role: string;
+  staff_type: string | null;
+}
+
+// DEV ONLY: list seeded DB users for quick sign-in (backend returns 404 unless DEBUG)
+export const fetchDemoUsers = async (): Promise<DemoUser[]> => {
+  const response = await axiosInstanceNoAuth.get<DemoUser[]>('/auth/debug/users/');
+  return response.data;
+};
+
+// DEV ONLY: obtain JWTs for a user by username (backend returns 404 unless DEBUG)
+export const devQuickLogin = (username: string): Promise<AxiosResponse<AuthResponse>> => {
+  return axiosInstanceNoAuth.post<AuthResponse>('/auth/debug/login/', { username });
+};
+
 // Add these functions to your existing api.ts file
 
 export const requestPasswordReset = async (email: string): Promise<any> => {
@@ -316,6 +334,43 @@ export const fetchPostBySlug = async (
     console.error('Error fetching post:', error);
     throw error;
   }
+};
+
+export interface PublicAuthor {
+  id: number;
+  slug: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  date_joined: string;
+  profile: { image_path: string | null; bio: string | null; slug?: string } | null;
+  post_count: number;
+  categories: { id: number; name: string; slug: string }[];
+}
+
+export const fetchPublicAuthor = async (
+  slug: string
+): Promise<PublicAuthor> => {
+  const { data } = await axiosInstanceNoAuth.get<PublicAuthor>(
+    `/posts/authors/${slug}/`
+  );
+  return data;
+};
+
+export const fetchPostsByAuthor = async (
+  authorIdentifier: number | string,
+  page: number = 1,
+  pageSize: number = 9
+): Promise<{
+  results: Post[];
+  count: number;
+  next: string | null;
+  previous: string | null;
+}> => {
+  const { data } = await axiosInstanceNoAuth.get('/posts/f/', {
+    params: { author: authorIdentifier, page, pageSize },
+  });
+  return data;
 };
 
 export const createPost = async (data: PostData): Promise<Post> => {

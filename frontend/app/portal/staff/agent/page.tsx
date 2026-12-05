@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Truck, MapPin, PackageCheck, Box, Clock, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { Truck, MapPin, PackageCheck, Box, Clock, ChevronRight, CheckCircle2, Navigation, Building2 } from 'lucide-react';
 import axiosInstance from '@/services/AxiosInstance';
 import { toast, ToastContainer } from 'react-toastify';
 import Skeleton from 'react-loading-skeleton';
@@ -83,6 +83,68 @@ function StaffDashboardContent() {
           <p className="text-gray-500 mt-2 font-medium">Manage your pickups and deliveries in real-time.</p>
         </div>
       </div>
+
+      {/* Mocked Routing Map */}
+      {assignedRuns.length > 0 && (
+        <div className="bg-slate-900 rounded-3xl p-6 relative overflow-hidden shadow-xl border border-slate-800">
+          {/* Map Background Pattern */}
+          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
+          
+          <div className="relative z-10 flex flex-col md:flex-row gap-6">
+            <div className="flex-1 bg-slate-800/80 rounded-2xl p-4 border border-slate-700/50 backdrop-blur-sm relative min-h-[250px] flex items-center justify-center overflow-hidden">
+              <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+              
+              {/* Route SVG */}
+              <svg className="absolute w-full h-full pointer-events-none" preserveAspectRatio="none">
+                <path d="M 100,120 Q 250,50 400,150 T 700,100" fill="none" stroke="rgba(224, 92, 11, 0.4)" strokeWidth="4" strokeDasharray="8 8" className="animate-[dash_20s_linear_infinite]" />
+              </svg>
+
+              {/* Waypoints */}
+              <div className="absolute top-[100px] left-[80px] flex flex-col items-center group">
+                <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center shadow-lg relative z-10 border-2 border-slate-900">
+                  <Building2 className="w-4 h-4 text-slate-800" />
+                </div>
+                <div className="bg-white px-2 py-1 rounded text-[10px] font-bold mt-1 opacity-0 group-hover:opacity-100 transition-opacity absolute top-10 whitespace-nowrap shadow-md">Supplier Hub</div>
+              </div>
+
+              <div className="absolute top-[135px] left-[385px] flex flex-col items-center">
+                <div className="w-4 h-4 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(224,92,11,0.8)] relative z-10 ring-4 ring-slate-900">
+                  <div className="absolute inset-0 rounded-full bg-orange-500 animate-ping"></div>
+                </div>
+                <div className="bg-slate-800 text-white px-2 py-1 rounded text-[10px] font-bold mt-2 absolute top-4 whitespace-nowrap shadow-md border border-slate-700 flex items-center gap-1">
+                  <Truck className="w-3 h-3 text-orange-400" /> You are here
+                </div>
+              </div>
+
+              <div className="absolute top-[85px] left-[685px] flex flex-col items-center group">
+                <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg relative z-10 border-2 border-slate-900">
+                  <MapPin className="w-4 h-4 text-white" />
+                </div>
+                <div className="bg-white px-2 py-1 rounded text-[10px] font-bold mt-1 opacity-0 group-hover:opacity-100 transition-opacity absolute top-10 whitespace-nowrap shadow-md text-emerald-700">Dropoff Point</div>
+              </div>
+            </div>
+
+            <div className="w-full md:w-64 space-y-4">
+              <h3 className="text-white font-bold text-lg flex items-center gap-2">
+                <Navigation className="w-5 h-5 text-orange-500" /> Current Route
+              </h3>
+              
+              <div className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50">
+                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Next Stop</p>
+                <p className="text-white font-medium text-sm line-clamp-1">{assignedRuns[0]?.service_center?.center_name || 'Service Center'}</p>
+                <div className="flex items-center gap-2 mt-3 text-xs font-medium text-slate-300">
+                  <Clock className="w-4 h-4 text-orange-500" />
+                  <span>Est. Arrival: 14 mins</span>
+                </div>
+              </div>
+
+              <button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-lg shadow-orange-500/20">
+                Open in Maps
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-2 p-1 bg-gray-100/80 rounded-2xl w-fit">

@@ -600,24 +600,24 @@ export default async function AboutUsPage() {
                         future of vehicle care in Sri Lanka.
                       </p>
                       <div className="flex flex-wrap gap-4">
-                        <a
-                          href="/contact-support"
+                        <Link
+                          href="/book-service"
                           className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
                         >
                           🛠️ Get Service Quote
-                        </a>
+                        </Link>
                         <a
                           href="/services"
                           className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-3 rounded-lg font-medium transition-colors"
                         >
                           🔍 Explore Services
                         </a>
-                        <a
-                          href="/spare-parts"
+                        <Link
+                          href="/shop"
                           className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
                         >
                           🔧 Browse Parts
-                        </a>
+                        </Link>
                       </div>
                     </section>
 
@@ -643,12 +643,12 @@ export default async function AboutUsPage() {
                           <p className="text-gray-600 text-sm mb-3">
                             Need repair or maintenance?
                           </p>
-                          <a
-                            href="/contact-support"
+                          <Link
+                            href="/book-service"
                             className="text-blue-600 hover:text-blue-800 font-medium"
                           >
                             Book Service →
-                          </a>
+                          </Link>
                         </div>
                         <div className="bg-white rounded-lg p-6 border border-gray-200 text-center">
                           <div className="text-3xl mb-3">🔧</div>
@@ -673,12 +673,12 @@ export default async function AboutUsPage() {
                           <p className="text-gray-600 text-sm mb-3">
                             Get professional consultation
                           </p>
-                          <a
-                            href="/consultation"
+                          <Link
+                            href="/contact-us"
                             className="text-purple-600 hover:text-purple-800 font-medium"
                           >
                             Consult Expert →
-                          </a>
+                          </Link>
                         </div>
                       </div>
                     </section>

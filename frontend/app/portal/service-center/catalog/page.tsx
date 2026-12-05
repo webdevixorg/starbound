@@ -9,12 +9,24 @@ import {
   Plus, 
   Tag
 } from 'lucide-react';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import Link from 'next/link';
 
 export default function ServiceCenterCatalogPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // Modal State
+  const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [requestData, setRequestData] = useState({
+    quantity: 1,
+    urgency: 'standard',
+    vehicle_ref: ''
+  });
 
   const fetchNetworkCatalog = useCallback(async () => {
     try {
@@ -46,8 +58,38 @@ export default function ServiceCenterCatalogPage() {
     fetchNetworkCatalog();
   };
 
+  const openRequestModal = (product: any) => {
+    setSelectedProduct(product);
+    setRequestData({ quantity: 1, urgency: 'standard', vehicle_ref: '' });
+    setIsRequestModalOpen(true);
+  };
+
+  const submitRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProduct) return;
+    setIsSubmitting(true);
+    
+    try {
+      await axiosInstance.post('/service-center/request/', {
+        part_name: selectedProduct.title,
+        oem_or_sku: selectedProduct.sku || '',
+        quantity: requestData.quantity,
+        urgency: requestData.urgency,
+        vehicle_ref: requestData.vehicle_ref
+      });
+      toast.success('Part request submitted successfully!');
+      setIsRequestModalOpen(false);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.error || 'Failed to submit request.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 lg:p-8 text-white shadow-xl border border-slate-800/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
@@ -126,16 +168,87 @@ export default function ServiceCenterCatalogPage() {
                   </div>
                 </div>
 
-                <Link
-                  href="/portal/service-center"
+                <button
+                  onClick={() => openRequestModal(item)}
                   className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-all"
                 >
                   <Plus className="w-4 h-4" />
                   Request Part
-                </Link>
+                </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Request Modal */}
+      {isRequestModalOpen && selectedProduct && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200">
+            <div className="p-6 bg-slate-50 border-b border-slate-100">
+              <h2 className="text-xl font-bold text-slate-900">Request Part</h2>
+              <p className="text-sm text-slate-500 mt-1">Submit a network request for this item.</p>
+            </div>
+            
+            <form onSubmit={submitRequest} className="p-6 space-y-4">
+              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100">
+                <p className="font-bold text-sm text-slate-900">{selectedProduct.title}</p>
+                <p className="text-xs text-slate-500 font-mono mt-1">SKU: {selectedProduct.sku || 'N/A'}</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Quantity Required</label>
+                <input 
+                  type="number"
+                  min="1"
+                  required
+                  value={requestData.quantity}
+                  onChange={(e) => setRequestData({...requestData, quantity: parseInt(e.target.value) || 1})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Urgency Level</label>
+                <select 
+                  value={requestData.urgency}
+                  onChange={(e) => setRequestData({...requestData, urgency: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                >
+                  <option value="standard">Standard Fulfillment</option>
+                  <option value="urgent">Urgent Delivery</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Vehicle / Job Reference (Optional)</label>
+                <input 
+                  type="text"
+                  placeholder="e.g. CAS-9842"
+                  value={requestData.vehicle_ref}
+                  onChange={(e) => setRequestData({...requestData, vehicle_ref: e.target.value})}
+                  className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none placeholder:text-slate-400"
+                />
+              </div>
+
+              <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsRequestModalOpen(false)}
+                  className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:opacity-50 rounded-xl transition-all shadow-md shadow-orange-500/20 flex items-center gap-2"
+                >
+                  {isSubmitting ? 'Submitting...' : 'Submit Request'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

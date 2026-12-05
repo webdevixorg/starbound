@@ -126,6 +126,7 @@ export interface Author {
   profile: {
     image_path: string;
     bio: string;
+    slug?: string;
   };
   id: number;
   email: string;
@@ -462,6 +463,7 @@ export interface Filter {
     | 'model';
   id: number;
   name: string;
+  slug?: string;
   min?: number;
   max?: number;
 }

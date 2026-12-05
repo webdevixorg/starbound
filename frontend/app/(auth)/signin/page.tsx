@@ -6,7 +6,7 @@ import NextImage from 'next/image'; // Add this import
 import { toast } from 'react-toastify';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signin as signinApi } from '@/services/api';
+import { signin as signinApi, devQuickLogin } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 import UserIcon from '@/components/UI/Icons/User';
 import EyeIcon from '@/components/UI/Icons/Eye';
@@ -16,6 +16,8 @@ import FaceBookIcon from '@/components/UI/Icons/FaceBook';
 import AppleIcon from '@/components/UI/Icons/Apple';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import DevQuickLogin from '@/components/Auth/DevQuickLogin';
+import type { DemoUser } from '@/services/api';
 
 const SignInContent: React.FC = () => {
   const { companyName } = useSiteSettings();
@@ -66,16 +68,18 @@ const SignInContent: React.FC = () => {
     }
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const performSignin = async (user: string, pass: string | null) => {
     setIsLoading(true);
 
     try {
-      const response = await signinApi({ username, password });
+      const response =
+        pass === null
+          ? await devQuickLogin(user)
+          : await signinApi({ username: user, password: pass });
 
       if (response.data?.access && response.data?.refresh) {
         if (rememberMe) {
-          localStorage.setItem('rememberedUsername', username);
+          localStorage.setItem('rememberedUsername', user);
           localStorage.setItem('rememberMe', 'true');
         } else {
           localStorage.removeItem('rememberedUsername');
@@ -104,6 +108,19 @@ const SignInContent: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    performSignin(username, password);
+  };
+
+  // Dev quick access: one-click login via the DEBUG-only token endpoint.
+  const handleQuickSelect = (user: DemoUser) => {
+    setUsername(user.username);
+    setPassword('');
+    toast.info(`Signing in as ${user.username}…`, { autoClose: 1500 });
+    performSignin(user.username, null);
   };
 
   return (
@@ -143,19 +160,10 @@ const SignInContent: React.FC = () => {
             </Link>
 
             <div className="p-8 rounded-2xl bg-white shadow">
-              <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
+              <div className="mb-8">
                 <h3 className="text-3xl font-extrabold text-gray-800">
                   Sign in
                 </h3>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  <button type="button" onClick={() => { setUsername('admin'); setPassword('admin123'); }} className="px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded border border-gray-300 transition-colors">Admin</button>
-                  <button type="button" onClick={() => { setUsername('supplier'); setPassword('supplier123'); }} className="px-2 py-1 bg-orange-100 text-orange-800 hover:bg-orange-200 rounded border border-orange-300 transition-colors">Supplier</button>
-                  <button type="button" onClick={() => { setUsername('service'); setPassword('service123'); }} className="px-2 py-1 bg-blue-100 text-blue-800 hover:bg-blue-200 rounded border border-blue-300 transition-colors">Center</button>
-                  <button type="button" onClick={() => { setUsername('Ops'); setPassword('ops123'); }} className="px-2 py-1 bg-indigo-100 text-indigo-800 hover:bg-indigo-200 rounded border border-indigo-300 transition-colors">Ops Staff</button>
-                  <button type="button" onClick={() => { setUsername('Agent'); setPassword('agent123'); }} className="px-2 py-1 bg-green-100 text-green-800 hover:bg-green-200 rounded border border-green-300 transition-colors">Agent</button>
-                  <button type="button" onClick={() => { setUsername('Support'); setPassword('support123'); }} className="px-2 py-1 bg-purple-100 text-purple-800 hover:bg-purple-200 rounded border border-purple-300 transition-colors">Support</button>
-                  <button type="button" onClick={() => { setUsername('Warehouse'); setPassword('warehouse123'); }} className="px-2 py-1 bg-yellow-100 text-yellow-800 hover:bg-yellow-200 rounded border border-yellow-300 transition-colors">Warehouse</button>
-                </div>
               </div>
 
               <form className="space-y-4" onSubmit={handleSubmit}>
@@ -190,6 +198,7 @@ const SignInContent: React.FC = () => {
                   </label>
                   <div className="relative flex items-center">
                     <input
+                      id="signin-password"
                       type={passwordVisible ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -305,6 +314,8 @@ const SignInContent: React.FC = () => {
                 </Link>
               </div>
             </div>
+
+            <DevQuickLogin onSelect={handleQuickSelect} disabled={isLoading} />
           </div>
         </div>
       </div>

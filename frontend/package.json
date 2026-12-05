@@ -60,6 +60,7 @@
     "critters": "^0.0.25",
     "dompurify": "^3.2.3",
     "dotenv": "^16.6.1",
+    "framer-motion": "^14.0.0",
     "jwt-decode": "^4.0.0",
     "lexical": "^0.21.0",
     "lodash": "^4.17.21",

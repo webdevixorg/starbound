@@ -93,23 +93,22 @@ export const useProducts = ({
 
         // Construct a category filter if a category is selected
         let categoryFilter: Filter[] = [];
-        if (
-          selectedCategory &&
-          selectedCategory.trim() &&
-          categories.length > 0
-        ) {
-          // Find the category object by its slug or name
-          const category = categories.find(
+        if (selectedCategory && selectedCategory.trim()) {
+          const catTrimmed = selectedCategory.trim();
+          const matchedCategory = categories.find(
             (cat) =>
-              cat.slug === selectedCategory.trim() ||
-              cat.name === selectedCategory.trim()
+              (cat.slug || '').trim().toLowerCase() === catTrimmed.toLowerCase() ||
+              (cat.name || '').trim().toLowerCase() === catTrimmed.toLowerCase()
           );
 
-          if (category) {
-            categoryFilter = [
-              { type: 'categories', id: category.id, name: category.name },
-            ];
-          }
+          categoryFilter = [
+            {
+              type: 'categories',
+              id: matchedCategory?.id ?? 0,
+              name: matchedCategory?.name || catTrimmed,
+              slug: matchedCategory?.slug || catTrimmed,
+            },
+          ];
         }
 
         // Combine all filters, ensuring no duplicate filters are applied
@@ -201,8 +200,8 @@ export const useProducts = ({
    *              excessive API calls.
    */
   useEffect(() => {
-    // Only fetch if categories are loaded or a search query is present
-    if (categories.length > 0 || query.trim()) {
+    // Only fetch if categories are loaded, search query is present, or a category is specified
+    if (categories.length > 0 || query.trim() || selectedCategory.trim()) {
       // Use the filters from the last successful fetch, or an empty array if none
       const currentFilters = currentParamsRef.current.filters || [];
       // Trigger a debounced fetch, resetting to the first page with default sorting

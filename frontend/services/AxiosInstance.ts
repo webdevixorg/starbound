@@ -106,8 +106,11 @@ axiosInstance.interceptors.response.use(
       }
     } 
     
+    // Suppress global toast on 404 (Not Found) or when explicitly configured to skip
+    const skipToast = (error?.config as any)?.skipGlobalToast || error?.response?.status === 404;
+
     // If it's a generic API error (500 or network error) and we're in the browser
-    if (typeof window !== 'undefined' && error.response && error.response.status !== 401) {
+    if (typeof window !== 'undefined' && error.response && error.response.status !== 401 && !skipToast) {
       import('react-toastify').then(({ toast }) => {
         const message = error.response?.data?.detail || error.response?.data?.message || 'An unexpected error occurred. Please try again.';
         toast.error(message);

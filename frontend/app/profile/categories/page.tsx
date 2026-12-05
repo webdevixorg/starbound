@@ -1,7 +1,6 @@
 'use client';
 import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
-
-
+import Link from 'next/link';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -410,12 +409,12 @@ const CategoriesPage: React.FC = () => {
             <nav className="flex" aria-label="Breadcrumb">
               <ol className="inline-flex items-center space-x-1 md:space-x-3">
                 <li className="inline-flex items-center">
-                  <a
-                    href="/profile"
+                  <Link
+                    href="/profile/dashboard"
                     className="text-gray-700 hover:text-gray-900"
                   >
-                    Profile
-                  </a>
+                    Dashboard
+                  </Link>
                 </li>
                 <li>
                   <div className="flex items-center">

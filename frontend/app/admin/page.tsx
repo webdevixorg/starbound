@@ -185,7 +185,7 @@ export default function AdminDashboard() {
 
           {/* Manage Menu */}
           <Link
-            href="/admin/menu-builder"
+            href="/admin/main-menu"
             className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-500/5"
           >
             <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-blue-500">

@@ -538,7 +538,7 @@ export default function SoftwareUpdatesPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/contact"
+                href="/book-service"
                 className="inline-flex items-center px-8 py-3 bg-white text-purple-600 font-semibold rounded-xl hover:bg-purple-50 transition-colors"
               >
                 <svg
@@ -557,7 +557,7 @@ export default function SoftwareUpdatesPage() {
                 Schedule Update
               </Link>
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center px-8 py-3 bg-purple-500 text-white font-semibold rounded-xl hover:bg-purple-400 transition-colors"
               >
                 <svg

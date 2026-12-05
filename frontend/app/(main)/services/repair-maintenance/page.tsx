@@ -453,7 +453,7 @@ export default function RepairMaintenancePage() {
                 to get you back on the road quickly.
               </p>
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center px-6 py-3 bg-white text-red-600 font-semibold rounded-lg hover:bg-red-50 transition-colors"
               >
                 <svg
@@ -488,7 +488,7 @@ export default function RepairMaintenancePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/contact"
+                href="/book-service"
                 className="inline-flex items-center px-8 py-3 bg-white text-orange-600 font-semibold rounded-xl hover:bg-orange-50 transition-colors"
               >
                 <svg
@@ -507,7 +507,7 @@ export default function RepairMaintenancePage() {
                 Schedule Service
               </Link>
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center px-8 py-3 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-400 transition-colors"
               >
                 <svg

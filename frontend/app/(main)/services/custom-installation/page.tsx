@@ -458,7 +458,7 @@ export default function CustomInstallationPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/contact"
+                href="/contact-us"
                 className="inline-flex items-center px-8 py-3 bg-white text-green-600 font-semibold rounded-xl hover:bg-green-50 transition-colors"
               >
                 <svg
@@ -477,7 +477,7 @@ export default function CustomInstallationPage() {
                 Get Quote
               </Link>
               <Link
-                href="/contact"
+                href="/book-service"
                 className="inline-flex items-center px-8 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-400 transition-colors"
               >
                 <svg

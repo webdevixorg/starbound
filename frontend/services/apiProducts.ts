@@ -34,7 +34,7 @@ export const fetchProducts = async (
     orderBy
   )}&page=${page}&limit=${limit}`;
 
-  filters.forEach((filter) => {
+  filters.forEach((filter: any) => {
     if (filter.type === 'price') {
       if (filter.min !== undefined) {
         url += `&minPrice=${encodeURIComponent(filter.min)}`;
@@ -46,10 +46,18 @@ export const fetchProducts = async (
       url += `&query=${encodeURIComponent(filter.name)}`;
     } else if ((filter.type === 'brand' || filter.type === 'model') && filter.name) {
       url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(filter.name)}`;
+    } else if (filter.type === 'category' || filter.type === 'categories') {
+      const catVal = filter.slug || filter.id || filter.name;
+      if (catVal) {
+        url += `&category=${encodeURIComponent(catVal)}`;
+      }
+    } else if (filter.type === 'filter' && (filter.slug || filter.name)) {
+      url += `&filter=${encodeURIComponent(filter.slug || filter.name)}`;
     } else {
-      url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(
-        filter.id || ''
-      )}`;
+      const val = filter.id || filter.slug || filter.name || '';
+      if (val) {
+        url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(val)}`;
+      }
     }
   });
 
@@ -92,13 +100,14 @@ export const fetchProductsForSections = async (
 
 export const fetchProductBySlug = async (
   slug: string,
-  isAuthenticated: boolean = false
+  isAuthenticated: boolean = false,
+  config?: { skipGlobalToast?: boolean }
 ): Promise<Product> => {
   try {
     const axiosClient = isAuthenticated ? axiosInstance : axiosInstanceNoAuth;
     const endpoint = isAuthenticated ? `/products/p/${slug}/` : `/products/f/${slug}/`;
 
-    const response = await axiosClient.get(endpoint);
+    const response = await axiosClient.get(endpoint, config as any);
     const productData = response.data;
 
     // Check if categories need to be fetched or are already detailed objects

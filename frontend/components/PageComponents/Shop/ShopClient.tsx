@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -22,6 +22,24 @@ import useFilters from '@/hooks/useFilters';
 import ShopPageSkeleton from '@/components/PageComponents/Shop/ShopPageSkeleton';
 import { siteConfig } from '@/config/site';
 import { useSelectedVehicle } from '@/context/VehicleContext';
+
+// Content type id used by product categories (matches the home page)
+const PRODUCT_CATEGORY_CONTENT_TYPE_ID = 19;
+
+/** Flatten parent + child categories and normalise slugs (some DB slugs have trailing spaces). */
+const flattenCategories = (cats: Category[]): Category[] => {
+  const result: Category[] = [];
+  const walk = (list: Category[]) => {
+    list.forEach((cat) => {
+      result.push({ ...cat, slug: (cat.slug || '').trim() });
+      if (Array.isArray(cat.children) && cat.children.length > 0) {
+        walk(cat.children);
+      }
+    });
+  };
+  walk(cats);
+  return result;
+};
 
 const ShopClient: React.FC = () => {
   const router = useRouter();
@@ -48,6 +66,21 @@ const ShopClient: React.FC = () => {
   const [categoryOpen, setCategoryOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
 
+  // All categories (parents + children) for slug lookups from the URL
+  const allCategories = useMemo(() => flattenCategories(categories), [categories]);
+  const urlCategorySlug = searchParams?.get('category')?.trim() || '';
+  const activeCategory = useMemo(() => {
+    if (!urlCategorySlug) return undefined;
+    const needle = urlCategorySlug.toLowerCase();
+    return allCategories.find(
+      (cat) =>
+        cat.slug.toLowerCase() === needle ||
+        cat.name?.trim().toLowerCase() === needle
+    );
+  }, [allCategories, urlCategorySlug]);
+  const categoryNotFound =
+    Boolean(urlCategorySlug) && categories.length > 0 && !activeCategory;
+
   const {
     filters,
     setFilters,
@@ -56,19 +89,21 @@ const ShopClient: React.FC = () => {
     handleClearAllFilters,
     filterList,
   } = useFilters({
-    categories,
+    categories: allCategories,
     subCategories,
     locations,
     subLocations,
     setSubCategories,
     setSubLocations,
   });
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
 
   const { loading, error, debouncedFetchData, refetch } = useProducts({
     pageSize,
     query,
     selectedCategory,
-    categories,
+    categories: allCategories,
     setProducts,
     setTotalPosts,
   });
@@ -103,20 +138,18 @@ const ShopClient: React.FC = () => {
 
     // Update local state from URL
     setQuery(urlQuery);
-    setSelectedCategory(urlCategory);
+    setSelectedCategory(activeCategory?.slug || urlCategory);
 
-    // If there's a category in URL, find and set it in filters
-    if (urlCategory && categories.length > 0) {
-      const matchedCategory = categories.find(
-        (cat) => cat.slug === urlCategory || cat.name === urlCategory
-      );
-
-      if (matchedCategory) {
-        console.log('🎯 Matched category from URL:', matchedCategory);
-        handleFilterChange('categories', matchedCategory.id);
-      }
+    // Apply the URL category as a filter once (handleFilterChange toggles, so guard against re-adding)
+    if (
+      activeCategory &&
+      !filtersRef.current.some(
+        (f) => f.type === 'categories' && f.id === activeCategory.id
+      )
+    ) {
+      handleFilterChange('categories', activeCategory.id);
     }
-  }, [searchParams, categories, handleFilterChange]);
+  }, [searchParams, activeCategory, handleFilterChange]);
 
   // Fetch initial data
   useEffect(() => {
@@ -124,7 +157,7 @@ const ShopClient: React.FC = () => {
       try {
         const [locationsData, categoriesData] = await Promise.all([
           fetchLocations(),
-          fetchCategories(0, 0, 16),
+          fetchCategories(0, 0, PRODUCT_CATEGORY_CONTENT_TYPE_ID),
         ]);
 
         setLocations(locationsData.results || []);
@@ -277,7 +310,15 @@ const ShopClient: React.FC = () => {
         <div className="flex items-center gap-2 text-[14px] text-gray-500 font-medium">
           <Link href="/" className="hover:text-[#e05c0b] transition-colors">Home</Link>
           <span className="text-gray-400">/</span>
-          <span className="text-gray-900">Shop</span>
+          {activeCategory ? (
+            <>
+              <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
+              <span className="text-gray-400">/</span>
+              <span className="text-gray-900">{activeCategory.name}</span>
+            </>
+          ) : (
+            <span className="text-gray-900">Shop</span>
+          )}
         </div>
       </div>
 
@@ -332,13 +373,35 @@ const ShopClient: React.FC = () => {
               onSearch={handleSearch}
             />
             <ProductsGrid
-              products={products}
+              products={categoryNotFound ? [] : products}
               viewType={viewType}
               page={page}
-              totalPosts={totalPosts}
+              totalPosts={categoryNotFound ? 0 : totalPosts}
               pageSize={pageSize}
-              loading={loading}
+              loading={loading || (Boolean(urlCategorySlug) && categories.length === 0)}
               onPageChange={handlePageChange}
+              emptyTitle={
+                categoryNotFound
+                  ? 'Category not found'
+                  : activeCategory
+                    ? `No products in ${activeCategory.name} yet`
+                    : query
+                      ? `No results for "${query}"`
+                      : 'No products found'
+              }
+              emptyDescription={
+                categoryNotFound
+                  ? `We couldn't find a category called "${urlCategorySlug}". It may have been renamed or removed.`
+                  : activeCategory
+                    ? "We're restocking this category. Browse our full catalogue or check back soon."
+                    : 'Try adjusting your filters or search terms.'
+              }
+              onClearFilters={() => {
+                handleClearAllFilters();
+                setQuery('');
+                setSelectedCategory('');
+                router.push('/shop', { scroll: false });
+              }}
             />
           </div>
         </div>

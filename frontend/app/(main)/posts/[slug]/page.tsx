@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -225,9 +225,12 @@ const SinglePost: React.FC = () => {
                       <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900">
+                      <Link
+                        href={`/authors/${post.author.profile?.slug || post.author.id}`}
+                        className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+                      >
                         {post.author.first_name} {post.author.last_name}
-                      </p>
+                      </Link>
                       <div className="flex items-center text-sm text-gray-600 space-x-3">
                         <time dateTime={post.created_at}>
                           {formatDate(post.created_at)}
@@ -334,7 +337,8 @@ const SinglePost: React.FC = () => {
                     </p>
                     <div className="flex items-center gap-4">
                       <Link
-                        href="/profile"
+                        href={`/authors/${post.author.profile?.slug || post.author.id}`}
+                        aria-label={`View ${post.author.first_name} ${post.author.last_name}'s author profile`}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 hover:text-white transition-all duration-200 text-sm font-medium shadow-blue-500/25"
                       >
                         <svg

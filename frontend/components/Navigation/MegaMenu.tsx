@@ -82,7 +82,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
         setLoadingProducts(true);
         if (products && products.length > 0) {
           const productPromises = products.map(slug => 
-            fetchProductBySlug(slug).catch((err) => {
+            fetchProductBySlug(slug, false, { skipGlobalToast: true }).catch((err) => {
               console.warn(`Failed to fetch featured product for MegaMenu (slug: ${slug})`);
               return null;
             })
@@ -327,8 +327,9 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                         <a
                           className="group/link flex items-center font-medium text-[15px] text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors"
                           href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          {...(/^https?:\/\//.test(item.href)
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
                         >
                           <span className="absolute -left-3 opacity-0 text-[#e05c0b] transition-all duration-300 transform -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 text-xs">
                             ▸
@@ -412,9 +413,9 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">Latest Articles</h3>
                     <p className="text-sm text-gray-500 mt-1">Insights and updates</p>
                   </div>
-                  <a href="/blog" className="text-sm font-semibold text-[#e05c0b] hover:text-black transition-colors">
+                  <Link href="/posts" className="text-sm font-semibold text-[#e05c0b] hover:text-black transition-colors">
                     View All →
-                  </a>
+                  </Link>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

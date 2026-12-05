@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import ContactForm from '@/components/Forms/ContactForm';
 import { NEXT_PUBLIC_COMPANY_ADDRESS, NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_PHONE, NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL } from '@/utils/env';
@@ -185,12 +186,12 @@ export default function ContactPage() {
                       >
                         FAQ
                       </a>
-                      <a
-                        href="/help"
+                      <Link
+                        href="/help-center"
                         className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
                       >
                         Help Center
-                      </a>
+                      </Link>
                     </nav>
                   </div>
 
