@@ -93,9 +93,12 @@ export const useProducts = ({
           ? [{ type: 'query', id: 0, name: query.trim() }]
           : [];
 
-        // Construct a category filter if a category is selected
+        // Construct a category filter only if no explicit category/subcategory filter is already present
+        const hasExplicitCategoryFilter = filters.some(
+          (f) => f.type === 'categories' || f.type === 'subcategories'
+        );
         let categoryFilter: Filter[] = [];
-        if (selectedCategory && selectedCategory.trim()) {
+        if (!hasExplicitCategoryFilter && selectedCategory && selectedCategory.trim()) {
           const catTrimmed = selectedCategory.trim();
           const matchedCategory = categories.find(
             (cat) =>

@@ -80,15 +80,26 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
                 Q(additional_info__icontains=search)
             )
         
-        # Category filtering: supports slug, name, or integer ID across singular/plural params
-        category_tokens = []
-        for param in ('category', 'categories', 'subcategory', 'subcategories'):
+        # Category filtering: supports slug, name, or integer ID across singular/plural params.
+        # When subcategory/subcategories is provided alongside a parent category, narrow strictly to subcategory.
+        sub_tokens = []
+        for param in ('subcategory', 'subcategories'):
             raw_val = self.request.GET.get(param, '').strip()
             if raw_val:
                 for piece in raw_val.split(','):
                     cleaned = piece.strip()
                     if cleaned:
-                        category_tokens.append(cleaned)
+                        sub_tokens.append(cleaned)
+
+        category_tokens = sub_tokens
+        if not category_tokens:
+            for param in ('category', 'categories'):
+                raw_val = self.request.GET.get(param, '').strip()
+                if raw_val:
+                    for piece in raw_val.split(','):
+                        cleaned = piece.strip()
+                        if cleaned:
+                            category_tokens.append(cleaned)
 
         if category_tokens:
             cat_q = Q()

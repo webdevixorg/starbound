@@ -34,6 +34,11 @@ export const fetchProducts = async (
     orderBy
   )}&page=${page}&pageSize=${limit}&limit=${limit}`;
 
+  // If a subcategory filter is selected, filter strictly by subcategory instead of unioning with parent category
+  const hasSubCategoryFilter = filters.some(
+    (f) => f.type === 'subcategories' || f.type === 'subcategory'
+  );
+
   filters.forEach((filter: any) => {
     if (filter.type === 'price') {
       if (filter.min !== undefined) {
@@ -46,10 +51,17 @@ export const fetchProducts = async (
       url += `&query=${encodeURIComponent(filter.name)}`;
     } else if ((filter.type === 'brand' || filter.type === 'model') && filter.name) {
       url += `&${encodeURIComponent(filter.type)}=${encodeURIComponent(filter.name)}`;
+    } else if (filter.type === 'subcategories' || filter.type === 'subcategory') {
+      const subVal = filter.id || filter.slug || filter.name;
+      if (subVal) {
+        url += `&subcategory=${encodeURIComponent(subVal)}`;
+      }
     } else if (filter.type === 'category' || filter.type === 'categories') {
-      const catVal = filter.slug || filter.id || filter.name;
-      if (catVal) {
-        url += `&category=${encodeURIComponent(catVal)}`;
+      if (!hasSubCategoryFilter) {
+        const catVal = filter.slug || filter.id || filter.name;
+        if (catVal) {
+          url += `&category=${encodeURIComponent(catVal)}`;
+        }
       }
     } else if (filter.type === 'filter' && (filter.slug || filter.name)) {
       url += `&filter=${encodeURIComponent(filter.slug || filter.name)}`;

@@ -77,6 +77,7 @@ const ShopClient: React.FC = () => {
   // All categories (parents + children) for slug lookups from the URL
   const allCategories = useMemo(() => flattenCategories(categories), [categories]);
   const urlCategorySlug = searchParams?.get('category')?.trim() || '';
+  const urlSubCategorySlug = searchParams?.get('subcategory')?.trim() || '';
   const urlFilter = searchParams?.get('filter')?.trim() || '';
   const activeFilterLabel = useMemo(() => {
     switch (urlFilter.toLowerCase()) {
@@ -102,6 +103,32 @@ const ShopClient: React.FC = () => {
         cat.name?.trim().toLowerCase() === needle
     );
   }, [allCategories, urlCategorySlug]);
+  const { activeParentCategory, activeSubCategory } = useMemo(() => {
+    if (!activeCategory) {
+      return { activeParentCategory: undefined, activeSubCategory: undefined };
+    }
+    if (activeCategory.parent) {
+      const parent = allCategories.find((c) => c.id === activeCategory.parent);
+      return {
+        activeParentCategory: parent || activeCategory,
+        activeSubCategory: parent ? activeCategory : undefined,
+      };
+    }
+    let matchedSub: Category | undefined;
+    if (urlSubCategorySlug && Array.isArray(activeCategory.children)) {
+      const subNeedle = urlSubCategorySlug.toLowerCase();
+      matchedSub = activeCategory.children.find((ch) => {
+        const chSlug = (ch.slug || '').trim().toLowerCase();
+        const chName = (ch.name || '').trim().toLowerCase();
+        const chNameSlug = chName.replace(/\s+/g, '-');
+        return chSlug === subNeedle || chName === subNeedle || chNameSlug === subNeedle;
+      });
+    }
+    return {
+      activeParentCategory: activeCategory,
+      activeSubCategory: matchedSub,
+    };
+  }, [activeCategory, allCategories, urlSubCategorySlug]);
   const categoryNotFound =
     Boolean(urlCategorySlug) && categories.length > 0 && !activeCategory;
 
@@ -163,19 +190,71 @@ const ShopClient: React.FC = () => {
 
     // Update local state from URL
     setQuery(urlQuery);
-    setSelectedCategory(activeCategory?.slug || urlCategory);
+    setSelectedCategory(
+      activeSubCategory?.slug || activeParentCategory?.slug || urlCategory
+    );
     setPage(1);
 
-    // Apply the URL category as a filter once (handleFilterChange toggles, so guard against re-adding)
-    if (
-      activeCategory &&
-      !filtersRef.current.some(
-        (f) => f.type === 'categories' && f.id === activeCategory.id
-      )
-    ) {
-      handleFilterChange('categories', activeCategory.id);
+    if (!urlCategory) {
+      // URL has no category: clear any active category/subcategory filter
+      if (
+        filtersRef.current.some(
+          (f) => f.type === 'categories' || f.type === 'subcategories'
+        )
+      ) {
+        setFilters((prev) =>
+          prev.filter(
+            (f) => f.type !== 'categories' && f.type !== 'subcategories'
+          )
+        );
+        setSubCategories([]);
+      }
+      return;
     }
-  }, [searchParams, activeCategory, handleFilterChange]);
+
+    if (!activeParentCategory) return;
+
+    // Populate subcategories list for the active parent category
+    if (
+      Array.isArray(activeParentCategory.children) &&
+      activeParentCategory.children.length > 0
+    ) {
+      setSubCategories(
+        activeParentCategory.children.map((ch) => ({
+          id: ch.id,
+          name: ch.name,
+          slug: ch.slug,
+          parent_id: activeParentCategory.id,
+        }))
+      );
+    }
+
+    // Sync filters state to match URL (parent category + optional subcategory)
+    const curCat = filtersRef.current.find((f) => f.type === 'categories');
+    const curSub = filtersRef.current.find((f) => f.type === 'subcategories');
+    const targetSubId = activeSubCategory?.id;
+
+    if (curCat?.id !== activeParentCategory.id || curSub?.id !== targetSubId) {
+      setFilters((prev) => {
+        const base = prev.filter(
+          (f) => f.type !== 'categories' && f.type !== 'subcategories'
+        );
+        base.push({
+          type: 'categories',
+          id: activeParentCategory.id,
+          name: activeParentCategory.name,
+        });
+        if (activeSubCategory) {
+          base.push({
+            type: 'subcategories',
+            id: activeSubCategory.id,
+            name: activeSubCategory.name,
+          });
+        }
+        return base;
+      });
+    }
+  }, [searchParams, activeParentCategory, activeSubCategory, setFilters]);
 
   // Fetch initial data
   useEffect(() => {
@@ -340,11 +419,24 @@ const ShopClient: React.FC = () => {
         <div className="flex items-center gap-2 text-[14px] text-gray-500 font-medium">
           <Link href="/" className="hover:text-[#e05c0b] transition-colors">Home</Link>
           <span className="text-gray-400">/</span>
-          {activeCategory ? (
+          {activeParentCategory ? (
             <>
               <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
               <span className="text-gray-400">/</span>
-              <span className="text-gray-900">{activeCategory.name}</span>
+              {activeSubCategory ? (
+                <>
+                  <Link
+                    href={`/shop?category=${encodeURIComponent(activeParentCategory.slug)}`}
+                    className="hover:text-[#e05c0b] transition-colors"
+                  >
+                    {activeParentCategory.name}
+                  </Link>
+                  <span className="text-gray-400">/</span>
+                  <span className="text-gray-900">{activeSubCategory.name}</span>
+                </>
+              ) : (
+                <span className="text-gray-900">{activeParentCategory.name}</span>
+              )}
             </>
           ) : activeFilterLabel ? (
             <>

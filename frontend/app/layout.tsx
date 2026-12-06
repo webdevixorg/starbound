@@ -1,6 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Analytics } from '@vercel/analytics/next';
 import '@/app/globals.css';
 import '@/styles/main.scss';
 import Providers from '@/components/Providers';
@@ -100,6 +102,8 @@ export default function RootLayout({
           <Providers>{children}</Providers>
           <ScrollToTopButton />
         </div>
+        <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );

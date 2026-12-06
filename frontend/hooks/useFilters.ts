@@ -32,15 +32,21 @@ const useFilters = ({
   const searchParams = useSearchParams();
 
   // Use refs to store current values and avoid stale closures
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
   const categoriesRef = useRef(categories);
   const locationsRef = useRef(locations);
   const subCategoriesRef = useRef(subCategories);
   const subLocationsRef = useRef(subLocations);
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
 
   // Helper function to update URL with current filters
   const updateURL = useCallback(
     (updatedFilters: Filter[]) => {
-      const params = new URLSearchParams(searchParams?.toString() || '');
+      const params = new URLSearchParams(
+        searchParamsRef.current?.toString() || ''
+      );
 
       // Clear existing category and location params
       params.delete('category');
@@ -55,15 +61,16 @@ const useFilters = ({
             (cat) => cat.id === filter.id
           );
           if (category?.slug) {
-            params.set('category', category.slug);
+            params.set('category', category.slug.trim());
           }
         } else if (filter.type === 'subcategories') {
           const subcategory = subCategoriesRef.current.find(
             (sub) => sub.id === filter.id
           );
-          if (subcategory?.name) {
-            // Convert name to slug format since SubCategory doesn't have slug
-            const slug = subcategory.name.toLowerCase().replace(/\s+/g, '-');
+          const slug =
+            subcategory?.slug?.trim() ||
+            subcategory?.name?.toLowerCase().replace(/\s+/g, '-');
+          if (slug) {
             params.set('subcategory', slug);
           }
         } else if (filter.type === 'locations') {
@@ -71,7 +78,6 @@ const useFilters = ({
             (loc) => loc.id === filter.id
           );
           if (location?.name) {
-            // Convert name to slug format since Location doesn't have slug
             const slug = location.name.toLowerCase().replace(/\s+/g, '-');
             params.set('location', slug);
           }
@@ -80,18 +86,21 @@ const useFilters = ({
             (sub) => sub.id === filter.id
           );
           if (sublocation?.name) {
-            // Convert name to slug format since SubLocation doesn't have slug
             const slug = sublocation.name.toLowerCase().replace(/\s+/g, '-');
             params.set('sublocation', slug);
           }
         }
       });
 
-      // Update URL
-      const newUrl = `/shop${params.toString() ? '?' + params.toString() : ''}`;
-      router.push(newUrl, { scroll: false });
+      const nextQuery = params.toString();
+      const newUrl = `/shop${nextQuery ? '?' + nextQuery : ''}`;
+      const currentQuery = searchParamsRef.current?.toString() || '';
+      const currentUrl = `/shop${currentQuery ? '?' + currentQuery : ''}`;
+      if (newUrl !== currentUrl) {
+        router.push(newUrl, { scroll: false });
+      }
     },
-    [router, searchParams]
+    [router]
   );
 
   useEffect(() => {
@@ -146,120 +155,115 @@ const useFilters = ({
       type: 'locations' | 'sublocations' | 'categories' | 'subcategories',
       id: number
     ) => {
-      // Calculate updated filters first
-      const calculateUpdatedFilters = (prevFilters: Filter[]): Filter[] => {
-        const isFilterSelected = prevFilters.some(
-          (filter) => filter.id === id && filter.type === type
-        );
-        let updatedFilters: Filter[];
+      const prevFilters = filtersRef.current;
+      const isFilterSelected = prevFilters.some(
+        (filter) => filter.id === id && filter.type === type
+      );
+      let updatedFilters: Filter[] = [...prevFilters];
 
-        if (!isFilterSelected) {
-          // Add new filter
-          const filterName = getFilterName(type, id);
-          updatedFilters = [...prevFilters, { type, id, name: filterName }];
-        } else {
-          // Remove existing filter
-          updatedFilters = prevFilters.filter(
-            (filter) => !(filter.id === id && filter.type === type)
-          );
-        }
-
-        // Handle category logic
-        if (type === 'categories') {
-          // Remove subcategories of the selected category
-          updatedFilters = updatedFilters.filter(
-            (filter) =>
-              filter.type !== 'subcategories' ||
-              !categoriesRef.current
-                .find((cat) => cat.id === id)
-                ?.subCategories?.some(
-                  (sub: SubCategory) => sub.id === filter.id
-                )
-          );
-        }
-
-        // Handle location logic
-        if (type === 'locations') {
-          // Remove sublocations of the selected location
-          updatedFilters = updatedFilters.filter(
-            (filter) =>
-              filter.type !== 'sublocations' ||
-              !locationsRef.current
-                .find((loc) => loc.id === id)
-                ?.subLocations?.some((sub: SubLocation) => sub.id === filter.id)
-          );
-        }
-
-        // Handle subcategory logic
-        if (type === 'subcategories') {
-          // Remove other subcategories and add the new one
-          updatedFilters = updatedFilters.filter(
-            (filter) => filter.type !== 'subcategories'
-          );
-          if (!isFilterSelected) {
-            const filterName = getFilterName(type, id);
-            updatedFilters.push({ type, id, name: filterName });
-          }
-        }
-
-        // Handle sublocation logic
-        if (type === 'sublocations') {
-          // Remove other sublocations and add the new one
-          updatedFilters = updatedFilters.filter(
-            (filter) => filter.type !== 'sublocations'
-          );
-          if (!isFilterSelected) {
-            const filterName = getFilterName(type, id);
-            updatedFilters.push({ type, id, name: filterName });
-          }
-        }
-
-        // Remove subcategories if no categories are selected
-        if (!updatedFilters.some((filter) => filter.type === 'categories')) {
-          updatedFilters = updatedFilters.filter(
-            (filter) => filter.type !== 'subcategories'
-          );
-        }
-
-        // Remove sublocations if no locations are selected
-        if (!updatedFilters.some((filter) => filter.type === 'locations')) {
-          updatedFilters = updatedFilters.filter(
-            (filter) => filter.type !== 'sublocations'
-          );
-        }
-
-        return updatedFilters;
-      };
-
-      // Update state and get the new filters
-      let newFilters: Filter[];
-      setFilters((prevFilters: Filter[]) => {
-        newFilters = calculateUpdatedFilters(prevFilters);
-        return newFilters;
-      });
-
-      // Update URL with the new filters
-      setTimeout(() => {
-        if (newFilters) {
-          updateURL(newFilters);
-        }
-      }, 0);
-
-      // Fetch subcategories if category is selected
       if (type === 'categories') {
+        if (isFilterSelected) {
+          // If a subcategory is active under this parent, step back to the parent's subcategory list
+          const hasSubCategory = prevFilters.some(
+            (f) => f.type === 'subcategories'
+          );
+          if (hasSubCategory) {
+            updatedFilters = prevFilters.filter(
+              (f) => f.type !== 'subcategories'
+            );
+          } else {
+            updatedFilters = prevFilters.filter(
+              (f) => f.type !== 'categories' && f.type !== 'subcategories'
+            );
+            setSubCategories([]);
+          }
+        } else {
+          // Replace any previously selected parent category & clear subcategories
+          const filterName = getFilterName(type, id);
+          updatedFilters = [
+            ...prevFilters.filter(
+              (f) => f.type !== 'categories' && f.type !== 'subcategories'
+            ),
+            { type, id, name: filterName },
+          ];
+        }
+      } else if (type === 'subcategories') {
+        updatedFilters = prevFilters.filter(
+          (f) => f.type !== 'subcategories'
+        );
+        if (!isFilterSelected) {
+          const filterName = getFilterName(type, id);
+          updatedFilters.push({ type, id, name: filterName });
+        }
+      } else if (type === 'locations') {
+        if (isFilterSelected) {
+          const hasSubLocation = prevFilters.some(
+            (f) => f.type === 'sublocations'
+          );
+          if (hasSubLocation) {
+            updatedFilters = prevFilters.filter(
+              (f) => f.type !== 'sublocations'
+            );
+          } else {
+            updatedFilters = prevFilters.filter(
+              (f) => f.type !== 'locations' && f.type !== 'sublocations'
+            );
+            setSubLocations([]);
+          }
+        } else {
+          const filterName = getFilterName(type, id);
+          updatedFilters = [
+            ...prevFilters.filter(
+              (f) => f.type !== 'locations' && f.type !== 'sublocations'
+            ),
+            { type, id, name: filterName },
+          ];
+        }
+      } else if (type === 'sublocations') {
+        updatedFilters = prevFilters.filter(
+          (f) => f.type !== 'sublocations'
+        );
+        if (!isFilterSelected) {
+          const filterName = getFilterName(type, id);
+          updatedFilters.push({ type, id, name: filterName });
+        }
+      }
+
+      setFilters(updatedFilters);
+      updateURL(updatedFilters);
+
+      // Populate subcategories when a parent category is selected
+      if (
+        type === 'categories' &&
+        updatedFilters.some((f) => f.type === 'categories' && f.id === id)
+      ) {
         const selectedCat = categoriesRef.current.find((cat) => cat.id === id);
         if (selectedCat) {
-          try {
-            const subCategoriesData = await fetchSubCategories(id);
-            setSubCategories(subCategoriesData || []);
-          } catch (error) {
-            console.error('Error fetching subcategories:', error);
+          if (Array.isArray(selectedCat.children) && selectedCat.children.length > 0) {
+            setSubCategories(
+              selectedCat.children.map((ch) => ({
+                id: ch.id,
+                name: ch.name,
+                slug: ch.slug,
+                parent_id: id,
+              }))
+            );
+          } else {
+            try {
+              const subCategoriesData = await fetchSubCategories(id);
+              setSubCategories(subCategoriesData || []);
+            } catch (error) {
+              console.error('Error fetching subcategories:', error);
+            }
           }
         }
       }
 
-      // Fetch sublocations if location is selected
-      if (type === 'locations') {
+      // Fetch sublocations when a location is selected
+      if (
+        type === 'locations' &&
+        updatedFilters.some((f) => f.type === 'locations' && f.id === id)
+      ) {
         const selectedLoc = locationsRef.current.find((loc) => loc.id === id);
         if (selectedLoc) {
           try {
@@ -276,65 +280,95 @@ const useFilters = ({
 
   const handleBack = useCallback(
     (type: 'locations' | 'categories') => {
-      setFilters((prevFilters: Filter[]) => {
-        if (type === 'categories') {
-          return prevFilters.filter(
-            (filter) =>
-              filter.type !== 'categories' && filter.type !== 'subcategories'
-          );
-        } else if (type === 'locations') {
-          return prevFilters.filter(
-            (filter) =>
-              filter.type !== 'locations' && filter.type !== 'sublocations'
-          );
-        }
-        return prevFilters;
-      });
+      const prevFilters = filtersRef.current;
 
-      // Clear subcategories/sublocations when going back
       if (type === 'categories') {
+        const hasSubCategory = prevFilters.some(
+          (filter) => filter.type === 'subcategories'
+        );
+
+        if (hasSubCategory) {
+          // Step back one level: keep parent category & subcategory list, clear only the active subcategory
+          const updatedFilters = prevFilters.filter(
+            (filter) => filter.type !== 'subcategories'
+          );
+          setFilters(updatedFilters);
+          updateURL(updatedFilters);
+          return;
+        }
+
+        // Already at parent category level: step back to All Categories
+        const updatedFilters = prevFilters.filter(
+          (filter) =>
+            filter.type !== 'categories' && filter.type !== 'subcategories'
+        );
+        setFilters(updatedFilters);
         setSubCategories([]);
-      } else if (type === 'locations') {
+        updateURL(updatedFilters);
+        return;
+      }
+
+      if (type === 'locations') {
+        const hasSubLocation = prevFilters.some(
+          (filter) => filter.type === 'sublocations'
+        );
+
+        if (hasSubLocation) {
+          const updatedFilters = prevFilters.filter(
+            (filter) => filter.type !== 'sublocations'
+          );
+          setFilters(updatedFilters);
+          updateURL(updatedFilters);
+          return;
+        }
+
+        const updatedFilters = prevFilters.filter(
+          (filter) =>
+            filter.type !== 'locations' && filter.type !== 'sublocations'
+        );
+        setFilters(updatedFilters);
         setSubLocations([]);
+        updateURL(updatedFilters);
       }
     },
-    [setSubCategories, setSubLocations]
+    [setSubCategories, setSubLocations, updateURL]
   );
 
   const handleClearAllFilters = useCallback(() => {
     setFilters([]);
     setSubCategories([]);
     setSubLocations([]);
-  }, [setSubCategories, setSubLocations]);
+    updateURL([]);
+  }, [setSubCategories, setSubLocations, updateURL]);
 
   const removeFilter = useCallback(
-    (filterId: number) => {
-      setFilters((prevFilters: Filter[]) => {
-        const filterToRemove = prevFilters.find((f) => f.id === filterId);
+    (filterId: number, filterType?: string) => {
+      const prevFilters = filtersRef.current;
+      const filterToRemove = prevFilters.find(
+        (f) => f.id === filterId && (!filterType || f.type === filterType)
+      );
 
-        if (filterToRemove?.type === 'categories') {
-          // Remove category and its subcategories
-          const updatedFilters = prevFilters.filter(
-            (f) => f.id !== filterId && f.type !== 'subcategories'
-          );
-          setSubCategories([]);
-          return updatedFilters;
-        }
+      let updatedFilters: Filter[];
+      if (filterToRemove?.type === 'categories') {
+        updatedFilters = prevFilters.filter(
+          (f) => f.type !== 'categories' && f.type !== 'subcategories'
+        );
+        setSubCategories([]);
+      } else if (filterToRemove?.type === 'locations') {
+        updatedFilters = prevFilters.filter(
+          (f) => f.type !== 'locations' && f.type !== 'sublocations'
+        );
+        setSubLocations([]);
+      } else {
+        updatedFilters = prevFilters.filter(
+          (f) => !(f.id === filterId && (!filterType || f.type === filterType))
+        );
+      }
 
-        if (filterToRemove?.type === 'locations') {
-          // Remove location and its sublocations
-          const updatedFilters = prevFilters.filter(
-            (f) => f.id !== filterId && f.type !== 'sublocations'
-          );
-          setSubLocations([]);
-          return updatedFilters;
-        }
-
-        // Remove single filter
-        return prevFilters.filter((f) => f.id !== filterId);
-      });
+      setFilters(updatedFilters);
+      updateURL(updatedFilters);
     },
-    [setSubCategories, setSubLocations]
+    [setSubCategories, setSubLocations, updateURL]
   );
 
   // Return filter data instead of JSX elements
@@ -343,7 +377,7 @@ const useFilters = ({
       id: filter.id,
       name: filter.name,
       type: filter.type,
-      onClick: () => removeFilter(filter.id),
+      onClick: () => removeFilter(filter.id, filter.type),
     }));
   }, [filters, removeFilter]);
 

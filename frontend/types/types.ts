@@ -441,6 +441,7 @@ export interface Category {
 export interface SubCategory {
   id: number;
   name: string;
+  slug?: string;
   parent_id: number;
 }
 

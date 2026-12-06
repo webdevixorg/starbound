@@ -41,7 +41,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
           <span className="text-[13px] font-bold text-gray-700">Active Filters:</span>
           {filterList.map((filter) => (
             <div
-              key={filter.id}
+              key={`${filter.type}-${filter.id}`}
               onClick={filter.onClick}
               className="bg-white border border-gray-200 rounded-full text-[12px] font-medium text-gray-700 px-3 py-1 cursor-pointer inline-flex items-center gap-2 hover:border-orange-500 hover:text-orange-600 transition-colors shadow-sm"
             >
