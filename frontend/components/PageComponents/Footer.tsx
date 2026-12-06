@@ -19,7 +19,6 @@ import {
   PayPalIcon,
   DiscoverIcon,
 } from '@/components/UI/Icons/FooterPaymentIcons';
-import MapPinIcon from '@/components/UI/Icons/MapPin';
 import PhoneIcon from '@/components/UI/Icons/Phone';
 import EnvelopeIcon from '@/components/UI/Icons/Envelope';
 
@@ -145,15 +144,6 @@ const Footer: React.FC = () => {
               Store Information
             </h5>
             <div className="flex flex-col gap-3 text-[13px] mt-2 leading-relaxed text-gray-600 font-medium">
-              <p className="flex items-start gap-2">
-                <span className="text-[#e05c0b] shrink-0 mt-1">
-                  <MapPinIcon className="w-4 h-4" />
-                </span>
-                <span>
-                  {siteSettings.company.name}<br />
-                  {siteSettings.company.address}
-                </span>
-              </p>
               <p className="flex items-center gap-2">
                 <span className="text-[#e05c0b] shrink-0">
                   <PhoneIcon className="w-4 h-4" />
