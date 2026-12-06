@@ -147,7 +147,7 @@ frontend/node_modules/
 backend/media/*
 backend/media/images/
 backend/media/posts/
-backend/chat/*
+backend/chat/storage/*
 
 # Ignore all files in migrations directories
 **/migrations/*

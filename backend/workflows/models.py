@@ -1,0 +1,257 @@
+from django.db import models
+from django.conf import settings
+from django.db.models import F
+import uuid
+from decimal import Decimal
+
+class ServiceType(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+class StaffProfile(models.Model):
+    STAFF_TYPE_CHOICES = [
+        ('delivery_agent', 'Delivery Agent'),
+        ('operations_manager', 'Operations Manager'),
+        ('customer_support', 'Customer Support'),
+        ('warehouse_staff', 'Warehouse Staff'),
+        ('admin_staff', 'Administrative Staff'),
+    ]
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='staff_profile')
+    full_name = models.CharField(max_length=255)
+    staff_type = models.CharField(max_length=50, choices=STAFF_TYPE_CHOICES, default='delivery_agent')
+    phone = models.CharField(max_length=20, blank=True)
+    vehicle_number = models.CharField(max_length=50, blank=True)
+    active_status = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.get_staff_type_display()}: {self.full_name}"
+
+class SupplierProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='supplier_profile')
+    shop_name = models.CharField(max_length=255)
+    contact_person = models.CharField(max_length=255)
+    phone = models.CharField(max_length=20, blank=True)
+    address = models.TextField(blank=True)
+    bank_account_details = models.JSONField(default=dict, blank=True)
+
+    def __str__(self):
+        return f"Supplier: {self.shop_name}"
+
+class ServiceCenterProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='service_center_profile')
+    center_name = models.CharField(max_length=255)
+    contact_name = models.CharField(max_length=255)
+    phone = models.CharField(max_length=20, blank=True)
+    address = models.TextField(blank=True)
+    city = models.CharField(max_length=100, blank=True)
+
+    def __str__(self):
+        return f"Service Center: {self.center_name}"
+
+class ServiceCenterPricing(models.Model):
+    service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='service_pricings')
+    service_type = models.ForeignKey(ServiceType, on_delete=models.CASCADE, related_name='center_pricings')
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ('service_center', 'service_type')
+
+    def __str__(self):
+        return f"{self.service_center.center_name} - {self.service_type.name}: ${self.price}"
+
+class CustomerProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='customer_profile')
+    phone = models.CharField(max_length=20, blank=True)
+    address = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"Customer: {self.user.username}"
+
+class Vehicle(models.Model):
+    owner = models.ForeignKey(CustomerProfile, on_delete=models.CASCADE, related_name='vehicles')
+    make = models.CharField(max_length=50)       
+    model = models.CharField(max_length=50)      
+    year = models.IntegerField()
+    license_plate = models.CharField(max_length=20, unique=True)
+    vin_number = models.CharField(max_length=50, blank=True)
+    last_service_date = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.make} {self.model} ({self.license_plate})"
+
+class TechnicianProfile(models.Model):
+    service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='technicians')
+    full_name = models.CharField(max_length=255)
+    specialty = models.CharField(max_length=100, blank=True) 
+    is_available = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"Tech: {self.full_name} ({self.service_center.center_name})"
+
+class JobCard(models.Model):
+    STATUS_CHOICES = [
+        ('scheduled', 'Scheduled'),
+        ('inspection', 'Under Inspection'),
+        ('estimating', 'Awaiting Approval'),
+        ('in_progress', 'Work in Progress'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='job_cards')
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='job_cards')
+    assigned_technician = models.ForeignKey(TechnicianProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_jobs')
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='inspection')
+    
+    total_labor_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    total_parts_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    scheduled_for = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Job #{str(self.id)[:8]} - {self.vehicle.license_plate}"
+
+class JobServiceItem(models.Model):
+    job_card = models.ForeignKey(JobCard, on_delete=models.CASCADE, related_name='services')
+    service = models.ForeignKey(ServiceCenterPricing, on_delete=models.RESTRICT)
+    mechanic_notes = models.TextField(blank=True)
+    price_charged = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.service.service_type.name} for Job #{str(self.job_card.id)[:8]}"
+
+class SupplierInventory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    supplier = models.ForeignKey(SupplierProfile, on_delete=models.CASCADE, related_name='inventory')
+    product = models.ForeignKey('app.Product', on_delete=models.CASCADE, related_name='supplier_inventories', null=True, blank=True)
+    sku = models.CharField(max_length=100)
+    part_name = models.CharField(max_length=255)
+    cost_price = models.DecimalField(max_digits=10, decimal_places=2)
+    selling_price = models.DecimalField(max_digits=10, decimal_places=2)
+    logivis_price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity_on_hand = models.IntegerField(default=0)
+    quantity_reserved = models.IntegerField(default=0)
+
+    class Meta:
+        unique_together = ('supplier', 'sku')
+
+    @property
+    def available_for_sale(self):
+        return self.quantity_on_hand - self.quantity_reserved
+
+    def __str__(self):
+        return f"{self.sku} - {self.part_name}"
+
+class SupplierWalkinSale(models.Model):
+    SALE_TYPE_CHOICES = [
+        ('retail', 'Retail (POS)'),
+        ('wholesale', 'Wholesale (POS)')
+    ]
+    supplier = models.ForeignKey(SupplierProfile, on_delete=models.CASCADE, related_name='walkin_sales')
+    sale_type = models.CharField(max_length=20, choices=SALE_TYPE_CHOICES, default='retail')
+    total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class SupplierWalkinSaleItem(models.Model):
+    sale = models.ForeignKey(SupplierWalkinSale, on_delete=models.CASCADE, related_name='items')
+    inventory_item = models.ForeignKey(SupplierInventory, on_delete=models.RESTRICT)
+    quantity = models.IntegerField()
+    price_at_sale = models.DecimalField(max_digits=10, decimal_places=2)
+
+class ServiceCenterRequest(models.Model):
+    URGENCY_CHOICES = [
+        ('standard', 'Standard'),
+        ('urgent', 'Urgent')
+    ]
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('assigned_to_staff', 'Assigned to Staff'),
+        ('sourced', 'Sourced'),
+        ('delivered', 'Delivered'),
+        ('cancelled', 'Cancelled')
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='requests')
+    job_card = models.ForeignKey(JobCard, on_delete=models.CASCADE, related_name='part_requests', null=True, blank=True)
+    part_name = models.CharField(max_length=255)
+    oem_or_sku = models.CharField(max_length=100, blank=True)
+    quantity = models.IntegerField(default=1)
+    urgency = models.CharField(max_length=20, choices=URGENCY_CHOICES, default='standard')
+    vehicle_ref = models.CharField(max_length=100, blank=True)
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='pending')
+    assigned_staff = models.ForeignKey(StaffProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_requests')
+    
+    # 3rd Party Delivery Details
+    third_party_delivery = models.BooleanField(default=False)
+    third_party_service_name = models.CharField(max_length=100, blank=True)
+    third_party_tracking_id = models.CharField(max_length=100, blank=True)
+    
+    # Cancellation Details
+    cancelled_by = models.CharField(max_length=255, blank=True, help_text="Who cancelled the request (e.g., 'Operations Manager - John', 'Supplier - ABC Parts')")
+    cancellation_reason = models.TextField(blank=True)
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class SupplierB2BOrder(models.Model):
+    STATUS_CHOICES = [
+        ('reserved', 'Reserved'),
+        ('picked_up', 'Picked Up'),
+        ('cancelled', 'Cancelled')
+    ]
+    PAYOUT_CHOICES = [
+        ('unpaid', 'Unpaid'),
+        ('paid', 'Paid')
+    ]
+    DELIVERY_CHOICES = [
+        ('agent', 'Agent Request'),
+        ('courier', 'Courier Service')
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    request = models.ForeignKey(ServiceCenterRequest, on_delete=models.CASCADE, related_name='b2b_orders')
+    supplier = models.ForeignKey(SupplierProfile, on_delete=models.CASCADE, related_name='b2b_orders')
+    inventory_item = models.ForeignKey(SupplierInventory, on_delete=models.RESTRICT)
+    quantity = models.IntegerField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='reserved')
+    payout_status = models.CharField(max_length=20, choices=PAYOUT_CHOICES, default='unpaid')
+    delivery_method = models.CharField(max_length=20, choices=DELIVERY_CHOICES, default='courier')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class TransactionLedger(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    customer = models.ForeignKey(CustomerProfile, on_delete=models.CASCADE, related_name='transactions')
+    payment_method = models.CharField(max_length=50, default='third_party_gateway')
+    total_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    platform_commission = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
+    vendor_payout = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
+    
+    # Can be linked to a JobCard or B2B Order in a real system
+    reference_id = models.CharField(max_length=100, blank=True)
+    description = models.CharField(max_length=255)
+    
+    status = models.CharField(max_length=20, default='completed')
+    transaction_type = models.CharField(max_length=20, choices=[
+        ('payment', 'Payment'),
+        ('refund', 'Refund'),
+        ('promo_credit', 'Promotional Credit')
+    ], default='payment')
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if self.transaction_type == 'payment' and self.platform_commission == 0 and self.vendor_payout == 0:
+            # Calculate simple 10% commission split
+            self.platform_commission = self.total_amount * Decimal('0.10')
+            self.vendor_payout = self.total_amount - self.platform_commission
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.transaction_type.capitalize()} - {self.total_amount} ({self.customer.user.username})"
