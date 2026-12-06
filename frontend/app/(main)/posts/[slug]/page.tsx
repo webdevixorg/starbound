@@ -146,6 +146,12 @@ const SinglePost: React.FC = () => {
     return <PostSkeleton />;
   }
 
+  const authorName =
+    [post.author.first_name, post.author.last_name]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || 'Logivis';
+
   return (
     <div className="min-h-screen">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -206,9 +212,7 @@ const SinglePost: React.FC = () => {
                   <div className="flex items-center space-x-4">
                     <div className="relative">
                       <SafeImage
-                        alt={
-                          post.author.first_name + ' ' + post.author.last_name
-                        }
+                        alt={authorName}
                         className="rounded-full h-12 w-12 object-cover ring-2 ring-blue-100"
                         images={[
                           {
@@ -229,7 +233,7 @@ const SinglePost: React.FC = () => {
                         href={`/authors/${post.author.profile?.slug || post.author.id}`}
                         className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
                       >
-                        {post.author.first_name} {post.author.last_name}
+                        {authorName}
                       </Link>
                       <div className="flex items-center text-sm text-gray-600 space-x-3">
                         <time dateTime={post.created_at}>
@@ -299,7 +303,7 @@ const SinglePost: React.FC = () => {
                 <div className="flex items-start gap-6">
                   <div className="relative flex-shrink-0">
                     <SafeImage
-                      alt={post.author.first_name + ' ' + post.author.last_name}
+                      alt={authorName}
                       className="rounded-2xl h-24 w-24 object-cover ring-4 ring-blue-100"
                       images={[
                         {
@@ -329,7 +333,7 @@ const SinglePost: React.FC = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                      {post.author.first_name} {post.author.last_name}
+                      {authorName}
                     </h3>
                     <p className="text-gray-600 mb-4 leading-relaxed">
                       {post.author.profile.bio ||
@@ -338,7 +342,7 @@ const SinglePost: React.FC = () => {
                     <div className="flex items-center gap-4">
                       <Link
                         href={`/authors/${post.author.profile?.slug || post.author.id}`}
-                        aria-label={`View ${post.author.first_name} ${post.author.last_name}'s author profile`}
+                        aria-label={`View ${authorName}'s author profile`}
                         className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 hover:text-white transition-all duration-200 text-sm font-medium shadow-blue-500/25"
                       >
                         <svg

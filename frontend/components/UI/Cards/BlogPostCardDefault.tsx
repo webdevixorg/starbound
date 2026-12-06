@@ -90,11 +90,11 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
           </div>
         )}
         <div className="mt-3 flex items-center space-x-3 text-gray-500 dark:text-gray-400">
-          <a href={post.author.first_name}>
+          <a href={`/authors/${post.author.profile?.slug || post.author.id}`}>
             <div className="flex items-center gap-3">
               <div className="relative h-5 w-5 flex-shrink-0">
                 <SafeImage
-                  alt={post.title}
+                  alt={[post.author.first_name, post.author.last_name].filter(Boolean).join(' ') || post.title}
                   className="object-cover absolute inset-0 m-0 w-full h-full"
                   images={[
                     {
@@ -108,7 +108,9 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
                   fill
                 />
               </div>
-              <span className="truncate text-sm">{post.author.first_name}</span>
+              <span className="truncate text-sm">
+                {[post.author.first_name, post.author.last_name].filter(Boolean).join(' ')}
+              </span>
             </div>
           </a>
           <span className="text-xs text-gray-300 dark:text-gray-600">•</span>
