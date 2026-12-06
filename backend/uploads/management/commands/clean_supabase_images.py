@@ -1,7 +1,26 @@
 import os
+import re
 from django.core.management.base import BaseCommand
-from uploads.models import Image, UserImage
+from uploads.models import Image, UserImage, MediaFile
 from uploads.supabase_storage import get_supabase_client
+
+_SIZE_SUFFIX_RE = re.compile(r'(_full|_medium|_thumb)$')
+
+
+def _collect_variant_names(raw_path, target_set):
+    if not raw_path:
+        return
+    target_set.add(raw_path)
+    base_name = os.path.basename(raw_path)
+    target_set.add(base_name)
+
+    name_without_ext, _ = os.path.splitext(base_name)
+    # Strip existing _full/_medium/_thumb suffix so sibling variants are preserved!
+    stem = _SIZE_SUFFIX_RE.sub('', name_without_ext)
+    for prefix in {name_without_ext, stem, base_name}:
+        target_set.add(f"{prefix}_full.webp")
+        target_set.add(f"{prefix}_medium.webp")
+        target_set.add(f"{prefix}_thumb.webp")
 
 class Command(BaseCommand):
     help = 'Cleans up orphaned images in Supabase storage that are not in the database.'
@@ -63,33 +82,13 @@ class Command(BaseCommand):
         # Based on organize_images.py, they are often just filenames.
         # However, to be safe, we will collect both the exact paths and just the filenames.
         for img in Image.objects.all():
-            db_images.add(img.image_path)
-            # also add the filename just in case
-            base_name = os.path.basename(img.image_path)
-            db_images.add(base_name)
-            
-            # Prevent deletion of optimized .webp files
-            name_without_ext, _ = os.path.splitext(base_name)
-            db_images.add(f"{name_without_ext}_full.webp")
-            db_images.add(f"{name_without_ext}_medium.webp")
-            db_images.add(f"{name_without_ext}_thumb.webp")
-            # Also handle if SafeImage appended it incorrectly like .jpg_full.webp
-            db_images.add(f"{base_name}_full.webp")
-            db_images.add(f"{base_name}_medium.webp")
-            db_images.add(f"{base_name}_thumb.webp")
-            
+            _collect_variant_names(img.image_path, db_images)
+
         for img in UserImage.objects.all():
-            db_images.add(img.image_path)
-            base_name = os.path.basename(img.image_path)
-            db_images.add(base_name)
-            
-            name_without_ext, _ = os.path.splitext(base_name)
-            db_images.add(f"{name_without_ext}_full.webp")
-            db_images.add(f"{name_without_ext}_medium.webp")
-            db_images.add(f"{name_without_ext}_thumb.webp")
-            db_images.add(f"{base_name}_full.webp")
-            db_images.add(f"{base_name}_medium.webp")
-            db_images.add(f"{base_name}_thumb.webp")
+            _collect_variant_names(img.image_path, db_images)
+
+        for mf in MediaFile.objects.all():
+            _collect_variant_names(mf.file_path, db_images)
 
         self.stdout.write(f"Found {len(db_images)} unique valid image references in DB.")
 
