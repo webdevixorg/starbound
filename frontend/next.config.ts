@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 import type { NextConfig } from 'next';
-import type { Redirect } from 'next/dist/lib/load-custom-routes';
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -78,27 +77,6 @@ const imageSrcOrigins = Array.from(
   )
 );
 
-const redirects: Redirect[] =
-  websiteUrl?.hostname.startsWith('www.') && websiteUrl.hostname.length > 4
-    ? [
-        {
-          source: '/(.*)',
-          has: [
-            {
-              type: 'host' as const,
-              key: '',
-              value: websiteUrl.hostname,
-            },
-          ],
-          destination: `${websiteUrl.protocol}//${websiteUrl.hostname.replace(
-            /^www\./,
-            ''
-          )}/$1`,
-          permanent: true,
-        },
-      ]
-    : [];
-
 const nextConfig: NextConfig = {
   outputFileTracingRoot: appRoot,
 
@@ -174,9 +152,6 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY,
   },
-
-  // Redirect www to non-www when a canonical website URL is configured.
-  redirects: async () => redirects,
 
   // Static file caching
   poweredByHeader: false,
