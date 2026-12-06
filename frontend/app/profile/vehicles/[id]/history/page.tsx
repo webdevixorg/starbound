@@ -10,8 +10,6 @@ import {
   ArrowLeft,
   FileText,
   AlertCircle,
-  Clock,
-  CalendarClock,
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -21,18 +19,7 @@ import { toast } from 'react-toastify';
 import LoadingScreen from '@/components/UI/LoadingScreen';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
-const ACTIVE = ['inspection', 'estimating', 'in_progress'];
-
-const daysUntil = (iso: string) => {
-  const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
-  return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d} days`;
-};
 const total = (j: any) => (parseFloat(j.total_labor_cost) + parseFloat(j.total_parts_cost)).toFixed(2);
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso);
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 16);
-};
 
 export default function VehicleServiceHistoryPage() {
   const params = useParams();
@@ -40,8 +27,6 @@ export default function VehicleServiceHistoryPage() {
   const [vehicle, setVehicle] = React.useState<any>(null);
   const [jobs, setJobs] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const [rescheduleId, setRescheduleId] = React.useState<string | null>(null);
-  const [newDate, setNewDate] = React.useState('');
   const { convertPrice } = useSiteSettings();
 
   const fetchHistory = React.useCallback(async () => {
@@ -49,7 +34,7 @@ export default function VehicleServiceHistoryPage() {
       const response = await api.get(`/customer-dashboard/${vehicleId}/history/`);
       setVehicle(response.data.vehicle);
       setJobs(response.data.jobs);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load vehicle history');
     } finally {
       setLoading(false);
@@ -60,22 +45,6 @@ export default function VehicleServiceHistoryPage() {
     fetchHistory();
   }, [fetchHistory]);
 
-  const act = async (id: string, action: 'cancel' | 'reschedule', body?: object) => {
-    try {
-      await api.post(`/customer-dashboard/${id}/${action}/`, body || {});
-      toast.success(action === 'cancel' ? 'Service cancelled' : 'Service rescheduled');
-      setRescheduleId(null);
-      fetchHistory();
-    } catch (err: any) {
-      const d = err?.response?.data?.details || err?.response?.data;
-      toast.error(d?.scheduled_for?.[0] || d?.detail || d?.[0] || 'Action failed');
-    }
-  };
-
-  const upcoming = jobs
-    .filter((j) => j.status === 'scheduled')
-    .sort((a, b) => +new Date(a.scheduled_for) - +new Date(b.scheduled_for));
-  const inService = jobs.filter((j) => ACTIVE.includes(j.status));
   const history = jobs
     .filter((j) => j.status === 'completed' || j.status === 'cancelled')
     .sort((a, b) => +new Date(b.completed_at || b.created_at) - +new Date(a.completed_at || a.created_at));

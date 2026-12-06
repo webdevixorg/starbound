@@ -1,5 +1,4 @@
 'use client';
-import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
 
 
 import React, { useState, useEffect } from 'react';

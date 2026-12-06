@@ -3,8 +3,9 @@
 /**
  * Centralized frontend environment access.
  *
- * In production, required values fail fast so missing configuration is caught
- * during build or startup instead of being masked by local defaults.
+ * Only core production configuration fails fast during build/startup.
+ * Optional branding, EmailJS, and Supabase values fall back gracefully so
+ * deployments are not blocked when those integrations are not configured.
  */
 
 const isProduction = process.env.NODE_ENV === 'production';
@@ -28,6 +29,22 @@ function getPublicEnv(
   return fallback;
 }
 
+function normalizeUrl(value?: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return '';
+  }
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+const defaultWebsiteUrl =
+  normalizeUrl(
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.NEXT_PUBLIC_VERCEL_URL ||
+      process.env.VERCEL_URL
+  ) || 'http://localhost:3000';
+
 // Core app configuration
 export const NEXT_PUBLIC_API_URL = getPublicEnv(
   'NEXT_PUBLIC_API_URL',
@@ -38,72 +55,79 @@ export const NEXT_PUBLIC_API_URL = getPublicEnv(
 export const NEXT_PUBLIC_WEBSITE_URL = getPublicEnv(
   'NEXT_PUBLIC_WEBSITE_URL',
   process.env.NEXT_PUBLIC_WEBSITE_URL,
-  'http://localhost:3000',
-  true
-);
+  defaultWebsiteUrl,
+  false
+).replace(/\/+$/, '');
+
+let defaultWebsiteName = 'starbound.com';
+try {
+  defaultWebsiteName = new URL(NEXT_PUBLIC_WEBSITE_URL).hostname || defaultWebsiteName;
+} catch {
+  // Keep default website name if URL parsing fails
+}
 
 // Company Information
 export const NEXT_PUBLIC_COMPANY_NAME = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_NAME',
   process.env.NEXT_PUBLIC_COMPANY_NAME,
   'Starbound',
-  true
+  false
 );
 export const NEXT_PUBLIC_COMPANY_GENERAL_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_GENERAL_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_GENERAL_EMAIL,
   'info@starbound.com',
-  true
+  false
 );
 export const NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL,
   'support@starbound.com',
-  true
+  false
 );
 export const NEXT_PUBLIC_WEBSITE_NAME = getPublicEnv(
   'NEXT_PUBLIC_WEBSITE_NAME',
   process.env.NEXT_PUBLIC_WEBSITE_NAME,
-  'starbound.com',
-  true
+  defaultWebsiteName,
+  false
 );
 export const NEXT_PUBLIC_COMPANY_ADDRESS = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_ADDRESS',
   process.env.NEXT_PUBLIC_COMPANY_ADDRESS,
   '',
-  true
+  false
 );
 export const NEXT_PUBLIC_COMPANY_PHONE = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_PHONE',
   process.env.NEXT_PUBLIC_COMPANY_PHONE,
   '',
-  true
+  false
 );
 export const NEXT_PUBLIC_COMPANY_CAREER_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_CAREER_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_CAREER_EMAIL,
   'careers@starbound.com',
-  true
+  false
 );
 
 // EmailJS Configuration
 export const NEXT_PUBLIC_EMAILJS_SERVICE_ID = getPublicEnv(
   'NEXT_PUBLIC_EMAILJS_SERVICE_ID',
   process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
-  'your_service_id',
-  true
+  '',
+  false
 );
 export const NEXT_PUBLIC_EMAILJS_TEMPLATE_ID = getPublicEnv(
   'NEXT_PUBLIC_EMAILJS_TEMPLATE_ID',
   process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-  'your_template_id',
-  true
+  '',
+  false
 );
 export const NEXT_PUBLIC_EMAILJS_PUBLIC_KEY = getPublicEnv(
   'NEXT_PUBLIC_EMAILJS_PUBLIC_KEY',
   process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY,
-  'your_public_key',
-  true
+  '',
+  false
 );
 
 // Supabase Configuration
@@ -111,17 +135,17 @@ export const NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL = getPublicEnv(
   'NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL',
   process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL,
   '',
-  true
+  false
 );
 export const NEXT_PUBLIC_SUPABASE_URL = getPublicEnv(
   'NEXT_PUBLIC_SUPABASE_URL',
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   '',
-  true
+  false
 );
 export const NEXT_PUBLIC_SUPABASE_ANON_KEY = getPublicEnv(
   'NEXT_PUBLIC_SUPABASE_ANON_KEY',
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   '',
-  true
+  false
 );

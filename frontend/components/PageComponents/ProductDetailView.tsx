@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types/types';
-import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import useToast from '@/hooks/useToast';

@@ -82,7 +82,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
         setLoadingProducts(true);
         if (products && products.length > 0) {
           const productPromises = products.map(slug => 
-            fetchProductBySlug(slug, false, { skipGlobalToast: true }).catch((err) => {
+            fetchProductBySlug(slug, false, { skipGlobalToast: true }).catch(() => {
               console.warn(`Failed to fetch featured product for MegaMenu (slug: ${slug})`);
               return null;
             })

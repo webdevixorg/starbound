@@ -501,12 +501,6 @@ export default function AddProductPage() {
           setStockQuantity(fetchedProduct.stock_quantity || null);
           setSku(fetchedProduct.sku || '');
           setPartNumber(fetchedProduct.part_number || '');
-
-          // Set brand and model if available
-          const productWithEntities = fetchedProduct as ExtendedProduct & {
-            brand_detail?: Entity;
-            model_detail?: Entity;
-          };
         }
       } catch (error: any) {
         if (isEditing && error?.response?.status === 404) {

@@ -1,4 +1,3 @@
-import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
 export default function ProfilePage() {
   return (
     <main>

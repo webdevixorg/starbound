@@ -60,7 +60,7 @@ const EntitiesPage: React.FC = () => {
         setModels([]);
         setVariants([]);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to load makers');
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ const EntitiesPage: React.FC = () => {
     try {
       const data = await fetchModelsByBrand(brand.slug, showPopularOnly ? { is_popular: 'true' } : {});
       setModels(data || []);
-    } catch (err) {
+    } catch {
       setError('Failed to load models');
     } finally {
       setLoading(false);
@@ -88,7 +88,7 @@ const EntitiesPage: React.FC = () => {
     try {
       const data = await fetchVariantsByModel(model.slug, showPopularOnly ? { is_popular: 'true' } : {});
       setVariants(data || []);
-    } catch (err) {
+    } catch {
       setError('Failed to load variants');
     } finally {
       setLoading(false);
@@ -123,7 +123,7 @@ const EntitiesPage: React.FC = () => {
       } else if (formData.type === 'variant' && selectedModel) {
         await handleModelSelect(selectedModel);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to save entity');
     } finally {
       setLoading(false);
@@ -138,7 +138,7 @@ const EntitiesPage: React.FC = () => {
       if (type === 'brand') await loadBrands(currentPage);
       else if (type === 'model' && selectedBrand) await handleBrandSelect(selectedBrand);
       else if (type === 'variant' && selectedModel) await handleModelSelect(selectedModel);
-    } catch (err) {
+    } catch {
       setError('Failed to delete entity');
     } finally {
       setLoading(false);

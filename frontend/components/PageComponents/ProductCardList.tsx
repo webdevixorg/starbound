@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types/types';
-import { formatCurrency, stripHtmlTags } from '@/helpers/common';
+import { stripHtmlTags } from '@/helpers/common';
 import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
 import AddToWishlistButton from '../UI/Buttons/AddToWishlistButton';
 

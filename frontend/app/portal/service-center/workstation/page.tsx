@@ -6,7 +6,6 @@ import {
   Car, 
   CheckCircle2, 
   ClipboardList, 
-  AlertTriangle, 
   Clock, 
   MessageSquare,
   ChevronRight,

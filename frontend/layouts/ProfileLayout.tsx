@@ -24,7 +24,8 @@ const ProfileLayout: React.FC<{ children: React.ReactNode }> = ({
   const filteredMenuItems = sidebarMenuItems.filter((item) => {
     if (Array.isArray(item.type)) {
       return (
-        item.type.includes('all') || (role !== null && item.type.includes(role))
+        item.type.includes('all') ||
+        (role !== null && item.type.some((type) => type === role))
       );
     }
     return item.type === 'all' || item.type === role;

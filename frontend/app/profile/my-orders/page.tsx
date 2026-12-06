@@ -4,7 +4,6 @@ import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
   fetchUserOrders,

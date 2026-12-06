@@ -17,18 +17,27 @@ import {
   Headset,
   Users,
   Package,
-  Boxes
+  Boxes,
+  type LucideIcon
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+
+type StaffNavItem = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  href: string;
+  exact?: boolean;
+};
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { user, signout, staffType, role } = useAuth();
 
-  let navItems = [
+  let navItems: StaffNavItem[] = [
     { id: 'settings', label: 'Settings', icon: Settings, href: '/portal/staff/settings' }
   ];
 

@@ -60,7 +60,7 @@ function DispatchControlContent() {
   const handleAssign = async (reqId: string, agentId: string) => {
     if (agentId === 'third_party') {
       setSelectedReqIdFor3rdParty(reqId);
-      setThirdPartyForm({ service_name: '', tracking_id: '' });
+      setThirdPartyForm({ service_name: 'PickMe', custom_service: '', tracking_id: '' });
       setIsThirdPartyModalOpen(true);
       return;
     }

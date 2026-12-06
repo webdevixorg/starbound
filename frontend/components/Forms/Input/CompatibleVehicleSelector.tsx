@@ -4,7 +4,6 @@ import {
   fetchBrands,
   fetchModelsByBrand,
   fetchVariantsByModel,
-  searchEntities,
 } from '@/services/apiEntities';
 
 interface CompatibleVehicleSelectorProps {

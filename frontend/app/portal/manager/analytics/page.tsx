@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { 
-  TrendingUp, 
   Users, 
   DollarSign, 
   Package, 
@@ -189,7 +188,7 @@ export default function ManagerAnalyticsDashboard() {
             </div>
             
             {/* Bars */}
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
               const revHeight = 40 + Math.random() * 50;
               const costHeight = 20 + Math.random() * 30;
               return (

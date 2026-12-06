@@ -5,7 +5,6 @@ import {
   Car, 
   Wrench,
   Calculator,
-  Save,
   CheckCircle,
   FileText,
   DollarSign,

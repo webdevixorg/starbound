@@ -9,12 +9,12 @@ import {
   History,
   ShieldCheck,
   Plus,
-  ArrowRight
+  ArrowRight,
+  CheckCircle2
 } from 'lucide-react';
-import Link from 'next/link';
 
 export default function CustomerWalletPage() {
-  const [promoCredits, setPromoCredits] = useState(50.00);
+  const [promoCredits] = useState(50.00);
 
   const transactions = [
     { id: 'TXN-001', type: 'debit', amount: 500.00, date: 'Oct 1, 2024', description: 'Payment for Parts (Order #ORD-9912) - To: Starbound Central', status: 'completed' },

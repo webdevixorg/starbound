@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product } from '@/types/types';
-import { formatCurrency } from '@/helpers/common';
 import QuickViewModal from '@/components/Modals/QuickView';
 import { getPublicImageUrl } from '@/helpers/media';
 import Skeleton from 'react-loading-skeleton';

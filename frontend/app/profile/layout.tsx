@@ -71,7 +71,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
             return true;
           }
           return Array.isArray(item.type)
-            ? role !== null && item.type.includes(role)
+            ? role !== null && item.type.some((type) => type === role)
             : item.type === role;
         })
         .filter((item) => {

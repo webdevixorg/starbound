@@ -169,6 +169,7 @@ const nextConfig: NextConfig = {
   env: {
     // API
     NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_WEBSITE_URL,
     // Supabase
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY,

@@ -15,7 +15,7 @@ import { reviewService } from '@/services/reviewService';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Product } from '@/types/types';
-import { fetchProductById, fetchProductsForSections } from '@/services/apiProducts';
+import { fetchProductsForSections } from '@/services/apiProducts';
 import { fetchBanners, Banner } from '@/services/apiBanners';
 import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageCustomization';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';

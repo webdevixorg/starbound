@@ -8,12 +8,11 @@ import {
   AlertTriangle,
   Search,
   Filter,
-  CheckCircle2,
   Clock,
   Truck
 } from 'lucide-react';
 import Link from 'next/link';
-import { toast, ToastContainer } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function WarehouseDashboardPage() {

@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import Link from 'next/link';
 
 export default function ServiceCenterCatalogPage() {
   const [products, setProducts] = useState<any[]>([]);

@@ -45,7 +45,7 @@ export default function VehicleScheduledPage() {
       const response = await api.get(`/customer-dashboard/${vehicleId}/history/`);
       setVehicle(response.data.vehicle);
       setJobs(response.data.jobs);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load scheduled services');
     } finally {
       setLoading(false);

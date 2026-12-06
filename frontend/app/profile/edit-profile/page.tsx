@@ -6,7 +6,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import NextImage from 'next/image';
-import Link from 'next/link';
 import { fetchProfile, updateProfile } from '@/services/api';
 import { saveUserImageUrlToDB, uploadImage } from '@/services/images';
 import LoadingSpinner from '@/components/Common/Loading';
@@ -566,7 +565,7 @@ const ProfilePictureSection = React.memo<{
   onImageChange,
   onImageDelete,
   user,
-  profileId,
+  profileId: _profileId,
   disabled,
 }) {
   return (

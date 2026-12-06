@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '@/services/AxiosInstance';
-import Link from 'next/link';
 
 interface ServiceCenter {
   id: number;

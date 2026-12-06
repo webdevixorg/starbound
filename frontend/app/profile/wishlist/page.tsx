@@ -10,7 +10,6 @@ import { useAuth } from '@/context/AuthContext';
 import LoadingSpinner from '@/components/Common/Loading';
 import SafeImage from '@/components/UI/SafeImage';
 import HtmlContent from '@/helpers/content';
-import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import EmptyState from '@/components/UI/EmptyState';
 import ModalAlert from '@/components/Modals/ModalAlert';
 import { getPublicImageUrl } from '@/helpers/media';

@@ -19,7 +19,7 @@ interface Vehicle {
 }
 
 export default function VehiclesPage() {
-  const { isAuthenticated, role } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -55,7 +55,7 @@ export default function VehiclesPage() {
     try {
       const response = await api.get('/customer-dashboard/vehicles/');
       setVehicles(response.data);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load vehicles');
     } finally {
       setLoading(false);
