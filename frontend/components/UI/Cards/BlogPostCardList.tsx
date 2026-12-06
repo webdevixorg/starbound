@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import SafeImage from '@/components/UI/SafeImage';
-import HtmlContent from '@/helpers/content';
+import { stripHtmlTags } from '@/helpers/common';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Post } from '@/types/types';
 
@@ -19,11 +19,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
   showExcerpt = true,
 }) => {
   const postHref = `/posts/${post.slug || post.id}`;
-
-  const truncateText = (text: string, length: number) => {
-    if (text.length <= length) return text;
-    return text.substring(0, length).trim() + '...';
-  };
+  const excerpt = stripHtmlTags(post.description || '');
 
   return (
     <article className={`group relative overflow-hidden rounded-2xl mb-10`}>
@@ -76,7 +72,7 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
         </div>
 
         {/* Content Section */}
-        <div className="flex-1 flex flex-col h-32 md:h-36 lg:h-40 p-2">
+        <div className="flex-1 min-w-0 flex flex-col min-h-[8rem] md:min-h-[9rem] lg:min-h-[10rem] p-2">
           {/* Main Content Area */}
           <div className="flex-1 space-y-2 overflow-hidden">
             {/* Categories */}
@@ -101,12 +97,10 @@ const BlogPostCard: React.FC<BlogPostCardProps> = ({
             </div>
 
             {/* Excerpt */}
-            {showExcerpt && (
-              <div className="text-sm text-gray-600 line-clamp-2 leading-tight">
-                <HtmlContent
-                  htmlContent={truncateText(post.description || '', 150)}
-                />
-              </div>
+            {showExcerpt && excerpt && (
+              <p className="text-sm text-gray-600 line-clamp-2 leading-snug overflow-hidden">
+                {excerpt}
+              </p>
             )}
           </div>
 

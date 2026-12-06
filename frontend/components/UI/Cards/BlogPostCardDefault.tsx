@@ -1,8 +1,7 @@
 import React from 'react';
 import SafeImage from '@/components/UI/SafeImage';
-import HtmlContent from '@/helpers/content';
 import { getPublicImageUrl } from '@/helpers/media';
-import { formatDate } from '@/helpers/common';
+import { formatDate, stripHtmlTags } from '@/helpers/common';
 import { Post } from '@/types/types';
 
 interface BlogPostCardProps {
@@ -77,17 +76,18 @@ const BlogPostCardDefault: React.FC<BlogPostCardProps> = ({
         </h2>
         {/* Excerpt */}
         {showExcerpt && post.description && (
-          <div
-            className={`leading-6 text-gray-600 ${
+          <p
+            className={`leading-6 text-gray-600 line-clamp-2 overflow-hidden ${
               variant === 'featured' ? 'text-base mt-3' : 'text-sm mt-2'
             }`}
           >
-            <HtmlContent
-              htmlContent={post.description}
-              maxLength={excerptLength}
-              showReadMore={false}
-            />
-          </div>
+            {(() => {
+              const text = stripHtmlTags(post.description);
+              return text.length > excerptLength
+                ? `${text.substring(0, excerptLength).trim()}...`
+                : text;
+            })()}
+          </p>
         )}
         <div className="mt-3 flex items-center space-x-3 text-gray-500 dark:text-gray-400">
           <a href={`/authors/${post.author.profile?.slug || post.author.id}`}>

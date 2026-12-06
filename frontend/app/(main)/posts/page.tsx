@@ -5,7 +5,7 @@ import NextImage from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Post, Category } from '@/types/types';
 import Link from 'next/link';
-import HtmlContent from '@/helpers/content';
+import { stripHtmlTags } from '@/helpers/common';
 import { getPublicImageUrl } from '@/helpers/media';
 import SafeImage from '@/components/UI/SafeImage';
 import ArrowRotateIcon from '@/components/UI/Icons/ArrowRotate';
@@ -664,9 +664,9 @@ const PostsContent: React.FC = () => {
                           <h3 className="text-lg font-semibold group-hover:text-blue-600">
                             {post.title}
                           </h3>
-                          <div className="mt-1 text-sm text-gray-500 line-clamp-2">
-                            <HtmlContent htmlContent={post.description} />
-                          </div>
+                          <p className="mt-1 text-sm text-gray-500 line-clamp-2 overflow-hidden">
+                            {stripHtmlTags(post.description || '')}
+                          </p>
                         </div>
                       </div>
                     </Link>
