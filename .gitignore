@@ -202,8 +202,8 @@ deploy.sh
 dev.ps1
 rsync-exclude.txt
 
-# Exclude configuration directory
-config/
+# Exclude root configuration directory (do not ignore frontend/config/) and data directories
+/config/
 data/
 
 # Local product generator scripts
