@@ -35,19 +35,19 @@ class OrderViewSet(viewsets.ModelViewSet):
                 target_user = User.objects.get(id=user_id)
 
                 if user.is_staff or user.is_superuser:
-                    return Order.objects.filter(user=target_user).order_by('-created_at')
+                    return Order.objects.select_related('user').filter(user=target_user).order_by('-created_at')
                 else:
                     # Regular users can't fetch others' orders → return only their own
-                    return Order.objects.filter(user=user).order_by('-created_at')
+                    return Order.objects.select_related('user').filter(user=user).order_by('-created_at')
 
             except User.DoesNotExist:
                 return Order.objects.none()
 
         # No user_id provided
         if user.is_staff or user.is_superuser:
-            return Order.objects.all().order_by('-created_at')
+            return Order.objects.select_related('user').all().order_by('-created_at')
 
-        return Order.objects.filter(user=user).order_by('-created_at')
+        return Order.objects.select_related('user').filter(user=user).order_by('-created_at')
 
     # Override the create method to customize order creation handling
     def create(self, request, *args, **kwargs):
