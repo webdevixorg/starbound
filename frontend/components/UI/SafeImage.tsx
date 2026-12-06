@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import NextImage from 'next/image';
-import { getImageSrc, preloadImage } from '@/utils/imageUtils';
+import { getImageSrc } from '@/utils/imageUtils';
 import { getPublicImageUrl } from '@/helpers/media';
 
 /**
@@ -133,9 +133,6 @@ const SafeImage: React.FC<SafeImageProps> = ({
     return createShimmerDataURL(width || 300, height || 300);
   }, [fallback, width, height]);
 
-  const [imageSrc, setImageSrc] = useState<string>(dynamicFallback);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
   /**
    * Resolve the final image URL.
    *
@@ -177,69 +174,32 @@ const SafeImage: React.FC<SafeImageProps> = ({
     return finalSrc;
   }, [imagePath, images, dynamicFallback, baseUrl, contentType, contentId, optimizedSize]);
 
+  const [imageSrc, setImageSrc] = useState<string>(() => resolvedSrc || dynamicFallback);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [triedOriginalFallback, setTriedOriginalFallback] = useState<boolean>(false);
+
   useEffect(() => {
-    let isMounted = true;
-
-    const loadImage = async () => {
-      try {
-        setIsLoading(true);
-
-        if (!resolvedSrc || typeof resolvedSrc !== 'string') {
-          if (isMounted) { setImageSrc(dynamicFallback); setIsLoading(false); }
-          return;
-        }
-
-        if (resolvedSrc === dynamicFallback) {
-          if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
-          return;
-        }
-
-        if (resolvedSrc.includes('placeholder') || resolvedSrc.includes('/images/placeholders/')) {
-          if (isMounted) { setImageSrc(resolvedSrc); setIsLoading(false); }
-          return;
-        }
-
-        const isValid = await preloadImage(resolvedSrc);
-        if (isMounted) {
-          if (isValid) {
-            setImageSrc(resolvedSrc);
-          } else {
-            let fallbackUsed = false;
-            if (optimizedSize !== 'original' && imagePath && contentType && contentId) {
-              const baseName = typeof imagePath === 'string' ? imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '') : '';
-              if (baseName) {
-                const fallbackSrc = getPublicImageUrl(contentType, contentId, baseName);
-                if (fallbackSrc !== resolvedSrc) {
-                  const isFallbackValid = await preloadImage(fallbackSrc);
-                  if (isFallbackValid && isMounted) {
-                    setImageSrc(fallbackSrc);
-                    fallbackUsed = true;
-                  }
-                }
-              }
-            }
-            
-            if (!fallbackUsed && isMounted) {
-              setImageSrc(dynamicFallback);
-            }
-          }
-          setIsLoading(false);
-        }
-      } catch (e) {
-        console.error('SafeImage load error:', e);
-        if (isMounted) {
-          setImageSrc(dynamicFallback);
-          setIsLoading(false);
-        }
-      }
-    };
-
-    loadImage();
-    return () => { isMounted = false; };
+    setImageSrc(resolvedSrc || dynamicFallback);
+    setTriedOriginalFallback(false);
+    setIsLoading(false);
   }, [resolvedSrc, dynamicFallback]);
 
   const handleError = () => {
-    if (imageSrc !== dynamicFallback) setImageSrc(dynamicFallback);
+    if (!triedOriginalFallback && optimizedSize !== 'original' && imagePath && contentType && contentId) {
+      const baseName = typeof imagePath === 'string' ? imagePath.replace(/(_full|_medium|_thumb)\.webp$/, '') : '';
+      if (baseName) {
+        const fallbackSrc = getPublicImageUrl(contentType, contentId, baseName);
+        if (fallbackSrc && fallbackSrc !== imageSrc) {
+          setTriedOriginalFallback(true);
+          setImageSrc(fallbackSrc);
+          return;
+        }
+      }
+    }
+    if (imageSrc !== dynamicFallback) {
+      setImageSrc(dynamicFallback);
+    }
+    setIsLoading(false);
   };
 
   const isPlaceholder =

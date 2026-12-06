@@ -3,15 +3,31 @@ from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
 from django.contrib.contenttypes.models import ContentType
+from django.core.cache import cache
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 
 from .models import Category
 from .serializers import CategorySerializer, ContentTypeSerializer
+
+CATEGORY_PREFETCH = (
+    'images',
+    'children__images',
+    'children__children__images',
+    'children__children__children__images',
+)
 
 # API endpoint to list all content types (no pagination)
 class ContentTypeList(generics.ListAPIView):
     queryset = ContentType.objects.all()
     pagination_class = None  # Disable pagination
     serializer_class = ContentTypeSerializer
+
+    @method_decorator(cache_page(60 * 15))
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        response['Cache-Control'] = 'public, max-age=300, stale-while-revalidate=600'
+        return response
 
 # ViewSet for Category model providing standard CRUD operations
 class CategoryView(viewsets.ModelViewSet):
@@ -23,10 +39,16 @@ class CategoryView(viewsets.ModelViewSet):
         # Optional filter to only get root categories (parent is null)
         # Optionally filter by content_type_id query parameter
         content_type_id = self.request.query_params.get('content_type_id')
-        queryset = Category.objects.filter(parent__isnull=True)
+        queryset = Category.objects.filter(parent__isnull=True).prefetch_related(*CATEGORY_PREFETCH)
         if content_type_id:
             queryset = queryset.filter(content_type_id=content_type_id)
         return queryset
+
+    @method_decorator(cache_page(60 * 5))
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        response['Cache-Control'] = 'public, max-age=60, stale-while-revalidate=300'
+        return response
 
     def get_object(self):
         # Custom object retrieval logic to support lookup by slug or id,
@@ -67,16 +89,18 @@ class CategoryView(viewsets.ModelViewSet):
     def _set_content_type_and_save(self, serializer):
         content_type = ContentType.objects.get_for_model(Category)
         serializer.save(content_type=content_type)
+        cache.clear()
 
     # Custom delete method returning a JSON response on success
     def delete(self, request, *args, **kwargs):
         instance = self.get_object()
         self.perform_destroy(instance)
+        cache.clear()
         return Response({"detail": "Category deleted successfully."}, status=status.HTTP_204_NO_CONTENT)
 
 # APIView to get list of subcategories for a given parent category id
 class CategoryListByParent(APIView):
     def get(self, request, parent_id):
-        categories = Category.objects.filter(parent_id=parent_id)
+        categories = Category.objects.filter(parent_id=parent_id).prefetch_related(*CATEGORY_PREFETCH)
         serializer = CategorySerializer(categories, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

@@ -12,14 +12,37 @@ export interface SiteConfiguration {
   updated_at?: string;
 }
 
-export const fetchSiteSettings = async (): Promise<SiteConfiguration> => {
-  try {
-    const response = await axiosInstanceNoAuth.get('site-settings/');
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching site settings:', error);
-    throw error;
+const SITE_SETTINGS_TTL_MS = 5 * 60 * 1000; // 5 minutes
+let cachedSiteSettings: SiteConfiguration | null = null;
+let cachedAt = 0;
+let inFlightRequest: Promise<SiteConfiguration> | null = null;
+
+export const fetchSiteSettings = async (forceRefresh = false): Promise<SiteConfiguration> => {
+  const now = Date.now();
+  if (!forceRefresh && cachedSiteSettings && now - cachedAt < SITE_SETTINGS_TTL_MS) {
+    return cachedSiteSettings;
   }
+
+  if (!forceRefresh && inFlightRequest) {
+    return inFlightRequest;
+  }
+
+  inFlightRequest = axiosInstanceNoAuth
+    .get('site-settings/')
+    .then((response) => {
+      cachedSiteSettings = response.data;
+      cachedAt = Date.now();
+      return response.data;
+    })
+    .catch((error) => {
+      console.error('Error fetching site settings:', error);
+      throw error;
+    })
+    .finally(() => {
+      inFlightRequest = null;
+    });
+
+  return inFlightRequest;
 };
 
 export const updateSiteSettings = async (
@@ -35,6 +58,8 @@ export const updateSiteSettings = async (
         }
       : undefined;
     const response = await axiosInstance.put('site-settings/', data, config);
+    cachedSiteSettings = response.data;
+    cachedAt = Date.now();
     return response.data;
   } catch (error) {
     console.error('Error updating site settings:', error);

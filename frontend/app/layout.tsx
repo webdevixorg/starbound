@@ -2,13 +2,27 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import '@/app/globals.css';
-import '@splidejs/react-splide/css';
 import '@/styles/main.scss';
 import Providers from '@/components/Providers';
-import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ScrollToTopButton from '@/components/Common/ScrollToTopButton';
-import { NEXT_PUBLIC_WEBSITE_URL } from '@/utils/env';
+import {
+  NEXT_PUBLIC_API_URL,
+  NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_WEBSITE_URL,
+} from '@/utils/env';
+
+function getOrigin(url?: string): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
+const apiOrigin = getOrigin(NEXT_PUBLIC_API_URL);
+const supabaseOrigin = getOrigin(NEXT_PUBLIC_SUPABASE_URL);
 
 const inter = Inter({
   subsets: ['latin'],
@@ -48,6 +62,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} overflow-x-hidden`}>
+      <head>
+        {apiOrigin && <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />}
+        {supabaseOrigin && <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" />}
+        {supabaseOrigin && <link rel="dns-prefetch" href={supabaseOrigin} />}
+      </head>
       <body className="font-sans antialiased bg-gray-50 text-gray-900 overflow-x-hidden" suppressHydrationWarning={true}>
         <div id="root" className="overflow-x-hidden">
           <script
@@ -80,7 +99,6 @@ export default function RootLayout({
           />
           <Providers>{children}</Providers>
           <ScrollToTopButton />
-          <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover />
         </div>
       </body>
     </html>

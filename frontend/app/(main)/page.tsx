@@ -169,24 +169,24 @@ export default function HomePage() {
         setDataError(null);
 
         let customization = getHomepageCustomization();
-        try {
-          const apiSettings = await fetchSiteSettings();
-          if (apiSettings && apiSettings.front_page_config && Object.keys(apiSettings.front_page_config).length > 0) {
-            customization = apiSettings.front_page_config as any;
-          }
-        } catch (err) {
-          console.error("Failed to load front page config from API, using local storage fallback", err);
-        }
 
-        setHomepageView(buildHomepageView(customization));
-
-        const [fetchedBrands, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
+        const [apiSettings, fetchedBrands, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
+          fetchSiteSettings().catch((err) => {
+            console.error("Failed to load front page config from API, using local storage fallback", err);
+            return null;
+          }),
           fetchBrands({ has_image: true, no_page: true }).catch(() => []),
           reviewService.fetchTestimonials().catch(() => []),
           fetchLatestPosts(1, 3, 17).catch(() => null),
           fetchCategories(1, 100, 19).catch(() => null),
           fetchBanners().catch(() => []),
         ]);
+
+        if (apiSettings && apiSettings.front_page_config && Object.keys(apiSettings.front_page_config).length > 0) {
+          customization = apiSettings.front_page_config as any;
+        }
+
+        setHomepageView(buildHomepageView(customization));
 
         if (fetchedBrands && fetchedBrands.length > 0) {
           const mappedBrands = fetchedBrands.map((b) => {
@@ -317,8 +317,8 @@ export default function HomePage() {
         setBestSellers(bestRes?.results?.length ? bestRes.results : []);
         setNewArrivals(newRes?.results?.length ? newRes.results : []);
 
-        if (!dealProduct && trending.length > 0) {
-          setDealProduct(trending[0]);
+        if (trending.length > 0) {
+          setDealProduct((prev) => prev ?? trending[0]);
         }
       } catch (error) {
         console.error('Error loading products for sections:', error);
@@ -328,7 +328,7 @@ export default function HomePage() {
     };
 
     loadProducts();
-  }, [selectedVehicle?.brand, selectedVehicle?.model, dealProduct]);
+  }, [selectedVehicle?.brand, selectedVehicle?.model]);
 
   // Categories are now fetched from API via state
 

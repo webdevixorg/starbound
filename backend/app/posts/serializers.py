@@ -88,9 +88,8 @@ class PostSerializer(serializers.ModelSerializer):
 
 
     def get_images(self, obj):
-        from django.contrib.contenttypes.models import ContentType
-        content_type = ContentType.objects.get_for_model(obj)
-        images = Image.objects.filter(content_type=content_type, object_id=obj.id)
+        # Use prefetched GenericRelation images when available to avoid N+1 SQL queries
+        images = obj.images.all()
         return ImageSerializer(images, many=True, context=self.context).data
 
 
@@ -106,16 +105,11 @@ class PostSerializer(serializers.ModelSerializer):
         if 'description' in representation:
             representation['description'] = mark_safe(representation['description'])
 
-        # Convert category IDs to full category objects
+        # Convert prefetched categories to full category objects without N+1 queries
         if 'categories' in representation and representation['categories']:
-            categories_data = []
-            for category_id in representation['categories']:
-                try:
-                    category = Category.objects.get(id=category_id)
-                    categories_data.append(CategorySerializer(category).data)
-                except Category.DoesNotExist:
-                    continue
-            representation['categories'] = categories_data
+            representation['categories'] = CategorySerializer(
+                instance.categories.all(), many=True
+            ).data
 
         return representation
 

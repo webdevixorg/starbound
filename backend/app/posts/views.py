@@ -8,6 +8,8 @@ from rest_framework.exceptions import PermissionDenied, NotFound
 from django.db.models import Sum, IntegerField, Q, Count
 from django.shortcuts import get_object_or_404
 from django.contrib.auth.models import AnonymousUser, User
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
 from .models import Post
 from .serializers import PostSerializer, PublicAuthorSerializer
 import logging
@@ -35,7 +37,12 @@ class FrontendPostView(viewsets.ReadOnlyModelViewSet):
         """
         Return only published posts for public frontend
         """
-        queryset = Post.objects.filter(status='published').order_by('-created_at')
+        queryset = (
+            Post.objects.filter(status='published')
+            .select_related('user', 'user__profile')
+            .prefetch_related('images', 'categories', 'categories__images', 'categories__children')
+            .order_by('-created_at')
+        )
         
         # Search functionality
         search = self.request.GET.get('query', '')
@@ -83,6 +90,7 @@ class FrontendPostView(viewsets.ReadOnlyModelViewSet):
         return queryset.distinct()
 
 
+    @method_decorator(cache_page(60 * 5))
     @action(detail=False, methods=['get'])
     def latest(self, request):
         """
@@ -678,7 +686,12 @@ class ProfilePostView(viewsets.ModelViewSet):
             
             # Admin/staff can see all published posts, regular users see only their own
             if user.is_staff or user.is_superuser:
-                queryset = Post.objects.filter(status='published').order_by('-created_at')
+                queryset = (
+            Post.objects.filter(status='published')
+            .select_related('user', 'user__profile')
+            .prefetch_related('images', 'categories', 'categories__images', 'categories__children')
+            .order_by('-created_at')
+        )
             else:
                 user_field = self._get_user_field()
                 queryset = Post.objects.filter(

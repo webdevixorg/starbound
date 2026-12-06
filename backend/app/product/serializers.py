@@ -62,9 +62,8 @@ class ProductSerializer(serializers.ModelSerializer):
         }
 
     def get_images(self, obj):
-        from django.contrib.contenttypes.models import ContentType
-        content_type = ContentType.objects.get_for_model(obj)
-        images = Image.objects.filter(content_type=content_type, object_id=obj.id)
+        # Use prefetched GenericRelation images when available to avoid N+1 SQL queries
+        images = obj.images.all()
         return ImageSerializer(images, many=True, context=self.context).data
 
     def validate_description(self, value):

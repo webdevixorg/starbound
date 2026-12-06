@@ -42,9 +42,20 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
         Return only active/published products for public frontend
         """
         queryset = Product.objects.select_related(
-            'user', 'location', 'brand', 'model'
+            'user',
+            'location',
+            'brand',
+            'brand__parent',
+            'brand__parent__parent',
+            'model',
+            'model__parent',
+            'model__parent__parent',
         ).prefetch_related(
-            'categories', 'images'
+            'categories',
+            'images',
+            'compatible_vehicles',
+            'compatible_vehicles__parent',
+            'compatible_vehicles__parent__parent',
         ).filter(
             status__in=['published']
         ).order_by('-created_at')

@@ -24,8 +24,17 @@ class CategorySerializer(serializers.ModelSerializer):
         return CategorySerializer(children, many=True).data
 
     def get_images(self, obj):
-        imgs = obj.images.order_by('order').values('id', 'image_path', 'alt', 'order')
-        return list(imgs)
+        # Use prefetched GenericRelation images sorted in Python to avoid N+1 SQL queries
+        imgs = sorted(obj.images.all(), key=lambda img: img.order)
+        return [
+            {
+                'id': img.id,
+                'image_path': img.image_path,
+                'alt': img.alt,
+                'order': img.order,
+            }
+            for img in imgs
+        ]
 
     def create(self, validated_data):
         # Remove content_type if it's accidentally passed
