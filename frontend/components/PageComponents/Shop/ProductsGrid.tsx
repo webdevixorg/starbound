@@ -2,7 +2,7 @@
 
 import React from 'react';
 import ProductCardGrid, { ProductCardGridSkeleton } from '@/components/PageComponents/ProductCardGrid';
-import ProductCardList from '@/components/PageComponents/ProdutctCardList';
+import ProductCardList, { ProductCardListSkeleton } from '@/components/PageComponents/ProdutctCardList';
 import PaginationControls from '@/components/Navigation/Pagination';
 import EmptyState from '@/components/UI/EmptyState';
 import { ShoppingBagIcon } from '@heroicons/react/24/outline';
@@ -41,9 +41,15 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
       {/* Product Display */}
       <div>
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
-            <ProductCardGridSkeleton count={8} />
-          </div>
+          viewType === 'list' ? (
+            <ul className="space-y-4">
+              <ProductCardListSkeleton count={pageSize} />
+            </ul>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+              <ProductCardGridSkeleton count={pageSize} itemClassName="" />
+            </div>
+          )
         ) : isEmpty ? (
           <EmptyState
             title={emptyTitle}

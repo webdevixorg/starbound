@@ -32,7 +32,7 @@ export const fetchProducts = async (
   // Construct URL
   let url = `/products/f/?orderBy=${encodeURIComponent(
     orderBy
-  )}&page=${page}&limit=${limit}`;
+  )}&page=${page}&pageSize=${limit}&limit=${limit}`;
 
   filters.forEach((filter: any) => {
     if (filter.type === 'price') {

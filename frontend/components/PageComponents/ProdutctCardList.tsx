@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Skeleton from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 import { Product } from '@/types/types';
 import { formatCurrency, stripHtmlTags } from '@/helpers/common';
 import AddToCartButton from '@/components/UI/Buttons/AddToCartButton';
@@ -9,6 +11,47 @@ import QuickViewIcon from '@/components/UI/Icons/QuickView';
 import QuickViewModal from '@/components/Modals/QuickView';
 import { getPublicImageUrl } from '@/helpers/media';
 import SafeImage from '../UI/SafeImage';
+
+export const ProductCardListSkeleton: React.FC<{ count?: number }> = ({
+  count = 6,
+}) => {
+  return (
+    <>
+      {Array.from({ length: count }, (_, index) => (
+        <li
+          key={`list-skeleton-${index}`}
+          className="flex flex-col md:flex-row bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden"
+        >
+          {/* Image Skeleton */}
+          <div className="w-full md:w-1/3 bg-gray-50">
+            <div className="aspect-[4/3] md:aspect-square">
+              <Skeleton height="100%" />
+            </div>
+          </div>
+          {/* Content Skeleton */}
+          <div className="flex-1 p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                <Skeleton width={70} height={20} borderRadius="9999px" />
+                <Skeleton width={90} height={20} borderRadius="9999px" />
+              </div>
+              <Skeleton height={24} width="78%" className="mb-1" />
+              <Skeleton height={16} width="35%" className="mt-1 mb-2" />
+              <Skeleton height={14} count={2} className="mt-2" />
+              <div className="mt-4">
+                <Skeleton height={26} width={120} />
+              </div>
+            </div>
+            <div className="mt-6 flex items-center justify-between">
+              <Skeleton height={20} width={100} />
+              <Skeleton height={38} width={128} borderRadius="9999px" />
+            </div>
+          </div>
+        </li>
+      ))}
+    </>
+  );
+};
 
 const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
   const [modalVisible, setModalVisible] = useState<boolean>(false);

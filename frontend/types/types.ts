@@ -460,7 +460,8 @@ export interface Filter {
     | 'price'
     | 'query'
     | 'brand'
-    | 'model';
+    | 'model'
+    | 'filter';
   id: number;
   name: string;
   slug?: string;

@@ -19,7 +19,10 @@ import ShopSidebar from '@/components/PageComponents/Shop/ShopSidebar';
 import ProductsGrid from '@/components/PageComponents/Shop/ProductsGrid';
 import { useProducts } from '@/hooks/useProducts';
 import useFilters from '@/hooks/useFilters';
-import ShopPageSkeleton from '@/components/PageComponents/Shop/ShopPageSkeleton';
+import ShopPageSkeleton, {
+  SHOP_VIEW_MODE_STORAGE_KEY,
+  getSavedShopViewMode,
+} from '@/components/PageComponents/Shop/ShopPageSkeleton';
 import { siteConfig } from '@/config/site';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 
@@ -49,10 +52,15 @@ const ShopClient: React.FC = () => {
 
   const [viewType, setViewType] = useState<'list' | 'grid'>('grid');
   const [orderBy, setOrderBy] = useState('id');
+
+  // Restore saved view mode (tile/grid vs list) from localStorage on mount
+  useEffect(() => {
+    setViewType(getSavedShopViewMode());
+  }, []);
   const [page, setPage] = useState(1);
   const [totalPosts, setTotalPosts] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
-  const pageSize = 20;
+  const pageSize = 12;
 
   const [query, setQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -69,6 +77,22 @@ const ShopClient: React.FC = () => {
   // All categories (parents + children) for slug lookups from the URL
   const allCategories = useMemo(() => flattenCategories(categories), [categories]);
   const urlCategorySlug = searchParams?.get('category')?.trim() || '';
+  const urlFilter = searchParams?.get('filter')?.trim() || '';
+  const activeFilterLabel = useMemo(() => {
+    switch (urlFilter.toLowerCase()) {
+      case 'on_sale':
+      case 'sale':
+        return 'On Sale';
+      case 'featured':
+        return 'Featured';
+      case 'new_arrival':
+      case 'new_arrivals':
+      case 'new':
+        return 'New Arrivals';
+      default:
+        return urlFilter ? urlFilter.replace(/[_-]+/g, ' ') : '';
+    }
+  }, [urlFilter]);
   const activeCategory = useMemo(() => {
     if (!urlCategorySlug) return undefined;
     const needle = urlCategorySlug.toLowerCase();
@@ -103,6 +127,7 @@ const ShopClient: React.FC = () => {
     pageSize,
     query,
     selectedCategory,
+    activeFilter: urlFilter,
     categories: allCategories,
     setProducts,
     setTotalPosts,
@@ -139,6 +164,7 @@ const ShopClient: React.FC = () => {
     // Update local state from URL
     setQuery(urlQuery);
     setSelectedCategory(activeCategory?.slug || urlCategory);
+    setPage(1);
 
     // Apply the URL category as a filter once (handleFilterChange toggles, so guard against re-adding)
     if (
@@ -206,10 +232,14 @@ const ShopClient: React.FC = () => {
   }, [categories, handleFilterChange]);
 
   // Event handlers
-  const handleViewChange = useCallback(
-    (type: 'list' | 'grid') => setViewType(type),
-    []
-  );
+  const handleViewChange = useCallback((type: 'list' | 'grid') => {
+    setViewType(type);
+    try {
+      window.localStorage.setItem(SHOP_VIEW_MODE_STORAGE_KEY, type);
+    } catch {
+      // Ignore storage errors (e.g. private browsing / quota exceeded)
+    }
+  }, []);
 
   const handleOrderChange = useCallback(
     (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -267,7 +297,7 @@ const ShopClient: React.FC = () => {
   const end = Math.min(page * pageSize, totalPosts);
 
   if (showSkeleton && products.length === 0 && !query && !selectedCategory) {
-    return <ShopPageSkeleton />;
+    return <ShopPageSkeleton viewType={viewType} count={pageSize} />;
   }
 
   if (error) {
@@ -315,6 +345,12 @@ const ShopClient: React.FC = () => {
               <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
               <span className="text-gray-400">/</span>
               <span className="text-gray-900">{activeCategory.name}</span>
+            </>
+          ) : activeFilterLabel ? (
+            <>
+              <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
+              <span className="text-gray-400">/</span>
+              <span className="text-gray-900">{activeFilterLabel}</span>
             </>
           ) : (
             <span className="text-gray-900">Shop</span>

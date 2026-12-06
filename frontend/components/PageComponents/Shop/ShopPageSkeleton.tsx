@@ -1,8 +1,46 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
+import { ProductCardGridSkeleton } from '@/components/PageComponents/ProductCardGrid';
+import { ProductCardListSkeleton } from '@/components/PageComponents/ProdutctCardList';
 
-const ShopPageSkeleton: React.FC = () => {
+export const SHOP_VIEW_MODE_STORAGE_KEY = 'shop_view_mode';
+
+export const getSavedShopViewMode = (): 'grid' | 'list' => {
+  if (typeof window === 'undefined') return 'grid';
+  try {
+    const saved = window.localStorage.getItem(SHOP_VIEW_MODE_STORAGE_KEY);
+    return saved === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+};
+
+interface ShopPageSkeletonProps {
+  viewType?: 'grid' | 'list';
+  count?: number;
+}
+
+const ShopPageSkeleton: React.FC<ShopPageSkeletonProps> = ({
+  viewType,
+  count = 12,
+}) => {
+  const [resolvedViewType, setResolvedViewType] = useState<'grid' | 'list'>(
+    viewType ?? 'grid'
+  );
+
+  useEffect(() => {
+    if (viewType) {
+      setResolvedViewType(viewType);
+    } else {
+      setResolvedViewType(getSavedShopViewMode());
+    }
+  }, [viewType]);
+
+  const activeView = viewType ?? resolvedViewType;
+
   return (
     <div className="container mx-auto my-5 px-4 sm:px-6 lg:px-8 animate-pulse">
       {/* Header Skeleton */}
@@ -25,7 +63,7 @@ const ShopPageSkeleton: React.FC = () => {
 
       <div className="grid grid-cols-12 gap-6">
         {/* Sidebar Skeleton */}
-        <div className="col-span-12 md:col-span-3">
+        <div className="col-span-12 lg:col-span-3">
           <div className="space-y-6">
             {/* Category Filter Skeleton */}
             <div>
@@ -78,57 +116,17 @@ const ShopPageSkeleton: React.FC = () => {
           </div>
         </div>
 
-        {/* Products List Skeleton */}
-        <div className="col-span-12 md:col-span-9">
-          <div className="space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="flex flex-col md:flex-row bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-pulse"
-              >
-                {/* Image Skeleton */}
-                <div className="w-full md:w-1/3">
-                  <div className="aspect-square bg-gray-200">
-                    <Skeleton height="100%" />
-                  </div>
-                </div>
-                {/* Content Skeleton */}
-                <div className="flex-1 p-6 flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap gap-1 mb-2">
-                      <Skeleton
-                        width={70}
-                        height={20}
-                        style={{ borderRadius: '9999px' }}
-                      />
-                      <Skeleton
-                        width={90}
-                        height={20}
-                        style={{ borderRadius: '9999px' }}
-                      />
-                    </div>
-                    <Skeleton height={28} width="80%" className="mb-1" />
-                    <Skeleton height={20} width="40%" className="mt-1 mb-2" />
-                    <Skeleton height={16} count={2} className="mt-2" />
-                    <div className="mt-4">
-                      <Skeleton height={28} width="50%" />
-                    </div>
-                    <div className="mt-2">
-                      <Skeleton height={16} width="30%" />
-                    </div>
-                  </div>
-                  <div className="mt-6 flex items-center justify-between">
-                    <Skeleton height={20} width="100px" />
-                    <Skeleton
-                      height={40}
-                      width="120px"
-                      style={{ borderRadius: '9999px' }}
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+        {/* Products Area Skeleton matching selected view mode */}
+        <div className="col-span-12 lg:col-span-9">
+          {activeView === 'list' ? (
+            <ul className="space-y-4">
+              <ProductCardListSkeleton count={count} />
+            </ul>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+              <ProductCardGridSkeleton count={count} itemClassName="" />
+            </div>
+          )}
         </div>
       </div>
     </div>

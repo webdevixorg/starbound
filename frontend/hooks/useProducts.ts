@@ -11,6 +11,7 @@ interface UseProductsProps {
   pageSize: number; // Number of products to fetch per page.
   query: string; // Search query string for filtering products.
   selectedCategory: string; // The currently selected category slug or name.
+  activeFilter?: string; // Optional URL preset filter (e.g., on_sale, featured, new_arrivals).
   categories: Category[]; // List of all available categories.
   setProducts: (products: Product[]) => void; // Callback to update the list of products.
   setTotalPosts: (total: number) => void; // Callback to update the total count of products.
@@ -47,6 +48,7 @@ export const useProducts = ({
   pageSize,
   query,
   selectedCategory,
+  activeFilter = '',
   categories,
   setProducts,
   setTotalPosts,
@@ -111,11 +113,24 @@ export const useProducts = ({
           ];
         }
 
+        // Construct a preset filter (e.g. on_sale, featured, new_arrivals) if active
+        const presetFilter: Filter[] = activeFilter.trim()
+          ? [
+              {
+                type: 'filter',
+                id: 0,
+                name: activeFilter.trim(),
+                slug: activeFilter.trim(),
+              },
+            ]
+          : [];
+
         // Combine all filters, ensuring no duplicate filters are applied
         const combinedFilters = [
           ...filters,
           ...queryFilter,
           ...categoryFilter,
+          ...presetFilter,
         ].filter(
           (filter, index, self) =>
             index ===
@@ -166,7 +181,7 @@ export const useProducts = ({
       }
     },
     // Dependencies for useCallback: re-create fetchData if any of these change
-    [pageSize, query, selectedCategory, categories, setProducts, setTotalPosts]
+    [pageSize, query, selectedCategory, activeFilter, categories, setProducts, setTotalPosts]
   );
 
   /**
@@ -200,14 +215,14 @@ export const useProducts = ({
    *              excessive API calls.
    */
   useEffect(() => {
-    // Only fetch if categories are loaded, search query is present, or a category is specified
-    if (categories.length > 0 || query.trim() || selectedCategory.trim()) {
+    // Only fetch if categories are loaded, search query is present, or a category/preset filter is specified
+    if (categories.length > 0 || query.trim() || selectedCategory.trim() || activeFilter.trim()) {
       // Use the filters from the last successful fetch, or an empty array if none
       const currentFilters = currentParamsRef.current.filters || [];
       // Trigger a debounced fetch, resetting to the first page with default sorting
       debouncedFetchData('id', 1, currentFilters);
     }
-  }, [query, selectedCategory, categories, debouncedFetchData]); // Dependencies for useEffect
+  }, [query, selectedCategory, activeFilter, categories, debouncedFetchData]); // Dependencies for useEffect
 
   // Return the state and functions provided by the hook
   return {

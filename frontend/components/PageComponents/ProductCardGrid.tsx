@@ -16,41 +16,36 @@ import { useSiteSettings } from '@/context/SiteSettingsContext';
 // Skeleton component for loading state
 export const ProductCardGridSkeleton: React.FC<{
   count?: number;
-}> = ({ count = 8 }) => {
+  itemClassName?: string;
+}> = ({
+  count = 8,
+  itemClassName = 'col-span-12 sm:col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3',
+}) => {
   return (
     <>
       {Array.from({ length: count }, (_, index) => (
         <div
           key={`skeleton-${index}`}
-          className="product-card product-card-grid col-span-12 sm:col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-3"
+          className={`product-card product-card-grid ${itemClassName}`.trim()}
         >
-          <div className="product-card border border-gray-200 relative overflow-hidden">
-            {/* Skeleton Quick View Button */}
-            <div className="product-card-quickview-btn opacity-30">
-              <Skeleton circle width={32} height={32} />
-            </div>
-
-            {/* Skeleton Wishlist Button */}
-            <div className="product-card-actions-list top-8 opacity-30">
-              <Skeleton circle width={32} height={32} />
-            </div>
-
+          <div className="product-card h-full flex flex-col bg-white border border-gray-200 rounded-brand relative overflow-hidden">
             {/* Skeleton Image */}
-            <div className="relative w-full aspect-[4/3] sm:aspect-[3/2] md:aspect-[16/9] lg:aspect-[4/3] overflow-hidden rounded-lg shadow-sm">
-              <Skeleton height="100%" />
+            <div className="relative w-full aspect-square overflow-hidden bg-gray-50 p-4">
+              <Skeleton height="100%" borderRadius="0.5rem" />
             </div>
 
             {/* Skeleton Product Details */}
-            <div className="product-inner p-4 space-y-3">
+            <div className="product-inner p-4 space-y-3 flex-1 flex flex-col justify-between">
               {/* Skeleton Title */}
               <div className="space-y-2">
-                <Skeleton count={2} />
+                <Skeleton height={16} />
+                <Skeleton height={16} width="75%" />
               </div>
 
               {/* Skeleton Price and Button */}
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center pt-2">
                 <Skeleton width={80} height={24} />
-                <Skeleton width={96} height={32} />
+                <Skeleton width={90} height={32} borderRadius="0.5rem" />
               </div>
             </div>
           </div>
