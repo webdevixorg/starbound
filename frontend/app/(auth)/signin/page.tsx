@@ -153,9 +153,9 @@ const SignInContent: React.FC = () => {
               <NextImage
                 src="/logo.png"
                 alt={companyName}
-                className="h-10 sm:h-16 w-auto"
-                width={64}
-                height={40}
+                className="h-14 sm:h-20 w-auto object-contain"
+                width={220}
+                height={145}
               />
             </Link>
 

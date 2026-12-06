@@ -26,7 +26,7 @@ const HeaderSkeleton: React.FC = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-3 lg:py-4">
           <div className="flex justify-between items-center h-16 lg:h-20">
             {/* Logo Skeleton */}
-            <Skeleton width={150} height={48} />
+            <Skeleton width={110} height={64} />
 
             {/* Search Bar Skeleton - Desktop */}
             <div className="flex-1 hidden lg:flex justify-center mx-8 max-w-2xl">

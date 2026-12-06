@@ -205,9 +205,9 @@ const Header: React.FC<HeaderProps> = ({
                       alt={
                         NEXT_PUBLIC_COMPANY_NAME || 'Company Logo'
                       }
-                      width={76}
-                      height={32}
-                      className="h-12 lg:h-16 w-auto"
+                      width={220}
+                      height={145}
+                      className="h-12 sm:h-14 lg:h-[68px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                       priority
                       key={logoUrl}
                     />

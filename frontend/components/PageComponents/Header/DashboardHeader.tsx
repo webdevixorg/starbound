@@ -38,11 +38,11 @@ const DashboardHeader: React.FC = () => {
           <NextImage
             src={logoUrl}
             alt={companyName}
-            width={120}
-            height={80}
+            width={220}
+            height={145}
             priority
             key={logoUrl}
-            className="h-12 sm:h-14 w-auto transition-transform duration-300 group-hover:scale-105"
+            className="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 
