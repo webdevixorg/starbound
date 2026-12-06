@@ -1,4 +1,4 @@
-Django>=4.2
+Django==6.0.7
 django-cors-headers==4.5.0
 djangorestframework==3.15.2
 djangorestframework-simplejwt==5.3.1
@@ -9,6 +9,6 @@ bleach==6.1.0
 dj-database-url>=1.0
 python-dotenv==1.1.1
 supabase>=2.0.0
-django-stubs
-djangorestframework-stubs
+django-stubs==6.0.7
+djangorestframework-stubs==3.17.1
 django-redis>=5.4.0
