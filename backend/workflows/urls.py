@@ -1,8 +1,8 @@
 from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 from .views import SupplierViewSet, ServiceCenterRequestViewSet, StaffDispatchViewSet, ServiceTypeViewSet, AdminDashboardViewSet, CustomerDashboardViewSet
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register(r'supplier', SupplierViewSet, basename='supplier')
 router.register(r'service-center/request', ServiceCenterRequestViewSet, basename='service-center-request')
 router.register(r'staff/dispatch', StaffDispatchViewSet, basename='staff-dispatch')
