@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
 import os
+import dj_database_url
 import dotenv
 from django.core.exceptions import ImproperlyConfigured
 from datetime import timedelta
@@ -54,10 +55,14 @@ else:
         raise ImproperlyConfigured('SECRET_KEY must be set to a unique value when DEBUG is False.')
 
 # Allowed hosts - strip whitespace and filter empty strings
+RAILWAY_PUBLIC_DOMAIN = os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip()
+
 if DEBUG:
     ALLOWED_HOSTS = _csv_env('ALLOWED_HOSTS', 'localhost,127.0.0.1,192.168.1.108')
 else:
     ALLOWED_HOSTS = _csv_env('ALLOWED_HOSTS')
+    if RAILWAY_PUBLIC_DOMAIN and RAILWAY_PUBLIC_DOMAIN not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
     if not ALLOWED_HOSTS:
         raise ImproperlyConfigured('ALLOWED_HOSTS must be set when DEBUG is False.')
 
@@ -121,6 +126,10 @@ if DEBUG:
 else:
     CORS_ALLOWED_ORIGINS = _csv_env('CORS_ALLOWED_ORIGINS')
     CSRF_TRUSTED_ORIGINS = _csv_env('CSRF_TRUSTED_ORIGINS')
+    if RAILWAY_PUBLIC_DOMAIN:
+        railway_origin = f'https://{RAILWAY_PUBLIC_DOMAIN}'
+        if railway_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(railway_origin)
     if not CORS_ALLOWED_ORIGINS:
         raise ImproperlyConfigured('CORS_ALLOWED_ORIGINS must be set when DEBUG is False.')
     if not CSRF_TRUSTED_ORIGINS:
@@ -214,21 +223,36 @@ WSGI_APPLICATION = 'system.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
-        'NAME': os.getenv('DB_NAME', 'starbound'),
-        'USER': os.getenv('DB_USER', 'postgres'),
-        'PASSWORD': os.getenv('DB_PASSWORD', ''),
-        'HOST': os.getenv('DB_HOST', 'localhost'),
-        'PORT': os.getenv('DB_PORT', '5432'),
-        'OPTIONS': {
-            'connect_timeout': 10,
-        },
-        'CONN_MAX_AGE': 600,  # Connection pooling
-        'CONN_HEALTH_CHECKS': True,
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+
+if DATABASE_URL:
+    is_pooled = '-pooler' in DATABASE_URL
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0 if is_pooled else 600,
+            conn_health_checks=True,
+            ssl_require=not DEBUG,
+        )
     }
-}
+    if is_pooled:
+        DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': os.getenv('DB_ENGINE', 'django.db.backends.postgresql'),
+            'NAME': os.getenv('DB_NAME', 'starbound'),
+            'USER': os.getenv('DB_USER', 'postgres'),
+            'PASSWORD': os.getenv('DB_PASSWORD', ''),
+            'HOST': os.getenv('DB_HOST', 'localhost'),
+            'PORT': os.getenv('DB_PORT', '5432'),
+            'OPTIONS': {
+                'connect_timeout': 10,
+            },
+            'CONN_MAX_AGE': 600,  # Connection pooling
+            'CONN_HEALTH_CHECKS': True,
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
@@ -299,6 +323,7 @@ SESSION_CACHE_ALIAS = 'default'
 
 # Security Settings (Production)
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'True').lower() == 'true'
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
