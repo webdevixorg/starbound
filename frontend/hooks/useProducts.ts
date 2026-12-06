@@ -211,21 +211,12 @@ export const useProducts = ({
     fetchData(orderBy, page, filters);
   }, [fetchData]); // Re-create refetch if fetchData changes
 
-  /**
-   * @effect
-   * @description Triggers a data fetch whenever the search query, selected category,
-   *              or categories list changes. It uses the debounced version to prevent
-   *              excessive API calls.
-   */
+  // Cancel any pending debounced fetch when fetchData changes or the component unmounts
   useEffect(() => {
-    // Only fetch if categories are loaded, search query is present, or a category/preset filter is specified
-    if (categories.length > 0 || query.trim() || selectedCategory.trim() || activeFilter.trim()) {
-      // Use the filters from the last successful fetch, or an empty array if none
-      const currentFilters = currentParamsRef.current.filters || [];
-      // Trigger a debounced fetch, resetting to the first page with default sorting
-      debouncedFetchData('id', 1, currentFilters);
-    }
-  }, [query, selectedCategory, activeFilter, categories, debouncedFetchData]); // Dependencies for useEffect
+    return () => {
+      debouncedFetchData.cancel();
+    };
+  }, [debouncedFetchData]);
 
   // Return the state and functions provided by the hook
   return {

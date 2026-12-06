@@ -48,6 +48,7 @@ const ShopClient: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showSkeleton, setShowSkeleton] = useState(true);
+  const [initialLoaded, setInitialLoaded] = useState(false);
   const loadingStartTime = React.useRef<number | null>(null);
 
   const [viewType, setViewType] = useState<'list' | 'grid'>('grid');
@@ -269,6 +270,8 @@ const ShopClient: React.FC = () => {
         setCategories(categoriesData || []);
       } catch (error) {
         console.error('❌ Error fetching initial data:', error);
+      } finally {
+        setInitialLoaded(true);
       }
     };
 
@@ -375,7 +378,9 @@ const ShopClient: React.FC = () => {
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalPosts);
 
-  if (showSkeleton && products.length === 0 && !query && !selectedCategory) {
+  // Only show full-page skeleton on initial mount before sidebar/categories are ready.
+  // Subsequent filter/category changes keep filters mounted and only show loading in ProductsGrid.
+  if (!initialLoaded && showSkeleton && products.length === 0 && !query && !selectedCategory) {
     return <ShopPageSkeleton viewType={viewType} count={pageSize} />;
   }
 
@@ -469,12 +474,16 @@ const ShopClient: React.FC = () => {
               onMinPriceChange={setMinPrice}
               onMaxPriceChange={setMaxPrice}
               onFilterChange={(type: string, id: number) => {
+                setPage(1);
                 void handleFilterChange(
                   type as 'categories' | 'locations' | 'subcategories' | 'sublocations',
                   id
                 );
               }}
-              onBack={handleBack}
+              onBack={(type) => {
+                setPage(1);
+                handleBack(type);
+              }}
               onPriceFilter={(min, max) => {
                 setFilters((prev) => [
                   ...prev.filter((f) => f.type !== 'price'),

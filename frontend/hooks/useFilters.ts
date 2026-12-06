@@ -97,7 +97,13 @@ const useFilters = ({
       const currentQuery = searchParamsRef.current?.toString() || '';
       const currentUrl = `/shop${currentQuery ? '?' + currentQuery : ''}`;
       if (newUrl !== currentUrl) {
-        router.push(newUrl, { scroll: false });
+        if (typeof window !== 'undefined') {
+          // Use History API so Next.js updates searchParams on the client without triggering
+          // an RSC navigation or re-suspending the shop page/sidebar.
+          window.history.pushState(null, '', newUrl);
+        } else {
+          router.push(newUrl, { scroll: false });
+        }
       }
     },
     [router]
