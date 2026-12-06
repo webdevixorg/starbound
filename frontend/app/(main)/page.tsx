@@ -268,9 +268,9 @@ export default function HomePage() {
             return {
               id: c.id,
               name: c.name,
-              slug: c.slug,
+              slug: (c.slug || '').trim(),
               summary: getCategorySummary(c),
-              image: imageUrl || 'https://via.placeholder.com/150'
+              image: imageUrl || ''
             };
           });
           setCategories(mappedCats);
@@ -514,12 +514,12 @@ export default function HomePage() {
                 href={`/shop?category=${cat.slug}`}
                 className="bg-white border border-gray-100 rounded-[5px] p-3 sm:p-5 text-center shadow-sm hover:shadow-md transition-all duration-300 group flex flex-col items-center"
               >
-                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden mb-3 sm:mb-4 border-2 border-transparent group-hover:border-[#e05c0b] transition-all bg-gray-50 flex items-center justify-center p-1">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden mb-3 sm:mb-4 border-2 border-gray-100 group-hover:border-[#e05c0b] transition-all bg-white flex items-center justify-center p-1.5">
                   {cat.image ? (
                     <img loading="lazy"
                       src={cat.image}
                       alt={cat.name}
-                      className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-contain rounded-full transition-transform duration-500 group-hover:scale-110"
                     />
                   ) : (
                     <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
