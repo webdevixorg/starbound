@@ -258,8 +258,25 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
         Get popular published products - PUBLIC ACCESS
         """
         try:
-            # Order by review_count and avg_rating for popularity
-            queryset = self.get_queryset().order_by('-review_count', '-avg_rating', '-created_at')
+            count_param = request.GET.get('count')
+            queryset = self.get_queryset().order_by('-review_count', '-avg_rating', 'id')
+
+            if count_param:
+                try:
+                    count = max(1, min(int(count_param), 50))
+                except ValueError:
+                    count = 12
+                if self.pagination_class is not None:
+                    paginator = self.pagination_class()
+                    if hasattr(paginator, 'page_size'):
+                        setattr(paginator, 'page_size', count)
+                        page = paginator.paginate_queryset(queryset, request, view=self)
+                        if page is not None:
+                            serializer = self.get_serializer(
+                                page, many=True,
+                                context={'request': request, 'truncate': True}
+                            )
+                            return paginator.get_paginated_response(serializer.data)
 
             page = self.paginate_queryset(queryset)
             if page is not None:
@@ -287,10 +304,16 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
     @action(detail=False, methods=['get'])
     def featured(self, request):
         """
-        Get featured products - PUBLIC ACCESS
+        Get featured / best-selling products - PUBLIC ACCESS
         """
         from django.utils.timezone import now
         from datetime import timedelta
+
+        try:
+            count = int(request.GET.get('count', 12))
+            count = max(1, min(count, 50))
+        except ValueError:
+            count = 12
 
         recent_threshold = now() - timedelta(days=14)
 
@@ -298,7 +321,7 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
             Q(is_featured=True) |
             Q(created_at__gte=recent_threshold) |
             Q(avg_rating__gte=4.5, review_count__gte=5) |
-            Q(sale_price__isnull=False)
+            Q(sale_price__isnull=False, sale_price__gt=0)
         )
         
         # Brand filtering
@@ -311,7 +334,10 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
         if model_name:
             featured_products = featured_products.filter(model__name__iexact=model_name)
 
-        featured_products = featured_products.order_by('-created_at')[:12]
+        # Prioritize featured, reviewed, and high-value items so this list differs from pure latest arrivals
+        featured_products = featured_products.order_by(
+            '-is_featured', '-review_count', '-avg_rating', '-price', 'id'
+        )[:count]
 
         serializer = self.get_serializer(
             featured_products, many=True, context={'request': request}

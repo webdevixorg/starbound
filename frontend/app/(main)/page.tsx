@@ -15,7 +15,7 @@ import { reviewService } from '@/services/reviewService';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Product } from '@/types/types';
-import { fetchProductsForSections } from '@/services/apiProducts';
+import { fetchProducts, fetchProductsForSections } from '@/services/apiProducts';
 import { fetchBanners, Banner } from '@/services/apiBanners';
 import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageCustomization';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
@@ -306,19 +306,81 @@ export default function HomePage() {
         const brand = selectedVehicle?.brand || null;
         const model = selectedVehicle?.model || null;
 
-        const [trendingRes, bestRes, newRes] = await Promise.all([
-          fetchProductsForSections('popular', 8, brand, model).catch(() => null),
-          fetchProductsForSections('featured', 8, brand, model).catch(() => null),
-          fetchProductsForSections('latest', 8, brand, model).catch(() => null),
+        const vehicleFilters: Array<{ type: string; name?: string }> = [];
+        if (brand) vehicleFilters.push({ type: 'brand', name: brand });
+        if (model) vehicleFilters.push({ type: 'model', name: model });
+
+        const [trendingRes, bestRes, newRes, fallbackPoolRes] = await Promise.all([
+          fetchProductsForSections('popular', 15, brand, model).catch(() => null),
+          fetchProductsForSections('featured', 15, brand, model).catch(() => null),
+          fetchProductsForSections('latest', 15, brand, model).catch(() => null),
+          fetchProducts('-price', 1, 20, vehicleFilters).catch(() => null),
         ]);
 
-        const trending = trendingRes?.results?.length ? trendingRes.results : [];
-        setTrendingProducts(trending);
-        setBestSellers(bestRes?.results?.length ? bestRes.results : []);
-        setNewArrivals(newRes?.results?.length ? newRes.results : []);
+        const rawTrending: Product[] = trendingRes?.results?.length ? trendingRes.results : [];
+        const rawBest: Product[] = bestRes?.results?.length ? bestRes.results : [];
+        const rawNew: Product[] = newRes?.results?.length ? newRes.results : [];
+        const rawFallback: Product[] = Array.isArray(fallbackPoolRes?.results)
+          ? fallbackPoolRes.results
+          : [];
 
-        if (trending.length > 0) {
-          setDealProduct((prev) => prev ?? trending[0]);
+        // Deduplicate products across Trending, Best Sellers, and New Arrivals
+        // so each homepage tab displays unique products (5 per tab) whenever possible.
+        const pickUnique = (
+          primary: Product[],
+          fallback: Product[],
+          excludeIds: Set<number>,
+          limit: number
+        ): Product[] => {
+          const picked: Product[] = [];
+          const seen = new Set<number>();
+
+          for (const list of [primary, fallback]) {
+            for (const item of list) {
+              if (picked.length >= limit) break;
+              if (!item || seen.has(item.id) || excludeIds.has(item.id)) continue;
+              seen.add(item.id);
+              picked.push(item);
+            }
+          }
+
+          // Graceful fallback only if the entire filtered catalog has fewer unique items than limit
+          if (picked.length < limit) {
+            for (const item of primary) {
+              if (picked.length >= limit) break;
+              if (!item || seen.has(item.id)) continue;
+              seen.add(item.id);
+              picked.push(item);
+            }
+          }
+
+          return picked;
+        };
+
+        const usedIds = new Set<number>();
+
+        // 1. New Arrivals: newest products first
+        const uniqueNewArrivals = pickUnique(rawNew, rawFallback, usedIds, 5);
+        uniqueNewArrivals.forEach((p) => usedIds.add(p.id));
+
+        // 2. Trending Products: popular products not already in New Arrivals
+        const uniqueTrending = pickUnique(rawTrending, rawFallback, usedIds, 5);
+        uniqueTrending.forEach((p) => usedIds.add(p.id));
+
+        // 3. Best Sellers: featured / high-value products not in New Arrivals or Trending
+        const uniqueBestSellers = pickUnique(
+          rawBest,
+          [...rawFallback, ...rawTrending, ...rawNew],
+          usedIds,
+          8
+        );
+
+        setNewArrivals(uniqueNewArrivals);
+        setTrendingProducts(uniqueTrending);
+        setBestSellers(uniqueBestSellers);
+
+        if (uniqueTrending.length > 0) {
+          setDealProduct((prev) => prev ?? uniqueTrending[0]);
         }
       } catch (error) {
         console.error('Error loading products for sections:', error);
@@ -770,7 +832,7 @@ export default function HomePage() {
           {/* Latest Products Grid (Right, 9 columns) - Limit to 1 row */}
           <div className="col-span-12 lg:col-span-8 xl:col-span-9 flex flex-col justify-center">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {bestSellers.slice(0, 3).map((product, idx) => (
+              {newArrivals.slice(0, 3).map((product, idx) => (
                 <ProductCardGrid
                   key={product.id}
                   product={product}
