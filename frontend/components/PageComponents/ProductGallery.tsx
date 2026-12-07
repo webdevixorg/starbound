@@ -70,7 +70,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
                     </>
                   ) : (
                     <SafeImage
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain p-1"
                       imagePath={image.image_path}
                       contentType="products"
                       contentId={product.id}

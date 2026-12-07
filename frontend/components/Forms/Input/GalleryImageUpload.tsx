@@ -73,7 +73,11 @@ const DraggableImage: React.FC<{
         alt={image.alt}
         sizes="(max-width: 640px) 100vw, 640px"
         fill
-        className="object-cover rounded"
+        className={
+          contentType === 'products'
+            ? 'object-contain p-1 rounded'
+            : 'object-cover rounded'
+        }
         priority={index === 0}
       />
 
@@ -302,9 +306,15 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
           type="file"
           ref={fileInputRef}
           onChange={handleFileChange}
+          accept="image/jpeg,image/png,image/webp,image/gif"
           className="hidden"
           multiple
         />
+        {contentType === 'product' && (
+          <p className="mt-2.5 text-xs text-gray-500 leading-relaxed">
+            Auto-optimized on upload to 1000×1000 WebP (600×600 card, 200×200 thumb). Images not 1000×1000 are centered on white to match 1000×1000.
+          </p>
+        )}
       </div>
 
       <MediaSelectorModal

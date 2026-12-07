@@ -100,49 +100,44 @@ class ImageViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['post'], url_path='fetch-url')
     def fetch_url(self, request):
         """
-        Fetch an image from a URL, pad to 1:1 on white background, and return base64.
+        Fetch an image from a URL, optimize to exact 1000x1000 WebP
+        (adding white padding when not 1000x1000), and return base64.
         """
         url = request.data.get('url')
         if not url:
             return Response({'error': 'URL is required'}, status=status.HTTP_400_BAD_REQUEST)
-            
+
         import urllib.request
-        from PIL import Image as PILImage
-        import io
-        import base64
-        
+
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req) as response:
+            with urllib.request.urlopen(req, timeout=20) as response:
                 img_data = response.read()
-                
-            img = PILImage.open(io.BytesIO(img_data)).convert("RGBA")
-            max_dim = max(img.width, img.height)
-            size = int(max_dim * 1.1)
-            
-            new_img = PILImage.new("RGB", (size, size), (255, 255, 255))
-            paste_x = (size - img.width) // 2
-            paste_y = (size - img.height) // 2
-            new_img.paste(img, (paste_x, paste_y), img)
-            new_img.thumbnail((800, 800), PILImage.Resampling.LANCZOS)
-            
-            buffer = io.BytesIO()
-            new_img.save(buffer, format="JPEG", quality=85, optimize=True)
-            img_str = base64.b64encode(buffer.getvalue()).decode("utf-8")
-            
-            # Create a safe filename from the URL, defaulting to fetched_image.jpg
+
+            optimized_bytes, ext, width, height = ImageOptimizer.optimize_image(
+                img_data,
+                ImageOptimizer.PRODUCT_SIZES['full'],
+                output_format='WEBP',
+                return_dimensions=True,
+            )
+            img_str = base64.b64encode(optimized_bytes).decode("utf-8")
+
+            # Create a safe .webp filename from the URL, defaulting to fetched_image.webp
             filename = url.split('/')[-1].split('?')[0]
             if not filename or '.' not in filename:
-                filename = 'fetched_image.jpg'
-            elif not filename.lower().endswith('.jpg') and not filename.lower().endswith('.jpeg'):
-                filename = filename.rsplit('.', 1)[0] + '.jpg'
-            
+                filename = f'fetched_image.{ext}'
+            else:
+                filename = filename.rsplit('.', 1)[0] + f'.{ext}'
+
             return Response({
                 'status': 'success',
                 'image_base64': img_str,
-                'filename': filename
+                'filename': filename,
+                'mime_type': f'image/{ext}',
+                'width': width,
+                'height': height,
             })
-            
+
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 

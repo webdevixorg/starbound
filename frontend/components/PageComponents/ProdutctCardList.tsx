@@ -78,7 +78,7 @@ const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
         <div className="relative aspect-[4/3] md:aspect-square bg-white">
           <SafeImage
             alt={product.title || 'Product Image'}
-            className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+            className="object-contain p-2 w-full h-full transition-transform duration-500 group-hover:scale-105"
             images={[
               {
                 image_path: getPublicImageUrl(
@@ -89,7 +89,7 @@ const ProductCardList: React.FC<{ product: Product }> = ({ product }) => {
               },
             ]}
             width={400}
-            height={200}
+            height={400}
           />
         </div>
       </Link>

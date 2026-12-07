@@ -5,7 +5,7 @@ export const siteSettings = {
     phone: '+1 (555) 019-2834',
     email: 'support@companyname.com',
     description: '[Company Name] stands at the forefront of industry excellence, offering a comprehensive range of professional services, including high-quality products, expert solutions, operational optimization, modern infrastructure, and specialized support.',
-    currency: 'USD',
+    currency: 'LKR',
   },
   socials: {
     facebook: 'https://web.facebook.com/profile.php?id=123456789',

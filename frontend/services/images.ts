@@ -3,10 +3,7 @@ import axiosInstance from './AxiosInstance';
 import axios, { AxiosResponse } from 'axios';
 import { Image } from '@/types/types'; // Adjust the import path as necessary
 import axiosInstanceNoAuth from './AxiosInstanceNoAuth';
-import {
-  NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL,
-  NEXT_PUBLIC_SUPABASE_URL,
-} from '@/utils/env';
+import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 
 // Allowed image extensions
 const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
@@ -17,15 +14,82 @@ const mimeToExt: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+const MAX_PREUPLOAD_DIMENSION = 2000;
+const MAX_PREUPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
+
+async function prepareImageForUpload(file: File): Promise<File> {
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    file.type === 'image/gif'
+  ) {
+    return file;
+  }
+
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new window.Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Failed to decode image for pre-optimization'));
+        image.src = objectUrl;
+      });
+
+      const { naturalWidth: width, naturalHeight: height } = img;
+      const needsResize =
+        width > MAX_PREUPLOAD_DIMENSION ||
+        height > MAX_PREUPLOAD_DIMENSION ||
+        file.size > MAX_PREUPLOAD_BYTES;
+
+      if (!needsResize || !width || !height) {
+        return file;
+      }
+
+      const scale = Math.min(
+        1,
+        MAX_PREUPLOAD_DIMENSION / Math.max(width, height)
+      );
+      const targetWidth = Math.max(1, Math.round(width * scale));
+      const targetHeight = Math.max(1, Math.round(height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/webp', 0.92)
+      );
+      if (!blob || blob.size >= file.size) {
+        return file;
+      }
+
+      const baseName = file.name.replace(/\.[^/.]+$/, '') || 'upload';
+      return new File([blob], `${baseName}.webp`, { type: 'image/webp' });
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return file;
+  }
+}
+
 export async function fetchUrlImage(url: string): Promise<{ file: File; image_path: string }> {
   try {
     const response = await axiosInstance.post('/images/fetch-url/', { url });
-    const { image_base64, filename } = response.data;
-    
-    const res = await fetch(`data:image/jpeg;base64,${image_base64}`);
+    const { image_base64, filename, mime_type } = response.data;
+    const resolvedMime = mime_type || 'image/webp';
+
+    const res = await fetch(`data:${resolvedMime};base64,${image_base64}`);
     const blob = await res.blob();
-    const file = new File([blob], filename, { type: 'image/jpeg' });
-    
+    const file = new File([blob], filename, { type: resolvedMime });
+
     return {
       file,
       image_path: URL.createObjectURL(file)
@@ -42,8 +106,8 @@ export async function uploadImage(
   contentType: string,
   contentId: number
 ) {
-  // Ensure 'file' is a native File or Blob
-  const fileToUpload = file instanceof File ? file : file;
+  // Pre-downscale very large camera images (>2000px or >3MB) while preserving alpha
+  const fileToUpload = await prepareImageForUpload(file);
 
   // Get extension safely
   let fileExt = '';
@@ -388,8 +452,6 @@ export const getResponsiveImageUrls = (
   contentType: string,
   contentId: number
 ) => {
-  const supabaseUrl = NEXT_PUBLIC_SUPABASE_URL;
-  const bucketName = contentType === 'general' ? 'general' : `${contentType}s`;
   // For original, we'll default to the medium version since we don't store original files
   const originalFullUrl = getOptimizedImageUrl(
     originalUrl,

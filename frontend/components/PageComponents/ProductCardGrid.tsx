@@ -157,17 +157,21 @@ const ProductCardGrid: React.FC<{
           <Link href={`/shop/${product.slug}`} className="block h-full">
             {product.images && product.images.length > 0 ? (
               (() => {
-                const imgUrl = product.images[0].image_path;
-                const isAbsolute = imgUrl.startsWith('http://') || imgUrl.startsWith('https://') || imgUrl.startsWith('/');
-                const finalUrl = isAbsolute ? imgUrl : getPublicImageUrl('products', product.id, imgUrl);
-                
-                return (<Image
-                  src={finalUrl}
-                  alt={product.title || 'Product'}
-                  fill
-                  className="object-contain transition-transform duration-500 group-hover:scale-110"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                />);
+                const finalUrl = getPublicImageUrl(
+                  'products',
+                  product.id,
+                  product.images[0].image_path
+                );
+
+                return finalUrl ? (
+                  <Image
+                    src={finalUrl}
+                    alt={product.title || 'Product'}
+                    fill
+                    className="object-contain transition-transform duration-500 group-hover:scale-110"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                ) : null;
               })()
             ) : null}
           </Link>
@@ -265,19 +269,24 @@ const ProductCardGrid: React.FC<{
       {/* Image container */}
       <div className="relative w-full aspect-square overflow-hidden bg-white p-6">
         <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
-          {product.images && product.images.length > 1 ? (
+          {product.images && product.images.length > 0 ? (
             (() => {
-              const img1 = product.images[0].image_path;
-              const isAbs1 = img1.startsWith('http://') || img1.startsWith('https://') || img1.startsWith('/');
-              const finalUrl1 = isAbs1 ? img1 : getPublicImageUrl('products', product.id, img1);
-              
-              const img2 = product.images[1].image_path;
-              const isAbs2 = img2.startsWith('http://') || img2.startsWith('https://') || img2.startsWith('/');
-              const finalUrl2 = isAbs2 ? img2 : getPublicImageUrl('products', product.id, img2);
-              
+              const finalUrl1 = getPublicImageUrl(
+                'products',
+                product.id,
+                product.images[0].image_path
+              );
+              const finalUrl2 = hasSecondImage
+                ? getPublicImageUrl(
+                    'products',
+                    product.id,
+                    product.images[1].image_path
+                  )
+                : '';
+
               return (
                 <>
-                  {hasSecondImage && (
+                  {hasSecondImage && finalUrl2 && (
                     <Image
                       src={finalUrl2}
                       alt={`${product.title} - Alternate`}
@@ -286,15 +295,19 @@ const ProductCardGrid: React.FC<{
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   )}
-                  <Image
-                    src={finalUrl1}
-                    alt={product.title || 'Product'}
-                    fill
-                    className={`object-contain p-2 transition-opacity duration-500 ease-in-out ${
-                      hasSecondImage ? 'opacity-100 group-hover/card:opacity-0' : 'opacity-100'
-                    }`}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
+                  {finalUrl1 && (
+                    <Image
+                      src={finalUrl1}
+                      alt={product.title || 'Product'}
+                      fill
+                      className={`object-contain p-2 transition-opacity duration-500 ease-in-out ${
+                        hasSecondImage && finalUrl2
+                          ? 'opacity-100 group-hover/card:opacity-0'
+                          : 'opacity-100'
+                      }`}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                  )}
                 </>
               );
             })()
