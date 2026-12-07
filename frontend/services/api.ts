@@ -476,18 +476,35 @@ export const changePostStatus = async (
 
 export const deletePost = async (
   slug: string,
-  contentType: string
+  contentType: string,
+  options?: { force?: boolean }
 ): Promise<void> => {
+  const query = options?.force ? '?force=true' : '';
   try {
     const response = await axiosInstance.delete(
-      `/${contentType}s/p/${slug}/permanent_delete/`
+      `/${contentType}s/p/${slug}/permanent_delete/${query}`
     );
 
     if (response.status !== 204) {
-      throw new Error('Failed to permanently delete post');
+      throw new Error(`Failed to permanently delete ${contentType}`);
     }
   } catch (error) {
-    console.error('Error permanently deleting post:', error);
+    // Fallback for backends that require moving to trash before permanent_delete
+    if (
+      options?.force &&
+      axios.isAxiosError(error) &&
+      error.response?.status === 400
+    ) {
+      await changePostStatus(slug, contentType, 'deleted');
+      const retryResponse = await axiosInstance.delete(
+        `/${contentType}s/p/${slug}/permanent_delete/`
+      );
+      if (retryResponse.status !== 204) {
+        throw new Error(`Failed to permanently delete ${contentType}`);
+      }
+      return;
+    }
+    console.error(`Error permanently deleting ${contentType}:`, error);
     throw error;
   }
 };

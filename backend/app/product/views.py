@@ -748,8 +748,9 @@ class ProfileProductView(viewsets.ModelViewSet):
                     status=status.HTTP_403_FORBIDDEN
                 )
             
-            # Only allow permanent deletion of trashed products
-            if product.status != 'deleted':
+            force = str(request.query_params.get('force', '')).strip().lower() == 'true'
+            # Only allow permanent deletion of trashed products unless force=true is explicitly requested
+            if not force and (product.status or '').lower() != 'deleted':
                 return Response(
                     {'error': 'Can only permanently delete products that are in trash. Move to trash first.'}, 
                     status=status.HTTP_400_BAD_REQUEST
@@ -757,7 +758,9 @@ class ProfileProductView(viewsets.ModelViewSet):
             
             product_id = product.id
             product_title = product.title
-            product.delete()  # Hard delete from database
+            from uploads.models import MediaFile
+            MediaFile.objects.filter(content_type_str='product', content_id=product_id).delete()
+            product.delete()  # Hard delete from database (cascades GenericRelation images & triggers cleanup)
             
             logger.info(f"User {request.user.id} permanently deleted product {product_id} ({product_title})")
             

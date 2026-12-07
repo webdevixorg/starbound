@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useContent } from '@/context/ContentContext';
-import { fetchCategories } from '@/services/api';
+import { fetchCategories, deletePost } from '@/services/api';
+import { toast } from 'react-toastify';
+import DangerZone from '@/components/Admin/DangerZone';
 import {
   uploadImage,
   updateImage,
@@ -719,6 +721,24 @@ export default function AddProductPage() {
     
     // Auto-update slug
     setPostSlug(slugify(newTitle));
+  };
+
+  const handleDeleteProduct = async () => {
+    const targetSlug = slug || postSlug;
+    if (!targetSlug) return;
+    try {
+      await deletePost(targetSlug, contentType || 'product', { force: true });
+      toast.success('Product permanently deleted.');
+      router.push('/admin/products');
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.error ||
+        err?.response?.data?.detail ||
+        err?.message ||
+        'Failed to delete product.';
+      toast.error(msg);
+      throw err;
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -2088,6 +2108,16 @@ export default function AddProductPage() {
                 contentType={contentType}
               />
             </div>
+
+            {/* Danger Zone (only when editing an existing product) */}
+            {isEditing && (slug || postSlug) && (
+              <DangerZone
+                entityLabel="Product"
+                itemTitle={title}
+                onDelete={handleDeleteProduct}
+                disabled={saving}
+              />
+            )}
           </div>
         </div>
       </div>

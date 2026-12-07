@@ -448,25 +448,28 @@ class ProfilePostView(viewsets.ModelViewSet):
                     status=status.HTTP_403_FORBIDDEN
                 )
             
-            new_status = request.data.get('status')
-            valid_statuses = ['Deleted', 'Active', 'Published', 'Archived', 'Draft']
+            raw_status = (request.data.get('status') or '').strip()
+            normalized_status = raw_status.lower()
+            if normalized_status == 'active':
+                normalized_status = 'published'
+            valid_statuses = ['deleted', 'published', 'archived', 'draft']
             
-            if new_status not in valid_statuses:
+            if normalized_status not in valid_statuses:
                 return Response(
                     {'error': f'Invalid status. Valid options: {valid_statuses}'}, 
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
             old_status = post.status
-            post.status = new_status
+            post.status = normalized_status
             post.save()
             
-            logger.info(f"User {request.user.id} changed post {post.id} status from {old_status} to {new_status}")
+            logger.info(f"User {request.user.id} changed post {post.id} status from {old_status} to {normalized_status}")
 
             return Response({
-                'message': f'Post status changed to {new_status.lower()}',
+                'message': f'Post status changed to {normalized_status}',
                 'old_status': old_status,
-                'new_status': new_status
+                'new_status': normalized_status
             }, status=status.HTTP_200_OK)
             
         except Exception as e:
@@ -480,7 +483,7 @@ class ProfilePostView(viewsets.ModelViewSet):
     def permanent_delete(self, request, slug=None):
         """
         Permanently delete a post - AUTHENTICATED ONLY + OWNERSHIP CHECK
-        Only works on posts that are already in trash (Deleted status)
+        Works on trashed posts or when ?force=true is passed from the admin Danger Zone.
         """
         try:
             post = self.get_object()
@@ -493,8 +496,9 @@ class ProfilePostView(viewsets.ModelViewSet):
                     status=status.HTTP_403_FORBIDDEN
                 )
             
-            # Only allow permanent deletion of trashed posts
-            if post.status != 'deleted':
+            force = str(request.query_params.get('force', '')).strip().lower() == 'true'
+            # Only allow permanent deletion of trashed posts unless force=true is explicitly requested
+            if not force and (post.status or '').lower() != 'deleted':
                 return Response(
                     {'error': 'Can only permanently delete posts that are in trash. Move to trash first.'}, 
                     status=status.HTTP_400_BAD_REQUEST
@@ -502,7 +506,9 @@ class ProfilePostView(viewsets.ModelViewSet):
             
             post_id = post.id
             post_title = post.title
-            post.delete()  # Hard delete from database
+            from uploads.models import MediaFile
+            MediaFile.objects.filter(content_type_str='post', content_id=post_id).delete()
+            post.delete()  # Hard delete from database (cascades GenericRelation images & triggers cleanup)
             
             logger.info(f"User {request.user.id} permanently deleted post {post_id} ({post_title})")
             

@@ -9,7 +9,10 @@ import {
   createPost,
   fetchPostBySlug,
   updatePost,
+  deletePost,
 } from '@/services/api';
+import { toast } from 'react-toastify';
+import DangerZone from '@/components/Admin/DangerZone';
 
 import {
   uploadImage,
@@ -286,6 +289,24 @@ const AddPostPage: React.FC = () => {
       setIsEditingDate(false);
     }
   }, []);
+
+  const handleDeletePost = async () => {
+    const targetSlug = slug || postSlug;
+    if (!targetSlug) return;
+    try {
+      await deletePost(targetSlug, contentType || 'post', { force: true });
+      toast.success('Post permanently deleted.');
+      router.push('/admin/posts');
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.error ||
+        err?.response?.data?.detail ||
+        err?.message ||
+        'Failed to delete post.';
+      toast.error(msg);
+      throw err;
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -861,6 +882,15 @@ const AddPostPage: React.FC = () => {
                 />
               </div>
             </div>
+
+            {/* Danger Zone (only when editing an existing post) */}
+            {Boolean(slug) && (
+              <DangerZone
+                entityLabel="Post"
+                itemTitle={title}
+                onDelete={handleDeletePost}
+              />
+            )}
           </div>
         </div>
 
