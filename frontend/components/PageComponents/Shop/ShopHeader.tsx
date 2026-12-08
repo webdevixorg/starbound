@@ -106,15 +106,15 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
           <select
             value={orderBy}
             onChange={onOrderChange}
+            aria-label="Sort products"
             className="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-700 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer min-w-[160px]"
           >
-            <option value="id">Relevance</option>
-            <option value="price">Price: Low to High</option>
-            <option value="-price">Price: High to Low</option>
-            <option value="name">Name: A to Z</option>
-            <option value="-name">Name: Z to A</option>
             <option value="-created_at">Newest First</option>
             <option value="created_at">Oldest First</option>
+            <option value="price">Price: Low to High</option>
+            <option value="-price">Price: High to Low</option>
+            <option value="title">Name: A to Z</option>
+            <option value="-title">Name: Z to A</option>
           </select>
         </div>
       </div>

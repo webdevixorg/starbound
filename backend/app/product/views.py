@@ -167,10 +167,21 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
             except ValueError:
                 raise ValidationError({"maxPrice": "Invalid price format. Must be a number."})
         
-        # Ordering
-        order_by = self.request.GET.get('orderBy', '')
-        if order_by:
-            queryset = queryset.order_by(order_by)
+        # Ordering (default: latest to oldest, deterministic tie-breaker by id)
+        order_by = self.request.GET.get('orderBy', '').strip()
+        allowed_order_map = {
+            '-created_at': ('-created_at', '-id'),
+            'created_at': ('created_at', 'id'),
+            'price': ('price', '-id'),
+            '-price': ('-price', '-id'),
+            'title': ('title', '-id'),
+            '-title': ('-title', '-id'),
+            'name': ('title', '-id'),
+            '-name': ('-title', '-id'),
+            '-id': ('-id',),
+        }
+        order_fields = allowed_order_map.get(order_by, ('-created_at', '-id'))
+        queryset = queryset.order_by(*order_fields)
         
         # Content type filtering
         content_type_id = self.request.GET.get('content_type_id', '')

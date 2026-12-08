@@ -48,11 +48,12 @@ const useFilters = ({
         searchParamsRef.current?.toString() || ''
       );
 
-      // Clear existing category and location params
+      // Clear existing category, location, and pagination params (filter changes reset to page 1)
       params.delete('category');
       params.delete('subcategory');
       params.delete('location');
       params.delete('sublocation');
+      params.delete('page');
 
       // Add current filters to URL
       updatedFilters.forEach((filter) => {

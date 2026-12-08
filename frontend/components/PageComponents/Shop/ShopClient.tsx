@@ -28,6 +28,62 @@ import { useSelectedVehicle } from '@/context/VehicleContext';
 
 // Content type id used by product categories (matches the home page)
 const PRODUCT_CATEGORY_CONTENT_TYPE_ID = 19;
+const SHOP_PAGINATION_STORAGE_KEY = 'shop_pagination_state';
+const DEFAULT_SHOP_ORDER_BY = '-created_at';
+
+interface SavedPaginationState {
+  page: number;
+  filterKey: string;
+}
+
+const parsePositivePage = (raw: string | null | undefined): number | null => {
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : null;
+};
+
+const getFilterKeyFromParams = (
+  params: URLSearchParams | { toString(): string } | null
+): string => {
+  if (!params) return '';
+  const clone = new URLSearchParams(params.toString());
+  clone.delete('page');
+  clone.sort();
+  return clone.toString();
+};
+
+const readSavedPagination = (): SavedPaginationState | null => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(SHOP_PAGINATION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed.page === 'number' &&
+      Number.isInteger(parsed.page) &&
+      parsed.page >= 1 &&
+      typeof parsed.filterKey === 'string'
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors (e.g. private browsing / corrupted JSON)
+  }
+  return null;
+};
+
+const writeSavedPagination = (pageNum: number, filterKey: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(
+      SHOP_PAGINATION_STORAGE_KEY,
+      JSON.stringify({ page: Math.max(1, pageNum), filterKey })
+    );
+  } catch {
+    // Ignore storage errors (e.g. private browsing / quota exceeded)
+  }
+};
 
 /** Flatten parent + child categories and normalise slugs (some DB slugs have trailing spaces). */
 const flattenCategories = (cats: Category[]): Category[] => {
@@ -52,13 +108,17 @@ const ShopClient: React.FC = () => {
   const loadingStartTime = React.useRef<number | null>(null);
 
   const [viewType, setViewType] = useState<'list' | 'grid'>('grid');
-  const [orderBy, setOrderBy] = useState('id');
+  const [orderBy, setOrderBy] = useState(DEFAULT_SHOP_ORDER_BY);
 
   // Restore saved view mode (tile/grid vs list) from localStorage on mount
   useEffect(() => {
     setViewType(getSavedShopViewMode());
   }, []);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState<number>(
+    () => parsePositivePage(searchParams?.get('page')) || 1
+  );
+  const hasInitializedPageRef = useRef(false);
+  const lastFilterKeyRef = useRef<string | null>(null);
   const [totalPosts, setTotalPosts] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
   const pageSize = 12;
@@ -182,19 +242,74 @@ const ShopClient: React.FC = () => {
     }
   }, [loading]);
 
-  // Handle URL search parameters synchronization
+  const syncPageToUrl = useCallback(
+    (targetPage: number, mode: 'push' | 'replace' = 'push') => {
+      if (typeof window === 'undefined') return;
+      const safePage = Math.max(1, targetPage);
+      const params = new URLSearchParams(window.location.search);
+      if (safePage > 1) {
+        params.set('page', String(safePage));
+      } else {
+        params.delete('page');
+      }
+      const filterKey = getFilterKeyFromParams(params);
+      writeSavedPagination(safePage, filterKey);
+
+      const nextQuery = params.toString();
+      const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (nextUrl !== currentUrl) {
+        if (mode === 'replace') {
+          window.history.replaceState(null, '', nextUrl);
+        } else {
+          window.history.pushState(null, '', nextUrl);
+        }
+      }
+    },
+    []
+  );
+
+  // Handle URL search parameters synchronization (including persisted pagination)
   useEffect(() => {
     if (!searchParams) return;
 
     const urlQuery = searchParams.get('query')?.trim() || '';
     const urlCategory = searchParams.get('category')?.trim() || '';
+    const urlPage = parsePositivePage(searchParams.get('page'));
+    const currentFilterKey = getFilterKeyFromParams(searchParams);
 
     // Update local state from URL
     setQuery(urlQuery);
     setSelectedCategory(
       activeSubCategory?.slug || activeParentCategory?.slug || urlCategory
     );
-    setPage(1);
+
+    if (urlPage !== null) {
+      // Explicit ?page=N in URL (reload, shared link, or browser back/forward)
+      setPage(urlPage);
+      writeSavedPagination(urlPage, currentFilterKey);
+    } else if (!hasInitializedPageRef.current) {
+      // Initial mount with no ?page= in URL: resume saved page for this filter view if available
+      const saved = readSavedPagination();
+      if (saved && saved.filterKey === currentFilterKey && saved.page > 1) {
+        setPage(saved.page);
+        syncPageToUrl(saved.page, 'replace');
+      } else {
+        setPage(1);
+        writeSavedPagination(1, currentFilterKey);
+      }
+    } else if (lastFilterKeyRef.current !== currentFilterKey) {
+      // Active filter/category/search changed: reset to page 1
+      setPage(1);
+      writeSavedPagination(1, currentFilterKey);
+    } else {
+      // Navigated back to page 1 (no ?page param)
+      setPage(1);
+      writeSavedPagination(1, currentFilterKey);
+    }
+
+    hasInitializedPageRef.current = true;
+    lastFilterKeyRef.current = currentFilterKey;
 
     if (!urlCategory) {
       // URL has no category: clear any active category/subcategory filter
@@ -255,7 +370,7 @@ const ShopClient: React.FC = () => {
         return base;
       });
     }
-  }, [searchParams, activeParentCategory, activeSubCategory, setFilters]);
+  }, [searchParams, activeParentCategory, activeSubCategory, setFilters, syncPageToUrl]);
 
   // Fetch initial data
   useEffect(() => {
@@ -313,6 +428,22 @@ const ShopClient: React.FC = () => {
     }
   }, [categories, handleFilterChange]);
 
+  // Clamp page if saved/URL page exceeds total available pages for current results
+  useEffect(() => {
+    if (
+      loading ||
+      totalPosts <= 0 ||
+      (Boolean(urlCategorySlug) && categories.length === 0)
+    ) {
+      return;
+    }
+    const maxPage = Math.max(1, Math.ceil(totalPosts / pageSize));
+    if (page > maxPage) {
+      setPage(maxPage);
+      syncPageToUrl(maxPage, 'replace');
+    }
+  }, [loading, totalPosts, pageSize, page, urlCategorySlug, categories.length, syncPageToUrl]);
+
   // Event handlers
   const handleViewChange = useCallback((type: 'list' | 'grid') => {
     setViewType(type);
@@ -327,13 +458,21 @@ const ShopClient: React.FC = () => {
     (event: React.ChangeEvent<HTMLSelectElement>) => {
       setOrderBy(event.target.value);
       setPage(1); // Reset to first page when changing order
+      syncPageToUrl(1, 'replace');
     },
-    []
+    [syncPageToUrl]
   );
 
   const handlePageChange = useCallback(
-    (newPage: number) => setPage(newPage),
-    []
+    (newPage: number) => {
+      const safePage = Math.max(1, newPage);
+      setPage(safePage);
+      syncPageToUrl(safePage, 'push');
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [syncPageToUrl]
   );
 
   // Update URL when search/filters change
@@ -485,6 +624,8 @@ const ShopClient: React.FC = () => {
                 handleBack(type);
               }}
               onPriceFilter={(min, max) => {
+                setPage(1);
+                syncPageToUrl(1, 'replace');
                 setFilters((prev) => [
                   ...prev.filter((f) => f.type !== 'price'),
                   { type: 'price', id: 0, name: `${min}-${max}`, min, max },
@@ -504,7 +645,11 @@ const ShopClient: React.FC = () => {
               filterList={filterList}
               orderBy={orderBy}
               viewType={viewType}
-              onClearAllFilters={handleClearAllFilters}
+              onClearAllFilters={() => {
+                setPage(1);
+                writeSavedPagination(1, '');
+                handleClearAllFilters();
+              }}
               onOrderChange={handleOrderChange}
               onViewChange={handleViewChange}
               onSearch={handleSearch}
@@ -534,6 +679,8 @@ const ShopClient: React.FC = () => {
                     : 'Try adjusting your filters or search terms.'
               }
               onClearFilters={() => {
+                setPage(1);
+                writeSavedPagination(1, '');
                 handleClearAllFilters();
                 setQuery('');
                 setSelectedCategory('');
