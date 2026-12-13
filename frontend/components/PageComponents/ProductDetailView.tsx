@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import useToast from '@/hooks/useToast';
 import dynamic from 'next/dynamic';
 import ProductGallery from './ProductGallery';
+import ProductShippingEstimator from './ProductShippingEstimator';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
@@ -187,6 +188,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                        payload: {
                          id: product.id,
                          name: product.title,
+                         slug: product.slug,
                          price: product.price,
                          quantity: quantity,
                          image: product.images?.[0]?.image_path || '',
@@ -200,6 +202,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                  </button>
               </div>
             </div>
+
+            {/* Free Shipping (> Rs. 5,000) & Interactive Shipping Strategy Calculator */}
+            <ProductShippingEstimator
+              productId={product.id}
+              unitPrice={Number(product.price) || 0}
+              quantity={quantity}
+              onSelectQuantity={(nextQty) => setQuantity(Math.max(1, nextQty))}
+            />
             
             {/* Wishlist & Compare */}
             <div className="flex items-center gap-6 mb-8 text-sm">
@@ -244,8 +254,10 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 <div className="flex items-start gap-3">
                    <svg className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
                    <div className="flex flex-col">
-                     <span className="font-semibold text-gray-900">Free Shipping & Returns :</span>
-                     <span className="text-gray-600">Available on all orders over Rs.5000.</span>
+                     <span className="font-semibold text-gray-900">Free Shipping &amp; Returns :</span>
+                     <span className="text-gray-600">
+                       FREE island-wide standard courier on all orders over {convertPrice(5000).formatted} (dispatched from Kandy).
+                     </span>
                    </div>
                 </div>
                 <div className="flex items-start gap-3">

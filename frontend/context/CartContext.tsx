@@ -11,6 +11,7 @@ import React, {
 interface CartItem {
   id: number;
   name: string;
+  slug?: string;
   price: number;
   quantity: number;
   image: string;
@@ -53,6 +54,7 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
             item.id === action.payload.id
               ? {
                   ...item,
+                  slug: item.slug || action.payload.slug,
                   quantity: item.quantity + (action.payload.quantity || 1),
                 }
               : item
@@ -67,6 +69,7 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
             ...action.payload,
             id: action.payload.id!,
             name: action.payload.name || '',
+            slug: action.payload.slug,
             price: action.payload.price || 0,
             image: action.payload.image || '',
             quantity: action.payload.quantity || 1,

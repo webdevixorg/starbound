@@ -1,24 +1,76 @@
 'use client';
 
 import React, { useMemo, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useRouter } from 'next/navigation';
 import SafeImage from '@/components/UI/SafeImage';
 
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
-import { formatCurrency } from '@/helpers/common';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { fetchProductById } from '@/services/apiProducts';
 import { useModal } from '@/context/ModalAlertContext';
+import {
+  FREE_SHIPPING_THRESHOLD_LKR,
+  SHIPPING_METHODS,
+  SHIPPING_ZONES,
+  ShippingMethodId,
+  ShippingZoneId,
+  calculateShippingStrategy,
+  loadSavedShippingPreference,
+  saveShippingPreference,
+} from '@/utils/shipping';
 
 const CartPage: React.FC = () => {
   const { state, dispatch } = useCart();
+  const { convertPrice } = useSiteSettings();
   const router = useRouter();
   const { showModal } = useModal();
   const [isClient, setIsClient] = useState(false);
+  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('kandy-central');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>('standard');
+  const [resolvedSlugs, setResolvedSlugs] = useState<Record<number, string>>({});
 
   // Ensure we're on the client side
   useEffect(() => {
     setIsClient(true);
+    const saved = loadSavedShippingPreference();
+    setShippingZone(saved.zoneId);
+    setShippingMethod(saved.methodId);
   }, []);
+
+  // Resolve slugs for legacy cart items saved without a slug so product names link directly to /shop/{slug}
+  useEffect(() => {
+    const missingIds = state.items
+      .filter((item) => !item.slug && !resolvedSlugs[item.id])
+      .map((item) => item.id);
+    if (missingIds.length === 0) return;
+
+    let cancelled = false;
+    Promise.all(
+      missingIds.map(async (id) => {
+        try {
+          const prod = await fetchProductById(id);
+          return prod?.slug ? ([id, prod.slug] as const) : null;
+        } catch {
+          return null;
+        }
+      })
+    ).then((pairs) => {
+      if (cancelled) return;
+      const updates: Record<number, string> = {};
+      for (const pair of pairs) {
+        if (pair) updates[pair[0]] = pair[1];
+      }
+      if (Object.keys(updates).length > 0) {
+        setResolvedSlugs((prev) => ({ ...prev, ...updates }));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state.items, resolvedSlugs]);
 
   const handleShowModal = () => {
     showModal('CONFIRM_ACTION', handleClearCart);
@@ -44,6 +96,21 @@ const CartPage: React.FC = () => {
       ),
     [state.items]
   );
+
+  const shippingCalc = useMemo(
+    () => calculateShippingStrategy(totalPrice, shippingZone, shippingMethod),
+    [totalPrice, shippingZone, shippingMethod]
+  );
+
+  const handleZoneChange = (zoneId: ShippingZoneId) => {
+    setShippingZone(zoneId);
+    saveShippingPreference(zoneId, shippingMethod);
+  };
+
+  const handleMethodChange = (methodId: ShippingMethodId) => {
+    setShippingMethod(methodId);
+    saveShippingPreference(shippingZone, methodId);
+  };
 
   const handleClearCart = () => {
     // Only access localStorage on the client
@@ -101,25 +168,33 @@ const CartPage: React.FC = () => {
   }
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="mx-auto px-4 mt-6">
+    <div className="container mx-auto px-3 sm:px-4 py-4">
+      <div className="mt-2 sm:mt-4">
         <BreadcrumbsComponent />
       </div>
 
       {/* Title */}
-      <div className="flex justify-between mx-auto px-4 mt-6">
-        <h1 className="font-normal text-gray-900 dark:text-gray-100 mb-6 mt-6 text-left text-4xl leading-tight font-gliko">
-          Shopping Cart
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 mb-6">
+        <div className="flex items-baseline gap-3">
+          <h1 className="font-bold text-gray-900 text-2xl sm:text-3xl md:text-4xl leading-tight font-gliko">
+            Shopping Cart
+          </h1>
+          {state.items.length > 0 && (
+            <span className="rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-xs font-semibold text-[#e05c0b]">
+              {state.items.reduce((sum, item) => sum + item.quantity, 0)} items
+            </span>
+          )}
+        </div>
         <button
+          type="button"
           onClick={() => router.back()}
-          className="mb-4 text-blue-500 underline hover:text-blue-700 cursor-pointer"
+          className="text-sm font-semibold text-[#e05c0b] hover:underline cursor-pointer"
         >
-          Go Back
+          &larr; Continue Shopping
         </button>
       </div>
 
-      <div className="mx-auto px-4 mb-8">
+      <div className="mb-10">
         {state.items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 px-4">
             <div className="relative w-48 h-48 mb-8 flex items-center justify-center bg-gradient-to-tr from-gray-50 to-gray-100 rounded-full shadow-inner">
@@ -147,150 +222,246 @@ const CartPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row justify-between">
+          <div className="flex flex-col lg:flex-row justify-between gap-6">
             {/* Left Column: Cart Items */}
-            <div className="lg:w-2/3 pr-4 mb-6 lg:mb-0">
-              <div className="w-full">
-                <div className="flex flex-col">
-                  <div className="flex bg-gray-50 p-2 border-b">
-                    <div className="flex-1 font-medium text-gray-500">
-                      Product
-                    </div>
-                    <div className="flex-1 font-medium text-gray-500 text-right">
-                      Price
-                    </div>
-                    <div className="flex-1 font-medium text-gray-500 text-right">
-                      Quantity
-                    </div>
-                    <div className="flex-1 font-medium text-gray-500 text-right">
-                      Total
-                    </div>
-                  </div>
-
-                  {state.items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex p-2 border-b items-center"
-                    >
-                      {/* Remove button */}
-                      <button
-                        className="remove flex items-center justify-center w-5 h-5 border-2 border-gray-600 rounded-full text-gray-600 hover:text-red-600 hover:border-red-600"
-                        aria-label={`Remove ${item.name}`}
-                        onClick={() => handleRemove(item.id)}
-                      >
-                        <span className="text-lg">&#10005;</span>
-                      </button>
-
-                      {/* Product image and name */}
-                      <div className="flex-1 flex items-center ml-4">
-                        <div className="flex-shrink-0 h-10 w-10">
-                          <SafeImage
-                            alt={item.name}
-                            className="h-10 w-10 rounded-full"
-                            images={[
-                              {
-                                image_path: item.image,
-                              },
-                            ]}
-                            width={400}
-                            height={300}
-                          />
-                        </div>
-                        <div className="ml-4 text-sm font-medium text-gray-900">
-                          {item.name}
-                        </div>
-                      </div>
-
-                      {/* Price */}
-                      <div className="flex-1 text-right text-sm text-gray-900">
-                        ${item.price}
-                      </div>
-
-                      {/* Quantity controls */}
-                      <div className="flex-1 text-right">
-                        <div className="flex items-center justify-center space-x-2">
-                          <button
-                            type="button"
-                            className="minus bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-2"
-                            onClick={() => handleDecrement(item.id)}
-                          >
-                            -
-                          </button>
-                          <input
-                            type="number"
-                            className="input-text qty bg-gray-200 text-center py-1 px-1 w-10 mx-2"
-                            value={item.quantity}
-                            readOnly
-                          />
-                          <button
-                            type="button"
-                            className="plus bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-2"
-                            onClick={() => handleIncrement(item.id)}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Total price */}
-                      <div className="flex-1 text-right text-sm text-gray-900">
-                        {formatCurrency(item.price * item.quantity)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+            <div className="w-full lg:w-2/3">
+              {/* Desktop Column Headers */}
+              <div className="hidden md:grid md:grid-cols-[minmax(0,2.2fr)_100px_136px_110px] md:items-center md:gap-4 bg-gray-50 px-4 py-3 rounded-t-2xl border border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-500">
+                <div>Product</div>
+                <div className="text-right">Price</div>
+                <div className="text-center">Quantity</div>
+                <div className="text-right">Total</div>
               </div>
 
-              <div className="actions-wrapper flex justify-between my-2">
+              <div className="space-y-3 md:space-y-0 md:border-x md:border-b md:border-gray-200 md:rounded-b-2xl md:divide-y md:divide-gray-200 bg-transparent md:bg-white">
+                {state.items.map((item) => {
+                  const itemSlug = item.slug || resolvedSlugs[item.id];
+                  const itemHref = itemSlug
+                    ? `/shop/${itemSlug}`
+                    : `/shop?query=${encodeURIComponent(item.name)}`;
+
+                  return (
+                    <article
+                      key={item.id}
+                      className="rounded-2xl md:rounded-none border border-gray-200 md:border-0 bg-white p-3.5 sm:p-4 shadow-sm md:shadow-none md:grid md:grid-cols-[minmax(0,2.2fr)_100px_136px_110px] md:items-center md:gap-4"
+                    >
+                      {/* Product Image, Clickable Name & Remove */}
+                      <div className="flex items-start sm:items-center gap-3 min-w-0">
+                        <Link
+                          href={itemHref}
+                          className="relative h-20 w-20 sm:h-16 sm:w-16 shrink-0 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden block"
+                          aria-label={`View ${item.name}`}
+                        >
+                          <SafeImage
+                            alt={item.name}
+                            className="object-contain p-1"
+                            imagePath={item.image}
+                            contentType="products"
+                            contentId={item.id}
+                            optimizedSize="thumb"
+                            fill
+                            sizes="80px"
+                          />
+                        </Link>
+
+                        <div className="min-w-0 flex-1">
+                          <Link
+                            href={itemHref}
+                            className="text-sm sm:text-base font-semibold text-gray-900 hover:text-[#e05c0b] transition-colors leading-snug line-clamp-2 break-words block"
+                          >
+                            {item.name}
+                          </Link>
+                          <p className="md:hidden text-xs text-gray-500 mt-1">
+                            Unit price:{' '}
+                            <span className="font-semibold text-gray-700">
+                              {convertPrice(item.price).formatted}
+                            </span>
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-300 hover:bg-red-50 transition-colors"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => handleRemove(item.id)}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      {/* Desktop Unit Price */}
+                      <div className="hidden md:block text-right text-sm font-medium text-gray-700">
+                        {convertPrice(item.price).formatted}
+                      </div>
+
+                      {/* Mobile Action Row (Stepper + Line Total) / Desktop Columns */}
+                      <div className="flex items-center justify-between pt-3 mt-3 border-t border-gray-100 md:border-t-0 md:pt-0 md:mt-0 md:contents">
+                        <div className="flex items-center justify-start md:justify-center">
+                          <div className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-50 overflow-hidden">
+                            <button
+                              type="button"
+                              aria-label={`Decrease quantity of ${item.name}`}
+                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#e05c0b] hover:text-white transition-colors"
+                              onClick={() => handleDecrement(item.id)}
+                            >
+                              &minus;
+                            </button>
+                            <input
+                              type="number"
+                              aria-label={`Quantity of ${item.name}`}
+                              className="w-10 h-9 bg-white text-center text-sm font-semibold text-gray-900 border-x border-gray-300 focus:outline-none"
+                              value={item.quantity}
+                              readOnly
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Increase quantity of ${item.name}`}
+                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#e05c0b] hover:text-white transition-colors"
+                              onClick={() => handleIncrement(item.id)}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <span className="md:hidden block text-[11px] uppercase tracking-wider text-gray-400 font-medium">
+                            Subtotal
+                          </span>
+                          <span className="text-base md:text-sm font-bold text-gray-900">
+                            {convertPrice(item.price * item.quantity).formatted}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between mt-4">
                 <button
+                  type="button"
                   onClick={handleShowModal}
-                  className="mb-4 text-blue-500 underline hover:text-blue-700 cursor-pointer"
+                  className="text-sm font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
                 >
-                  Clear All
+                  Clear Cart
                 </button>
               </div>
             </div>
 
             {/* Right Column: Total and Checkout */}
-            <div className="w-full lg:w-1/3 lg:pl-4">
-              <div className="bg-white-50 p-6 border">
-                <h2 className="text-lg font-bold mb-4">Cart Summary</h2>
-                <div className="mb-4">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-medium text-gray-400">Subtotal</span>
-                    <span className="text-gray-900">
-                      {formatCurrency(totalPrice)}
+            <div className="w-full lg:w-1/3">
+              <div className="bg-white p-5 sm:p-6 border border-gray-200 rounded-2xl shadow-sm space-y-4">
+                <h2 className="text-lg font-bold text-gray-900">Cart Summary</h2>
+
+                {/* Free Shipping > Rs. 5,000 Progress */}
+                <div className="rounded-xl bg-orange-50/70 border border-orange-200 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-gray-900">
+                    <span>
+                      {shippingCalc.qualifiesForFreeStandardShipping
+                        ? 'Free Standard Shipping Unlocked!'
+                        : `Free Shipping over ${convertPrice(FREE_SHIPPING_THRESHOLD_LKR).formatted}`}
+                    </span>
+                    <span className={shippingCalc.qualifiesForFreeStandardShipping ? 'text-emerald-600 font-bold' : 'text-[#e05c0b]'}>
+                      {shippingCalc.progressPercent}%
                     </span>
                   </div>
-                </div>
-                {/* Move total below */}
-                <div className="my-4 pt-2 border-t">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-medium text-gray-400">Total</span>
-                    <span className="text-gray-900">
-                      {formatCurrency(totalPrice)}
-                    </span>
+                  <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-emerald-500' : 'bg-[#e05c0b]'
+                      }`}
+                      style={{ width: `${shippingCalc.progressPercent}%` }}
+                    />
                   </div>
-                </div>
-                <div className="mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">Note</h3>
-                  <p className="text-sm text-gray-600">
-                    Add special instructions for your seller...
+                  <p className="text-xs text-gray-600">
+                    {shippingCalc.qualifiesForFreeStandardShipping
+                      ? 'Your cart qualifies for FREE island-wide standard courier from Kandy.'
+                      : `Add ${convertPrice(shippingCalc.amountRemainingForFreeShippingLkr).formatted} more for FREE standard shipping.`}
                   </p>
+                </div>
+
+                {/* Zone & Method Strategy Selectors */}
+                <div className="space-y-2.5 text-xs">
+                  <div>
+                    <label htmlFor="cart-shipping-zone" className="block font-medium text-gray-700 mb-1">
+                      Delivery Zone
+                    </label>
+                    <select
+                      id="cart-shipping-zone"
+                      value={shippingZone}
+                      onChange={(e) => handleZoneChange(e.target.value as ShippingZoneId)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                    >
+                      {SHIPPING_ZONES.map((z) => (
+                        <option key={z.id} value={z.id}>
+                          {z.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="cart-shipping-method" className="block font-medium text-gray-700 mb-1">
+                      Shipping Strategy
+                    </label>
+                    <select
+                      id="cart-shipping-method"
+                      value={shippingMethod}
+                      onChange={(e) => handleMethodChange(e.target.value as ShippingMethodId)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                    >
+                      {SHIPPING_METHODS.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.label} ({m.description})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-3 border-t border-gray-100 text-sm">
+                  <div className="flex justify-between">
+                    <span className="font-medium text-gray-500">Subtotal</span>
+                    <span className="text-gray-900 font-medium">
+                      {convertPrice(totalPrice).formatted}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-medium text-gray-500">Shipping ({shippingCalc.method.label})</span>
+                    <span className={shippingCalc.isFreeShipping ? 'text-emerald-600 font-bold' : 'text-gray-900 font-medium'}>
+                      {shippingCalc.isFreeShipping ? 'FREE' : convertPrice(shippingCalc.shippingCostLkr).formatted}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-gray-100">
+                  <div className="flex justify-between mb-1 font-bold text-base">
+                    <span className="text-gray-900">Estimated Total</span>
+                    <span className="text-[#e05c0b]">
+                      {convertPrice(shippingCalc.estimatedTotalLkr).formatted}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500">ETA: {shippingCalc.etaLabel}</p>
+                </div>
+
+                <div className="mb-2">
+                  <label htmlFor="cart-order-note" className="block text-sm font-semibold text-gray-900">
+                    Order Note
+                  </label>
                   <textarea
-                    className="mt-2 p-3 border border-gray-300 rounded-lg w-full"
-                    placeholder="Enter special instructions here..."
+                    id="cart-order-note"
+                    className="mt-1.5 p-2.5 border border-gray-300 rounded-lg w-full text-sm"
+                    placeholder="Enter special delivery instructions here..."
                   ></textarea>
                 </div>
 
-                <p className="cart-summary-footer-desc text-gray-400">
-                  Shipping &amp; taxes calculated at checkout
-                </p>
-
                 <div className="flex justify-center">
                   <button
+                    type="button"
                     onClick={() => router.push('/shop/checkout')}
-                    className="bg-blue-500 text-white text-sm text-center py-2 px-4 rounded mt-4 w-full"
+                    className="bg-[#e05c0b] hover:bg-black text-white font-semibold text-sm text-center py-3 px-4 rounded-xl mt-1 w-full transition-colors"
                   >
                     Proceed to Checkout
                   </button>

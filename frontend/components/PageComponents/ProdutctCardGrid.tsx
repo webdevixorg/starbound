@@ -139,6 +139,7 @@ const ProductCardGrid: React.FC<{
       payload: {
         id: product.id,
         name: product.title,
+        slug: product.slug,
         price: product.price,
         quantity: 1,
         image: product.images[0]?.image_path || '',
