@@ -8,16 +8,31 @@ import SafeImage from '@/components/UI/SafeImage';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { formatCurrency } from '@/helpers/common';
 import { useModal } from '@/context/ModalAlertContext';
+import {
+  FREE_SHIPPING_THRESHOLD_LKR,
+  SHIPPING_METHODS,
+  SHIPPING_ZONES,
+  ShippingMethodId,
+  ShippingZoneId,
+  calculateShippingStrategy,
+  loadSavedShippingPreference,
+  saveShippingPreference,
+} from '@/utils/shipping';
 
 const CartPage: React.FC = () => {
   const { state, dispatch } = useCart();
   const router = useRouter();
   const { showModal } = useModal();
   const [isClient, setIsClient] = useState(false);
+  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('kandy-central');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>('standard');
 
   // Ensure we're on the client side
   useEffect(() => {
     setIsClient(true);
+    const saved = loadSavedShippingPreference();
+    setShippingZone(saved.zoneId);
+    setShippingMethod(saved.methodId);
   }, []);
 
   const handleShowModal = () => {
@@ -44,6 +59,21 @@ const CartPage: React.FC = () => {
       ),
     [state.items]
   );
+
+  const shippingCalc = useMemo(
+    () => calculateShippingStrategy(totalPrice, shippingZone, shippingMethod),
+    [totalPrice, shippingZone, shippingMethod]
+  );
+
+  const handleZoneChange = (zoneId: ShippingZoneId) => {
+    setShippingZone(zoneId);
+    saveShippingPreference(zoneId, shippingMethod);
+  };
+
+  const handleMethodChange = (methodId: ShippingMethodId) => {
+    setShippingMethod(methodId);
+    saveShippingPreference(shippingZone, methodId);
+  };
 
   const handleClearCart = () => {
     // Only access localStorage on the client
@@ -203,7 +233,7 @@ const CartPage: React.FC = () => {
 
                       {/* Price */}
                       <div className="flex-1 text-right text-sm text-gray-900">
-                        ${item.price}
+                        {formatCurrency(item.price)}
                       </div>
 
                       {/* Quantity controls */}
@@ -253,44 +283,111 @@ const CartPage: React.FC = () => {
 
             {/* Right Column: Total and Checkout */}
             <div className="w-full lg:w-1/3 lg:pl-4">
-              <div className="bg-white-50 p-6 border">
-                <h2 className="text-lg font-bold mb-4">Cart Summary</h2>
-                <div className="mb-4">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-medium text-gray-400">Subtotal</span>
-                    <span className="text-gray-900">
-                      {formatCurrency(totalPrice)}
+              <div className="bg-white p-6 border rounded-xl shadow-sm space-y-4">
+                <h2 className="text-lg font-bold">Cart Summary</h2>
+
+                {/* Free Shipping > Rs. 5,000 Progress */}
+                <div className="rounded-lg bg-orange-50/70 border border-orange-200 p-3 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-semibold text-gray-900">
+                    <span>
+                      {shippingCalc.qualifiesForFreeStandardShipping
+                        ? 'Free Standard Shipping Unlocked!'
+                        : `Free Shipping over ${formatCurrency(FREE_SHIPPING_THRESHOLD_LKR)}`}
+                    </span>
+                    <span className={shippingCalc.qualifiesForFreeStandardShipping ? 'text-emerald-600 font-bold' : 'text-[#e05c0b]'}>
+                      {shippingCalc.progressPercent}%
                     </span>
                   </div>
-                </div>
-                {/* Move total below */}
-                <div className="my-4 pt-2 border-t">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-medium text-gray-400">Total</span>
-                    <span className="text-gray-900">
-                      {formatCurrency(totalPrice)}
-                    </span>
+                  <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-emerald-500' : 'bg-[#e05c0b]'
+                      }`}
+                      style={{ width: `${shippingCalc.progressPercent}%` }}
+                    />
                   </div>
-                </div>
-                <div className="mb-2">
-                  <h3 className="text-xl font-semibold text-gray-900">Note</h3>
-                  <p className="text-sm text-gray-600">
-                    Add special instructions for your seller...
+                  <p className="text-xs text-gray-600">
+                    {shippingCalc.qualifiesForFreeStandardShipping
+                      ? 'Your cart qualifies for FREE island-wide standard courier from Kandy.'
+                      : `Add ${formatCurrency(shippingCalc.amountRemainingForFreeShippingLkr)} more for FREE standard shipping.`}
                   </p>
-                  <textarea
-                    className="mt-2 p-3 border border-gray-300 rounded-lg w-full"
-                    placeholder="Enter special instructions here..."
-                  ></textarea>
                 </div>
 
-                <p className="cart-summary-footer-desc text-gray-400">
-                  Shipping &amp; taxes calculated at checkout
-                </p>
+                {/* Zone & Method Strategy Selectors */}
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <label htmlFor="cart-shipping-zone" className="block font-medium text-gray-700 mb-1">
+                      Delivery Zone
+                    </label>
+                    <select
+                      id="cart-shipping-zone"
+                      value={shippingZone}
+                      onChange={(e) => handleZoneChange(e.target.value as ShippingZoneId)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                    >
+                      {SHIPPING_ZONES.map((z) => (
+                        <option key={z.id} value={z.id}>
+                          {z.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="cart-shipping-method" className="block font-medium text-gray-700 mb-1">
+                      Shipping Strategy
+                    </label>
+                    <select
+                      id="cart-shipping-method"
+                      value={shippingMethod}
+                      onChange={(e) => handleMethodChange(e.target.value as ShippingMethodId)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                    >
+                      {SHIPPING_METHODS.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.label} ({m.description})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t text-sm">
+                  <div className="flex justify-between">
+                    <span className="font-medium text-gray-500">Subtotal</span>
+                    <span className="text-gray-900 font-medium">
+                      {formatCurrency(totalPrice)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="font-medium text-gray-500">Shipping ({shippingCalc.method.label})</span>
+                    <span className={shippingCalc.isFreeShipping ? 'text-emerald-600 font-bold' : 'text-gray-900 font-medium'}>
+                      {shippingCalc.isFreeShipping ? 'FREE' : formatCurrency(shippingCalc.shippingCostLkr)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t">
+                  <div className="flex justify-between mb-1 font-bold text-base">
+                    <span className="text-gray-900">Estimated Total</span>
+                    <span className="text-[#e05c0b]">
+                      {formatCurrency(shippingCalc.estimatedTotalLkr)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500">ETA: {shippingCalc.etaLabel}</p>
+                </div>
+
+                <div className="mb-2">
+                  <h3 className="text-sm font-semibold text-gray-900">Order Note</h3>
+                  <textarea
+                    className="mt-1.5 p-2.5 border border-gray-300 rounded-lg w-full text-sm"
+                    placeholder="Enter special delivery instructions here..."
+                  ></textarea>
+                </div>
 
                 <div className="flex justify-center">
                   <button
                     onClick={() => router.push('/shop/checkout')}
-                    className="bg-blue-500 text-white text-sm text-center py-2 px-4 rounded mt-4 w-full"
+                    className="bg-[#e05c0b] hover:bg-black text-white font-semibold text-sm text-center py-2.5 px-4 rounded-lg mt-2 w-full transition-colors"
                   >
                     Proceed to Checkout
                   </button>

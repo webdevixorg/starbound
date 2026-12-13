@@ -209,3 +209,8 @@ data/
 # Local product generator scripts
 .product_generator/
 app_improvements/
+
+# IDE & AI Agent
+.agents/
+AGENTS.md
+.agents/AGENTS.md

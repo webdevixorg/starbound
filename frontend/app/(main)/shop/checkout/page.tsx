@@ -10,6 +10,16 @@ import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { countries } from '@/modules/country';
 import SafeImage from '@/components/UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';
+import {
+  SHIPPING_METHODS,
+  SHIPPING_ZONES,
+  ShippingMethodId,
+  ShippingZoneId,
+  calculateShippingStrategy,
+  inferZoneFromCity,
+  loadSavedShippingPreference,
+  saveShippingPreference,
+} from '@/utils/shipping';
 
 const CheckoutPage: React.FC = () => {
   const router = useRouter();
@@ -28,6 +38,9 @@ const CheckoutPage: React.FC = () => {
   // Ensure we're on the client side to prevent hydration issues
   useEffect(() => {
     setIsClient(true);
+    const saved = loadSavedShippingPreference();
+    setShippingZone(saved.zoneId);
+    setShippingMethod(saved.methodId);
   }, []);
 
   const handleCreateAccountChange = () => {
@@ -146,33 +159,37 @@ const CheckoutPage: React.FC = () => {
 
   const [subtotal, setSubtotal] = useState(0.0);
   const [discount, setDiscount] = useState(0.0);
-  const [shipping] = useState(10.0);
+  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('kandy-central');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>('standard');
+  const [zoneManuallySelected, setZoneManuallySelected] = useState(false);
+  const [shipping, setShipping] = useState(0.0);
   const [total, setTotal] = useState(0.0);
 
+  const activeCity = shipToDifferentAddress ? shippingData.shippingCity : billingData.city;
+
   useEffect(() => {
-    const calculateSubtotal = () => {
-      const cartSubtotal = state.items.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-      );
-      setSubtotal(cartSubtotal);
-    };
+    if (!zoneManuallySelected && activeCity.trim()) {
+      const inferred = inferZoneFromCity(activeCity);
+      setShippingZone(inferred);
+    }
+  }, [activeCity, zoneManuallySelected]);
 
-    const calculateDiscount = () => {
-      // Example discount logic: 10% discount
-      const discount = subtotal * 0.1;
-      setDiscount(discount);
-    };
-
-    const calculateTotal = () => {
-      const total = subtotal + shipping - discount;
-      setTotal(total);
-    };
-
-    calculateSubtotal();
-    calculateDiscount();
-    calculateTotal();
-  }, [state.items, subtotal, shipping, discount]);
+  useEffect(() => {
+    const cartSubtotal = state.items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    const nextDiscount = cartSubtotal * 0.1;
+    const shippingCalc = calculateShippingStrategy(
+      cartSubtotal,
+      shippingZone,
+      shippingMethod
+    );
+    setSubtotal(cartSubtotal);
+    setDiscount(nextDiscount);
+    setShipping(shippingCalc.shippingCostLkr);
+    setTotal(Math.max(0, cartSubtotal + shippingCalc.shippingCostLkr - nextDiscount));
+  }, [state.items, shippingZone, shippingMethod]);
 
   const handleInputChange =
     <T extends Record<string, string>>(
@@ -864,6 +881,53 @@ const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Shipping Strategy Selector */}
+            <div className="space-y-2 mb-4 pb-4 border-b text-xs">
+              <div>
+                <label htmlFor="checkout-shipping-zone" className="block font-medium text-gray-700 mb-1">
+                  Delivery Zone
+                </label>
+                <select
+                  id="checkout-shipping-zone"
+                  value={shippingZone}
+                  onChange={(e) => {
+                    const nextZone = e.target.value as ShippingZoneId;
+                    setZoneManuallySelected(true);
+                    setShippingZone(nextZone);
+                    saveShippingPreference(nextZone, shippingMethod);
+                  }}
+                  className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+                >
+                  {SHIPPING_ZONES.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="checkout-shipping-method" className="block font-medium text-gray-700 mb-1">
+                  Shipping Method
+                </label>
+                <select
+                  id="checkout-shipping-method"
+                  value={shippingMethod}
+                  onChange={(e) => {
+                    const nextMethod = e.target.value as ShippingMethodId;
+                    setShippingMethod(nextMethod);
+                    saveShippingPreference(shippingZone, nextMethod);
+                  }}
+                  className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+                >
+                  {SHIPPING_METHODS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} — {m.description}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             {/* Order Totals */}
             <div className="space-y-2 mb-6">
               <div className="flex justify-between text-sm">
@@ -876,7 +940,9 @@ const CheckoutPage: React.FC = () => {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Shipping</span>
-                <span className="font-medium">{formatCurrency(shipping)}</span>
+                <span className={`font-medium ${shipping === 0 ? 'text-emerald-600 font-bold' : ''}`}>
+                  {shipping === 0 ? 'FREE (Over Rs. 5,000)' : formatCurrency(shipping)}
+                </span>
               </div>
               <div className="border-t pt-2">
                 <div className="flex justify-between text-lg font-semibold">
