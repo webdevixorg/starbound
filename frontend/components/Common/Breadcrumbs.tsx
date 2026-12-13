@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link'; // Add this import
+import React from 'react';
+import Link from 'next/link';
 import { Post, Product } from '@/types/types';
 import { usePathname } from 'next/navigation';
 
@@ -10,6 +11,13 @@ type BreadcrumbsProps = {
   optional?: string;
 };
 
+const formatSegmentLabel = (segment: string) =>
+  segment
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
 const BreadcrumbsComponent = ({
   product,
   post,
@@ -17,98 +25,162 @@ const BreadcrumbsComponent = ({
 }: BreadcrumbsProps) => {
   const pathname = usePathname();
   const pathSegments = (pathname ?? '').split('/').filter(Boolean);
-  const pageName =
-    pathSegments[0]?.charAt(0).toUpperCase() + pathSegments[0]?.slice(1) ||
-    'Home';
-  const baseHref = `/${pathSegments[0]}`;
+  const baseSegment = pathSegments[0] || '';
+  const pageName = baseSegment ? formatSegmentLabel(baseSegment) : 'Home';
+  const baseHref = baseSegment ? `/${baseSegment}` : '/';
 
-  // Helper function to render the category breadcrumb
-  const renderCategory = () => {
+  const extraSegments =
+    !product && !post && !optional && pathSegments.length > 1
+      ? pathSegments.slice(1)
+      : [];
+
+  // Compute category segment once
+  const categoryData = React.useMemo(() => {
     let categories = product?.categories || post?.categories;
-    
-    if (categories) {
-      if (Array.isArray(categories)) {
-        categories = categories.filter((category: any) => !category?.name?.toLowerCase().replace(/\s+/g, '').includes('autopart'));
-        if (categories.length === 0) return null;
-      } else if (typeof categories === 'string' && (categories as string).toLowerCase().replace(/\s+/g, '').includes('autopart')) {
-        return null;
-      }
+    if (!categories) return null;
 
-      const categoryNames = Array.isArray(categories)
-        ? categories.map((category) => category.name).join(', ')
-        : categories;
-
-      const categorySlug = Array.isArray(categories)
-        ? categories
-            .map((category) => category.slug.trim().replace(/\s+/g, ''))
-            .join('_') // Remove spaces and replace hyphens with underscores
-        : categories; // Remove spaces and replace hyphens if it's a single category
-
-      return (
-        <li>
-          <Link
-            href={`${baseHref}/categories/${categorySlug}`}
-            className="underline"
-          >
-            {categoryNames}
-          </Link>
-        </li>
+    if (Array.isArray(categories)) {
+      categories = categories.filter(
+        (category: any) =>
+          !category?.name?.toLowerCase().replace(/\s+/g, '').includes('autopart')
       );
+      if (categories.length === 0) return null;
+      const categoryNames = categories.map((c: any) => c.name).join(', ');
+      const categorySlug = categories
+        .map((c: any) => String(c.slug || '').trim().replace(/\s+/g, ''))
+        .filter(Boolean)
+        .join('_');
+      return { name: categoryNames, slug: categorySlug };
     }
-    return null;
-  };
 
-  // Helper function to render the product/post title
-  const renderTitle = () => {
-    if (product) {
-      return product.title || 'Loading...';
-    } else if (post) {
-      return post.title || 'Loading...';
+    if (
+      typeof categories === 'string' &&
+      (categories as string).toLowerCase().replace(/\s+/g, '').includes('autopart')
+    ) {
+      return null;
     }
-    return 'Loading...';
-  };
+
+    return {
+      name: String(categories),
+      slug: String(categories).trim().replace(/\s+/g, ''),
+    };
+  }, [product?.categories, post?.categories]);
+
+  const titleText = product
+    ? product.title || 'Loading...'
+    : post
+      ? post.title || 'Loading...'
+      : 'Loading...';
+
+  const separator = (
+    <li aria-hidden="true" className="shrink-0 text-gray-400 select-none">
+      /
+    </li>
+  );
 
   return (
-    <nav aria-label="breadcrumb" className="text-sm">
-      <ol className="inline-flex space-x-2">
-        <li>
-          <Link href="/" className="underline">
+    <nav
+      aria-label="breadcrumb"
+      className="w-full max-w-full overflow-hidden text-xs sm:text-sm text-gray-500"
+    >
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-w-0">
+        <li className="shrink-0">
+          <Link
+            href="/"
+            className="hover:text-[#e05c0b] transition-colors font-medium"
+          >
             Home
           </Link>
         </li>
-        <li>
-          <span className="text-gray-500">/</span>
-        </li>
-        <li>
-          <Link href={baseHref} className="underline">
-            {pageName}
-          </Link>
-        </li>
+
+        {baseSegment && (
+          <>
+            {separator}
+            <li className="shrink-0">
+              {extraSegments.length === 0 && !product && !post && !optional ? (
+                <span
+                  aria-current="page"
+                  className="text-gray-900 font-semibold"
+                >
+                  {pageName}
+                </span>
+              ) : (
+                <Link
+                  href={baseHref}
+                  className="hover:text-[#e05c0b] transition-colors font-medium"
+                >
+                  {pageName}
+                </Link>
+              )}
+            </li>
+          </>
+        )}
+
+        {extraSegments.map((seg, idx) => {
+          const isLast = idx === extraSegments.length - 1;
+          const href = `/${pathSegments.slice(0, idx + 2).join('/')}`;
+          const label = formatSegmentLabel(seg);
+          return (
+            <React.Fragment key={href}>
+              {separator}
+              <li className="min-w-0 max-w-full">
+                {isLast ? (
+                  <span
+                    aria-current="page"
+                    className="block truncate font-semibold text-gray-900"
+                  >
+                    {label}
+                  </span>
+                ) : (
+                  <Link
+                    href={href}
+                    className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+                  >
+                    {label}
+                  </Link>
+                )}
+              </li>
+            </React.Fragment>
+          );
+        })}
 
         {(product || post) && (
           <>
-            <li>
-              <span className="text-gray-500">/</span>
-            </li>
-            {renderCategory()}
-            {renderCategory() && (
-              <li>
-                <span className="text-gray-500">/</span>
-              </li>
+            {categoryData && (
+              <>
+                {separator}
+                <li className="min-w-0 max-w-[180px] sm:max-w-xs">
+                  <Link
+                    href={`${baseHref}/categories/${categoryData.slug}`}
+                    title={categoryData.name}
+                    className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+                  >
+                    {categoryData.name}
+                  </Link>
+                </li>
+              </>
             )}
-            <li>
-              <span className="text-gray-700">{renderTitle()}</span>
+            {separator}
+            <li className="min-w-0 max-w-full flex-1 sm:flex-initial">
+              <span
+                aria-current="page"
+                title={titleText}
+                className="block truncate sm:whitespace-normal font-semibold text-gray-900"
+              >
+                {titleText}
+              </span>
             </li>
           </>
         )}
 
         {optional && (
           <>
-            <li>
-              <span className="text-gray-500">/</span>
-            </li>
-            <li>
-              <Link href={optional} className="underline">
+            {separator}
+            <li className="min-w-0 max-w-full">
+              <Link
+                href={optional}
+                className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+              >
                 {optional}
               </Link>
             </li>
