@@ -22,6 +22,7 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({ product, quantity = 1
       payload: {
         id: product.id,
         name: product.title,
+        slug: product.slug,
         price: product.price,
         quantity: quantity,
         image: product.images[0]?.image_path || '',

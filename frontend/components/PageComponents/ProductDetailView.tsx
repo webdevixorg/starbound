@@ -188,6 +188,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                        payload: {
                          id: product.id,
                          name: product.title,
+                         slug: product.slug,
                          price: product.price,
                          quantity: quantity,
                          image: product.images?.[0]?.image_path || '',
