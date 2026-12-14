@@ -10,7 +10,12 @@ import { useSelectedVehicle } from '@/context/VehicleContext';
 
 
 
-export default function VehiclePartsFinder() {
+interface VehiclePartsFinderProps {
+  onClose?: () => void;
+  isModal?: boolean;
+}
+
+export default function VehiclePartsFinder({ onClose, isModal = false }: VehiclePartsFinderProps = {}) {
   const router = useRouter();
   const { selectedVehicle, setSelectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
@@ -249,11 +254,13 @@ export default function VehiclePartsFinder() {
       queryParams.set('query', searchKeyword);
     }
     router.push(`/shop?${queryParams.toString()}`);
+    onClose?.();
   };
 
   const handleInstantDirectSearch = (keyword: string) => {
     if (!keyword.trim()) return;
     router.push(`/shop?query=${encodeURIComponent(keyword.trim())}`);
+    onClose?.();
   };
 
   const handleInquirySubmit = (e: React.FormEvent) => {
@@ -272,10 +279,18 @@ export default function VehiclePartsFinder() {
 
   return (
     <div className="w-full h-full flex flex-col justify-center">
-      <div className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-200 p-5 sm:p-6 text-gray-900 relative overflow-hidden h-full flex flex-col justify-between transition-shadow duration-300">
+      <div
+        className={`bg-white rounded-2xl p-5 sm:p-6 text-gray-900 relative h-full flex flex-col justify-between transition-shadow duration-300 ${
+          isModal
+            ? 'shadow-2xl border border-gray-100'
+            : 'shadow-sm hover:shadow-md border border-gray-200 overflow-hidden'
+        }`}
+      >
         {/* Subtle decorative background gradient */}
-        <div className="absolute -right-16 -top-16 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+          <div className="absolute -right-16 -top-16 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl" />
+          <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl" />
+        </div>
 
         {/* Top Header */}
         <div className="relative z-10 border-b border-gray-100 pb-3 mb-4">
@@ -301,9 +316,23 @@ export default function VehiclePartsFinder() {
               </div>
             </div>
 
-            <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Fitment Guarantee
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Fitment Guarantee
+              </div>
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                  aria-label="Close Part Finder"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
 
@@ -673,8 +702,14 @@ export default function VehiclePartsFinder() {
 
       {/* Vehicle Inquiry Assistance Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 text-gray-900 relative">
+        <div
+          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 text-gray-900 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}

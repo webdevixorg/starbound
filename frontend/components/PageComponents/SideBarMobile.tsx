@@ -53,6 +53,7 @@ type NavigationItem = NavigationItemWithSubItems | NavigationItemWithMegaMenu;
 
 interface SideBarMobileProps {
   menuItems?: NavigationItem[];
+  onOpenPartFinder?: () => void;
 }
 
 const MobileMenuProducts = ({ products, layout, label }: { products?: string[], layout?: string, label: string }) => {
@@ -115,7 +116,7 @@ const MobileMenuProducts = ({ products, layout, label }: { products?: string[], 
   );
 };
 
-const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
+const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPartFinder }) => {
   const [activeTab, setActiveTab] = useState<'Menu' | 'Categories'>('Menu');
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
@@ -171,6 +172,20 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [] }) => {
       <div className="flex-1 overflow-y-auto">
         {activeTab === 'Menu' && (
           <div className="flex flex-col">
+            {onOpenPartFinder && (
+              <div className="p-3 border-b border-gray-100 bg-orange-50/50">
+                <button
+                  type="button"
+                  onClick={onOpenPartFinder}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] text-white font-bold text-sm transition-colors shadow-xs"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Part Finder</span>
+                </button>
+              </div>
+            )}
             <ul className="flex flex-col">
               {menuItems.map((item, index) => (
                 <li key={index} className="border-b border-gray-100">

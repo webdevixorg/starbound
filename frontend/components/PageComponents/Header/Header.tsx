@@ -19,6 +19,7 @@ import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import SideBarMobile from '@/components/PageComponents/SideBarMobile';
 import SidebarCart from '@/components/PageComponents/Sidebar/CartSidebar';
 import SidebarWishlist from '@/components/PageComponents/WishlistSidebar';
+import PartFinderModal from '@/components/Modals/PartFinderModal';
 import SearchBar from './SearchBar';
 import TopBar from './TopBar';
 import CategoryButton from './CategoryButton';
@@ -69,6 +70,7 @@ const Header: React.FC<HeaderProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isPartFinderOpen, setIsPartFinderOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuItems, setMenuItems] = useState<HeaderMenuItem[]>([]);
   const [logoUrl, setLogoUrl] = useState<string>('/logo.png');
@@ -110,6 +112,16 @@ const Header: React.FC<HeaderProps> = ({
 
   const toggleWishlist = useCallback(() => {
     setIsWishlistOpen((prev) => !prev);
+  }, []);
+
+  const openPartFinder = useCallback(() => {
+    setIsDrawerOpen(false);
+    document.body.style.overflow = 'auto';
+    setIsPartFinderOpen(true);
+  }, []);
+
+  const closePartFinder = useCallback(() => {
+    setIsPartFinderOpen(false);
   }, []);
 
 
@@ -167,9 +179,10 @@ const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('keydown', handleEscKey);
   }, []);
 
-  // Close mobile menu when route changes
+  // Close mobile menu and modals when route changes
   useEffect(() => {
     setIsDrawerOpen(false);
+    setIsPartFinderOpen(false);
     document.body.style.overflow = 'auto';
   }, [pathname]);
 
@@ -350,7 +363,18 @@ const Header: React.FC<HeaderProps> = ({
                     <span className="font-extrabold">{selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}</span>
                   </Link>
                 )}
-                <div className="text-white font-bold text-sm flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={openPartFinder}
+                  className="text-white font-bold text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-black/15 transition-colors whitespace-nowrap"
+                >
+                  <svg className="w-4 h-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Part Finder</span>
+                </button>
+                <span className="h-4 w-px bg-white/25" aria-hidden="true" />
+                <div className="text-white font-bold text-sm flex items-center gap-2 whitespace-nowrap">
                   <span className="opacity-80">%</span> Weekly Deal
                 </div>
               </div>
@@ -387,7 +411,7 @@ const Header: React.FC<HeaderProps> = ({
             </svg>
           </button>
           <ErrorBoundary>
-            <SideBarMobile menuItems={menuItems as any} />
+            <SideBarMobile menuItems={menuItems as any} onOpenPartFinder={openPartFinder} />
           </ErrorBoundary>
         </div>
       </div>
@@ -401,12 +425,15 @@ const Header: React.FC<HeaderProps> = ({
         />
       )}
 
-      {/* Sidebars */}
+      {/* Sidebars & Modals */}
       <ErrorBoundary>
         <SidebarCart isOpen={isCartOpen} onClose={toggleCart} />
       </ErrorBoundary>
       <ErrorBoundary>
         <SidebarWishlist isOpen={isWishlistOpen} onClose={toggleWishlist} />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <PartFinderModal isOpen={isPartFinderOpen} onClose={closePartFinder} />
       </ErrorBoundary>
     </>
   );
