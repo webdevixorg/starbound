@@ -55,11 +55,11 @@ const Footer: React.FC = () => {
   return (
     <footer className="bg-white text-gray-600 font-sans border-t border-gray-200">
       {/* Main Footer Links & Blocks */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-8 lg:gap-12">
           
           {/* Column 1: About Our Store */}
-          <div className="lg:col-span-1 flex flex-col gap-4">
+          <div className="col-span-2 lg:col-span-1 flex flex-col gap-4">
             <h5 className="text-gray-900 font-black text-xs uppercase tracking-wider border-b border-[#e05c0b] pb-2 w-fit">
               About Our Store
             </h5>
@@ -91,7 +91,7 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 2: Quick Links */}
-          <div className="flex flex-col gap-4">
+          <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
             <h5 className="text-gray-900 font-black text-xs uppercase tracking-wider border-b border-[#e05c0b] pb-2 w-fit">
               Company
             </h5>
@@ -107,7 +107,7 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 3: Support */}
-          <div className="flex flex-col gap-4">
+          <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
             <h5 className="text-gray-900 font-black text-xs uppercase tracking-wider border-b border-[#e05c0b] pb-2 w-fit">
               Support & Help
             </h5>
@@ -123,7 +123,7 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 4: Services */}
-          <div className="flex flex-col gap-4">
+          <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
             <h5 className="text-gray-900 font-black text-xs uppercase tracking-wider border-b border-[#e05c0b] pb-2 w-fit">
               Our Services
             </h5>
@@ -139,31 +139,31 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 5: Store Information */}
-          <div className="flex flex-col gap-4">
+          <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
             <h5 className="text-gray-900 font-black text-xs uppercase tracking-wider border-b border-[#e05c0b] pb-2 w-fit">
               Store Information
             </h5>
             <div className="flex flex-col gap-3 text-[13px] mt-2 leading-relaxed text-gray-600 font-medium">
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 min-w-0">
                 <span className="text-[#e05c0b] shrink-0">
                   <PhoneIcon className="w-4 h-4" />
                 </span>
-                <a href={`tel:${siteSettings.company.phone.replace(/[^0-9+]/g, '')}`} className="hover:text-[#e05c0b] transition-colors">
+                <a href={`tel:${siteSettings.company.phone.replace(/[^0-9+]/g, '')}`} className="hover:text-[#e05c0b] transition-colors break-words">
                   {siteSettings.company.phone}
                 </a>
               </p>
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 min-w-0">
                 <span className="text-[#e05c0b] shrink-0">
                   <EnvelopeIcon className="w-4 h-4" />
                 </span>
-                <a href={`mailto:${siteSettings.company.email}`} className="hover:text-[#e05c0b] transition-colors">
+                <a href={`mailto:${siteSettings.company.email}`} className="hover:text-[#e05c0b] transition-colors break-all">
                   {siteSettings.company.email}
                 </a>
               </p>
             </div>
             
             {/* Social Links inside info col */}
-            <div className="flex gap-2.5 mt-2">
+            <div className="flex flex-wrap gap-2 mt-2">
               <a href={siteSettings.socials.facebook} aria-label="Facebook" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 hover:bg-[#e05c0b] hover:text-white flex items-center justify-center transition-colors">
                 <FacebookIcon className="w-4 h-4" />
               </a>
