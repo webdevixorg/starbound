@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import DealAndFeaturedSection from '@/components/PageComponents/DealAndFeaturedSection';
-import { fetchBrands } from '@/services/apiEntities';
 import { reviewService } from '@/services/reviewService';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
@@ -17,12 +16,6 @@ import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 
 // Types for structural items
-interface BrandLogo {
-  id: number;
-  name: string;
-  image: string;
-}
-
 interface Testimonial {
   id: number;
   name: string;
@@ -107,8 +100,7 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   
-  // Brand, Testimonials, and Blogs states
-  const [brandLogos, setBrandLogos] = useState<BrandLogo[]>([]);
+  // Testimonials and Blogs states
   const [_testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [blogArticles, setBlogArticles] = useState<BlogArticle[]>([]);
   const [categories, setCategories] = useState<HomepageCategory[]>([]);
@@ -155,7 +147,7 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Load products, brands, testimonials, and blog posts
+  // Load products, testimonials, and blog posts
   useEffect(() => {
     const loadAllData = async () => {
       try {
@@ -164,12 +156,11 @@ export default function HomePage() {
 
         let customization = getHomepageCustomization();
 
-        const [apiSettings, fetchedBrands, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
+        const [apiSettings, fetchedReviews, postsRes, catsRes, fetchedBanners] = await Promise.all([
           fetchSiteSettings().catch((err) => {
             console.error("Failed to load front page config from API, using local storage fallback", err);
             return null;
           }),
-          fetchBrands({ has_image: true, no_page: true }).catch(() => []),
           reviewService.fetchTestimonials().catch(() => []),
           fetchLatestPosts(1, 3, 17).catch(() => null),
           fetchCategories(1, 100, 19).catch(() => null),
@@ -181,19 +172,6 @@ export default function HomePage() {
         }
 
         setHomepageView(buildHomepageView(customization));
-
-        if (fetchedBrands && fetchedBrands.length > 0) {
-          const mappedBrands = fetchedBrands.map((b) => {
-            return {
-              id: b.id,
-              name: b.name,
-              image: b.image_url ? getPublicImageUrl('brands', b.id, b.image_url) : ''
-            };
-          });
-          setBrandLogos(mappedBrands);
-        } else {
-          setBrandLogos([]);
-        }
 
         if (fetchedReviews && fetchedReviews.length > 0) {
           const mappedTestimonials = fetchedReviews.map((r) => {
@@ -276,7 +254,6 @@ export default function HomePage() {
       } catch (error) {
         console.error('Error loading homepage data:', error);
         setDataError('Some homepage content could not be loaded right now. Please refresh the page.');
-        setBrandLogos([]);
         setTestimonials([]);
         setBlogArticles([]);
         setCategories([]);
@@ -410,40 +387,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-      {/* BRANDS MANUFACTURERS MARQUEE */}
-      <section className="bg-white border-b border-gray-100 py-6 mb-4 overflow-hidden">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center space-x-12 animate-marquee whitespace-nowrap">
-            {/* Render double set of logos for infinite marquee scroll loop */}
-            {[...brandLogos, ...brandLogos].map((brand, idx) => (
-              brand.image ? (
-                <div key={idx} className="inline-block w-40 flex-shrink-0 grayscale hover:grayscale-0 transition-all duration-300">
-                  <img loading="lazy"
-                    src={brand.image}
-                    alt={brand.name}
-                    className="mx-auto h-12 object-contain"
-                  />
-                </div>
-              ) : null
-            ))}
-          </div>
-        </div>
-        <style jsx global>{`
-          @keyframes marquee {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
-          }
-          .animate-marquee {
-            display: flex;
-            width: max-content;
-            animation: marquee 25s linear infinite;
-          }
-          .animate-marquee:hover {
-            animation-play-state: paused;
-          }
-        `}</style>
-      </section>
-
       {/* 3. CATEGORIES NAVIGATION */}
       <section className="container mx-auto px-4 py-10">
         <div className="text-center mb-8">
