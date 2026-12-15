@@ -190,8 +190,8 @@ const Header: React.FC<HeaderProps> = ({
   }, [pathname]);
 
   const headerClasses = `
-    relative z-[99] bg-white/95 backdrop-blur-md shadow-sm w-full transition-all duration-300
-    ${isScrolled ? 'shadow-md bg-white/98' : 'shadow-sm'}
+    relative z-[99] bg-white/85 backdrop-blur-xl w-full transition-all duration-300 border-b border-slate-200/80
+    ${isScrolled ? 'shadow-md bg-white/95' : 'shadow-xs'}
     ${className}
   `.trim();
 
@@ -204,14 +204,14 @@ const Header: React.FC<HeaderProps> = ({
     <>
       <header className={headerClasses}>
         {/* Top Bar - Hidden on mobile */}
-        <div className="hidden md:block border-b border-slate-200">
+        <div className="hidden md:block">
           <TopBar />
         </div>
 
         {/* Main Header */}
-        <div className="relative bg-white/95 backdrop-blur-md">
-          <div className={`${containerClasses} py-3 lg:py-4`}>
-            <div className="flex justify-between items-center h-16 lg:h-20">
+        <div className="relative bg-white/80 backdrop-blur-xl">
+          <div className={`${containerClasses} py-3 lg:py-3.5`}>
+            <div className="flex justify-between items-center h-14 lg:h-[68px]">
               {/* Logo Section */}
               <div className="flex items-center flex-shrink-0">
                 <Link href="/" className="flex items-center group">
@@ -225,7 +225,7 @@ const Header: React.FC<HeaderProps> = ({
                       }
                       width={220}
                       height={145}
-                      className="h-12 sm:h-14 lg:h-[68px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+                      className="h-11 sm:h-12 lg:h-[60px] w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                       priority
                       key={logoUrl}
                     />
@@ -241,16 +241,16 @@ const Header: React.FC<HeaderProps> = ({
               {/* Right Section */}
               <div className="flex items-center space-x-1">
                 
-                {/* Verified Kandy Contact Line */}
+                {/* Verified Island-Wide Fitment Contact Line */}
                 <a
                   href={LOGIVIS_BRAND.phoneHref}
                   className="hidden xl:flex flex-col text-left mr-3 group"
-                  title="Call or WhatsApp Logivis Automotive Kandy"
+                  title="Call or WhatsApp Logivis Automotive Island-Wide Fitment Desk"
                 >
                   <span className="text-[11px] font-medium text-[#475569] leading-tight">
-                    Fitment Hotline (Kandy)
+                    Island-Wide Fitment Desk
                   </span>
-                  <span className="text-sm font-mono font-bold text-[#DC2626] group-hover:text-[#0F172A] leading-tight transition-colors">
+                  <span className="text-sm font-mono font-bold text-[#0369A1] group-hover:text-[#0F172A] leading-tight transition-colors">
                     {LOGIVIS_BRAND.phoneDisplay}
                   </span>
                 </a>
@@ -260,21 +260,21 @@ const Header: React.FC<HeaderProps> = ({
                   {isAuthenticated ? (
                     <Link
                       href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/dashboard'}
-                      className="p-1.5 relative group hover:bg-slate-100 rounded-full transition-colors flex items-center"
+                      className="p-1.5 relative group hover:bg-[#E8EEF5] rounded-full transition-colors flex items-center"
                       title={role === 'admin' || role === 'staff' ? 'Admin Dashboard' : 'Profile Dashboard'}
                     >
                       <div className="relative p-1">
-                        <UserIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#DC2626] transition-colors" />
+                        <UserIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#0369A1] transition-colors" />
                       </div>
                     </Link>
                   ) : (
                     <Link
                       href="/signin"
-                      className="p-1.5 relative group hover:bg-slate-100 rounded-full transition-colors flex items-center"
+                      className="p-1.5 relative group hover:bg-[#E8EEF5] rounded-full transition-colors flex items-center"
                       title="Sign In"
                     >
                       <div className="relative p-1">
-                        <UserIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#DC2626] transition-colors" />
+                        <UserIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#0369A1] transition-colors" />
                       </div>
                     </Link>
                   )}
@@ -283,12 +283,12 @@ const Header: React.FC<HeaderProps> = ({
                 {/* Wishlist Button */}
                 <button
                   onClick={toggleWishlist}
-                  className="p-1.5 relative group hover:bg-slate-100 rounded-full transition-colors"
+                  className="p-1.5 relative group hover:bg-[#E8EEF5] rounded-full transition-colors"
                   aria-label={`Wishlist (${wishlistCount} items)`}
                 >
                   <div className="relative p-1">
-                    <HeartIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#DC2626] transition-colors" />
-                    <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-semibold">
+                    <HeartIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#0369A1] transition-colors" />
+                    <span className="absolute -top-1 -right-1 bg-[#0369A1] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-semibold shadow-xs">
                       {wishlistCount > 99 ? '99+' : wishlistCount}
                     </span>
                   </div>
@@ -297,12 +297,12 @@ const Header: React.FC<HeaderProps> = ({
                 {/* Cart Button */}
                 <button
                   onClick={toggleCart}
-                  className="flex items-center space-x-2 p-1.5 hover:bg-slate-100 rounded-full md:rounded-lg transition-colors group"
+                  className="flex items-center space-x-2 p-1.5 hover:bg-[#E8EEF5] rounded-full md:rounded-xl transition-colors group"
                   aria-label={`Shopping cart (${cartItemCount} items)`}
                 >
                   <div className="relative p-1">
-                    <CartIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#DC2626] transition-colors" />
-                    <span className="absolute -top-1 -right-1 bg-[#DC2626] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-semibold">
+                    <CartIcon className="w-6 h-6 text-[#0F172A] group-hover:text-[#0369A1] transition-colors" />
+                    <span className="absolute -top-1 -right-1 bg-[#0369A1] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-semibold shadow-xs">
                       {cartItemCount > 99 ? '99+' : cartItemCount}
                     </span>
                   </div>
@@ -317,7 +317,7 @@ const Header: React.FC<HeaderProps> = ({
                 {/* Mobile Menu Button */}
                 <button
                   onClick={toggleDrawer}
-                  className="lg:hidden p-2.5 rounded-lg text-[#0F172A] hover:bg-slate-100 transition-colors"
+                  className="lg:hidden p-2.5 rounded-lg text-[#0F172A] hover:bg-[#E8EEF5] transition-colors"
                   aria-label="Open menu"
                 >
                   <MenuIcon className="w-6 h-6" />
@@ -327,15 +327,15 @@ const Header: React.FC<HeaderProps> = ({
 
             {/* Mobile Search Bar - Visible below top row on small screens */}
             <div className="lg:hidden mt-3 w-full">
-              <SearchBar />
+              <SearchBar variant="mobile" />
               {selectedVehicle && (
                 <div className="mt-2.5 flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs shadow-2xs">
                   <div className="flex items-center gap-1.5 truncate">
-                    <span className="w-2 h-2 rounded-full bg-[#059669] shrink-0 animate-pulse" />
-                    <span className="text-[#059669] font-bold shrink-0">Vehicle:</span>
+                    <span className="w-2 h-2 rounded-full bg-[#059669] shrink-0" />
+                    <span className="text-[#047857] font-bold shrink-0">Vehicle:</span>
                     <Link
                       href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
-                      className="font-bold text-[#0F172A] hover:text-[#DC2626] hover:underline truncate"
+                      className="font-bold text-[#0F172A] hover:text-[#0369A1] hover:underline truncate"
                     >
                       {selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}
                     </Link>
@@ -343,7 +343,7 @@ const Header: React.FC<HeaderProps> = ({
                   <button
                     type="button"
                     onClick={clearSelectedVehicle}
-                    className="text-slate-400 hover:text-[#DC2626] p-0.5 text-xs font-bold shrink-0 ml-2"
+                    className="text-slate-500 hover:text-[#DC2626] p-0.5 text-xs font-bold shrink-0 ml-2"
                     aria-label="Clear selected vehicle"
                   >
                     ✕
@@ -354,13 +354,13 @@ const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Navigation Menu - Desktop */}
-        <div className="hidden lg:block bg-[#0F172A] border-t border-slate-800">
+        {/* Navigation Menu - Desktop (Futuristic Frosted Slate Glass) */}
+        <div className="hidden lg:block bg-[#E8EEF5]/85 backdrop-blur-md border-t border-slate-200/80">
           <div className={`${containerClasses} py-2`}>
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-4">
                 <CategoryButton />
-                <ul className="flex gap-1 ml-4">
+                <ul className="flex gap-1 ml-2">
                   {menuItems.map((item, index) => (
                     <Navigation key={index} item={item} />
                   ))}
@@ -370,31 +370,31 @@ const Header: React.FC<HeaderProps> = ({
                 {selectedVehicle && (
                   <Link
                     href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
-                    className="text-white text-xs font-semibold flex items-center gap-1.5 bg-[#059669]/20 hover:bg-[#059669]/30 border border-[#059669]/50 px-3 py-1 rounded-full transition-colors shadow-2xs"
+                    className="text-[#047857] text-xs font-semibold flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1 rounded-full transition-colors shadow-2xs"
                     title={`Viewing parts for ${selectedVehicle.brand} ${selectedVehicle.model}`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
                     <span className="opacity-90">Vehicle:</span>
-                    <span className="font-extrabold">{selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}</span>
+                    <span className="font-extrabold text-[#0F172A]">{selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}</span>
                   </Link>
                 )}
                 <button
                   type="button"
                   onClick={openPartFinder}
-                  className="bg-[#DC2626] hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 px-3.5 py-1.5 rounded-md transition-colors whitespace-nowrap shadow-sm"
+                  className="bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap shadow-xs"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                   <span>Fitment Finder</span>
                 </button>
-                <span className="h-4 w-px bg-slate-700" aria-hidden="true" />
+                <span className="h-4 w-px bg-slate-300" aria-hidden="true" />
                 <Link
                   href="/shop"
-                  className="text-slate-200 hover:text-white font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                  className="text-[#334155] hover:text-[#0369A1] font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
-                  <span>1–2 Day Dispatch • Kandy</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
+                  <span>Island-Wide Courier • 1–2 Days</span>
                 </Link>
               </div>
             </div>
@@ -405,14 +405,14 @@ const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed top-0 right-0 z-[101] w-80 h-full bg-white shadow-2xl transition-transform duration-300 ease-in-out transform ${
+        className={`fixed top-0 right-0 z-[101] w-80 h-full bg-white/95 backdrop-blur-xl shadow-2xl border-l border-slate-200 transition-transform duration-300 ease-in-out transform ${
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="relative h-full">
           <button
             onClick={toggleDrawer}
-            className="absolute top-4 right-4 z-10 p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
+            className="absolute top-4 right-4 z-10 p-2 text-slate-600 hover:text-[#0F172A] hover:bg-[#E8EEF5] rounded-full transition-colors"
             aria-label="Close menu"
           >
             <svg
@@ -438,7 +438,7 @@ const Header: React.FC<HeaderProps> = ({
       {/* Backdrop for mobile sidebar */}
       {isDrawerOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-[100] lg:hidden"
+          className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-xs z-[100] lg:hidden"
           onClick={toggleDrawer}
           aria-label="Close menu"
         />

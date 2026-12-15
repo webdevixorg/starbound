@@ -94,7 +94,7 @@ export const NEXT_PUBLIC_WEBSITE_NAME = getPublicEnv(
 export const NEXT_PUBLIC_COMPANY_ADDRESS = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_ADDRESS',
   process.env.NEXT_PUBLIC_COMPANY_ADDRESS,
-  'Kandy, Sri Lanka',
+  'Island-Wide Delivery, Sri Lanka',
   false
 );
 export const NEXT_PUBLIC_COMPANY_PHONE = getPublicEnv(

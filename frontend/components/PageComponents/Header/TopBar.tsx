@@ -10,17 +10,17 @@ const TopBar = () => {
   const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
   return (
-    <nav className="relative bg-[#0F172A] text-slate-200 py-1.5 border-b border-slate-800 z-50 text-xs">
+    <nav className="relative bg-[#E8EEF5]/90 backdrop-blur-md text-[#334155] py-1.5 border-b border-slate-200/80 z-50 text-xs">
       <div className="container mx-auto flex justify-between items-center px-4 sm:px-8 gap-4">
         {/* Left / Vehicle Status or Dispatch Announcement */}
         <div className="flex items-center space-x-3 min-w-0">
           {selectedVehicle ? (
-            <div className="flex items-center gap-1.5 bg-[#059669]/20 hover:bg-[#059669]/30 border border-[#059669]/50 text-white px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 animate-pulse" />
-              <span className="text-emerald-300 font-bold shrink-0">Active Vehicle:</span>
+            <div className="flex items-center gap-1.5 bg-emerald-50/90 hover:bg-emerald-100/80 border border-emerald-200 text-[#0F172A] px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-[#059669] shrink-0" />
+              <span className="text-[#047857] font-bold shrink-0">Active Vehicle:</span>
               <Link
                 href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
-                className="hover:underline font-bold text-white truncate max-w-[180px] sm:max-w-xs"
+                className="hover:underline font-bold text-[#0F172A] truncate max-w-[180px] sm:max-w-xs"
                 title={`${selectedVehicle.brand} ${selectedVehicle.model} ${selectedVehicle.engine ? `(${selectedVehicle.engine})` : ''}`}
               >
                 {selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}
@@ -32,7 +32,7 @@ const TopBar = () => {
                   e.stopPropagation();
                   clearSelectedVehicle();
                 }}
-                className="text-slate-300 hover:text-white rounded-full p-0.5 transition-colors ml-0.5"
+                className="text-slate-500 hover:text-[#0F172A] rounded-full p-0.5 transition-colors ml-0.5"
                 title="Clear vehicle filter"
                 aria-label="Clear vehicle"
               >
@@ -43,7 +43,7 @@ const TopBar = () => {
             </div>
           ) : (
             <span
-              className="truncate text-xs text-slate-300 [&_a]:text-white [&_a]:hover:text-red-400"
+              className="truncate text-xs text-[#334155] [&_a]:text-[#0369A1] [&_a]:hover:text-[#0F172A]"
               dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }}
             />
           )}
@@ -52,27 +52,27 @@ const TopBar = () => {
         {/* Right / Verified Contact, Help & Unified LKR Locale */}
         <div className="flex items-center space-x-5 shrink-0">
           <div className="flex items-center space-x-4">
-            <Link href="/help-center" className="text-slate-300 hover:text-white transition-colors">
+            <Link href="/help-center" className="text-[#334155] hover:text-[#0369A1] font-medium transition-colors">
               Help Center
             </Link>
             <a
               href={buildWhatsAppFitmentUrl(null, selectedVehicle)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+              className="text-[#047857] hover:text-[#065F46] font-semibold transition-colors"
             >
               WhatsApp Fitment
             </a>
             <a
               href={`mailto:${LOGIVIS_BRAND.email}`}
-              className="hidden lg:inline text-slate-300 hover:text-white transition-colors"
+              className="hidden lg:inline text-[#334155] hover:text-[#0369A1] transition-colors"
             >
               {LOGIVIS_BRAND.email}
             </a>
           </div>
-          <span className="h-3.5 w-px bg-slate-700" aria-hidden="true" />
+          <span className="h-3.5 w-px bg-slate-300" aria-hidden="true" />
           <span
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-white bg-slate-800 border border-slate-700 px-2 py-0.5 rounded"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0F172A] bg-white/80 border border-slate-200/90 px-2 py-0.5 rounded-md shadow-2xs"
             title="All prices in Sri Lankan Rupees (LKR)"
           >
             <span>LK</span>

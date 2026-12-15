@@ -350,7 +350,7 @@ function SearchBarContent({
 
   const inputClasses = useMemo(() => {
     const base =
-      'w-full h-full flex items-center bg-white border-2 border-[#e05c0b] rounded-[5px] transition-all duration-300 focus-within:shadow-[0_0_0_4px_rgba(224,92,11,0.2)] focus-within:border-[#d05308]';
+      'w-full h-full flex items-center bg-[#F4F7FB]/90 border border-slate-300/90 rounded-xl transition-all duration-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(2,132,199,0.16)] focus-within:border-[#0284C7] overflow-hidden';
     return `${base} ${className}`;
   }, [className]);
 
@@ -361,11 +361,11 @@ function SearchBarContent({
           {/* Categories Dropdown */}
           {variant !== 'mobile' && (
             <>
-              <div className="relative flex items-center pl-[15px] pr-[15px] min-w-[175px] flex-shrink-0">
+              <div className="relative flex items-center pl-[15px] pr-[15px] min-w-[170px] flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between text-[15px] font-medium text-[#111111] hover:text-[#111111] transition-colors min-w-0"
+                  className="flex w-full items-center justify-between text-[14px] font-medium text-[#0F172A] hover:text-[#0369A1] transition-colors min-w-0"
                   aria-label="Select category"
                   aria-expanded={menuOpen}
                   aria-haspopup="listbox"
@@ -374,12 +374,12 @@ function SearchBarContent({
                     {selectedCategoryName}
                   </span>
                   <svg
-                    className={`ml-1 lg:ml-2 w-[21px] h-[21px] transition-transform duration-200 flex-shrink-0 ${
+                    className={`ml-1 lg:ml-2 w-[18px] h-[18px] transition-transform duration-200 flex-shrink-0 ${
                       menuOpen ? 'rotate-180' : ''
                     }`}
                     fill="none"
                     strokeWidth="2"
-                    stroke="#999"
+                    stroke="#64748B"
                     viewBox="0 0 25 25"
                   >
                     <path
@@ -394,15 +394,15 @@ function SearchBarContent({
                 {menuOpen && (
                   <div
                     ref={dropdownRef}
-                    className="absolute top-full left-0 z-50 w-48 lg:w-56 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto"
+                    className="absolute top-full left-0 z-50 w-52 lg:w-60 mt-2 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-glass max-h-64 overflow-y-auto"
                     role="listbox"
                   >
                     {isLoading ? (
-                      <div className="px-4 py-3 text-sm text-gray-500">
+                      <div className="px-4 py-3 text-sm text-slate-500">
                         Loading...
                       </div>
                     ) : error ? (
-                      <div className="px-4 py-3 text-sm text-red-500">
+                      <div className="px-4 py-3 text-sm text-red-600">
                         {error}
                       </div>
                     ) : (
@@ -413,7 +413,7 @@ function SearchBarContent({
                             handleCategorySelect('');
                             setSelectedSubCategory(''); // Clear subcategory as well
                           }}
-                          className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+                          className="w-full text-left px-4 py-2 text-sm text-[#0F172A] hover:bg-[#F4F7FB] focus:bg-[#F4F7FB] focus:outline-none"
                           role="option"
                           aria-selected={
                             !selectedCategory && !selectedSubCategory
@@ -424,7 +424,7 @@ function SearchBarContent({
                         {categories.map((category) => (
                           <div
                             key={category.id}
-                            className="border-b border-gray-100 last:border-b-0"
+                            className="border-b border-slate-100 last:border-b-0"
                           >
                             {/* Main Category */}
                             <button
@@ -432,7 +432,7 @@ function SearchBarContent({
                               onClick={() =>
                                 handleCategorySelect(category.slug.trim())
                               }
-                              className="w-full text-left px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-orange-50 focus:bg-orange-50 focus:outline-none flex items-center justify-between group"
+                              className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-sky-50 focus:bg-sky-50 focus:outline-none flex items-center justify-between group"
                               role="option"
                               aria-selected={
                                 selectedCategory === category.slug.trim() &&
@@ -445,7 +445,7 @@ function SearchBarContent({
                               {category.children &&
                                 category.children.length > 0 && (
                                   <div className="flex items-center">
-                                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                                    <span className="text-xs text-[#475569] bg-[#E8EEF5] px-2 py-0.5 rounded-full">
                                       {category.children.length}
                                     </span>
                                   </div>
@@ -455,7 +455,7 @@ function SearchBarContent({
                             {/* Subcategories */}
                             {category.children &&
                               category.children.length > 0 && (
-                                <div className="bg-gradient-to-r from-gray-50 to-gray-25 border-l-2 border-orange-200 ml-4">
+                                <div className="bg-[#F4F7FB]/80 border-l-2 border-[#0284C7]/30 ml-4">
                                   {category.children.map((subcategory) => (
                                     <button
                                       key={`${category.id}-${subcategory.id}`}
@@ -466,7 +466,7 @@ function SearchBarContent({
                                           `${subcategory.slug.trim()}`
                                         )
                                       }
-                                      className="w-full text-left pl-6 pr-4 py-2 text-sm text-gray-700 hover:bg-orange-50 focus:bg-orange-50 focus:outline-none relative border-b border-gray-100 last:border-b-0 group"
+                                      className="w-full text-left pl-6 pr-4 py-2 text-sm text-[#334155] hover:bg-sky-50 focus:bg-sky-50 focus:outline-none relative border-b border-slate-100 last:border-b-0 group"
                                       role="option"
                                       aria-selected={
                                         selectedCategory ===
@@ -476,13 +476,13 @@ function SearchBarContent({
                                       }
                                     >
                                       <div className="flex items-center">
-                                        <span className="group-hover:text-[#e05c0b]">
+                                        <span className="group-hover:text-[#0369A1]">
                                           {subcategory.name}
                                         </span>
                                       </div>
                                       {/* Connection line */}
                                       <div className="absolute left-2 top-0 w-4 h-full flex items-center">
-                                        <div className="w-2 h-px bg-gray-300"></div>
+                                        <div className="w-2 h-px bg-slate-300"></div>
                                       </div>
                                     </button>
                                   ))}
@@ -497,7 +497,7 @@ function SearchBarContent({
               </div>
 
               {/* Divider */}
-              <div className="w-[1px] h-[25px] bg-[#d3d3d3]"></div>
+              <div className="w-[1px] h-[24px] bg-slate-300"></div>
             </>
           )}
 
@@ -506,7 +506,7 @@ function SearchBarContent({
             <input
               ref={inputRef}
               type="text"
-              className="w-full h-full border-none outline-none bg-transparent text-[14px] font-medium text-[#111111] placeholder:text-[#999999] placeholder:text-[14px] placeholder:font-medium pr-8"
+              className="w-full h-full border-none outline-none bg-transparent text-[14px] font-medium text-[#0F172A] placeholder:text-[#64748B] placeholder:text-[14px] placeholder:font-normal pr-8"
               placeholder={placeholder}
               value={query}
               onChange={handleInputChange}
@@ -558,7 +558,7 @@ function SearchBarContent({
                     setTimeout(() => setJustCleared(false), 50);
                   }, 100);
                 }}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 w-5 h-5 flex items-center justify-center text-slate-400 hover:text-[#0F172A] transition-colors"
                 aria-label="Clear search"
               >
                 <svg
@@ -579,9 +579,9 @@ function SearchBarContent({
 
             {/* Search Suggestions */}
             {showSuggestions && (query.trim() || searchHistory.length > 0) && (
-              <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+              <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-glass max-h-64 overflow-y-auto">
                 {query.trim() && (
-                  <div className="px-4 py-2 text-xs text-gray-500 border-b">
+                  <div className="px-4 py-2 text-xs text-slate-500 border-b border-slate-100">
                     Search for `&quot;{query}&quot;`
                   </div>
                 )}
@@ -589,7 +589,7 @@ function SearchBarContent({
                 {filteredSuggestions.length > 0 && (
                   <>
                     {!query.trim() && (
-                      <div className="px-4 py-2 text-xs text-gray-500 border-b">
+                      <div className="px-4 py-2 text-xs text-slate-500 border-b border-slate-100">
                         Recent searches
                       </div>
                     )}
@@ -598,10 +598,10 @@ function SearchBarContent({
                         key={index}
                         type="button"
                         onClick={() => handleSuggestionClick(suggestion)}
-                        className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 focus:bg-gray-50 focus:outline-none flex items-center"
+                        className="w-full text-left px-4 py-2 text-sm text-[#0F172A] hover:bg-[#F4F7FB] focus:bg-[#F4F7FB] focus:outline-none flex items-center"
                       >
                         <svg
-                          className="w-4 h-4 mr-3 text-gray-400"
+                          className="w-4 h-4 mr-3 text-[#0284C7]"
                           fill="currentColor"
                           viewBox="0 0 20 20"
                         >
@@ -623,7 +623,7 @@ function SearchBarContent({
           {/* Search Button */}
           <button
             type="submit"
-            className="flex items-center justify-center px-[22px] h-full bg-[#e05c0b] hover:bg-[#c24b07] text-[#ffffff] font-[700] text-[14px] uppercase tracking-[0.5px] rounded-r-[1px] transition-colors duration-200"
+            className="flex items-center justify-center px-[22px] h-full bg-[#0369A1] hover:bg-[#075985] disabled:bg-slate-300 disabled:text-slate-600 text-white font-heading font-bold text-[13px] uppercase tracking-[0.6px] transition-colors duration-200"
             aria-label="Search"
             disabled={!query.trim()}
           >

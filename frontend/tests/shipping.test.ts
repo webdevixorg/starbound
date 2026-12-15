@@ -7,11 +7,11 @@ import {
 
 describe('Logivis Shipping Strategy & Free Shipping (> Rs. 5,000)', () => {
   it('charges zone base rate for standard courier at or below Rs. 5,000', () => {
-    const kandy = calculateShippingStrategy(1200, 'kandy-central', 'standard');
-    expect(kandy.qualifiesForFreeStandardShipping).toBe(false);
-    expect(kandy.shippingCostLkr).toBe(250);
-    expect(kandy.amountRemainingForFreeShippingLkr).toBe(3800);
-    expect(kandy.estimatedTotalLkr).toBe(1450);
+    const central = calculateShippingStrategy(1200, 'central-province', 'standard');
+    expect(central.qualifiesForFreeStandardShipping).toBe(false);
+    expect(central.shippingCostLkr).toBe(250);
+    expect(central.amountRemainingForFreeShippingLkr).toBe(3800);
+    expect(central.estimatedTotalLkr).toBe(1450);
 
     const exact5000 = calculateShippingStrategy(FREE_SHIPPING_THRESHOLD_LKR, 'western-metro', 'standard');
     expect(exact5000.qualifiesForFreeStandardShipping).toBe(false);
@@ -46,7 +46,7 @@ describe('Logivis Shipping Strategy & Free Shipping (> Rs. 5,000)', () => {
   });
 
   it('infers Sri Lankan courier zones from city names', () => {
-    expect(inferZoneFromCity('Peradeniya')).toBe('kandy-central');
+    expect(inferZoneFromCity('Peradeniya')).toBe('central-province');
     expect(inferZoneFromCity('Colombo 07')).toBe('western-metro');
     expect(inferZoneFromCity('Galle')).toBe('island-wide');
   });

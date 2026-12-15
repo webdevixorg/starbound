@@ -9,11 +9,16 @@ import { SRI_LANKA_FLEET_FALLBACK } from '@/config/brand';
 interface VehiclePartsFinderProps {
   onClose?: () => void;
   isModal?: boolean;
+  variant?: 'card' | 'bar';
 }
 
 const FALLBACK_BRANDS = Object.keys(SRI_LANKA_FLEET_FALLBACK);
 
-export default function VehiclePartsFinder({ onClose, isModal = false }: VehiclePartsFinderProps = {}) {
+export default function VehiclePartsFinder({
+  onClose,
+  isModal = false,
+  variant = 'card',
+}: VehiclePartsFinderProps = {}) {
   const router = useRouter();
   const { selectedVehicle, setSelectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
@@ -311,26 +316,306 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
 
   const [activeTab, setActiveTab] = useState<'dropdown' | 'quicksearch'>('dropdown');
 
+  const assistanceModal = isModalOpen && (
+    <div
+      className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-[#0F172A]/45 backdrop-blur-sm animate-fade-in"
+      onClick={() => setIsModalOpen(false)}
+    >
+      <div
+        className="bg-white/95 backdrop-blur-xl rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#DCE4EE] text-[#0F172A] relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(false)}
+          className="absolute top-5 right-5 p-2 text-slate-400 hover:text-[#0F172A] rounded-full hover:bg-[#E8EEF5] transition-colors"
+          aria-label="Close modal"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 text-[#0369A1] flex items-center justify-center font-bold">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 19H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2zM9 19v-4a2 2 0 012-2h2a2 2 0 012 2v4M9 9h.01M15 9h.01" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="font-heading text-xl font-extrabold text-[#0F172A]">Vehicle Parts Assistance</h3>
+            <p className="text-xs text-[#475569]">We will verify the exact OEM part for your chassis/VIN</p>
+          </div>
+        </div>
+
+        {inquirySent ? (
+          <div className="py-8 text-center space-y-2">
+            <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center mx-auto text-xl font-bold">
+              ✓
+            </div>
+            <h4 className="font-bold text-[#0F172A] text-base">Inquiry Submitted!</h4>
+            <p className="text-xs text-[#475569]">Our automotive specialists will verify your part fitment and reach out shortly.</p>
+          </div>
+        ) : (
+          <form onSubmit={handleInquirySubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1">
+                Chassis Number or VIN (Optional)
+              </label>
+              <input
+                type="text"
+                value={customVin}
+                onChange={(e) => setCustomVin(e.target.value)}
+                placeholder="e.g. RU3-1029384, NZT260-01928, or WBA1J..."
+                className="w-full px-4 py-2.5 text-sm bg-[#F4F7FB] border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white outline-none transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1">
+                Vehicle Make, Model &amp; Year <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                type="text"
+                value={customModel}
+                onChange={(e) => setCustomModel(e.target.value)}
+                required
+                placeholder="e.g. Toyota Premio 2018, Honda Vezel RU3 2016, or Suzuki Wagon R 2017"
+                className="w-full px-4 py-2.5 text-sm bg-[#F4F7FB] border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white outline-none transition-all"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#334155] mb-1">
+                Your Contact Email / Phone <span className="text-[#DC2626]">*</span>
+              </label>
+              <input
+                type="text"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                required
+                placeholder="e.g. name@example.com or +94 77 123 4567"
+                className="w-full px-4 py-2.5 text-sm bg-[#F4F7FB] border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white outline-none transition-all"
+              />
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="w-full py-3 px-6 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-xs uppercase tracking-wider shadow-xs transition-all"
+              >
+                Request Part Fitment Assistance
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+
+  if (variant === 'bar') {
+    return (
+      <div className="w-full">
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 text-[#0F172A] relative">
+          <form onSubmit={handleSearch} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+              {/* Make */}
+              <div className="lg:col-span-3">
+                <label className="block text-[11px] font-bold text-[#334155] uppercase tracking-wider mb-1">
+                  1. Make
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedBrand}
+                    onChange={(e) => setSelectedBrand(e.target.value)}
+                    aria-label="Select vehicle make"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>Select Make</option>
+                    {availableBrands.map((brand) => (
+                      <option key={brand} value={brand} className="bg-white text-[#0F172A]">
+                        {brand}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Model */}
+              <div className="lg:col-span-3">
+                <label className="block text-[11px] font-bold text-[#334155] uppercase tracking-wider mb-1">
+                  2. Model
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedModel}
+                    onChange={(e) => {
+                      const newModel = e.target.value;
+                      setSelectedModel(newModel);
+                      if (selectedBrand && newModel) {
+                        setSelectedVehicle({
+                          brand: selectedBrand,
+                          model: newModel,
+                          engine: selectedEngine,
+                          chassisCode: selectedEngine,
+                        });
+                      }
+                    }}
+                    disabled={!selectedBrand}
+                    aria-label="Select vehicle model"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <option value="" disabled>Select Model</option>
+                    {availableModels.map((model) => (
+                      <option key={model} value={model} className="bg-white text-[#0F172A]">
+                        {model}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Chassis / Year */}
+              <div className="lg:col-span-3">
+                <label className="block text-[11px] font-bold text-[#334155] uppercase tracking-wider mb-1">
+                  3. Chassis / Year
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedEngine}
+                    onChange={(e) => {
+                      const newEngine = e.target.value;
+                      setSelectedEngine(newEngine);
+                      if (selectedBrand && selectedModel) {
+                        setSelectedVehicle({
+                          brand: selectedBrand,
+                          model: selectedModel,
+                          engine: newEngine,
+                          chassisCode: newEngine,
+                        });
+                      }
+                    }}
+                    disabled={!selectedModel}
+                    aria-label="Select chassis or year"
+                    className="w-full px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <option value="" disabled>Select Chassis / Year</option>
+                    {availableEngines.map((engine) => (
+                      <option key={engine} value={engine} className="bg-white text-[#0F172A]">
+                        {engine}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit CTA */}
+              <div className="lg:col-span-3">
+                <button
+                  type="submit"
+                  className="w-full py-2.5 px-4 h-[42px] rounded-xl bg-[#0369A1] hover:bg-[#075985] active:scale-[0.99] text-white font-heading font-bold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 group"
+                >
+                  <span>Find Compatible Parts</span>
+                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            {/* Bottom Quick Makes + Saved Vehicle + Help Link */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#E8EEF5]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] uppercase font-bold text-[#475569] whitespace-nowrap mr-0.5">
+                  Sri Lanka Fleet:
+                </span>
+                {popularBrands.slice(0, 5).map((preset) => (
+                  <button
+                    key={preset.brand}
+                    type="button"
+                    onClick={() => setSelectedBrand(preset.brand)}
+                    className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
+                      selectedBrand === preset.brand
+                        ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-2xs'
+                        : 'bg-[#F4F7FB] border-[#DCE4EE] text-[#334155] hover:bg-white hover:border-[#0284C7] hover:text-[#0369A1]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 ml-auto">
+                {selectedVehicle && (
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#047857] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
+                    <span>
+                      Active: <strong className="text-[#0F172A]">{selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearSelectedVehicle}
+                      className="text-[10px] text-slate-500 hover:text-[#DC2626] font-bold ml-1 hover:underline"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="text-[11px] font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] hover:underline transition-colors flex items-center gap-1 whitespace-nowrap"
+                >
+                  <span>Can&rsquo;t find your car?</span>
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {assistanceModal}
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-full flex flex-col justify-center">
       <div
-        className={`bg-white rounded-2xl p-5 sm:p-6 text-gray-900 relative h-full flex flex-col justify-between transition-shadow duration-300 ${
+        className={`bg-white/95 backdrop-blur-xl rounded-2xl p-5 sm:p-6 text-[#0F172A] relative h-full flex flex-col justify-between transition-shadow duration-300 ${
           isModal
-            ? 'shadow-2xl border border-gray-100'
-            : 'shadow-sm hover:shadow-md border border-gray-200 overflow-hidden'
+            ? 'shadow-2xl border border-[#DCE4EE]'
+            : 'shadow-glass hover:shadow-glass-hover border border-[#DCE4EE] overflow-hidden'
         }`}
       >
         {/* Subtle decorative background gradient */}
         <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-          <div className="absolute -right-16 -top-16 w-64 h-64 bg-orange-500/5 rounded-full blur-3xl" />
-          <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl" />
+          <div className="absolute -right-16 -top-16 w-64 h-64 bg-[#0284C7]/6 rounded-full blur-3xl" />
+          <div className="absolute -left-16 -bottom-16 w-64 h-64 bg-[#06B6D4]/6 rounded-full blur-3xl" />
         </div>
 
         {/* Top Header */}
-        <div className="relative z-10 border-b border-gray-100 pb-3 mb-4">
+        <div className="relative z-10 border-b border-[#E8EEF5] pb-3 mb-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#e05c0b] border border-orange-200/80 flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0369A1] border border-sky-200 flex items-center justify-center shadow-2xs shrink-0">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
@@ -341,25 +626,25 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                 </svg>
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-black uppercase tracking-tight text-gray-900">
+                <h2 className="font-heading text-base sm:text-lg font-extrabold uppercase tracking-tight text-[#0F172A]">
                   Find Car Parts
                 </h2>
-                <p className="text-[11px] text-gray-500 font-medium">
+                <p className="text-[11px] text-[#475569] font-medium">
                   Guaranteed fitment for your chassis
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/80">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-[#047857] font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
                 Fitment Guarantee
               </div>
               {onClose && (
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                  className="p-1.5 text-slate-400 hover:text-[#0F172A] hover:bg-[#E8EEF5] rounded-full transition-colors"
                   aria-label="Close Part Finder"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -371,14 +656,14 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
           </div>
 
           {/* Mode Switcher Tabs */}
-          <div className="mt-3.5 grid grid-cols-2 p-1 bg-gray-100/90 rounded-xl border border-gray-200/70">
+          <div className="mt-3.5 grid grid-cols-2 p-1 bg-[#E8EEF5]/90 rounded-xl border border-[#DCE4EE]">
             <button
               type="button"
               onClick={() => setActiveTab('dropdown')}
               className={`py-1.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 ${
                 activeTab === 'dropdown'
-                  ? 'bg-white text-[#e05c0b] shadow-xs border border-gray-200/60'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-white text-[#0369A1] shadow-2xs border border-[#DCE4EE]'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -391,8 +676,8 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
               onClick={() => setActiveTab('quicksearch')}
               className={`py-1.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-1.5 ${
                 activeTab === 'quicksearch'
-                  ? 'bg-white text-[#e05c0b] shadow-xs border border-gray-200/60'
-                  : 'text-gray-500 hover:text-gray-900'
+                  ? 'bg-white text-[#0369A1] shadow-2xs border border-[#DCE4EE]'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -419,7 +704,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer"
                   >
                     <option value="" disabled>Select Make</option>
                     {availableBrands.map((brand) => (
@@ -460,7 +745,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                       }
                     }}
                     disabled={!selectedBrand}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <option value="" disabled>Select Model</option>
                     {availableModels.map((model) => (
@@ -501,7 +786,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                       }
                     }}
                     disabled={!selectedModel}
-                    className="w-full px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/25 focus:border-[#0284C7] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <option value="" disabled>Select Chassis / Year</option>
                     {availableEngines.map((engine) => (
@@ -529,8 +814,8 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                       onClick={() => setSelectedBrand(preset.brand)}
                       className={`px-2.5 py-0.5 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                         selectedBrand === preset.brand
-                          ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-xs'
-                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]'
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-2xs'
+                          : 'bg-[#F4F7FB] border-[#DCE4EE] text-[#475569] hover:bg-[#E8EEF5] hover:text-[#0F172A]'
                       }`}
                     >
                       {preset.label}
@@ -544,7 +829,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full py-3 px-4 rounded-xl bg-[#DC2626] hover:bg-red-700 active:scale-[0.99] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 group"
+                className="w-full py-3 px-4 rounded-xl bg-[#0369A1] hover:bg-[#075985] active:scale-[0.99] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2 group"
               >
                 <span>Find Compatible Parts</span>
                 <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -560,12 +845,12 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
           <div className="relative z-10 flex-1 flex flex-col justify-between space-y-3.5" ref={searchBoxRef}>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                <label className="block text-xs font-bold text-[#334155] uppercase tracking-wide mb-1.5">
                   Search by Model, Chassis Code or Engine
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                    <svg className="w-4 h-4 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg className="w-4 h-4 text-[#0284C7]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                   </div>
@@ -589,7 +874,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                       }
                     }}
                     placeholder="e.g. Premio NZT260, Vezel RU3, Wagon R, Fit GP5..."
-                    className="w-full pl-10 pr-20 py-2.5 text-xs sm:text-sm bg-gray-50/90 border border-gray-300/80 hover:border-gray-400 focus:border-[#e05c0b] focus:ring-2 focus:ring-orange-500/20 focus:bg-white rounded-xl text-gray-900 placeholder:text-gray-400 outline-none transition-all"
+                    className="w-full pl-10 pr-20 py-2.5 text-xs sm:text-sm bg-[#F4F7FB] border border-[#DCE4EE] hover:border-slate-300 focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/20 focus:bg-white rounded-xl text-[#0F172A] placeholder:text-[#64748B] outline-none transition-all"
                   />
                   {finderSearchText && (
                     <button
@@ -598,7 +883,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                         setFinderSearchText('');
                         setShowSearchSuggestions(false);
                       }}
-                      className="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-1 text-xs"
+                      className="absolute right-16 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0F172A] p-1 text-xs"
                     >
                       ✕
                     </button>
@@ -606,7 +891,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                   <button
                     type="button"
                     onClick={() => handleInstantDirectSearch(finderSearchText)}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#e05c0b] hover:bg-[#c94f08] text-white text-[11px] font-bold uppercase rounded-lg transition-all shadow-xs"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#0369A1] hover:bg-[#075985] text-white text-[11px] font-bold uppercase rounded-lg transition-all shadow-2xs"
                   >
                     Go
                   </button>
@@ -614,7 +899,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
 
                 {/* Suggestions Dropdown */}
                 {showSearchSuggestions && finderSearchText.trim().length > 0 && (
-                  <div className="absolute left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden z-50 max-h-56 overflow-y-auto divide-y divide-gray-100">
+                  <div className="absolute left-0 right-0 mt-1.5 bg-white/95 backdrop-blur-xl border border-[#DCE4EE] rounded-xl shadow-glass overflow-hidden z-50 max-h-56 overflow-y-auto divide-y divide-slate-100">
                     {liveSearchResults.length > 0 ? (
                       liveSearchResults.map((item, idx) => (
                         <button
@@ -624,31 +909,31 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                             handleSelectSearchResult(item);
                             setActiveTab('dropdown');
                           }}
-                          className="w-full text-left px-3.5 py-2.5 hover:bg-orange-50/60 transition-colors flex items-center justify-between group"
+                          className="w-full text-left px-3.5 py-2.5 hover:bg-sky-50/70 transition-colors flex items-center justify-between group"
                         >
                           <div>
-                            <div className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-orange-100 text-[#e05c0b] border border-orange-200 font-bold">
+                            <div className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-sky-50 text-[#0369A1] border border-sky-200 font-bold">
                                 {item.brand}
                               </span>
                               <span>{item.model}</span>
                             </div>
-                            <p className="text-[10px] text-gray-500 mt-0.5 truncate max-w-[240px] sm:max-w-xs font-medium">{item.engine}</p>
+                            <p className="text-[10px] text-[#475569] mt-0.5 truncate max-w-[240px] sm:max-w-xs font-medium">{item.engine}</p>
                           </div>
-                          <span className="text-[10px] font-bold text-[#e05c0b] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pl-2">
+                          <span className="text-[10px] font-bold text-[#0369A1] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pl-2">
                             Select &rarr;
                           </span>
                         </button>
                       ))
                     ) : (
                       <div className="p-3.5 text-center">
-                        <p className="text-xs text-gray-600 font-medium">
+                        <p className="text-xs text-[#475569] font-medium">
                           No exact match for &ldquo;{finderSearchText}&rdquo;
                         </p>
                         <button
                           type="button"
                           onClick={() => handleInstantDirectSearch(finderSearchText)}
-                          className="mt-1 inline-block text-[11px] font-bold text-[#e05c0b] hover:underline"
+                          className="mt-1 inline-block text-[11px] font-bold text-[#0369A1] hover:underline"
                         >
                           Search all shop parts for &ldquo;{finderSearchText}&rdquo; &rarr;
                         </button>
@@ -660,7 +945,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
 
               {/* Quick suggestions tags */}
               <div>
-                <span className="text-[10px] uppercase font-bold text-gray-400 mb-1.5 block">
+                <span className="text-[10px] uppercase font-bold text-[#475569] mb-1.5 block">
                   Quick Examples:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -672,7 +957,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                         setFinderSearchText(example);
                         handleInstantDirectSearch(example);
                       }}
-                      className="px-2.5 py-1 text-[11px] font-medium bg-gray-100 hover:bg-orange-50 text-gray-700 hover:text-[#e05c0b] rounded-lg border border-gray-200 hover:border-orange-200 transition-all"
+                      className="px-2.5 py-1 text-[11px] font-medium bg-[#F4F7FB] hover:bg-sky-50 text-[#334155] hover:text-[#0369A1] rounded-lg border border-[#DCE4EE] hover:border-[#0284C7]/50 transition-all"
                     >
                       {example}
                     </button>
@@ -686,7 +971,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
               <button
                 type="button"
                 onClick={() => handleInstantDirectSearch(finderSearchText || 'car parts')}
-                className="w-full py-3 px-4 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] active:scale-[0.99] text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-orange-600/30 flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl bg-[#0369A1] hover:bg-[#075985] active:scale-[0.99] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xs flex items-center justify-center gap-2"
               >
                 <span>Search Parts Catalog</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -698,25 +983,25 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
         )}
 
         {/* Footer Assistance Prompt */}
-        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-[#E8EEF5] flex items-center justify-between gap-2">
           {selectedVehicle ? (
-            <div className="flex items-center gap-1.5 text-[11px] text-gray-700 font-medium truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <div className="flex items-center gap-1.5 text-[11px] text-[#334155] font-medium truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0" />
               <span className="truncate">
-                Saved: <strong className="text-gray-900">{selectedVehicle.brand} • {selectedVehicle.model.split('(')[0].trim()}</strong>
+                Saved: <strong className="text-[#0F172A]">{selectedVehicle.brand} • {selectedVehicle.model.split('(')[0].trim()}</strong>
               </span>
               <button
                 type="button"
                 onClick={clearSelectedVehicle}
-                className="text-[10px] text-gray-400 hover:text-red-500 font-bold ml-1 hover:underline shrink-0"
+                className="text-[10px] text-slate-500 hover:text-[#DC2626] font-bold ml-1 hover:underline shrink-0"
                 title="Clear saved vehicle"
               >
                 Clear
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <div className="flex items-center gap-1.5 text-[11px] text-[#475569] font-medium truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0" />
               <span className="truncate">
                 {selectedBrand} {selectedModel ? `• ${selectedModel.split('(')[0].trim()}` : ''}
               </span>
@@ -726,7 +1011,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="text-[11px] font-bold uppercase tracking-wider text-[#e05c0b] hover:text-orange-700 hover:underline transition-colors flex items-center gap-1 shrink-0 ml-auto"
+            className="text-[11px] font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] hover:underline transition-colors flex items-center gap-1 shrink-0 ml-auto"
           >
             <span>Can&rsquo;t find your car?</span>
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -736,101 +1021,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
         </div>
       </div>
 
-      {/* Vehicle Inquiry Assistance Modal */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 text-gray-900 relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors"
-              aria-label="Close modal"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-2xl bg-orange-100 text-[#e05c0b] flex items-center justify-center font-bold">
-                🚗
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-slate-900">Vehicle Parts Assistance</h3>
-                <p className="text-xs text-gray-500">We will find the exact OEM part for your chassis/VIN</p>
-              </div>
-            </div>
-
-            {inquirySent ? (
-              <div className="py-8 text-center space-y-2">
-                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">
-                  ✓
-                </div>
-                <h4 className="font-bold text-slate-900 text-base">Inquiry Submitted!</h4>
-                <p className="text-xs text-gray-500">Our automotive specialists will verify your part fitment and reach out shortly.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleInquirySubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                    Chassis Number or VIN (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={customVin}
-                    onChange={(e) => setCustomVin(e.target.value)}
-                    placeholder="e.g. RU3-1029384, NZT260-01928, or WBA1J..."
-                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                    Vehicle Make, Model &amp; Year <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={customModel}
-                    onChange={(e) => setCustomModel(e.target.value)}
-                    required
-                    placeholder="e.g. Toyota Premio 2018, Honda Vezel RU3 2016, or Suzuki Wagon R 2017"
-                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
-                    Your Contact Email / Phone <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    required
-                    placeholder="e.g. name@example.com or +94 77 123 4567"
-                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none"
-                  />
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    className="w-full py-3 px-6 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all"
-                  >
-                    Request Part Fitment Assistance
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+      {assistanceModal}
     </div>
   );
 }

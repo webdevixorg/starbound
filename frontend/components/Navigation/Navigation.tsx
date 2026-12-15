@@ -87,8 +87,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
           {item.direct ? (
               <Link
                 href={item.href}
-                className="inline-flex items-center text-sm font-bold text-white whitespace-nowrap px-4 py-2 rounded-full 
-      hover:bg-black/10 transition duration-150 ease-in-out"
+                className="inline-flex items-center text-sm font-semibold text-[#0F172A] hover:text-[#0369A1] whitespace-nowrap px-3.5 py-2 rounded-lg hover:bg-white/80 transition duration-150 ease-in-out"
               >
                 {item.label}
               </Link>
@@ -96,8 +95,7 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
             <Popover.Button as="div" className="flex items-center">
               <Link
                 href={item.href}
-                className="inline-flex items-center text-sm font-bold text-white whitespace-nowrap px-4 py-2 rounded-full 
-      hover:bg-black/10 transition duration-150 ease-in-out"
+                className="inline-flex items-center text-sm font-semibold text-[#0F172A] hover:text-[#0369A1] whitespace-nowrap px-3.5 py-2 rounded-lg hover:bg-white/80 transition duration-150 ease-in-out"
               >
                 {item.label} <ArrowDownIcon />
               </Link>
@@ -113,12 +111,12 @@ const Navigation: React.FC<NavigationProps> = ({ item }) => {
               leaveFrom="opacity-100 translate-y-0"
               leaveTo="opacity-0 translate-y-2"
             >
-              <Popover.Panel className="absolute py-5 z-[100]">
-                <ul className="py-2 bg-white z-20 shadow w-48">
+              <Popover.Panel className="absolute py-3 z-[100]">
+                <ul className="py-2 bg-white/95 backdrop-blur-xl z-20 shadow-glass border border-slate-200/80 rounded-xl w-52">
                   {item.subItems.map((subItem) => (
-                    <li key={subItem.href} className="px-1 py-1">
+                    <li key={subItem.href} className="px-1.5 py-0.5">
                       <a
-                        className="block px-3 py-1 text-sm text-gray-500 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100 rounded-md transition duration-150 ease-in-out"
+                        className="block px-3 py-1.5 text-sm text-[#334155] hover:bg-[#F4F7FB] hover:text-[#0369A1] rounded-lg transition duration-150 ease-in-out"
                         href={subItem.href}
                       >
                         {subItem.label}

@@ -18,7 +18,7 @@ interface SiteSettingsContextType {
 
 const DEFAULT_CURRENCY = 'LKR';
 const DEFAULT_ANNOUNCEMENT =
-  '100% Genuine OEM Parts & Tier-1 Car Care • 1–2 Day Islandwide Courier from Kandy • <a href="/shop" class="underline font-semibold hover:text-[#DC2626]">Free Delivery Over Rs. 5,000</a>';
+  '100% Genuine OEM Parts & Tier-1 Car Care • 1–2 Day Island-Wide Courier Across Sri Lanka • <a href="/shop" class="underline font-semibold hover:text-[#0369A1]">Free Delivery Over Rs. 5,000</a>';
 
 const formatLkr = (num: number): string => {
   const safeNum = Number.isFinite(num) ? num : 0;

@@ -159,7 +159,7 @@ const CheckoutPage: React.FC = () => {
 
   const [subtotal, setSubtotal] = useState(0.0);
   const [discount, setDiscount] = useState(0.0);
-  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('kandy-central');
+  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('island-wide');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>('standard');
   const [zoneManuallySelected, setZoneManuallySelected] = useState(false);
   const [shipping, setShipping] = useState(0.0);

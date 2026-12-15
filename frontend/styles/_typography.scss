@@ -64,7 +64,7 @@ article {
 
   strong {
     font-weight: 600;
-    color: #000;
+    color: #0f172a;
   }
 
   code {
@@ -73,25 +73,25 @@ article {
       monospace;
     padding: 0.2rem 0.4rem;
     font-size: 85%;
-    color: #d63384;
-    background-color: #f8f9fa;
+    color: #0369a1;
+    background-color: #e8eef5;
     border-radius: 0.25rem;
   }
 
   blockquote {
-    border-left: 4px solid #dee2e6;
+    border-left: 4px solid #0284c7;
     padding-left: 1rem;
-    color: #6c757d;
+    color: #475569;
     font-style: italic;
     margin: 1.5rem 0;
   }
 
   a {
-    color: #0d6efd;
+    color: #0369a1;
     text-decoration: none;
 
     &:hover {
-      color: #0a58ca;
+      color: #0284c7;
     }
   }
 

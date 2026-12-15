@@ -33,8 +33,8 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const handleDecrement = () => quantity > 1 && setQuantity(quantity - 1);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white  relative w-12/12 sm:w-3/4 md:w-2/3 lg:w-2/3 xl:w-1/2 rounded">
+    <div className="fixed inset-0 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white/95 backdrop-blur-xl border border-[#DCE4EE] shadow-2xl relative w-12/12 sm:w-3/4 md:w-2/3 lg:w-2/3 xl:w-1/2 rounded-2xl overflow-hidden">
         <button
           onClick={onClose}
           type="button"

@@ -690,37 +690,38 @@ const ShopClient: React.FC = () => {
         </div>
 
         {/* 5. Bottom Catalog & Fulfillment Overview */}
-        <div className="mt-16 border-t border-[#E2E8F0] pt-10">
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8">
+        <div className="mt-16 border-t border-[#DCE4EE] pt-10">
+          <div className="glass-panel rounded-2xl p-6 sm:p-8">
             <h2 className="font-heading text-lg font-bold text-[#0F172A] mb-3">
-              Curated Fast-Moving Maintenance Parts &amp; Tier-1 Car Care — Dispatched from Kandy
+              Curated Fast-Moving Maintenance Parts &amp; Tier-1 Car Care — Island-Wide Across Sri Lanka
             </h2>
             <p className="text-[#475569] text-sm leading-relaxed mb-4">
               Logivis Automotive specializes in 74 curated, courier-friendly (&lt; 2.00 kg) genuine
               replacement components and detailing essentials tailored for Sri Lanka&apos;s primary
               vehicle fleet: Toyota (Aqua, Prius, Axio, Premio, Vitz), Honda (Vezel, Fit, Civic,
-              Grace), Nissan (Leaf, X-Trail, Dayz), and Suzuki (Wagon R, Alto, Swift, Spacia).
+              Grace), Nissan (Leaf, X-Trail, Dayz), and Suzuki (Wagon R, Alto, Swift, Spacia) —
+              serving vehicle owners and workshops island-wide.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#475569]">
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+              <div className="bg-white/90 border border-[#DCE4EE] rounded-xl p-4 shadow-2xs">
                 <strong className="block text-[#0F172A] font-heading mb-1">
                   100% Genuine Authenticity
                 </strong>
                 Direct-sourced OEM filters, spark plugs, brake pads, hybrid wipers, and synthetic
                 fluids with zero counterfeit risk.
               </div>
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+              <div className="bg-white/90 border border-[#DCE4EE] rounded-xl p-4 shadow-2xs">
                 <strong className="block text-[#0F172A] font-heading mb-1">
-                  1–2 Business Day Islandwide Courier
+                  1–2 Business Day Island-Wide Courier
                 </strong>
-                Packed and dispatched from Kandy with free standard shipping on orders over Rs. 5,000.
+                Fast, reliable courier delivery across Sri Lanka with free standard shipping on orders over Rs. 5,000.
               </div>
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+              <div className="bg-white/90 border border-[#DCE4EE] rounded-xl p-4 shadow-2xs">
                 <strong className="block text-[#0F172A] font-heading mb-1">
                   Chassis-Verified Fitment Help
                 </strong>
-                Not sure about your chassis code? Reach our Kandy fitment desk on{' '}
-                <span className="font-mono font-semibold text-[#0F172A]">077 3700 121</span>.
+                Not sure about your chassis code? Reach our island-wide fitment desk on{' '}
+                <span className="font-mono font-semibold text-[#0369A1]">077 3700 121</span>.
               </div>
             </div>
           </div>

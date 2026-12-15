@@ -17,7 +17,7 @@ export default function CustomerWalletPage() {
   const [promoCredits] = useState(50.00);
 
   const transactions = [
-    { id: 'TXN-001', type: 'debit', amount: 500.00, date: 'Oct 1, 2024', description: 'Payment for Parts (Order #ORD-9912) - To: Logivis Automotive Kandy', status: 'completed' },
+    { id: 'TXN-001', type: 'debit', amount: 500.00, date: 'Oct 1, 2024', description: 'Payment for Parts (Order #ORD-9912) - To: Logivis Automotive Sri Lanka', status: 'completed' },
     { id: 'TXN-003', type: 'credit', amount: 50.00, date: 'Sep 15, 2024', description: 'Promotional Cashback', status: 'completed' },
     { id: 'TXN-004', type: 'refund', amount: 120.00, date: 'Sep 12, 2024', description: 'Refund to VISA ****4242 (Order Cancelled)', status: 'completed' },
   ];

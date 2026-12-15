@@ -56,7 +56,7 @@ const highlights = [
       </svg>
     ),
     title: '1–2 Day Dispatch',
-    description: 'Packed & shipped fast from Kandy',
+    description: 'Packed & couriered island-wide across Sri Lanka',
   },
   {
     icon: (
@@ -81,7 +81,7 @@ const highlights = [
 
 const FeatureHighlights: React.FC = () => {
   return (
-    <section className="py-12 bg-gray-50 border-y border-gray-100 mb-10">
+    <section className="py-12 bg-[#F4F7FB] border-y border-[#DCE4EE] mb-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
           {highlights.map((item, index) => (
@@ -89,13 +89,13 @@ const FeatureHighlights: React.FC = () => {
               key={index}
               className="flex flex-col items-center text-center p-4 group"
             >
-              <div className="mb-4 text-red-600 transition-transform duration-300 group-hover:scale-110">
+              <div className="mb-4 text-[#0369A1] transition-transform duration-300 group-hover:scale-110">
                 {item.icon}
               </div>
-              <h3 className="text-sm font-bold uppercase tracking-widest text-gray-900 mb-1">
+              <h3 className="font-heading text-sm font-bold uppercase tracking-widest text-[#0F172A] mb-1">
                 {item.title}
               </h3>
-              <p className="text-xs text-gray-500">{item.description}</p>
+              <p className="text-xs text-[#475569]">{item.description}</p>
             </div>
           ))}
         </div>

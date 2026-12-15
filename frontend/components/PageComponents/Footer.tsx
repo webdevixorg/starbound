@@ -67,33 +67,33 @@ const Footer: React.FC = () => {
   }, []);
 
   return (
-    <footer className="bg-[#0F172A] text-slate-300 font-sans border-t border-slate-800">
+    <footer className="bg-gradient-to-b from-[#EDF2F8] via-[#E8EEF5] to-[#DFE8F3] text-[#334155] font-sans border-t border-slate-200/90">
       {/* Main Footer Links & Blocks */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-8 lg:gap-10">
           {/* Column 1: About Our Store */}
           <div className="col-span-2 lg:col-span-1 flex flex-col gap-4">
-            <h5 className="font-heading text-white font-bold text-xs uppercase tracking-wider border-b-2 border-[#DC2626] pb-2 w-fit">
+            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
               About {LOGIVIS_BRAND.name}
             </h5>
-            <p className="text-[13px] leading-relaxed text-slate-300 mt-1">
+            <p className="text-[13px] leading-relaxed text-[#475569] mt-1">
               {siteSettings.company.description}
             </p>
-            <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-[#1E293B] border border-slate-700 px-3 py-2 text-xs text-emerald-400 font-semibold w-fit">
+            <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white/80 backdrop-blur-md border border-slate-200/90 px-3 py-2 text-xs text-[#047857] font-semibold w-fit shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#059669] shrink-0" />
-              <span>100% Genuine OEM • Kandy Dispatch</span>
+              <span>100% Genuine OEM • Island-Wide Sri Lanka</span>
             </div>
           </div>
 
           {/* Column 2: Quick Links */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-white font-bold text-xs uppercase tracking-wider border-b-2 border-[#DC2626] pb-2 w-fit">
+            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
               Company
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.company.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-slate-300 hover:text-white transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -103,13 +103,13 @@ const Footer: React.FC = () => {
 
           {/* Column 3: Support */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-white font-bold text-xs uppercase tracking-wider border-b-2 border-[#DC2626] pb-2 w-fit">
+            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
               Support &amp; Help
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.support.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-slate-300 hover:text-white transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -119,13 +119,13 @@ const Footer: React.FC = () => {
 
           {/* Column 4: 6 Active Inventory Pillars */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-white font-bold text-xs uppercase tracking-wider border-b-2 border-[#DC2626] pb-2 w-fit">
+            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
               Shop Categories
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.services.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-slate-300 hover:text-white transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -133,42 +133,42 @@ const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 5: Verified Kandy Store Information */}
+          {/* Column 5: Island-Wide Dispatch & Fitment Support */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-white font-bold text-xs uppercase tracking-wider border-b-2 border-[#DC2626] pb-2 w-fit">
-              Kandy Dispatch Hub
+            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+              Island-Wide Dispatch
             </h5>
-            <div className="flex flex-col gap-3 text-[13px] mt-1 leading-relaxed text-slate-300 font-medium">
+            <div className="flex flex-col gap-3 text-[13px] mt-1 leading-relaxed text-[#334155] font-medium">
               <p className="flex items-center gap-2 min-w-0">
-                <span className="text-[#DC2626] shrink-0">
+                <span className="text-[#0284C7] shrink-0">
                   <PhoneIcon className="w-4 h-4" />
                 </span>
                 <a
                   href={LOGIVIS_BRAND.phoneHref}
-                  className="font-mono text-white hover:text-[#DC2626] transition-colors break-words"
+                  className="font-mono text-[#0F172A] font-bold hover:text-[#0369A1] transition-colors break-words"
                 >
                   {LOGIVIS_BRAND.phoneDisplay}
                 </a>
               </p>
               <p className="flex items-center gap-2 min-w-0">
-                <span className="text-[#DC2626] shrink-0">
+                <span className="text-[#0284C7] shrink-0">
                   <EnvelopeIcon className="w-4 h-4" />
                 </span>
                 <a
                   href={`mailto:${LOGIVIS_BRAND.email}`}
-                  className="hover:text-white transition-colors break-all"
+                  className="hover:text-[#0369A1] transition-colors break-all"
                 >
                   {LOGIVIS_BRAND.email}
                 </a>
               </p>
-              <p className="text-xs text-slate-400">
-                Kandy, Sri Lanka • Islandwide courier dispatch within 1–2 business days.
+              <p className="text-xs text-[#475569]">
+                Serving vehicle owners &amp; workshops island-wide across Sri Lanka • 1–2 business day courier dispatch.
               </p>
               <a
                 href={buildWhatsAppFitmentUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#059669] hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 transition-colors w-fit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold px-3.5 py-2 transition-colors w-fit shadow-xs"
               >
                 <span>Consult Fitment on WhatsApp</span>
               </a>
@@ -181,7 +181,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on Facebook"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#1E293B] text-slate-300 hover:bg-[#DC2626] hover:text-white flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <FacebookIcon className="w-4 h-4" />
               </a>
@@ -190,7 +190,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#1E293B] text-slate-300 hover:bg-[#DC2626] hover:text-white flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <InstagramIcon className="w-4 h-4" />
               </a>
@@ -199,7 +199,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on YouTube"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#1E293B] text-slate-300 hover:bg-[#DC2626] hover:text-white flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <YoutubeIcon className="w-4 h-4" />
               </a>
@@ -209,22 +209,22 @@ const Footer: React.FC = () => {
       </div>
 
       {/* Footer Bottom (Copyright & Local Sri Lankan Payment Methods) */}
-      <div className="border-t border-slate-800 bg-[#0B1120] py-5">
+      <div className="border-t border-slate-200/90 bg-white/60 backdrop-blur-md py-5">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-slate-400 text-xs text-center md:text-left">
+            <p className="text-[#475569] text-xs text-center md:text-left">
               &copy; {new Date().getFullYear()}{' '}
-              <span className="text-white font-semibold">{siteSettings.company.name}</span>. Kandy,
-              Sri Lanka. All rights reserved.
+              <span className="text-[#0F172A] font-semibold">{siteSettings.company.name}</span>.
+              Island-Wide Courier Delivery Across Sri Lanka. All rights reserved.
             </p>
             {/* Local Sri Lankan Payment Badges */}
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <VisaIcon className="h-6 w-auto rounded shadow-sm" />
-              <MastercardIcon className="h-6 w-auto rounded shadow-sm" />
-              <PayHereIcon className="h-6 w-auto rounded shadow-sm" />
-              <LankaQrIcon className="h-6 w-auto rounded shadow-sm" />
-              <BankTransferIcon className="h-6 w-auto rounded shadow-sm" />
-              <CashOnDeliveryIcon className="h-6 w-auto rounded shadow-sm" />
+              <VisaIcon className="h-6 w-auto rounded shadow-xs" />
+              <MastercardIcon className="h-6 w-auto rounded shadow-xs" />
+              <PayHereIcon className="h-6 w-auto rounded shadow-xs" />
+              <LankaQrIcon className="h-6 w-auto rounded shadow-xs" />
+              <BankTransferIcon className="h-6 w-auto rounded shadow-xs" />
+              <CashOnDeliveryIcon className="h-6 w-auto rounded shadow-xs" />
             </div>
           </div>
         </div>

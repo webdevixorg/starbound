@@ -279,7 +279,7 @@ const SinglePost: React.FC = () => {
                     {isAuthenticated && (
                       <Link
                         href={`/profile/posts/add-post?slug=${post.slug}`}
-                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F172A] text-white rounded-xl hover:bg-[#DC2626] transition-all duration-200 text-sm font-semibold"
+                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-[#0369A1] text-white rounded-xl hover:bg-[#075985] transition-all duration-200 text-sm font-semibold shadow-xs"
                       >
                         <svg
                           className="w-4 h-4 transition-transform duration-300"
@@ -303,7 +303,7 @@ const SinglePost: React.FC = () => {
             </div>
 
             {/* Article Content (Sanitized against residual dummy strings) */}
-            <article className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden mb-8 shadow-sm">
+            <article className="bg-white/90 backdrop-blur-md rounded-2xl border border-[#DCE4EE] overflow-hidden mb-8 shadow-glass">
               <div className="p-6 sm:p-8 lg:p-10">
                 <div className="mx-auto">
                   <HtmlContent htmlContent={cleanDescriptionHtml} />
@@ -313,11 +313,11 @@ const SinglePost: React.FC = () => {
 
             {/* Dynamic In-Stock SKU Purchase Cards Embedded Inside Tutorial */}
             {recommendedParts.length > 0 && (
-              <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 mb-8 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E2E8F0]">
+              <section className="bg-white/90 backdrop-blur-md rounded-2xl border border-[#DCE4EE] p-6 sm:p-8 mb-8 shadow-glass">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[#DCE4EE]">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-                      In-Stock in Kandy • 1–2 Day Islandwide Dispatch
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857]">
+                      In-Stock Ready • 1–2 Day Island-Wide Courier Across Sri Lanka
                     </span>
                     <h2 className="font-heading text-lg sm:text-xl font-bold text-[#0F172A] mt-0.5">
                       Genuine Parts Recommended for This Guide
@@ -325,7 +325,7 @@ const SinglePost: React.FC = () => {
                   </div>
                   <Link
                     href="/shop"
-                    className="text-xs font-bold uppercase tracking-wider text-[#DC2626] hover:underline shrink-0"
+                    className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:underline shrink-0"
                   >
                     Browse All Parts →
                   </Link>

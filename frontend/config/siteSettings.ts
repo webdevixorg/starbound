@@ -25,7 +25,7 @@ export interface SiteSettingsShape {
 export const siteSettings: SiteSettingsShape = {
   company: {
     name: LOGIVIS_BRAND.name,
-    address: 'Kandy, Sri Lanka',
+    address: 'Island-Wide Courier Delivery, Sri Lanka',
     phone: LOGIVIS_BRAND.phoneDisplay,
     email: LOGIVIS_BRAND.email,
     description: LOGIVIS_BRAND.description,

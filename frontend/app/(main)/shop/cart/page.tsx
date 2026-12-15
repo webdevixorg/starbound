@@ -27,7 +27,7 @@ const CartPage: React.FC = () => {
   const router = useRouter();
   const { showModal } = useModal();
   const [isClient, setIsClient] = useState(false);
-  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('kandy-central');
+  const [shippingZone, setShippingZone] = useState<ShippingZoneId>('island-wide');
   const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>('standard');
   const [resolvedSlugs, setResolvedSlugs] = useState<Record<number, string>>({});
 
@@ -368,32 +368,32 @@ const CartPage: React.FC = () => {
                       {shippingCalc.progressPercent}%
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-[#E8EEF5] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-emerald-500' : 'bg-[#e05c0b]'
+                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-[#059669]' : 'bg-[#0284C7]'
                       }`}
                       style={{ width: `${shippingCalc.progressPercent}%` }}
                     />
                   </div>
-                  <p className="text-xs text-gray-600">
+                  <p className="text-xs text-[#475569]">
                     {shippingCalc.qualifiesForFreeStandardShipping
-                      ? 'Your cart qualifies for FREE island-wide standard courier from Kandy.'
-                      : `Add ${convertPrice(shippingCalc.amountRemainingForFreeShippingLkr).formatted} more for FREE standard shipping.`}
+                      ? 'Your cart qualifies for FREE island-wide standard courier across Sri Lanka.'
+                      : `Add ${convertPrice(shippingCalc.amountRemainingForFreeShippingLkr).formatted} more for FREE island-wide standard shipping.`}
                   </p>
                 </div>
 
                 {/* Zone & Method Strategy Selectors */}
                 <div className="space-y-2.5 text-xs">
                   <div>
-                    <label htmlFor="cart-shipping-zone" className="block font-medium text-gray-700 mb-1">
+                    <label htmlFor="cart-shipping-zone" className="block font-medium text-[#334155] mb-1">
                       Delivery Zone
                     </label>
                     <select
                       id="cart-shipping-zone"
                       value={shippingZone}
                       onChange={(e) => handleZoneChange(e.target.value as ShippingZoneId)}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
                     >
                       {SHIPPING_ZONES.map((z) => (
                         <option key={z.id} value={z.id}>
@@ -403,14 +403,14 @@ const CartPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="cart-shipping-method" className="block font-medium text-gray-700 mb-1">
+                    <label htmlFor="cart-shipping-method" className="block font-medium text-[#334155] mb-1">
                       Shipping Strategy
                     </label>
                     <select
                       id="cart-shipping-method"
                       value={shippingMethod}
                       onChange={(e) => handleMethodChange(e.target.value as ShippingMethodId)}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-xs text-gray-900"
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
                     >
                       {SHIPPING_METHODS.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -421,38 +421,38 @@ const CartPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-3 border-t border-gray-100 text-sm">
+                <div className="space-y-2 pt-3 border-t border-[#E8EEF5] text-sm">
                   <div className="flex justify-between">
-                    <span className="font-medium text-gray-500">Subtotal</span>
-                    <span className="text-gray-900 font-medium">
+                    <span className="font-medium text-[#475569]">Subtotal</span>
+                    <span className="text-[#0F172A] font-medium">
                       {convertPrice(totalPrice).formatted}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-medium text-gray-500">Shipping ({shippingCalc.method.label})</span>
-                    <span className={shippingCalc.isFreeShipping ? 'text-emerald-600 font-bold' : 'text-gray-900 font-medium'}>
+                    <span className="font-medium text-[#475569]">Shipping ({shippingCalc.method.label})</span>
+                    <span className={shippingCalc.isFreeShipping ? 'text-[#047857] font-bold' : 'text-[#0F172A] font-medium'}>
                       {shippingCalc.isFreeShipping ? 'FREE' : convertPrice(shippingCalc.shippingCostLkr).formatted}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-gray-100">
+                <div className="pt-3 border-t border-[#E8EEF5]">
                   <div className="flex justify-between mb-1 font-bold text-base">
-                    <span className="text-gray-900">Estimated Total</span>
-                    <span className="text-[#e05c0b]">
+                    <span className="text-[#0F172A]">Estimated Total</span>
+                    <span className="text-[#0369A1]">
                       {convertPrice(shippingCalc.estimatedTotalLkr).formatted}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500">ETA: {shippingCalc.etaLabel}</p>
+                  <p className="text-xs text-[#475569]">ETA: {shippingCalc.etaLabel}</p>
                 </div>
 
                 <div className="mb-2">
-                  <label htmlFor="cart-order-note" className="block text-sm font-semibold text-gray-900">
+                  <label htmlFor="cart-order-note" className="block text-sm font-semibold text-[#0F172A]">
                     Order Note
                   </label>
                   <textarea
                     id="cart-order-note"
-                    className="mt-1.5 p-2.5 border border-gray-300 rounded-lg w-full text-sm"
+                    className="mt-1.5 p-2.5 border border-[#DCE4EE] rounded-lg w-full text-sm focus:border-[#0284C7] focus:outline-none"
                     placeholder="Enter special delivery instructions here..."
                   ></textarea>
                 </div>
@@ -461,7 +461,7 @@ const CartPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => router.push('/shop/checkout')}
-                    className="bg-[#e05c0b] hover:bg-black text-white font-semibold text-sm text-center py-3 px-4 rounded-xl mt-1 w-full transition-colors"
+                    className="bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold uppercase tracking-wider text-xs text-center py-3.5 px-4 rounded-xl mt-1 w-full transition-colors shadow-xs"
                   >
                     Proceed to Checkout
                   </button>

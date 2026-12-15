@@ -35,7 +35,7 @@ const PartFinderModal: React.FC<PartFinderModalProps> = ({ isOpen, onClose }) =>
       role="dialog"
       aria-modal="true"
       aria-label="Part Finder"
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-[#0F172A]/45 backdrop-blur-sm"
       onClick={onClose}
     >
       <div

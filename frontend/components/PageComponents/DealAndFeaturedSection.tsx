@@ -57,9 +57,9 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
     : '/images/placeholder.jpg';
 
   return (
-    <div className="flex h-full bg-white border border-[#E2E8F0] p-4 rounded-lg overflow-hidden hover:shadow-md hover:border-[#0F172A]/30 transition-all">
+    <div className="flex h-full bg-white/85 backdrop-blur-md border border-[#DCE4EE] p-4 rounded-xl overflow-hidden shadow-glass hover:shadow-glass-hover hover:border-[#0284C7]/45 transition-all">
       {/* Image Side */}
-      <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[96px] flex-shrink-0 bg-[#F8FAFC] rounded-md">
+      <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[96px] flex-shrink-0 bg-[#F4F7FB] rounded-lg border border-slate-100">
         <div className="relative aspect-square">
           <Image src={finalUrl} alt={product.title} fill className="object-contain p-1.5" sizes="(max-width: 768px) 33vw, 150px" />
         </div>
@@ -69,7 +69,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
           </span>
         )}
         {product.stock_quantity === 0 && (
-          <span className="absolute top-1 left-1 bg-slate-800 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span className="absolute top-1 left-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
             OUT OF STOCK
           </span>
         )}
@@ -78,7 +78,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
       {/* Content Side */}
       <div className="w-2/3 pl-4 flex flex-col justify-center min-w-0">
         <Link href={`/shop/${product.slug}`}>
-          <h3 className="font-heading text-sm font-semibold text-[#0F172A] hover:text-[#DC2626] line-clamp-2 leading-snug mb-1 transition-colors">
+          <h3 className="font-heading text-sm font-semibold text-[#0F172A] hover:text-[#0369A1] line-clamp-2 leading-snug mb-1 transition-colors">
             {product.title}
           </h3>
         </Link>
@@ -89,7 +89,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
         )}
         <div className="flex items-center gap-0.5 mb-2">
           {[...Array(5)].map((_, i) => (
-            <span key={i} className={`text-xs ${i < (product.rating || 5) ? 'text-[#F59E0B]' : 'text-slate-300'}`}>
+            <span key={i} className={`text-xs ${i < (product.rating || 5) ? 'text-[#D97706]' : 'text-slate-300'}`}>
               ★
             </span>
           ))}
@@ -108,7 +108,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="text-xs font-bold text-[#DC2626] hover:text-[#0F172A] uppercase tracking-wide text-left w-max transition-colors"
+          className="text-xs font-bold text-[#0369A1] hover:text-[#0F172A] uppercase tracking-wide text-left w-max transition-colors"
         >
           + Add To Cart
         </button>
@@ -157,30 +157,30 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
     : '/images/placeholder.jpg';
 
   return (
-    <section className="container mx-auto px-4 py-10 font-sans">
+    <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* Left Column: Featured Spotlight (No Artificial Countdown) */}
+        {/* Left Column: Featured Spotlight */}
         <div className="lg:col-span-4 xl:col-span-3 flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
               Specialist Pick
             </h2>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] bg-emerald-50 border border-[#059669]/25 px-2 py-0.5 rounded">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               In Stock
             </span>
           </div>
 
           {dealProduct && (
-            <div className="border-2 border-[#0F172A] bg-white p-6 relative flex flex-col flex-1 rounded-xl overflow-hidden shadow-sm">
+            <div className="border border-[#0284C7]/40 bg-white/90 backdrop-blur-md p-6 relative flex flex-col flex-1 rounded-2xl overflow-hidden shadow-glass">
               {dealDiscount > 0 && (
-                <span className="absolute top-4 left-4 z-10 bg-[#DC2626] text-white text-xs font-bold px-2 py-0.5 rounded">
+                <span className="absolute top-4 left-4 z-10 bg-[#DC2626] text-white text-xs font-bold px-2 py-0.5 rounded-md">
                   -{dealDiscount}%
                 </span>
               )}
 
               <Link
                 href={`/shop/${dealProduct.slug}`}
-                className="block relative aspect-square w-full mb-4 bg-[#F8FAFC] rounded-lg flex-1 min-h-[150px]"
+                className="block relative aspect-square w-full mb-4 bg-[#F4F7FB] rounded-xl flex-1 min-h-[150px] border border-slate-100"
               >
                 <Image
                   src={finalDealImg}
@@ -193,12 +193,12 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
 
               <div className="text-center flex flex-col items-center mt-auto">
                 {dealProduct.sku && (
-                  <span className="font-mono text-[11px] text-[#475569] bg-slate-100 px-2 py-0.5 rounded mb-2">
+                  <span className="font-mono text-[11px] text-[#475569] bg-[#E8EEF5] px-2.5 py-0.5 rounded-md mb-2">
                     {dealProduct.sku}
                   </span>
                 )}
                 <Link href={`/shop/${dealProduct.slug}`}>
-                  <h3 className="font-heading text-sm font-bold text-[#0F172A] hover:text-[#DC2626] line-clamp-2 leading-snug mb-2 transition-colors">
+                  <h3 className="font-heading text-sm font-bold text-[#0F172A] hover:text-[#0369A1] line-clamp-2 leading-snug mb-2 transition-colors">
                     {dealProduct.title}
                   </h3>
                 </Link>
@@ -214,12 +214,12 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
                   )}
                 </div>
 
-                {/* Genuine & Kandy Dispatch Guarantee */}
+                {/* Genuine & Island-Wide Dispatch Guarantee */}
                 <div className="w-full grid grid-cols-2 gap-2 mb-5 text-[11px]">
-                  <div className="rounded-md bg-emerald-50 border border-emerald-200 text-[#059669] font-semibold py-1.5 px-2">
+                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 text-[#047857] font-semibold py-1.5 px-2">
                     ✓ 100% Genuine
                   </div>
-                  <div className="rounded-md bg-slate-50 border border-[#E2E8F0] text-[#0F172A] font-semibold py-1.5 px-2">
+                  <div className="rounded-lg bg-[#F4F7FB] border border-[#DCE4EE] text-[#0F172A] font-semibold py-1.5 px-2">
                     1–2 Day Courier
                   </div>
                 </div>
@@ -227,7 +227,7 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleAddDealToCart}
-                  className="w-full bg-[#DC2626] hover:bg-red-700 text-white font-heading font-bold px-6 py-2.5 rounded-md text-xs uppercase tracking-wider transition-colors shadow-sm"
+                  className="w-full bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold px-6 py-2.5 rounded-lg text-xs uppercase tracking-wider transition-colors shadow-xs"
                 >
                   Add To Cart
                 </button>
@@ -244,7 +244,7 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
             </h2>
             <Link
               href="/shop"
-              className="text-xs font-bold uppercase tracking-wider text-[#DC2626] hover:underline"
+              className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] hover:underline transition-colors"
             >
               View All →
             </Link>

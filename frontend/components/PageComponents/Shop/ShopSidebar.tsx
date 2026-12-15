@@ -52,9 +52,10 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
   return (
     <aside className="hidden lg:block">
       {/* 6 Active Inventory Pillars Block */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl mb-6 overflow-hidden shadow-sm">
-        <div className="bg-[#0F172A] px-5 py-3 font-heading font-bold text-white text-xs uppercase tracking-wider">
-          6 Active Inventory Pillars
+      <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl mb-6 overflow-hidden shadow-glass">
+        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE4EE] px-5 py-3.5 font-heading font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
+          <span>6 Active Inventory Pillars</span>
         </div>
         <div className="px-4 py-3">
           {activeCategoryFilter ? (
@@ -77,17 +78,17 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                       <button
                         type="button"
                         onClick={() => onFilterChange('categories', matchedCat.id)}
-                        className="w-full text-left group flex items-center justify-between p-2.5 rounded-lg hover:bg-[#F8FAFC] border border-transparent hover:border-[#E2E8F0] transition-all"
+                        className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F4F7FB] border border-transparent hover:border-[#DCE4EE] transition-all"
                       >
                         <div className="min-w-0 pr-2">
-                          <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#DC2626] transition-colors">
+                          <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#0369A1] transition-colors">
                             {pillar.name}
                           </span>
                           <span className="block text-[11px] text-[#475569] truncate">
                             {pillar.shortDesc}
                           </span>
                         </div>
-                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 group-hover:bg-[#DC2626] group-hover:text-white transition-colors shrink-0">
+                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#0369A1] group-hover:text-white transition-colors shrink-0">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                           </svg>
@@ -101,17 +102,17 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                   <li key={pillar.id}>
                     <Link
                       href={`/shop?query=${encodeURIComponent(pillar.searchQuery)}`}
-                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-lg hover:bg-[#F8FAFC] border border-transparent hover:border-[#E2E8F0] transition-all"
+                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F4F7FB] border border-transparent hover:border-[#DCE4EE] transition-all"
                     >
                       <div className="min-w-0 pr-2">
-                        <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#DC2626] transition-colors">
+                        <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#0369A1] transition-colors">
                           {pillar.name}
                         </span>
                         <span className="block text-[11px] text-[#475569] truncate">
                           {pillar.shortDesc}
                         </span>
                       </div>
-                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 group-hover:bg-[#DC2626] group-hover:text-white transition-colors shrink-0">
+                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#0369A1] group-hover:text-white transition-colors shrink-0">
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -126,13 +127,14 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
       </div>
 
       {/* Filter By Block */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl mb-6 overflow-hidden shadow-sm">
-        <div className="bg-[#0F172A] px-5 py-3 font-heading font-bold text-white text-xs uppercase tracking-wider">
-          Filter Catalog
+      <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl mb-6 overflow-hidden shadow-glass">
+        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE4EE] px-5 py-3.5 font-heading font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
+          <span>Filter Catalog</span>
         </div>
         <div className="px-5 pt-4 pb-4 space-y-6">
           <AvailabilityFilter inStockCount={74} outOfStockCount={0} />
-          <div className="border-t border-[#E2E8F0]" />
+          <div className="border-t border-[#E8EEF5]" />
           <BrandFilter
             brands={GENUINE_PARTNER_BRANDS.map((b) => ({
               id: b.id,
@@ -140,7 +142,7 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
               count: 0,
             }))}
           />
-          <div className="border-t border-[#E2E8F0]" />
+          <div className="border-t border-[#E8EEF5]" />
           <PriceFilter
             minPrice={minPrice}
             maxPrice={maxPrice}

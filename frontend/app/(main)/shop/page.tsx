@@ -7,11 +7,11 @@ import { LOGIVIS_BRAND } from '@/config/brand';
 export const metadata: Metadata = {
   title: 'Shop Genuine Auto Parts',
   description:
-    'Browse 74+ curated genuine maintenance parts and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — dispatched islandwide from Kandy in 1–2 business days.',
+    'Browse 74+ curated genuine maintenance parts and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — with 1–2 business day island-wide courier delivery across Sri Lanka.',
   openGraph: {
     title: `Shop Genuine Auto Parts | ${LOGIVIS_BRAND.name}`,
     description:
-      '100% genuine filters, spark plugs, brake pads, wipers, CVT fluids, and Tier-1 car care dispatched from Kandy.',
+      '100% genuine filters, spark plugs, brake pads, wipers, CVT fluids, and Tier-1 car care delivered island-wide across Sri Lanka.',
     type: 'website',
   },
 };

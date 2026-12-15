@@ -1,4 +1,4 @@
-export type ShippingZoneId = 'kandy-central' | 'western-metro' | 'island-wide';
+export type ShippingZoneId = 'central-province' | 'western-metro' | 'island-wide';
 export type ShippingMethodId = 'standard' | 'cod' | 'express';
 
 export interface ShippingZone {
@@ -38,14 +38,6 @@ export const SHIPPING_PREFERENCE_STORAGE_KEY = 'logivis_shipping_preference';
 
 export const SHIPPING_ZONES: ShippingZone[] = [
   {
-    id: 'kandy-central',
-    label: 'Kandy & Central Province',
-    districtsHint: 'Kandy, Peradeniya, Katugastota, Matale, Nuwara Eliya',
-    baseRateLkr: 250,
-    standardEta: 'Next business day (24h from Kandy)',
-    expressEta: 'Same-day / Next morning priority',
-  },
-  {
     id: 'western-metro',
     label: 'Colombo & Western Province',
     districtsHint: 'Colombo, Gampaha, Kalutara',
@@ -54,12 +46,20 @@ export const SHIPPING_ZONES: ShippingZone[] = [
     expressEta: 'Next business day priority',
   },
   {
+    id: 'central-province',
+    label: 'Central & Hill Country',
+    districtsHint: 'Peradeniya, Matale, Nuwara Eliya, Hatton & Central districts',
+    baseRateLkr: 250,
+    standardEta: '1–2 business days',
+    expressEta: 'Next business day priority',
+  },
+  {
     id: 'island-wide',
-    label: 'All Other Island-Wide Districts',
-    districtsHint: 'Galle, Kurunegala, Kandy outer, Anuradhapura, Jaffna & more',
+    label: 'All Island-Wide Districts (Sri Lanka)',
+    districtsHint: 'Galle, Matara, Kurunegala, Anuradhapura, Jaffna & nationwide',
     baseRateLkr: 450,
-    standardEta: '2–3 business days',
-    expressEta: '1–2 business days priority',
+    standardEta: '1–2 business days',
+    expressEta: 'Next business day priority',
   },
 ];
 
@@ -96,11 +96,11 @@ export function inferZoneFromCity(city: string | null | undefined): ShippingZone
   const normalized = (city || '').trim().toLowerCase();
   if (!normalized) return 'western-metro';
   if (
-    ['kandy', 'peradeniya', 'katugastota', 'gampola', 'matale', 'nuwara eliya', 'hatton', 'nawalapitiya'].some((k) =>
+    ['peradeniya', 'katugastota', 'gampola', 'matale', 'nuwara eliya', 'hatton', 'nawalapitiya'].some((k) =>
       normalized.includes(k)
     )
   ) {
-    return 'kandy-central';
+    return 'central-province';
   }
   if (
     ['colombo', 'dehiwala', 'maharagama', 'nugegoda', 'kotte', 'negombo', 'gampaha', 'kalutara', 'panadura', 'moratuwa'].some(
@@ -114,7 +114,7 @@ export function inferZoneFromCity(city: string | null | undefined): ShippingZone
 
 export function calculateShippingStrategy(
   rawSubtotalLkr: number,
-  zoneId: ShippingZoneId = 'kandy-central',
+  zoneId: ShippingZoneId = 'island-wide',
   methodId: ShippingMethodId = 'standard'
 ): ShippingCalculationResult {
   const subtotalLkr = Math.max(0, Number(rawSubtotalLkr) || 0);
@@ -184,7 +184,7 @@ export function getQuantityForFreeShipping(unitPriceLkr: number, existingCartSub
 }
 
 export function loadSavedShippingPreference(): { zoneId: ShippingZoneId; methodId: ShippingMethodId } {
-  const fallback = { zoneId: 'kandy-central' as ShippingZoneId, methodId: 'standard' as ShippingMethodId };
+  const fallback = { zoneId: 'island-wide' as ShippingZoneId, methodId: 'standard' as ShippingMethodId };
   if (typeof window === 'undefined') return fallback;
   try {
     const raw = window.localStorage.getItem(SHIPPING_PREFERENCE_STORAGE_KEY);

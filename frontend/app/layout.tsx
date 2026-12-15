@@ -63,14 +63,15 @@ export const metadata: Metadata = {
   keywords: [
     'Logivis Automotive',
     'genuine auto parts Sri Lanka',
+    'island-wide auto parts delivery Sri Lanka',
     'Toyota parts Sri Lanka',
-    'Honda Vezel parts Kandy',
+    'Honda Vezel parts Sri Lanka',
     'Nissan parts Sri Lanka',
-    'Suzuki Wagon R parts',
+    'Suzuki Wagon R parts Sri Lanka',
     'Liqui Moly Sri Lanka',
     'Sonax Sri Lanka',
     'Soft99 Sri Lanka',
-    'car care essentials Kandy',
+    'car care essentials Sri Lanka',
   ],
   authors: [{ name: 'Logivis Technical Team' }],
   openGraph: {
@@ -104,7 +105,7 @@ export default function RootLayout({
         {supabaseOrigin && <link rel="dns-prefetch" href={supabaseOrigin} />}
       </head>
       <body
-        className="font-sans antialiased bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden"
+        className="font-sans antialiased bg-[#F4F7FB] text-[#0F172A] overflow-x-hidden"
         suppressHydrationWarning={true}
       >
         <div id="root" className="overflow-x-hidden">
@@ -136,8 +137,6 @@ export default function RootLayout({
                 },
                 address: {
                   '@type': 'PostalAddress',
-                  addressLocality: 'Kandy',
-                  addressRegion: 'Central Province',
                   addressCountry: 'LK',
                 },
               }),

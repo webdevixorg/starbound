@@ -1,40 +1,40 @@
 // src/styles/_variables.scss
 
 // Primary Color Palette
-$primary-color: #3498db; // Blue
-$primary-dark: #2980b9; // Darker blue
-$primary-light: #5dade2; // Lighter blue
+$primary-color: #0284c7; // Cyber Sky-Blue
+$primary-dark: #0369a1; // Deep Sky-Blue
+$primary-light: #06b6d4; // Cyber-Teal
 
 // Secondary Color Palette
-$secondary-color: #2ecc71; // Green
-$secondary-dark: #27ae60; // Darker green
-$secondary-light: #58d68d; // Lighter green
+$secondary-color: #059669; // Verified Emerald
+$secondary-dark: #047857; // Deep Emerald
+$secondary-light: #34d399; // Soft Emerald
 
 // Text Colors
-$text-color: #333333; // Dark gray for text
-$text-light: #555555; // Lighter gray for secondary text
-$text-dark: #000000; // Black for headings or important text
+$text-color: #334155; // Cool slate for body text
+$text-light: #475569; // Slate 600 for secondary text
+$text-dark: #0f172a; // Midnight navy for headings and primary text
 
 // Background Colors
-$background-light: #f5f5f5; // Light gray background
-$background-dark: #2c3e50; // Dark background color
-$background-muted: #ecf0f1; // Muted background for secondary elements
+$background-light: #f4f7fb; // Luminous alabaster canvas
+$background-dark: #0f172a; // Deep midnight-navy accent
+$background-muted: #e8eef5; // Cool slate mist for secondary elements
 
 // Alert/Notification Colors
-$success-color: #28a745; // Green for success
-$error-color: #e74c3c; // Red for errors
-$warning-color: #f39c12; // Yellow for warnings
-$info-color: #3498db; // Blue for information
+$success-color: #059669; // Emerald for success
+$error-color: #dc2626; // Red for errors
+$warning-color: #d97706; // Amber for warnings
+$info-color: #0284c7; // Cyber blue for information
 
 // Button Colors
-$button-primary: $primary-color;
+$button-primary: $primary-dark;
 $button-secondary: $secondary-color;
 $button-success: $success-color;
 $button-danger: $error-color;
 
 // Border Colors
-$border-light: #dcdcdc; // Light border color
-$border-dark: #7f8c8d; // Darker border color
+$border-light: #dce4ee; // Crisp cool slate border
+$border-dark: #64748b; // Darker slate border
 
 // Shadows
 $shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1); // Light shadow
