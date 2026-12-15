@@ -4,16 +4,14 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchBrands, fetchModelsByBrand, fetchVariantsByModel, Entity } from '@/services/apiEntities';
 import { useSelectedVehicle } from '@/context/VehicleContext';
-
-// Comprehensive vehicle catalog dataset with Sri Lankan popular brands & models prioritized at top
-
-
-
+import { SRI_LANKA_FLEET_FALLBACK } from '@/config/brand';
 
 interface VehiclePartsFinderProps {
   onClose?: () => void;
   isModal?: boolean;
 }
+
+const FALLBACK_BRANDS = Object.keys(SRI_LANKA_FLEET_FALLBACK);
 
 export default function VehiclePartsFinder({ onClose, isModal = false }: VehiclePartsFinderProps = {}) {
   const router = useRouter();
@@ -31,7 +29,9 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       initialSynced.current = true;
       if (selectedVehicle.brand) setSelectedBrand(selectedVehicle.brand);
       if (selectedVehicle.model) setSelectedModel(selectedVehicle.model);
-      if (selectedVehicle.engine) setSelectedEngine(selectedVehicle.engine);
+      if (selectedVehicle.chassisCode || selectedVehicle.engine) {
+        setSelectedEngine(selectedVehicle.chassisCode || selectedVehicle.engine || '');
+      }
     }
   }, [selectedVehicle]);
 
@@ -39,20 +39,27 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
   const [finderSearchText, setFinderSearchText] = useState('');
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
 
-  // Available lists
-  const [availableBrands, setAvailableBrands] = useState<string[]>([]);
-  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  // Available lists (pre-seeded with Sri Lanka fleet fallback for instant UX)
+  const [availableBrands, setAvailableBrands] = useState<string[]>(FALLBACK_BRANDS);
+  const [availableModels, setAvailableModels] = useState<string[]>(
+    Object.keys(SRI_LANKA_FLEET_FALLBACK.Toyota || {})
+  );
   const [availableEngines, setAvailableEngines] = useState<string[]>([]);
   const [fullEntityTree, setFullEntityTree] = useState<Entity[]>([]);
   
   const popularBrands = useMemo(() => {
-    const brands = fullEntityTree
-      .filter(brand => brand.is_popular)
-      .map(brand => ({ label: brand.name, brand: brand.name }));
-      
-    // Sort to prioritize Sri Lanka's absolute most common ones first
-    const topTier = ['Toyota', 'Suzuki', 'Honda', 'Nissan', 'Mitsubishi'];
-    brands.sort((a, b) => {
+    const apiPopular = fullEntityTree
+      .filter((brand) => brand.is_popular)
+      .map((brand) => ({ label: brand.name, brand: brand.name }));
+
+    const base =
+      apiPopular.length > 0
+        ? apiPopular
+        : FALLBACK_BRANDS.map((name) => ({ label: name, brand: name }));
+
+    // Prioritize Sri Lanka's primary 4 vehicle makes first
+    const topTier = ['Toyota', 'Honda', 'Nissan', 'Suzuki', 'Mitsubishi'];
+    return [...base].sort((a, b) => {
       const indexA = topTier.indexOf(a.brand);
       const indexB = topTier.indexOf(b.brand);
       if (indexA !== -1 && indexB !== -1) return indexA - indexB;
@@ -60,8 +67,6 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       if (indexB !== -1) return 1;
       return a.brand.localeCompare(b.brand);
     });
-    
-    return brands;
   }, [fullEntityTree]);
 
   // Assistance modal state
@@ -84,20 +89,21 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  // Initialize brands from API
+  // Initialize brands from API (gracefully retaining Sri Lankan fleet fallback)
   useEffect(() => {
     fetchBrands({ no_page: true })
       .then((entities: Entity[]) => {
         setFullEntityTree(entities || []);
         if (entities && entities.length > 0) {
           const apiBrands = entities.map((b) => b.name);
-          setAvailableBrands(apiBrands);
+          const merged = Array.from(new Set([...FALLBACK_BRANDS, ...apiBrands]));
+          setAvailableBrands(merged);
         } else {
-          setAvailableBrands([]);
+          setAvailableBrands(FALLBACK_BRANDS);
         }
       })
       .catch(() => {
-        setAvailableBrands([]);
+        setAvailableBrands(FALLBACK_BRANDS);
       });
   }, []);
 
@@ -111,33 +117,37 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       return;
     }
 
-    // Attempt to find maker in the loaded tree first
+    const fallbackModels = Object.keys(SRI_LANKA_FLEET_FALLBACK[selectedBrand] || {});
+
     const brandEntity = fullEntityTree.find((b) => b.name === selectedBrand);
     if (brandEntity && brandEntity.children && brandEntity.children.length > 0) {
       const modelsList = brandEntity.children.map((c) => c.name);
       setAvailableModels(modelsList);
-      setSelectedModel(modelsList[0] || '');
+      setSelectedModel((prev) => (prev && modelsList.includes(prev) ? prev : modelsList[0] || ''));
     } else {
-      // Dynamic fallback (if tree is not loaded correctly or pagination issues)
       fetchModelsByBrand(selectedBrand.toLowerCase().replace(/[^a-z0-9]/g, '-'))
         .then((entities) => {
           if (entities && entities.length > 0) {
             const list = entities.map((m) => m.name);
             setAvailableModels(list);
-            setSelectedModel(list[0] || '');
+            setSelectedModel((prev) => (prev && list.includes(prev) ? prev : list[0] || ''));
           } else {
-            setAvailableModels([]);
-            setSelectedModel('');
+            setAvailableModels(fallbackModels);
+            setSelectedModel((prev) =>
+              prev && fallbackModels.includes(prev) ? prev : fallbackModels[0] || ''
+            );
           }
         })
         .catch(() => {
-          setAvailableModels([]);
-          setSelectedModel('');
+          setAvailableModels(fallbackModels);
+          setSelectedModel((prev) =>
+            prev && fallbackModels.includes(prev) ? prev : fallbackModels[0] || ''
+          );
         });
     }
   }, [selectedBrand, fullEntityTree]);
 
-  // Update engines/variants when model changes
+  // Update chassis / engine variants when model changes
   useEffect(() => {
     if (!selectedBrand || !selectedModel) {
       setAvailableEngines([]);
@@ -145,28 +155,35 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       return;
     }
 
+    const fallbackVariants =
+      SRI_LANKA_FLEET_FALLBACK[selectedBrand]?.[selectedModel] || [];
+
     const brandEntity = fullEntityTree.find((b) => b.name === selectedBrand);
     const modelEntity = brandEntity?.children?.find((m) => m.name === selectedModel);
     
     if (modelEntity && modelEntity.children && modelEntity.children.length > 0) {
       const enginesList = modelEntity.children.map((c) => c.name);
       setAvailableEngines(enginesList);
-      setSelectedEngine(enginesList[0] || '');
+      setSelectedEngine((prev) => (prev && enginesList.includes(prev) ? prev : enginesList[0] || ''));
     } else {
       fetchVariantsByModel(selectedModel.toLowerCase().replace(/[^a-z0-9]/g, '-'))
         .then((entities) => {
           if (entities && entities.length > 0) {
             const list = entities.map((m) => m.name);
             setAvailableEngines(list);
-            setSelectedEngine(list[0] || '');
+            setSelectedEngine((prev) => (prev && list.includes(prev) ? prev : list[0] || ''));
           } else {
-            setAvailableEngines([]);
-            setSelectedEngine('');
+            setAvailableEngines(fallbackVariants);
+            setSelectedEngine((prev) =>
+              prev && fallbackVariants.includes(prev) ? prev : fallbackVariants[0] || ''
+            );
           }
         })
         .catch(() => {
-          setAvailableEngines([]);
-          setSelectedEngine('');
+          setAvailableEngines(fallbackVariants);
+          setSelectedEngine((prev) =>
+            prev && fallbackVariants.includes(prev) ? prev : fallbackVariants[0] || ''
+          );
         });
     }
   }, [selectedBrand, selectedModel, fullEntityTree]);
@@ -180,30 +197,45 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       searchKey: string;
     }> = [];
 
-    fullEntityTree.forEach((brand) => {
-      if (brand.children) {
-        brand.children.forEach((model) => {
-          if (model.children && model.children.length > 0) {
-            model.children.forEach((variant) => {
+    if (fullEntityTree.length > 0) {
+      fullEntityTree.forEach((brand) => {
+        if (brand.children) {
+          brand.children.forEach((model) => {
+            if (model.children && model.children.length > 0) {
+              model.children.forEach((variant) => {
+                list.push({
+                  brand: brand.name,
+                  model: model.name,
+                  engine: variant.name,
+                  searchKey: `${brand.name} ${model.name} ${variant.name}`.toLowerCase(),
+                });
+              });
+            } else {
               list.push({
                 brand: brand.name,
                 model: model.name,
-                engine: variant.name,
-                searchKey: `${brand.name} ${model.name} ${variant.name}`.toLowerCase(),
+                engine: '',
+                searchKey: `${brand.name} ${model.name}`.toLowerCase(),
               });
-            });
-          } else {
+            }
+          });
+        }
+      });
+    } else {
+      Object.entries(SRI_LANKA_FLEET_FALLBACK).forEach(([brand, models]) => {
+        Object.entries(models).forEach(([model, variants]) => {
+          variants.forEach((variant) => {
             list.push({
-              brand: brand.name,
-              model: model.name,
-              engine: '',
-              searchKey: `${brand.name} ${model.name}`.toLowerCase(),
+              brand,
+              model,
+              engine: variant,
+              searchKey: `${brand} ${model} ${variant}`.toLowerCase(),
             });
-          }
+          });
         });
-      }
-    });
-    
+      });
+    }
+
     return list;
   }, [fullEntityTree]);
 
@@ -228,6 +260,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
       brand: result.brand,
       model: result.model,
       engine: result.engine,
+      chassisCode: result.engine,
     });
     setFinderSearchText('');
     setShowSearchSuggestions(false);
@@ -240,6 +273,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
         brand: selectedBrand,
         model: selectedModel,
         engine: selectedEngine,
+        chassisCode: selectedEngine,
       });
     }
     const queryParams = new URLSearchParams();
@@ -376,25 +410,25 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
               {/* Make / Brand */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
-                    1. Maker
+                  <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wide">
+                    1. Select Make
                   </label>
-                  <span className="text-[10px] text-gray-400 font-medium">Select Make</span>
+                  <span className="text-[10px] text-[#475569] font-medium">Toyota, Honda, Nissan, Suzuki</span>
                 </div>
                 <div className="relative">
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer"
                   >
-                    <option value="" disabled>Select Brand</option>
+                    <option value="" disabled>Select Make</option>
                     {availableBrands.map((brand) => (
-                      <option key={brand} value={brand} className="bg-white text-gray-900">
+                      <option key={brand} value={brand} className="bg-white text-[#0F172A]">
                         {brand}
                       </option>
                     ))}
                   </select>
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -405,10 +439,10 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
               {/* Model / Series */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
-                    2. Model / Series
+                  <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wide">
+                    2. Select Model
                   </label>
-                  <span className="text-[10px] text-gray-400 font-medium">Select Model</span>
+                  <span className="text-[10px] text-[#475569] font-medium">Vezel, Fit, Aqua, Wagon R...</span>
                 </div>
                 <div className="relative">
                   <select
@@ -421,20 +455,21 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                           brand: selectedBrand,
                           model: newModel,
                           engine: selectedEngine,
+                          chassisCode: selectedEngine,
                         });
                       }
                     }}
                     disabled={!selectedBrand}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <option value="" disabled>Select Model</option>
                     {availableModels.map((model) => (
-                      <option key={model} value={model} className="bg-white text-gray-900">
+                      <option key={model} value={model} className="bg-white text-[#0F172A]">
                         {model}
                       </option>
                     ))}
                   </select>
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -442,13 +477,13 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                 </div>
               </div>
 
-              {/* Motor / Engine */}
+              {/* Chassis / Year / Variant */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wide">
-                    3. Motor / Engine Variant
+                  <label className="text-xs font-bold text-[#0F172A] uppercase tracking-wide">
+                    3. Select Chassis / Year
                   </label>
-                  <span className="text-[10px] text-gray-400 font-medium">Select Engine</span>
+                  <span className="font-mono text-[10px] text-[#475569] font-medium">e.g. RU3, GP5, NHP10</span>
                 </div>
                 <div className="relative">
                   <select
@@ -461,20 +496,21 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                           brand: selectedBrand,
                           model: selectedModel,
                           engine: newEngine,
+                          chassisCode: newEngine,
                         });
                       }
                     }}
                     disabled={!selectedModel}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-gray-50/90 hover:bg-gray-50 border border-gray-300/80 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#e05c0b] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 font-mono text-xs sm:text-sm font-medium bg-[#F8FAFC] hover:bg-white border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#DC2626]/20 focus:border-[#DC2626] focus:bg-white transition-all appearance-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <option value="" disabled>Select Engine</option>
+                    <option value="" disabled>Select Chassis / Year</option>
                     {availableEngines.map((engine) => (
-                      <option key={engine} value={engine} className="bg-white text-gray-900">
+                      <option key={engine} value={engine} className="bg-white text-[#0F172A]">
                         {engine}
                       </option>
                     ))}
                   </select>
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -485,7 +521,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
               {/* Quick Popular Makes */}
               <div className="pt-1">
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                  <span className="text-[10px] uppercase font-bold text-gray-400 whitespace-nowrap">Popular:</span>
+                  <span className="text-[10px] uppercase font-bold text-[#475569] whitespace-nowrap">Popular:</span>
                   {popularBrands.slice(0, 6).map((preset) => (
                     <button
                       key={preset.brand}
@@ -493,8 +529,8 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
                       onClick={() => setSelectedBrand(preset.brand)}
                       className={`px-2.5 py-0.5 text-[11px] font-bold rounded-lg border transition-all whitespace-nowrap ${
                         selectedBrand === preset.brand
-                          ? 'bg-orange-50 border-orange-300 text-[#e05c0b] shadow-xs'
-                          : 'bg-gray-100 border-gray-200/80 text-gray-600 hover:bg-gray-200/80 hover:text-gray-900'
+                          ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-xs'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:bg-slate-100 hover:text-[#0F172A]'
                       }`}
                     >
                       {preset.label}
@@ -508,7 +544,7 @@ export default function VehiclePartsFinder({ onClose, isModal = false }: Vehicle
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full py-3 px-4 rounded-xl bg-[#e05c0b] hover:bg-[#c94f08] active:scale-[0.99] text-white font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-orange-600/30 flex items-center justify-center gap-2 group"
+                className="w-full py-3 px-4 rounded-xl bg-[#DC2626] hover:bg-red-700 active:scale-[0.99] text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 group"
               >
                 <span>Find Compatible Parts</span>
                 <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

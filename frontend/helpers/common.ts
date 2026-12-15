@@ -1,17 +1,21 @@
 /**
- * Format a number as currency with thousand separators.
+ * Format a number as Sri Lankan Rupees (LKR) with thousand separators.
  * @param amount The number to format.
- * @param currencySymbol The currency symbol (e.g., 'රු', '$').
- * @param locale The locale code (e.g., 'en-US', 'de-DE').
+ * @param currencySymbol The currency symbol (default: 'Rs.').
+ * @param locale The locale code (default: 'en-US').
  */
 export const formatCurrency = (
-  amount: number,
-  currencySymbol: string = 'රු',
+  amount: number | string,
+  currencySymbol: string = 'Rs.',
   locale: string = 'en-US'
 ) => {
+  const numericAmount =
+    typeof amount === 'string' ? Number(amount.replace(/,/g, '')) || 0 : Number(amount) || 0;
   const formattedAmount = new Intl.NumberFormat(locale, {
     style: 'decimal',
-  }).format(amount);
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(numericAmount);
 
   return `${currencySymbol} ${formattedAmount}`;
 };

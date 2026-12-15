@@ -7,27 +7,27 @@ import { NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_NAME, NEXT_PUBLI
 export const metadata: Metadata = {
   title: `Terms of Use | ${NEXT_PUBLIC_COMPANY_NAME}`,
   description:
-    'Read our terms of use, user agreements, and conditions for using Starbound services. Learn about your rights and responsibilities.',
+    'Read our terms of use, user agreements, and conditions for using Logivis Automotive services. Learn about your rights and responsibilities.',
   keywords: [
     'terms of use',
     'user agreement',
     'terms and conditions',
     'legal',
-    'starbound',
+    'logivis automotive',
     'service terms',
   ],
   robots: 'index, follow',
   openGraph: {
     title: 'Terms of Use',
     description:
-      'Read our terms of use and user agreements for Starbound services.',
+      'Read our terms of use and user agreements for Logivis Automotive services.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
     title: 'Terms of Use',
     description:
-      'Read our terms of use and user agreements for Starbound services.',
+      'Read our terms of use and user agreements for Logivis Automotive services.',
   },
 };
 
@@ -36,10 +36,10 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Terms of Use',
-  description: 'Terms of use and user agreements for Starbound services',
+  description: 'Terms of use and user agreements for Logivis Automotive services',
   publisher: {
     '@type': 'Organization',
-    name: 'Starbound',
+    name: 'Logivis Automotive',
   },
 };
 
@@ -72,7 +72,7 @@ export default function TermsOfUsePage() {
             Terms of Use
           </h1>
           <p className="text-lg text-gray-600">
-            Welcome to Starbound. These terms govern your use of our services
+            Welcome to Logivis Automotive. These terms govern your use of our services
             and establish our mutual rights and responsibilities.
           </p>
         </div>

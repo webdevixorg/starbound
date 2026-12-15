@@ -148,7 +148,7 @@ export function saveHomepageCustomization(data: HomepageCustomization): void {
 
 export const DEFAULT_TRIPLE_BANNERS: RightBanner[] = [
   {
-    subtitle: 'From $240',
+    subtitle: 'From Rs. 4,500',
     title: 'DISC BRAKE',
     description: 'FOR ANY VEHICLE',
     link: '/shop',
@@ -157,7 +157,7 @@ export const DEFAULT_TRIPLE_BANNERS: RightBanner[] = [
     textColor: 'dark',
   },
   {
-    subtitle: 'From $150',
+    subtitle: 'From Rs. 2,800',
     title: 'REAR SHOCK',
     description: 'TEMPLEHORSE 280MM',
     link: '/shop',
@@ -166,7 +166,7 @@ export const DEFAULT_TRIPLE_BANNERS: RightBanner[] = [
     textColor: 'light',
   },
   {
-    subtitle: 'From $199',
+    subtitle: 'From Rs. 3,900',
     title: 'BLUE WHEEL',
     description: 'XP/RANGER XP 900',
     link: '/shop',

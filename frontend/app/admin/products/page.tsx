@@ -19,7 +19,7 @@ const ProductsListPage: React.FC = () => {
   const { baseCurrency } = useSiteSettings();
 
   const formatPrice = (price: number) => {
-    const code = (baseCurrency || 'USD').match(/[A-Z]{3}/)?.[0] || 'USD';
+    const code = (baseCurrency || 'LKR').match(/[A-Z]{3}/)?.[0] || 'LKR';
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: code,

@@ -14,6 +14,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'sans-serif'],
+        heading: ['var(--font-plus-jakarta)', 'var(--font-inter)', 'sans-serif'],
+        mono: ['var(--font-jetbrains-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
         'fluid-hero-title': 'clamp(1.5rem, 4vw + 1rem, 3.5rem)',
@@ -24,9 +26,18 @@ module.exports = {
         'brand': '5px',
       },
       colors: {
+        // Logivis Automotive — Precision Performance & Trust Design Tokens
+        'brand-dark': '#0F172A',     // Deep Slate / Midnight Navy (Headers, Footers, Base Text)
+        'brand-slate': '#1E293B',    // Slate 800 (Dark Cards, Promotional Containers)
+        'brand-red': '#DC2626',      // Performance Red (Primary CTAs, Add-to-Cart, Highlights)
+        'brand-emerald': '#059669',  // Emerald Green (Verified Fitment, In Stock, OEM Genuine)
+        'brand-amber': '#F59E0B',    // Amber Warning (Limited Stock, Technical Notes)
+        'brand-bg': '#F8FAFC',       // Cool Off-White (Clean Product Backdrop)
+        'brand-border': '#E2E8F0',   // Crisp Card Border Stroke
+        'brand-muted': '#475569',    // Slate 600 (Specifications, Secondary Metadata)
         'surface': '#ffffff',
-        'surface-muted': '#f5f5f5',
-        'surface-alt': '#f3f4f6', // gray-100
+        'surface-muted': '#F8FAFC',
+        'surface-alt': '#F1F5F9',
       },
       transitionDuration: {
         'fast': '150ms',

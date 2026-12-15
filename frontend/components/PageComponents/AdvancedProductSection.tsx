@@ -9,62 +9,6 @@ import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
-interface CountdownState {
-  days: string;
-  hours: string;
-  minutes: string;
-  seconds: string;
-}
-
-const CountdownTimer: React.FC<{ targetDate: string }> = ({ targetDate }) => {
-  const [timeLeft, setTimeLeft] = useState<CountdownState>({
-    days: '00',
-    hours: '00',
-    minutes: '00',
-    seconds: '00',
-  });
-
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const difference = +new Date(targetDate) - +new Date();
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24))
-            .toString()
-            .padStart(2, '0'),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24)
-            .toString()
-            .padStart(2, '0'),
-          minutes: Math.floor((difference / 1000 / 60) % 60)
-            .toString()
-            .padStart(2, '0'),
-          seconds: Math.floor((difference / 1000) % 60)
-            .toString()
-            .padStart(2, '0'),
-        });
-      }
-    };
-
-    const timer = setInterval(calculateTimeLeft, 1000);
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
-  return (
-    <div className="flex gap-4 text-center">
-      {Object.entries(timeLeft).map(([unit, value]) => (
-        <div key={unit} className="flex flex-col">
-          <span className="text-xl font-black text-gray-900 leading-none">
-            {value}
-          </span>
-          <span className="text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-            {unit}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-};
-
 const AdvancedProductSection: React.FC<{
   categoryId: number;
   count: number;
@@ -177,16 +121,14 @@ const AdvancedProductSection: React.FC<{
                     </svg>
                   </div>
                   <div>
-                    <h4 className="text-2xl font-black uppercase tracking-tighter text-gray-900 leading-none">
-                      Best Deals of The Week!
+                    <h4 className="font-heading text-2xl font-bold uppercase tracking-tight text-[#0F172A] leading-none">
+                      Fast-Moving Maintenance Essentials
                     </h4>
-                    <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-1">
-                      Quality replacement European car parts
+                    <p className="text-[#475569] text-xs font-semibold uppercase tracking-wider mt-1">
+                      100% genuine parts for Toyota, Honda, Nissan &amp; Suzuki
                     </p>
                   </div>
                 </div>
-                <div className="h-10 w-px bg-gray-100 hidden md:block"></div>
-                <CountdownTimer targetDate="2026-12-30T23:00:00" />
               </div>
 
               <Link

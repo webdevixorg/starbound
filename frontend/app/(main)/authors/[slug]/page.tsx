@@ -175,7 +175,7 @@ const AuthorPage: React.FC = () => {
 
   useEffect(() => {
     if (author) {
-      document.title = `${author.full_name} – Author | Starbound`;
+      document.title = `${author.full_name} – Author | Logivis Automotive`;
     }
   }, [author]);
 

@@ -98,7 +98,7 @@ export default function ServiceCenterCatalogPage() {
           <div>
             <h1 className="text-2xl lg:text-3xl font-black tracking-tight">Network Parts Catalog</h1>
             <p className="text-slate-400 text-sm mt-1">
-              Search real-time stock across connected Starbound authorized auto suppliers.
+              Search real-time stock across connected Logivis Automotive authorized auto suppliers.
             </p>
           </div>
         </div>

@@ -58,7 +58,7 @@ export default function ServiceCenterLayout({ children }: { children: React.Reac
               </div>
               <div>
                 <span className="text-lg font-black tracking-wider text-white uppercase block leading-none">
-                  STARBOUND
+                  LOGIVIS
                 </span>
                 <span className="text-[10px] font-bold tracking-widest text-orange-400 uppercase block mt-1">
                   SERVICE CENTER PORTAL

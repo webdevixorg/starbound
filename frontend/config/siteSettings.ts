@@ -1,23 +1,47 @@
-export const siteSettings = {
+import { LOGIVIS_BRAND } from './brand';
+
+export interface SiteSettingsShape {
   company: {
-    name: 'Company Name',
-    address: '',
-    phone: '+1 (555) 019-2834',
-    email: 'support@companyname.com',
-    description: '[Company Name] stands at the forefront of industry excellence, offering a comprehensive range of professional services, including high-quality products, expert solutions, operational optimization, modern infrastructure, and specialized support.',
-    currency: 'LKR',
+    name: string;
+    address: string;
+    phone: string;
+    email: string;
+    description: string;
+    currency: string;
+  };
+  socials: {
+    facebook: string;
+    twitter: string;
+    youtube: string;
+    instagram: string;
+  };
+  links: {
+    company: Array<{ label: string; href: string }>;
+    support: Array<{ label: string; href: string }>;
+    services: Array<{ label: string; href: string }>;
+  };
+}
+
+export const siteSettings: SiteSettingsShape = {
+  company: {
+    name: LOGIVIS_BRAND.name,
+    address: 'Kandy, Sri Lanka',
+    phone: LOGIVIS_BRAND.phoneDisplay,
+    email: LOGIVIS_BRAND.email,
+    description: LOGIVIS_BRAND.description,
+    currency: LOGIVIS_BRAND.currencyCode,
   },
   socials: {
-    facebook: 'https://web.facebook.com/profile.php?id=123456789',
-    twitter: 'https://twitter.com',
-    youtube: 'https://www.youtube.com/@companyname',
-    instagram: 'https://www.instagram.com/companyname',
+    facebook: LOGIVIS_BRAND.socials.facebook,
+    twitter: LOGIVIS_BRAND.socials.tiktok,
+    youtube: LOGIVIS_BRAND.socials.youtube,
+    instagram: LOGIVIS_BRAND.socials.instagram,
   },
   links: {
     company: [
       { label: 'About Us', href: '/about-us' },
-      { label: 'Career', href: '/career' },
-      { label: 'News & Blog', href: '/posts' },
+      { label: 'Shop All Parts', href: '/shop' },
+      { label: 'Maintenance Guides', href: '/posts' },
       { label: 'Community Forum', href: '/forum' },
       { label: 'Send Feedback', href: '/feedback' },
     ],
@@ -29,11 +53,12 @@ export const siteSettings = {
       { label: 'Terms of Use', href: '/terms-of-use' },
     ],
     services: [
-      { label: 'Vehicle Diagnostics', href: '/services/vehicle-diagnostics' },
-      { label: 'Custom Installation', href: '/services/custom-installation' },
-      { label: 'Repair & Maintenance', href: '/services/repair-maintenance' },
-      { label: 'Software Updates', href: '/services/software-updates' },
-      { label: 'Product Reviews', href: '/product-reviews' },
+      { label: 'Engine & Filters', href: '/shop?query=filter' },
+      { label: 'Brake Pads & Maintenance', href: '/shop?query=brake' },
+      { label: 'Ignition & Electrical', href: '/shop?query=spark%20plug' },
+      { label: 'Wipers & Visibility', href: '/shop?query=wiper' },
+      { label: 'Oils, CVT Fluids & Coolants', href: '/shop?query=oil' },
+      { label: 'Car Care & Detailing', href: '/shop?query=car%20care' },
     ],
   },
 };

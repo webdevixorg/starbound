@@ -21,10 +21,10 @@ export default function ServiceCenterSettingsPage() {
   const [saving, setSaving] = useState(false);
 
   const [scProfile, setScProfile] = useState({
-    center_name: 'Starbound Premier Auto Repair',
+    center_name: 'Logivis Partner Service Center',
     contact_name: 'Marcus Vance',
     phone: '+1 (555) 902-1144',
-    user_email: 'service@starbound.com',
+    user_email: 'info@logivis.com',
     address: '102 Workshop Boulevard, Bay 4-A',
     city: 'Automotive Hub',
     default_delivery: 'courier',

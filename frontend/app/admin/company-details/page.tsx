@@ -348,7 +348,7 @@ export default function CompanyDetails() {
                     </svg>
                   </div>
                   <select
-                    value={(company as any).currency || 'USD'}
+                    value={(company as any).currency || 'LKR'}
                     onChange={(e) => handleCompanyChange('currency' as any, e.target.value)}
                     className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300 appearance-none"
                   >

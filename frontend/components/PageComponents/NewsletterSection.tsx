@@ -19,12 +19,12 @@ const NewsletterSection: React.FC = () => {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-6">
-            Join the <span className="text-red-500">Starbound</span> Community
+          <h2 className="font-heading text-4xl md:text-5xl font-bold uppercase tracking-tight mb-6">
+            Join the <span className="text-[#DC2626]">Logivis Automotive</span> Community
           </h2>
-          <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-            Get exclusive offers, automotive news, and expert tips delivered
-            straight to your inbox.
+          <p className="text-lg text-slate-300 mb-10 max-w-2xl mx-auto">
+            Get genuine restock notices, service reminders, and Sri Lankan vehicle care guides
+            delivered straight to your inbox.
           </p>
 
           <form

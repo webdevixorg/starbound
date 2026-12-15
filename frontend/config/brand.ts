@@ -1,0 +1,348 @@
+import type { Category, Product } from '@/types/types';
+import type { SelectedVehicle } from '@/context/VehicleContext';
+
+export const LOGIVIS_BRAND = {
+  name: 'Logivis Automotive',
+  shortName: 'Logivis',
+  domain: 'https://logivis.com',
+  email: 'info@logivis.com',
+  phoneDisplay: '077 3700 121',
+  phoneHref: 'tel:+94773700121',
+  whatsappNumber: '94773700121',
+  city: 'Kandy',
+  country: 'Sri Lanka',
+  countryCode: 'LK',
+  currencyCode: 'LKR',
+  currencySymbol: 'Rs.',
+  dispatchSummary: '1–2 Business Days Islandwide from Kandy',
+  skuCount: 74,
+  freeShippingThresholdLkr: 5000,
+  tagline: '100% Genuine Fast-Moving Parts & Tier-1 Car Care for Sri Lankan Motorists',
+  description:
+    'Kandy-based specialist online retailer holding 74 curated, courier-friendly fast-moving maintenance parts and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — backed by 100% genuine guarantees and 1–2 business day islandwide courier dispatch.',
+  socials: {
+    facebook: 'https://www.facebook.com/LogivisAutomotive',
+    instagram: 'https://www.instagram.com/LogivisAutomotive',
+    youtube: 'https://www.youtube.com/@LogivisAutomotive',
+    tiktok: 'https://www.tiktok.com/@LogivisAutomotive',
+  },
+} as const;
+
+export interface ActiveCategoryPillar {
+  id: string;
+  name: string;
+  slug: string;
+  shortDesc: string;
+  searchQuery: string;
+  matchKeywords: string[];
+}
+
+/**
+ * Six active warehouse inventory pillars matching Logivis Automotive's
+ * 74 curated lightweight (< 2.00 kg) fast-moving SKUs.
+ */
+export const ACTIVE_CATEGORY_PILLARS: ActiveCategoryPillar[] = [
+  {
+    id: 'engine-filters',
+    name: 'Engine & Filters',
+    slug: 'engine-filters',
+    shortDesc: 'Cabin air, engine air & micro-oil filters',
+    searchQuery: 'filter',
+    matchKeywords: ['filter', 'cabin', 'engine', 'oil filter', 'air filter', 'intake'],
+  },
+  {
+    id: 'brake-pads-maintenance',
+    name: 'Brake Pads & Maintenance',
+    slug: 'brake-pads-maintenance',
+    shortDesc: 'Disc pads, brake shoes & wear hardware',
+    searchQuery: 'brake',
+    matchKeywords: ['brake', 'pad', 'shoe', 'rotor', 'caliper', 'kashiyama'],
+  },
+  {
+    id: 'ignition-electrical',
+    name: 'Ignition & Electrical',
+    slug: 'ignition-electrical',
+    shortDesc: 'Laser Iridium plugs, nickel plugs & key cells',
+    searchQuery: 'spark plug',
+    matchKeywords: ['spark', 'plug', 'ignition', 'iridium', 'electrical', 'battery', 'key', 'coil'],
+  },
+  {
+    id: 'wipers-visibility',
+    name: 'Wipers & Visibility',
+    slug: 'wipers-visibility',
+    shortDesc: 'Hybrid blades, silicone refills & OSRAM/Philips bulbs',
+    searchQuery: 'wiper',
+    matchKeywords: ['wiper', 'blade', 'refill', 'bulb', 'light', 'lamp', 'headlight', 'osram', 'philips', 'visibility'],
+  },
+  {
+    id: 'oils-cvt-coolants',
+    name: 'Oils, CVT Fluids & Coolants',
+    slug: 'oils-cvt-coolants',
+    shortDesc: '0W-20, 5W-30 synthetics, HCF-2/CVTF & coolants',
+    searchQuery: 'oil',
+    matchKeywords: ['oil', 'fluid', 'cvt', 'hcf', 'coolant', 'lubricant', 'transmission', '0w-20', '5w-30', 'liqui moly'],
+  },
+  {
+    id: 'car-care-detailing',
+    name: 'Car Care & Detailing',
+    slug: 'car-care-detailing',
+    shortDesc: 'Sonax, Soft99, Turtle Wax, STR & Dash',
+    searchQuery: 'car care',
+    matchKeywords: ['care', 'detail', 'wax', 'polish', 'wash', 'shampoo', 'cleaner', 'sonax', 'soft99', 'turtle', 'dash', 'protectant', 'interior', 'exterior'],
+  },
+];
+
+export interface GenuinePartnerBrand {
+  id: string;
+  name: string;
+  origin: string;
+  query: string;
+}
+
+export const GENUINE_PARTNER_BRANDS: GenuinePartnerBrand[] = [
+  { id: 'honda-genuine', name: 'Honda Genuine', origin: 'OEM Japan', query: 'Honda' },
+  { id: 'toyota-genuine', name: 'Toyota Genuine', origin: 'OEM Japan', query: 'Toyota' },
+  { id: 'suzuki-genuine', name: 'Suzuki Genuine', origin: 'OEM Japan', query: 'Suzuki' },
+  { id: 'liqui-moly', name: 'Liqui Moly', origin: 'Germany', query: 'Liqui Moly' },
+  { id: 'sonax', name: 'Sonax', origin: 'Germany', query: 'Sonax' },
+  { id: 'soft99', name: 'Soft99', origin: 'Japan', query: 'Soft99' },
+  { id: 'osram', name: 'OSRAM', origin: 'Germany', query: 'OSRAM' },
+  { id: 'philips', name: 'Philips', origin: 'Lighting', query: 'Philips' },
+  { id: 'mk-kashiyama', name: 'MK Kashiyama', origin: 'Japan', query: 'MK Kashiyama' },
+];
+
+/**
+ * Fallback fleet catalog prioritized for Sri Lankan motorists (Toyota, Honda, Nissan, Suzuki)
+ * so the 3-step Vehicle Fitment Finder works instantaneously even before/without API hydration.
+ */
+export const SRI_LANKA_FLEET_FALLBACK: Record<string, Record<string, string[]>> = {
+  Toyota: {
+    Aqua: ['NHP10 (2011–2021)', 'MXPK11 (2021+)'],
+    Prius: ['ZVW30 (2009–2015)', 'ZVW50 / ZVW51 (2016–2022)'],
+    Axio: ['NZE161 / NKE165 Hybrid (2012–2020)', 'NZE141 (2006–2012)'],
+    Premio: ['NZT260 (2007–2021)', 'ZRT260 (2007–2021)'],
+    Allion: ['NZT260 (2007–2021)', 'ZRT260 (2007–2021)'],
+    Vitz: ['KSP130 (2010–2020)', 'NSP130 (2010–2020)'],
+    Raize: ['A200A / A210A (2019+)'],
+    'C-HR': ['NGX50 1.2T (2016–2023)', 'ZYX10 Hybrid (2016–2023)'],
+  },
+  Honda: {
+    Vezel: ['RU3 Hybrid (2013–2021)', 'RU1 Petrol (2013–2021)', 'RV5 e:HEV (2021+)'],
+    Fit: ['GP5 Hybrid (2013–2020)', 'GP1 Hybrid (2010–2013)', 'GK3 Petrol (2013–2020)'],
+    Civic: ['FC1 1.0T / 1.5T (2016–2021)', 'FD1 / FD4 (2006–2011)'],
+    Grace: ['GM4 Hybrid (2014–2020)'],
+    Insight: ['ZE2 (2009–2014)'],
+  },
+  Nissan: {
+    Leaf: ['ZE0 / AZE0 (2010–2017)', 'ZE1 (2018+)'],
+    'X-Trail': ['T32 / NT32 Hybrid (2013–2021)'],
+    Dayz: ['B21W (2013–2019)', 'B43W (2019+)'],
+    March: ['K13 (2010–2020)'],
+  },
+  Suzuki: {
+    'Wagon R': ['MH34S / MH44S Stingray (2012–2017)', 'MH55S Hybrid (2017+)'],
+    Alto: ['HA36S Japan (2014–2021)', 'Alto 800 India (2012+)'],
+    Swift: ['ZC72S / ZC83S (2011–2023)', 'ZC53S Hybrid (2017–2023)'],
+    Spacia: ['MK42S / MK53S (2015+)'],
+    Hustler: ['MR31S / MR41S (2014–2019)', 'MR52S (2020+)'],
+  },
+};
+
+/**
+ * Maps an API category list onto the 6 active Logivis inventory pillars.
+ * Returns matching backend Category IDs/slugs where available so filters hit live data.
+ */
+export function resolveCategoryForPillar(
+  pillar: ActiveCategoryPillar,
+  apiCategories: Category[]
+): Category | undefined {
+  if (!Array.isArray(apiCategories) || apiCategories.length === 0) return undefined;
+  const exact = apiCategories.find(
+    (c) =>
+      (c.slug || '').trim().toLowerCase() === pillar.slug ||
+      (c.name || '').trim().toLowerCase() === pillar.name.toLowerCase()
+  );
+  if (exact) return exact;
+
+  return apiCategories.find((c) => {
+    const haystack = `${c.name || ''} ${c.slug || ''} ${c.description || ''}`.toLowerCase();
+    return pillar.matchKeywords.some((kw) => haystack.includes(kw));
+  });
+}
+
+export interface ProductFitmentResult {
+  status: 'fits' | 'confirm';
+  vehicleShortLabel: string;
+  badgeText: string;
+}
+
+/**
+ * Evaluates whether a product matches the customer's persisted vehicle selection.
+ * Uses compatible_vehicles_detail, brand/model metadata, specifications, and title/SKU text.
+ */
+export function evaluateProductFitment(
+  product: Product,
+  selectedVehicle: SelectedVehicle | null
+): ProductFitmentResult | null {
+  if (!selectedVehicle || !selectedVehicle.brand) return null;
+
+  const cleanModel = (selectedVehicle.model || '').split('(')[0].trim();
+  const cleanChassis = (selectedVehicle.chassisCode || selectedVehicle.engine || '')
+    .split('(')[0]
+    .trim();
+  const vehicleShortLabel = [
+    selectedVehicle.brand,
+    cleanModel,
+    cleanChassis && cleanChassis.length <= 16 ? cleanChassis : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  const brandLower = selectedVehicle.brand.toLowerCase();
+  const modelLower = cleanModel.toLowerCase();
+  const chassisTokens = cleanChassis
+    .toLowerCase()
+    .split(/[\s/,|-]+/)
+    .filter((t) => t.length >= 2 && !['hybrid', 'petrol', 'diesel', 'all', 'engine'].includes(t));
+
+  // 1. Check structured compatible_vehicles_detail array
+  if (Array.isArray(product.compatible_vehicles_detail) && product.compatible_vehicles_detail.length > 0) {
+    const matched = product.compatible_vehicles_detail.some((v) => {
+      const make = (v.grandparent_name || '').toLowerCase();
+      const model = (v.parent_name || '').toLowerCase();
+      const variant = (v.name || '').toLowerCase();
+      const combined = `${make} ${model} ${variant}`;
+
+      const brandOk = !brandLower || combined.includes(brandLower);
+      const modelOk = !modelLower || combined.includes(modelLower);
+      const chassisOk =
+        chassisTokens.length === 0 ||
+        chassisTokens.some((tok) => combined.includes(tok));
+
+      return brandOk && modelOk && (chassisOk || !variant);
+    });
+
+    if (matched) {
+      return {
+        status: 'fits',
+        vehicleShortLabel,
+        badgeText: `✓ Fits Your ${vehicleShortLabel}`,
+      };
+    }
+  }
+
+  // 2. Check universal car care items (fit all vehicles)
+  const categoryText = (product.categories || [])
+    .map((c) => `${c.name} ${c.slug}`)
+    .join(' ')
+    .toLowerCase();
+  const titleText = `${product.title || ''} ${product.brand_name || ''} ${product.model_name || ''} ${product.full_model_name || ''} ${product.short_description || ''}`.toLowerCase();
+
+  const isUniversalCare =
+    ['car care', 'detailing', 'wax', 'shampoo', 'polish', 'interior cleaner', 'microfiber', 'tyre shine', 'dash'].some(
+      (kw) => categoryText.includes(kw) || titleText.includes(kw)
+    ) || titleText.includes('universal');
+
+  if (isUniversalCare) {
+    return {
+      status: 'fits',
+      vehicleShortLabel,
+      badgeText: `✓ Fits Your ${vehicleShortLabel}`,
+    };
+  }
+
+  // 3. Fallback text match against product title, model_name, and specs
+  const specsText = (product.specifications || [])
+    .map((s) => `${s.name} ${s.value}`)
+    .join(' ')
+    .toLowerCase();
+  const fullText = `${titleText} ${specsText}`;
+
+  const mentionsChassis =
+    chassisTokens.length > 0 && chassisTokens.some((tok) => fullText.includes(tok));
+  const mentionsModel = Boolean(modelLower) && fullText.includes(modelLower);
+  const mentionsBrand = Boolean(brandLower) && fullText.includes(brandLower);
+
+  if (mentionsChassis || (mentionsBrand && mentionsModel)) {
+    return {
+      status: 'fits',
+      vehicleShortLabel,
+      badgeText: `✓ Fits Your ${vehicleShortLabel}`,
+    };
+  }
+
+  return {
+    status: 'confirm',
+    vehicleShortLabel,
+    badgeText: `✕ Confirm fitment for ${vehicleShortLabel}`,
+  };
+}
+
+/**
+ * Builds a pre-filled WhatsApp Fitment Concierge URL passing product SKU, title, and vehicle context.
+ */
+export function buildWhatsAppFitmentUrl(
+  product?: Pick<Product, 'title' | 'sku' | 'slug'> | null,
+  selectedVehicle?: SelectedVehicle | null
+): string {
+  const parts: string[] = [
+    'Hi Logivis Automotive, I would like to confirm part fitment.',
+  ];
+
+  if (product) {
+    parts.push(`Product: ${product.title}`);
+    if (product.sku) {
+      parts.push(`Part # / SKU: ${product.sku}`);
+    }
+    if (product.slug) {
+      parts.push(`Link: ${LOGIVIS_BRAND.domain}/shop/${product.slug}`);
+    }
+  }
+
+  if (selectedVehicle?.brand) {
+    const vehicleStr = [
+      selectedVehicle.brand,
+      selectedVehicle.model,
+      selectedVehicle.chassisCode || selectedVehicle.engine,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    parts.push(`My Vehicle: ${vehicleStr}`);
+  } else {
+    parts.push('My Vehicle / Chassis Code: ');
+  }
+
+  return `https://wa.me/${LOGIVIS_BRAND.whatsappNumber}?text=${encodeURIComponent(parts.join('\n'))}`;
+}
+
+/**
+ * Normalizes blog author attribution so placeholder staff names become "Logivis Technical Team".
+ */
+export function resolveEditorialAuthor(firstName?: string | null, lastName?: string | null): string {
+  const raw = [firstName, lastName].filter(Boolean).join(' ').trim();
+  const normalized = raw.toLowerCase();
+  if (
+    !raw ||
+    normalized === 'staff name' ||
+    normalized === 'staff' ||
+    normalized === 'admin' ||
+    normalized === 'logivis' ||
+    normalized.includes('starbound')
+  ) {
+    return 'Logivis Technical Team';
+  }
+  return raw;
+}
+
+/**
+ * Strips known residual placeholder/dummy strings (e.g. "hfghfgh") from editorial HTML content.
+ */
+export function sanitizeEditorialHtml(html?: string | null): string {
+  if (!html) return '';
+  return html
+    .replace(/<p[^>]*>\s*(?:hfghfgh|asdfasdf|test\s*text|lorem ipsum[^<]*)\s*<\/p>/gi, '')
+    .replace(/\bhfghfgh\b/gi, '')
+    .replace(/\bStarbound\b/gi, LOGIVIS_BRAND.name)
+    .trim();
+}

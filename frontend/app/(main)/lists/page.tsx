@@ -4,7 +4,7 @@ import { DEFAULT_HERO_SLIDES } from '@/helpers/homepageCustomization';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Curated Collections | Starbound',
+  title: 'Curated Collections',
   description: 'Explore our curated collections of premium automotive parts and accessories.',
 };
 

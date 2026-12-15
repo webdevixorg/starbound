@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import '@/app/globals.css';
@@ -8,6 +8,7 @@ import '@/styles/main.scss';
 import Providers from '@/components/Providers';
 import 'react-toastify/dist/ReactToastify.css';
 import ScrollToTopButton from '@/components/Common/ScrollToTopButton';
+import { LOGIVIS_BRAND } from '@/config/brand';
 import {
   NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_SUPABASE_URL,
@@ -34,26 +35,56 @@ const inter = Inter({
   adjustFontFallback: true,
 });
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  display: 'swap',
+  variable: '--font-plus-jakarta',
+  preload: true,
+  adjustFontFallback: true,
+});
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-jetbrains-mono',
+  preload: true,
+  adjustFontFallback: true,
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL(NEXT_PUBLIC_WEBSITE_URL || 'https://logivis.com'),
+  metadataBase: new URL(NEXT_PUBLIC_WEBSITE_URL || LOGIVIS_BRAND.domain),
   title: {
-    template: '%s | Logivis Automotive',
-    default: 'Logivis Automotive - Premium Auto Services & Parts',
+    template: `%s | ${LOGIVIS_BRAND.name}`,
+    default: `${LOGIVIS_BRAND.name} — Genuine Auto Parts & Car Care in Sri Lanka`,
   },
-  description: 'Logivis Automotive stands at the forefront of automotive excellence, offering a comprehensive range of services including high-quality spare parts, expert repairs, vehicle optimization, EV charging, detailing, and tire care.',
-  keywords: ['automotive', 'car repair', 'spare parts', 'EV charging', 'auto detailing', 'tires'],
-  authors: [{ name: 'Logivis Automotive' }],
+  description: LOGIVIS_BRAND.description,
+  keywords: [
+    'Logivis Automotive',
+    'genuine auto parts Sri Lanka',
+    'Toyota parts Sri Lanka',
+    'Honda Vezel parts Kandy',
+    'Nissan parts Sri Lanka',
+    'Suzuki Wagon R parts',
+    'Liqui Moly Sri Lanka',
+    'Sonax Sri Lanka',
+    'Soft99 Sri Lanka',
+    'car care essentials Kandy',
+  ],
+  authors: [{ name: 'Logivis Technical Team' }],
   openGraph: {
-    title: 'Logivis Automotive - Premium Auto Services & Parts',
-    description: 'Offering a comprehensive range of services including high-quality spare parts, expert repairs, vehicle optimization, and more.',
-    url: 'https://logivis.com',
-    siteName: 'Logivis Automotive',
+    title: `${LOGIVIS_BRAND.name} — Genuine Auto Parts & Car Care in Sri Lanka`,
+    description: LOGIVIS_BRAND.description,
+    url: LOGIVIS_BRAND.domain,
+    siteName: LOGIVIS_BRAND.name,
+    locale: 'en_LK',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Logivis Automotive',
-    description: 'Premium Auto Services & Parts',
+    title: LOGIVIS_BRAND.name,
+    description: LOGIVIS_BRAND.tagline,
   },
 };
 
@@ -63,13 +94,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} overflow-x-hidden`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} overflow-x-hidden`}
+    >
       <head>
         {apiOrigin && <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />}
         {supabaseOrigin && <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" />}
         {supabaseOrigin && <link rel="dns-prefetch" href={supabaseOrigin} />}
       </head>
-      <body className="font-sans antialiased bg-gray-50 text-gray-900 overflow-x-hidden" suppressHydrationWarning={true}>
+      <body
+        className="font-sans antialiased bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden"
+        suppressHydrationWarning={true}
+      >
         <div id="root" className="overflow-x-hidden">
           <script
             dangerouslySetInnerHTML={{
@@ -84,19 +121,26 @@ export default function RootLayout({
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "LocalBusiness",
-                "name": "Logivis Automotive",
-                "image": "https://logivis.com/logo.png",
-                "url": "https://logivis.com",
-                "telephone": "+15550192834",
-                "address": {
-                  "@type": "PostalAddress",
-                  "streetAddress": "123 Auto Boulevard",
-                  "addressLocality": "Suite A",
-                  "addressCountry": "USA"
-                }
-              })
+                '@context': 'https://schema.org',
+                '@type': 'AutoPartsStore',
+                name: LOGIVIS_BRAND.name,
+                image: `${LOGIVIS_BRAND.domain}/logo.png`,
+                url: LOGIVIS_BRAND.domain,
+                telephone: '+94773700121',
+                email: LOGIVIS_BRAND.email,
+                priceRange: 'LKR',
+                currenciesAccepted: 'LKR',
+                areaServed: {
+                  '@type': 'Country',
+                  name: 'Sri Lanka',
+                },
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: 'Kandy',
+                  addressRegion: 'Central Province',
+                  addressCountry: 'LK',
+                },
+              }),
             }}
           />
           <Providers>{children}</Providers>

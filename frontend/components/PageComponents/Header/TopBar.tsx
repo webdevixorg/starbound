@@ -1,54 +1,26 @@
 'use client';
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
 
-import SafeImage from '@/components/UI/SafeImage';
+import Link from 'next/link';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
+import { LOGIVIS_BRAND, buildWhatsAppFitmentUrl } from '@/config/brand';
 
 const TopBar = () => {
-  const [currencyOpen, setCurrencyOpen] = useState(false);
-  const [languageOpen, setLanguageOpen] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState('EN');
-  
-  const { topBarAnnouncement, selectedCurrency, setSelectedCurrency } = useSiteSettings();
+  const { topBarAnnouncement } = useSiteSettings();
   const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
-  const supportedCurrencies = [
-    'USD - US $',
-    'EUR - €',
-    'GBP - £',
-    'AUD - A$',
-    'CAD - C$',
-    'LKR - රු',
-    'INR - ₹'
-  ];
-
-  // Load language from localStorage on client side
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setSelectedLanguage(localStorage.getItem('language') || 'EN');
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('language', selectedLanguage);
-    }
-  }, [selectedLanguage]);
-
   return (
-    <nav className="relative bg-surface-muted text-gray-700 py-1.5 border-b border-gray-200 z-50 text-xs sm:text-sm">
+    <nav className="relative bg-[#0F172A] text-slate-200 py-1.5 border-b border-slate-800 z-50 text-xs">
       <div className="container mx-auto flex justify-between items-center px-4 sm:px-8 gap-4">
-        {/* Left / Vehicle Status */}
+        {/* Left / Vehicle Status or Dispatch Announcement */}
         <div className="flex items-center space-x-3 min-w-0">
           {selectedVehicle ? (
-            <div className="flex items-center gap-1.5 bg-orange-50/90 hover:bg-orange-100/90 border border-orange-200/90 text-gray-800 px-2.5 py-0.5 rounded-full text-xs font-semibold shadow-2xs transition-all">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-              <span className="text-[#e05c0b] font-bold shrink-0">Vehicle:</span>
+            <div className="flex items-center gap-1.5 bg-[#059669]/20 hover:bg-[#059669]/30 border border-[#059669]/50 text-white px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0 animate-pulse" />
+              <span className="text-emerald-300 font-bold shrink-0">Active Vehicle:</span>
               <Link
                 href={`/shop?brand=${encodeURIComponent(selectedVehicle.brand)}&model=${encodeURIComponent(selectedVehicle.model)}`}
-                className="hover:text-[#e05c0b] hover:underline font-extrabold text-slate-900 truncate max-w-[180px] sm:max-w-xs"
+                className="hover:underline font-bold text-white truncate max-w-[180px] sm:max-w-xs"
                 title={`${selectedVehicle.brand} ${selectedVehicle.model} ${selectedVehicle.engine ? `(${selectedVehicle.engine})` : ''}`}
               >
                 {selectedVehicle.brand} {selectedVehicle.model.split('(')[0].trim()}
@@ -60,7 +32,7 @@ const TopBar = () => {
                   e.stopPropagation();
                   clearSelectedVehicle();
                 }}
-                className="text-gray-400 hover:text-red-600 hover:bg-white rounded-full p-0.5 transition-colors ml-0.5"
+                className="text-slate-300 hover:text-white rounded-full p-0.5 transition-colors ml-0.5"
                 title="Clear vehicle filter"
                 aria-label="Clear vehicle"
               >
@@ -69,124 +41,44 @@ const TopBar = () => {
                 </svg>
               </button>
             </div>
-          ) : topBarAnnouncement ? (
+          ) : (
             <span
-              className="truncate text-xs text-gray-600"
+              className="truncate text-xs text-slate-300 [&_a]:text-white [&_a]:hover:text-red-400"
               dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }}
             />
-          ) : (
-            <Link
-              href="/#vehicle-finder"
-              className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-[#e05c0b] font-medium transition-colors"
-            >
-              <span className="text-[#e05c0b]">🚗</span>
-              <span className="hidden sm:inline">Select your vehicle for guaranteed fitment</span>
-              <span className="sm:hidden">Select vehicle</span>
-            </Link>
           )}
         </div>
 
-        <div className="flex items-center space-x-6">
-          {/* Help & Order Tracking */}
-          <div className="flex space-x-4">
-            <Link href="/help-center" className="hover:underline">
+        {/* Right / Verified Contact, Help & Unified LKR Locale */}
+        <div className="flex items-center space-x-5 shrink-0">
+          <div className="flex items-center space-x-4">
+            <Link href="/help-center" className="text-slate-300 hover:text-white transition-colors">
               Help Center
             </Link>
-            <a href="#" className="hover:underline">
-              Order Tracking
+            <a
+              href={buildWhatsAppFitmentUrl(null, selectedVehicle)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+            >
+              WhatsApp Fitment
+            </a>
+            <a
+              href={`mailto:${LOGIVIS_BRAND.email}`}
+              className="hidden lg:inline text-slate-300 hover:text-white transition-colors"
+            >
+              {LOGIVIS_BRAND.email}
             </a>
           </div>
-          {/* Currency Selector */}
-          <div className="relative">
-            <button
-              onClick={() => setCurrencyOpen(!currencyOpen)}
-              className="flex items-center space-x-1"
-            >
-              {selectedCurrency} <span>&#9662;</span>
-            </button>
-            {currencyOpen && (
-              <ul className="absolute z-[100] right-0 bg-white text-gray-900 mt-2 shadow-lg rounded-md py-2 w-28 border border-gray-100">
-                {supportedCurrencies.map((curr) => (
-                  <li key={curr}>
-                    <button
-                      onClick={() => {
-                        setSelectedCurrency(curr);
-                        setCurrencyOpen(false);
-                      }}
-                      className={`block px-4 py-1.5 hover:bg-gray-100 w-full text-left transition-colors ${selectedCurrency === curr ? 'bg-orange-50 text-[#e05c0b] font-medium' : ''}`}
-                    >
-                      {curr}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {/* Language Selector */}
-          <div className="relative">
-            <button
-              onClick={() => setLanguageOpen(!languageOpen)}
-              className="flex items-center space-x-1"
-            >
-              <SafeImage
-                alt={selectedLanguage}
-                className="w-5 h-5 rounded-full"
-                images={[
-                  {
-                    image_path: `/images/flags/4x3/${
-                      selectedLanguage === 'EN'
-                        ? 'gb'
-                        : selectedLanguage === 'FR'
-                          ? 'fr'
-                          : selectedLanguage === 'ES'
-                            ? 'es'
-                            : '1'
-                    }.svg`,
-                  },
-                ]}
-                width={300}
-                height={300}
-              />
-              <span>{selectedLanguage}</span> <span>&#9662;</span>
-            </button>
-            {languageOpen && (
-              <ul className="absolute bg-white text-gray-900 mt-2 shadow-md rounded-md py-2 w-36">
-                <li>
-                  <button
-                    onClick={() => {
-                      setSelectedLanguage('EN');
-                      setLanguageOpen(false);
-                    }}
-                    className="block px-4 py-1 hover:bg-gray-200 w-full text-left"
-                  >
-                    English
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => {
-                      setSelectedLanguage('FR');
-                      setLanguageOpen(false);
-                    }}
-                    className="block px-4 py-1 hover:bg-gray-200 w-full text-left"
-                  >
-                    Français
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => {
-                      setSelectedLanguage('ES');
-                      setLanguageOpen(false);
-                    }}
-                    className="block px-4 py-1 hover:bg-gray-200 w-full text-left"
-                  >
-                    Español
-                  </button>
-                </li>
-              </ul>
-            )}
-          </div>
+          <span className="h-3.5 w-px bg-slate-700" aria-hidden="true" />
+          <span
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-white bg-slate-800 border border-slate-700 px-2 py-0.5 rounded"
+            title="All prices in Sri Lankan Rupees (LKR)"
+          >
+            <span>LK</span>
+            <span className="text-slate-400">•</span>
+            <span>LKR (Rs.)</span>
+          </span>
         </div>
       </div>
     </nav>

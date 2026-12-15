@@ -17,7 +17,7 @@ const PreferencesTab: React.FC<Props> = ({ onSettingsChange }) => {
     theme: 'light',
     timezone: 'UTC',
     dateFormat: 'MM/DD/YYYY',
-    currency: 'USD',
+    currency: 'LKR',
   });
 
   const [initialData, setInitialData] = useState<PreferenceSettings | null>(

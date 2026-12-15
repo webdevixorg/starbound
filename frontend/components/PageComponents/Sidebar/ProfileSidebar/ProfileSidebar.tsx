@@ -29,7 +29,7 @@ export default function Sidebar({ children }: SidebarProps) {
             href="/" 
             className={`font-bold text-xl tracking-tight text-gray-900 transition-all duration-300 overflow-hidden ${expanded ? 'w-auto opacity-100' : 'w-0 opacity-0 hidden'}`}
           >
-            Starbound<span className="text-[#e05c0b]">.</span>
+            Logivis<span className="text-[#e05c0b]">.</span>
           </Link>
           <button
             onClick={() => setExpanded((curr) => !curr)}

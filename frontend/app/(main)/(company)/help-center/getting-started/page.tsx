@@ -18,7 +18,7 @@ const GETTING_STARTED_STEPS: Step[] = [
   {
     id: 1,
     title: 'Create Your Account',
-    description: 'Sign up for free and join the Starbound community',
+    description: 'Sign up for free and join the Logivis Automotive community',
     icon: '👤',
     details: [
       'Click the "Sign Up" button in the top right corner',
@@ -32,7 +32,7 @@ const GETTING_STARTED_STEPS: Step[] = [
   {
     id: 2,
     title: 'Navigate the Platform',
-    description: 'Learn how to find your way around Starbound',
+    description: 'Learn how to find your way around Logivis Automotive',
     icon: '🧭',
     details: [
       'Use the main navigation menu at the top of the page',
@@ -58,7 +58,7 @@ const GETTING_STARTED_STEPS: Step[] = [
   {
     id: 4,
     title: 'Explore Features',
-    description: 'Discover all the features Starbound has to offer',
+    description: 'Discover all the features Logivis Automotive has to offer',
     icon: '🚀',
     details: [
       'Browse our product catalog and categories',
@@ -277,7 +277,7 @@ export default function GettingStartedPage() {
             </button>
             <div>
               <h1 className="text-4xl font-bold">
-                Getting Started with Starbound
+                Getting Started with Logivis Automotive
               </h1>
               <p className="text-xl text-blue-100 mt-2">
                 Your step-by-step guide to making the most of our platform
@@ -303,7 +303,7 @@ export default function GettingStartedPage() {
         {/* Introduction */}
         <div className="bg-white rounded-xl p-8 mb-8 shadow-sm border border-gray-200">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
-            Welcome to Starbound! 🎉
+            Welcome to Logivis Automotive! 🎉
           </h2>
           <p className="text-gray-700 text-lg mb-6">
             We&apos;re excited to have you join our community. This guide will
@@ -422,7 +422,7 @@ export default function GettingStartedPage() {
               {
                 question: 'How do I contact customer support?',
                 answer:
-                  'You can reach us through the Contact Support page, live chat, or email us at support@starbound.com. We respond within 24 hours.',
+                  'You can reach us through the Contact Support page, live chat, or email us at info@logivis.com. We respond within 24 hours.',
               },
             ].map((faq, index) => (
               <div key={index} className="p-6">

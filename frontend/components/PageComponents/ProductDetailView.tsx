@@ -12,6 +12,12 @@ import ProductShippingEstimator from './ProductShippingEstimator';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { useSelectedVehicle } from '@/context/VehicleContext';
+import {
+  LOGIVIS_BRAND,
+  buildWhatsAppFitmentUrl,
+  evaluateProductFitment,
+} from '@/config/brand';
 
 const ReviewsSystem = dynamic(() => import('./Review'), {
   loading: () => <p className="text-gray-500 py-8 text-center">Loading reviews...</p>,
@@ -28,14 +34,15 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const { showToast } = useToast();
   const { role } = useAuth();
   const { convertPrice } = useSiteSettings();
+  const { selectedVehicle } = useSelectedVehicle();
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
 
   if (!product) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
-        <h2 className="text-xl font-bold text-gray-900">Product not found.</h2>
-        <Link href="/shop" className="text-orange-600 font-bold hover:underline mt-4 inline-block">
+        <h2 className="font-heading text-xl font-bold text-[#0F172A]">Product not found.</h2>
+        <Link href="/shop" className="text-[#DC2626] font-bold hover:underline mt-4 inline-block">
           Return to Shop
         </Link>
       </div>
@@ -46,80 +53,142 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const handleDecrement = () => setQuantity((q) => (q > 1 ? q - 1 : 1));
 
   // Calculate discount percentage
-  const discountPercent = product.compare_price 
-    ? Math.round(((product.compare_price - product.price) / product.compare_price) * 100)
-    : 0;
+  const discountPercent =
+    product.compare_price && product.compare_price > product.price
+      ? Math.round(((product.compare_price - product.price) / product.compare_price) * 100)
+      : 0;
+
+  const fitment = evaluateProductFitment(product, selectedVehicle);
+  const whatsappUrl = buildWhatsAppFitmentUrl(product, selectedVehicle);
+  const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
 
   return (
-    <div className="w-full bg-[#f8f9fa] pb-16 pt-4 font-sans text-gray-900">
+    <div className="w-full bg-[#F8FAFC] pb-20 pt-4 font-sans text-[#0F172A]">
       <div className="container mx-auto px-4">
         
         {/* Breadcrumbs */}
-        <div className="mb-6 bg-white py-3 px-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="mb-6 bg-white py-3 px-6 rounded-xl shadow-sm border border-[#E2E8F0]">
           <BreadcrumbsComponent product={product} />
         </div>
 
         {/* Core Product Info Split Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
           
-          {/* Left Column: Product Gallery (5 columns) */}
-          <div className="lg:col-span-6 bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col justify-between">
+          {/* Left Column: Product Gallery */}
+          <div className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between">
             <ProductGallery product={product} />
           </div>
 
-          {/* Right Column: Product Buy Box (7 columns) */}
-          <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-lg p-0 md:p-4">
+          {/* Right Column: Product Buy Box */}
+          <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 md:p-7">
             
-            <div className="flex flex-col mb-2">
-              {product.categories && product.categories.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {product.categories
+            {/* Dynamic Fitment Verification Banner */}
+            {fitment && (
+              <div
+                className={`mb-4 rounded-xl px-4 py-3 border flex items-center justify-between gap-3 ${
+                  fitment.status === 'fits'
+                    ? 'bg-emerald-50 border-[#059669]/30 text-[#059669]'
+                    : 'bg-amber-50 border-[#F59E0B]/40 text-amber-900'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                  <span>{fitment.badgeText}</span>
+                </div>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold underline shrink-0 hover:opacity-80"
+                >
+                  Verify Chassis
+                </a>
+              </div>
+            )}
+
+            <div className="flex flex-col mb-3">
+              {/* Category Chips + Genuine Seal */}
+              <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#059669] bg-emerald-50 border border-[#059669]/30 px-2.5 py-1 rounded uppercase tracking-wider">
+                  <span>✓</span> 100% Genuine Direct Import
+                </span>
+                {product.categories &&
+                  product.categories
                     .filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart'))
                     .map((category) => (
                     <Link
                       key={category.id}
-                      href={`/shop/categories/${category.slug}`}
-                      className="text-[11px] font-bold text-[#e05c0b] hover:text-white bg-orange-50 hover:bg-[#e05c0b] border border-orange-200 hover:border-[#e05c0b] px-2.5 py-1 rounded transition-colors uppercase tracking-wider"
+                      href={`/shop?category=${encodeURIComponent(category.slug.trim())}`}
+                      className="text-[11px] font-bold text-[#475569] hover:text-white bg-slate-100 hover:bg-[#0F172A] border border-[#E2E8F0] px-2.5 py-1 rounded transition-colors uppercase tracking-wider"
                     >
                       {category.name}
                     </Link>
                   ))}
-                </div>
-              )}
-              <div className="flex justify-between items-start">
-                <h1 className="text-2xl font-bold text-gray-900 leading-tight pr-4">
+              </div>
+
+              <div className="flex justify-between items-start gap-3">
+                <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
                   {product.title}
                 </h1>
-              {role === 'admin' && (
-                <Link
-                  href={`/admin/products/add-product?slug=${product.slug}`}
-                  className="text-sm font-medium text-[#e05c0b] hover:underline flex items-center gap-1 shrink-0 mt-1"
+                {role === 'admin' && (
+                  <Link
+                    href={`/admin/products/add-product?slug=${product.slug}`}
+                    className="text-sm font-medium text-[#DC2626] hover:underline flex items-center gap-1 shrink-0 mt-1"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    Edit
+                  </Link>
+                )}
+              </div>
+
+              {/* OEM Part Number / SKU (JetBrains Mono) & Brand + Stock Status */}
+              <div className="flex flex-wrap items-center gap-3 mt-3 text-xs">
+                {product.sku && (
+                  <div className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1">
+                    <span className="text-[#475569] font-semibold">Part # / SKU:</span>
+                    <span className="font-mono font-semibold text-[#0F172A]">{product.sku}</span>
+                  </div>
+                )}
+                {product.brand_name && (
+                  <div className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1">
+                    <span className="text-[#475569] font-semibold">Brand:</span>
+                    <span className="font-bold text-[#0F172A]">{product.brand_name}</span>
+                  </div>
+                )}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-bold ${
+                    isOutOfStock
+                      ? 'bg-slate-100 text-slate-600'
+                      : 'bg-emerald-50 text-[#059669] border border-[#059669]/25'
+                  }`}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                  Edit Product
-                </Link>
-              )}
+                  <span className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? 'bg-slate-400' : 'bg-[#059669]'}`} />
+                  {isOutOfStock
+                    ? 'Out of Stock'
+                    : product.stock_quantity
+                      ? `${product.stock_quantity} Ready in Kandy`
+                      : 'In Stock — Kandy'}
+                </span>
               </div>
             </div>
             
             {/* Ratings and Reviews Count */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex text-yellow-400">
+            <div className="flex items-center gap-2 mb-4 mt-1">
+              <div className="flex text-[#F59E0B]">
                 {[...Array(5)].map((_, i) => (
                   <svg
                     key={i}
-                    className={`w-4 h-4 ${i < (product.rating || 5) ? 'fill-current' : 'text-gray-300'}`}
+                    className={`w-4 h-4 ${i < (product.rating || 5) ? 'fill-current' : 'text-slate-300'}`}
                     viewBox="0 0 20 20"
                   >
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
                 ))}
               </div>
-              <span className="text-sm text-gray-500 hover:text-[#e05c0b] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
+              <span className="text-sm text-[#475569] hover:text-[#DC2626] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
                 Read reviews ({product.reviews_count || 0})
               </span>
-              <span className="text-gray-300">|</span>
-              <span className="text-sm text-gray-500 hover:text-[#e05c0b] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
+              <span className="text-slate-300">|</span>
+              <span className="text-sm text-[#475569] hover:text-[#DC2626] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
                 Write a review
               </span>
             </div>
@@ -127,80 +196,101 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             {/* Short Description */}
             {product.short_description && (
               <div 
-                className="text-sm text-gray-600 leading-relaxed mb-6 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
+                className="text-sm text-[#475569] leading-relaxed mb-5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
                 dangerouslySetInnerHTML={{ __html: product.short_description }}
               />
             )}
 
-            {/* Pricing Section */}
-            <div className="flex flex-col mb-6">
+            {/* Pricing Section (Unified LKR) */}
+            <div className="flex flex-col mb-5 pb-4 border-b border-[#E2E8F0]">
               <div className="flex items-baseline gap-3">
-                <span className="text-[28px] font-bold text-gray-900">
+                <span className="font-heading text-[30px] font-bold text-[#0F172A]">
                   {convertPrice(product.price).formatted}
                 </span>
-                {product.compare_price && (
+                {product.compare_price && product.compare_price > product.price && (
                   <>
-                    <span className="text-base text-gray-500 line-through">
+                    <span className="text-base text-slate-400 line-through">
                       {convertPrice(product.compare_price).formatted}
                     </span>
-                    <span className="bg-[#e05c0b] text-white text-xs px-2 py-0.5 font-semibold rounded-sm">
+                    <span className="bg-[#DC2626] text-white text-xs px-2 py-0.5 font-bold rounded">
                       SAVE {discountPercent}%
                     </span>
                   </>
                 )}
               </div>
-              <span className="text-xs text-gray-500 mt-1">Tax included</span>
+              <span className="text-xs text-[#475569] mt-1">
+                LKR inclusive of all taxes • {LOGIVIS_BRAND.dispatchSummary}
+              </span>
             </div>
 
-            {/* Quantity Selector & Add to Cart */}
-            <div className="flex flex-wrap items-center gap-4 mb-6">
-              <span className="text-sm font-semibold text-gray-900 w-full sm:w-auto">Quantity</span>
-              <div className="flex items-center border border-gray-300 w-24 h-12 bg-white rounded-sm overflow-hidden">
+            {/* Quantity Selector, Add to Cart & WhatsApp Fitment Concierge */}
+            <div className="flex flex-wrap items-center gap-3 mb-5">
+              <div className="flex items-center border border-[#E2E8F0] w-24 h-12 bg-white rounded-md overflow-hidden">
                 <input 
                   type="text" 
                   value={quantity} 
                   readOnly 
-                  className="w-14 text-center text-sm font-semibold text-gray-900 border-none outline-none h-full bg-transparent"
+                  aria-label="Quantity"
+                  className="w-14 text-center text-sm font-bold text-[#0F172A] border-none outline-none h-full bg-transparent"
                 />
-                <div className="flex flex-col border-l border-gray-300 h-full w-10">
+                <div className="flex flex-col border-l border-[#E2E8F0] h-full w-10">
                   <button
                     type="button"
                     onClick={handleIncrement}
-                    className="flex-1 flex items-center justify-center text-gray-600 hover:text-white hover:bg-[#e05c0b] border-b border-gray-300 text-xs transition-colors"
+                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#0F172A] border-b border-[#E2E8F0] text-xs transition-colors"
+                    aria-label="Increase quantity"
                   >
                     ▲
                   </button>
                   <button
                     type="button"
                     onClick={handleDecrement}
-                    className="flex-1 flex items-center justify-center text-gray-600 hover:text-white hover:bg-[#e05c0b] text-xs transition-colors"
+                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#0F172A] text-xs transition-colors"
+                    aria-label="Decrease quantity"
                   >
                     ▼
                   </button>
                 </div>
               </div>
-              <div className="flex-grow sm:flex-grow-0 flex items-center h-12 w-full sm:w-auto">
-                 <button
-                   type="button"
-                   onClick={() => {
-                     dispatch({
-                       type: 'ADD_TO_CART',
-                       payload: {
-                         id: product.id,
-                         name: product.title,
-                         slug: product.slug,
-                         price: product.price,
-                         quantity: quantity,
-                         image: product.images?.[0]?.image_path || '',
-                       },
-                     });
-                     showToast(`"${product.title}" added to cart!`, 'success');
-                   }}
-                   className="w-full sm:w-[200px] bg-[#e05c0b] hover:bg-black hover:scale-105 text-white font-bold uppercase text-sm tracking-wider h-full rounded-sm flex items-center justify-center transition-all duration-300 ease-out shadow-md hover:shadow-lg"
-                 >
-                   ADD TO CART
-                 </button>
-              </div>
+
+              <button
+                type="button"
+                disabled={isOutOfStock}
+                onClick={() => {
+                  dispatch({
+                    type: 'ADD_TO_CART',
+                    payload: {
+                      id: product.id,
+                      name: product.title,
+                      slug: product.slug,
+                      price: product.price,
+                      quantity: quantity,
+                      image: product.images?.[0]?.image_path || '',
+                    },
+                  });
+                  showToast(`"${product.title}" added to cart!`, 'success');
+                }}
+                className={`flex-1 min-w-[170px] h-12 rounded-md font-heading font-bold uppercase text-sm tracking-wider flex items-center justify-center transition-all shadow-sm ${
+                  isOutOfStock
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    : 'bg-[#DC2626] hover:bg-red-700 text-white hover:shadow-md'
+                }`}
+              >
+                {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto h-12 px-4 rounded-md bg-[#059669] hover:bg-emerald-700 text-white font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+                title="Confirm chassis fitment directly on WhatsApp with our Kandy team"
+              >
+                <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+                </svg>
+                <span>Consult on WhatsApp</span>
+              </a>
             </div>
 
             {/* Free Shipping (> Rs. 5,000) & Interactive Shipping Strategy Calculator */}
@@ -211,47 +301,28 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               onSelectQuantity={(nextQty) => setQuantity(Math.max(1, nextQty))}
             />
             
-            {/* Wishlist, Compare & Share */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-gray-200 text-sm">
-              <div className="flex items-center gap-5">
-                <button className="flex items-center gap-1.5 text-gray-600 hover:text-[#e05c0b] transition-colors font-medium">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                  Wishlist
-                </button>
-                <button className="flex items-center gap-1.5 text-gray-600 hover:text-[#e05c0b] transition-colors font-medium">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                  Compare
-                </button>
+            {/* Trust & Fulfillment Guarantees */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 mt-3 border-t border-[#E2E8F0] text-xs">
+              <div className="flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2.5 border border-[#E2E8F0]">
+                <svg className="w-4 h-4 text-[#059669] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
+                <div>
+                  <span className="block font-bold text-[#0F172A]">100% Genuine</span>
+                  <span className="text-[11px] text-[#475569]">Direct Import OEM</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                 <span className="text-xs font-semibold text-gray-500 uppercase">Share</span>
-                 <div className="flex gap-1.5">
-                   <a href="#" aria-label="Share on Twitter" className="w-7 h-7 rounded-full border border-gray-300 hover:bg-[#e05c0b] hover:border-[#e05c0b] hover:text-white flex items-center justify-center text-gray-600 transition-colors">
-                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
-                   </a>
-                   <a href="#" aria-label="Share on Facebook" className="w-7 h-7 rounded-full border border-gray-300 hover:bg-[#e05c0b] hover:border-[#e05c0b] hover:text-white flex items-center justify-center text-gray-600 transition-colors">
-                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
-                   </a>
-                   <a href="#" aria-label="Share on Pinterest" className="w-7 h-7 rounded-full border border-gray-300 hover:bg-[#e05c0b] hover:border-[#e05c0b] hover:text-white flex items-center justify-center text-gray-600 transition-colors">
-                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.627 0-12 5.373-12 12 0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.969-2.915 2.175-2.915 1.027 0 1.522.769 1.522 1.69 0 1.032-.657 2.579-.997 4.013-.285 1.196.6 2.171 1.776 2.171 2.133 0 3.771-2.249 3.771-5.494 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.923 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146 1.124.347 2.317.535 3.55.535 6.627 0 12-5.373 12-12 0-6.627-5.373-12-12-12z"/></svg>
-                   </a>
-                 </div>
+              <div className="flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2.5 border border-[#E2E8F0]">
+                <svg className="w-4 h-4 text-[#DC2626] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div>
+                  <span className="block font-bold text-[#0F172A]">1–2 Day Courier</span>
+                  <span className="text-[11px] text-[#475569]">Dispatched from Kandy</span>
+                </div>
               </div>
-            </div>
-
-            {/* Compact Trust Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 text-xs text-gray-600">
-              <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2 border border-gray-100">
-                <svg className="w-4 h-4 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
-                <span className="font-medium text-gray-800">Genuine Guaranteed</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2 border border-gray-100">
-                <svg className="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span className="font-medium text-gray-800">24h Kandy Dispatch</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-lg bg-gray-50 px-2.5 py-2 border border-gray-100">
-                <svg className="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span className="font-medium text-gray-800">Secure Checkout</span>
+              <div className="flex items-center gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2.5 border border-[#E2E8F0]">
+                <svg className="w-4 h-4 text-[#0F172A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                <div>
+                  <span className="block font-bold text-[#0F172A]">Fitment Support</span>
+                  <span className="font-mono text-[11px] text-[#475569]">{LOGIVIS_BRAND.phoneDisplay}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -375,31 +446,43 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                   </div>
                 </div>
 
-                {/* Compatible Vehicles */}
+                {/* Compatible Chassis Breakdown Table */}
                 {product.compatible_vehicles_detail && product.compatible_vehicles_detail.length > 0 && (
-                  <div className="pt-8 border-t border-gray-200/80">
-                    <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm">
-                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200">
-                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#e05c0b] flex items-center justify-center shrink-0">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                          </svg>
+                  <div className="pt-8 border-t border-[#E2E8F0]">
+                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-[#059669]/10 text-[#059669] flex items-center justify-center shrink-0">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                          </div>
+                          <div>
+                            <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0F172A]">
+                              Compatible Chassis Breakdown
+                            </h4>
+                            <p className="text-xs text-[#475569]">
+                              Verified Sri Lankan fleet makes, models, and chassis codes for this part.
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="text-base font-extrabold uppercase tracking-wider text-slate-900">
-                            Compatible Vehicles
-                          </h4>
-                          <p className="text-xs text-slate-500">Supported makes, models, and specific variants for this product.</p>
-                        </div>
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-bold text-[#059669] hover:underline shrink-0"
+                        >
+                          Unsure of chassis? Ask on WhatsApp →
+                        </a>
                       </div>
-                      
-                      <div className="overflow-x-auto border border-gray-200 rounded-xl shadow-sm bg-white">
+
+                      <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl bg-white">
                         <table className="min-w-full text-sm">
-                          <thead className="bg-gray-50 border-b border-gray-200">
+                          <thead className="bg-[#0F172A] text-white">
                             <tr>
-                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/4">Make</th>
-                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/4">Model</th>
-                              <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider w-1/2">Variants</th>
+                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Make</th>
+                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Model</th>
+                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/2">Chassis / Variants</th>
                             </tr>
                           </thead>
                           <tbody className="bg-white">
@@ -415,27 +498,49 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
                               return Object.entries(groupedByMake).map(([make, modelsObj], makeIdx) => {
                                 const models = Object.entries(modelsObj);
-                                return models.map(([model, variants], modelIdx) => (
-                                  <tr key={`${makeIdx}-${modelIdx}`} className="hover:bg-slate-50 transition-colors border-b border-gray-100 last:border-b-0">
-                                    {modelIdx === 0 && (
-                                      <td className="px-4 py-3.5 align-top whitespace-nowrap bg-white border-r border-gray-100" rowSpan={models.length}>
-                                        <span className="text-gray-900 font-bold">{make}</span>
+                                return models.map(([model, variants], modelIdx) => {
+                                  const isSelectedRow =
+                                    Boolean(selectedVehicle?.brand) &&
+                                    make.toLowerCase().includes(selectedVehicle!.brand.toLowerCase()) &&
+                                    (!selectedVehicle?.model ||
+                                      model
+                                        .toLowerCase()
+                                        .includes(selectedVehicle.model.split('(')[0].trim().toLowerCase()));
+
+                                  return (
+                                    <tr
+                                      key={`${makeIdx}-${modelIdx}`}
+                                      className={`transition-colors border-b border-slate-100 last:border-b-0 ${
+                                        isSelectedRow ? 'bg-emerald-50/50' : 'hover:bg-[#F8FAFC]'
+                                      }`}
+                                    >
+                                      {modelIdx === 0 && (
+                                        <td className="px-4 py-3.5 align-top whitespace-nowrap bg-white border-r border-slate-100" rowSpan={models.length}>
+                                          <span className="font-heading text-[#0F172A] font-bold">{make}</span>
+                                        </td>
+                                      )}
+                                      <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                        <span className="text-[#0F172A] font-semibold">{model}</span>
                                       </td>
-                                    )}
-                                    <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                      <span className="text-gray-700 font-medium">{model}</span>
-                                    </td>
-                                    <td className="px-4 py-3.5">
-                                      <div className="flex flex-wrap gap-1.5">
-                                        {variants.map((v) => (
-                                          <span key={v.id} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                            {v.name}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    </td>
-                                  </tr>
-                                ));
+                                      <td className="px-4 py-3.5">
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {variants.map((v) => (
+                                            <span
+                                              key={v.id}
+                                              className={`inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium border ${
+                                                isSelectedRow
+                                                  ? 'bg-[#059669] text-white border-[#059669]'
+                                                  : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]'
+                                              }`}
+                                            >
+                                              {v.name}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  );
+                                });
                               });
                             })()}
                           </tbody>
@@ -447,22 +552,22 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
                 {/* Additional Information Section */}
                 {product.additional_info && (
-                  <div className="pt-8 border-t border-gray-200/80">
-                    <div className="bg-gradient-to-br from-slate-50 via-white to-slate-50 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-sm">
-                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-200">
-                        <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#e05c0b] flex items-center justify-center shrink-0">
+                  <div className="pt-8 border-t border-[#E2E8F0]">
+                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
+                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
+                        <div className="w-9 h-9 rounded-xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center shrink-0">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div>
-                          <h4 className="text-base font-extrabold uppercase tracking-wider text-slate-900">
-                            Installation & Maintenance Guidelines
+                          <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0F172A]">
+                            Installation &amp; Maintenance Guidelines
                           </h4>
-                          <p className="text-xs text-slate-500">Important manufacturer instructions and recommended service intervals</p>
+                          <p className="text-xs text-[#475569]">Important manufacturer instructions and recommended service intervals</p>
                         </div>
                       </div>
-                      <div className="prose max-w-none text-slate-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                      <div className="prose max-w-none text-[#475569] leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
                     </div>
                   </div>
                 )}
@@ -471,15 +576,15 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
             {activeTab === 'specifications' && (
               <div className="space-y-6 w-full">
-                <div className="overflow-x-auto rounded-2xl border border-gray-200/90 shadow-sm bg-white">
-                  <table className="w-full text-left text-sm md:text-base divide-y divide-gray-200">
-                    <thead className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 text-white text-xs uppercase tracking-wider">
+                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] shadow-sm bg-white">
+                  <table className="w-full text-left text-sm md:text-base divide-y divide-[#E2E8F0]">
+                    <thead className="bg-[#0F172A] text-white text-xs uppercase tracking-wider">
                       <tr>
-                        <th className="py-5 px-8 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
-                        <th className="py-5 px-8 font-bold">Standard Value / Parameter</th>
+                        <th className="py-4 px-6 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
+                        <th className="py-4 px-6 font-bold">Standard Value / Parameter</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100 text-gray-700">
+                    <tbody className="divide-y divide-slate-100 text-[#475569]">
                       {(() => {
                         const specs = product.specifications && product.specifications.length > 0 
                           ? product.specifications 
@@ -488,24 +593,29 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                               product.full_model_name || product.model_name ? { name: 'Model Compatibility', value: product.full_model_name || product.model_name } : null,
                               product.sku ? { name: 'Part Number / SKU', value: product.sku } : null,
                               product.categories && product.categories.length > 0 ? { name: 'Product Category', value: product.categories.map(c => c.name).join(', ') } : null,
+                              { name: 'Authenticity', value: '100% Genuine Direct Import' },
+                              { name: 'Dispatch Hub', value: 'Kandy, Sri Lanka (1–2 Business Days Islandwide)' },
                               { name: 'Stock Availability', value: product.in_stock !== false ? (product.stock_quantity ? `${product.stock_quantity} Units In Stock` : 'In Stock') : 'Out of Stock' },
                             ].filter(Boolean) as Array<{ name: string; value: string }>;
 
-                        return specs.length > 0 ? specs.map((spec, idx) => (
-                          <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'} hover:bg-orange-50/40 transition-colors`}>
-                            <td className="py-5 px-8 font-semibold text-gray-900 border-r border-gray-100 text-sm md:text-base">
-                              <div className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-[#e05c0b]/70 shrink-0"></span>
-                                <span>{spec.name}</span>
-                              </div>
-                            </td>
-                            <td className="py-5 px-8 text-gray-700 font-medium text-sm md:text-base">
-                              {spec.value}
-                            </td>
-                          </tr>
-                        )) : (
+                        return specs.length > 0 ? specs.map((spec, idx) => {
+                          const isTechnicalCode = /sku|part|oem|code|chassis|number/i.test(spec.name);
+                          return (
+                            <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]'} hover:bg-slate-100/60 transition-colors`}>
+                              <td className="py-4 px-6 font-semibold text-[#0F172A] border-r border-slate-100 text-sm">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-[#DC2626] shrink-0"></span>
+                                  <span>{spec.name}</span>
+                                </div>
+                              </td>
+                              <td className={`py-4 px-6 text-[#0F172A] text-sm ${isTechnicalCode ? 'font-mono font-semibold' : 'font-medium'}`}>
+                                {spec.value}
+                              </td>
+                            </tr>
+                          );
+                        }) : (
                           <tr>
-                            <td colSpan={2} className="py-8 px-8 text-center text-gray-500 italic">
+                            <td colSpan={2} className="py-8 px-6 text-center text-[#475569] italic">
                               No technical specifications available for this product.
                             </td>
                           </tr>
@@ -529,7 +639,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         {relatedProducts && relatedProducts.length > 0 && (
           <div className="w-full">
             <div className="flex items-center gap-2 mb-6">
-              <h2 className="text-xl md:text-2xl font-black uppercase text-gray-900 tracking-tight">Related Products</h2>
+              <h2 className="font-heading text-xl md:text-2xl font-bold uppercase text-[#0F172A] tracking-tight">
+                Related Maintenance Parts
+              </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {relatedProducts.slice(0, 4).map((relatedProd, idx) => (
@@ -545,6 +657,20 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         )}
 
       </div>
+
+      {/* Sticky WhatsApp Fitment Concierge Action */}
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#059669] hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-emerald-400/40 transition-all hover:scale-[1.02]"
+        title="Confirm chassis fitment on WhatsApp"
+      >
+        <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+        </svg>
+        <span>Consult Fitment on WhatsApp</span>
+      </a>
     </div>
   );
 };
