@@ -4,8 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
 import DealAndFeaturedSection from '@/components/PageComponents/DealAndFeaturedSection';
-import VehiclePartsFinder from '@/components/PageComponents/VehiclePartsFinder';
-import GenuineBrandShowcase from '@/components/PageComponents/GenuineBrandShowcase';
 import { fetchLatestPosts, fetchCategories } from '@/services/api';
 import { getPublicImageUrl } from '@/helpers/media';
 import { Category, Product } from '@/types/types';
@@ -18,7 +16,6 @@ import { useSelectedVehicle } from '@/context/VehicleContext';
 import {
   ACTIVE_CATEGORY_PILLARS,
   LOGIVIS_BRAND,
-  buildWhatsAppFitmentUrl,
   resolveCategoryForPillar,
 } from '@/config/brand';
 
@@ -320,51 +317,70 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 1. ABOVE-THE-FOLD FITMENT FINDER BAR & CATALOG ENTRY */}
-      <section
-        id="vehicle-finder"
-        className="w-full surface-metallic border-b border-[#DCE4EE] py-5 sm:py-6"
-      >
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h1 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-bold tracking-tight text-[#0F172A] leading-tight">
-                Genuine Automotive Parts &amp; Tier-1 Car Care
-              </h1>
-              <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
-                Courier-ready (&lt; 2.00 kg) OEM maintenance parts for Toyota, Honda, Nissan &amp; Suzuki —{' '}
-                <span className="font-semibold text-[#0369A1]">
-                  1–2 day island-wide delivery across Sri Lanka
-                </span>
-                {' '}• Free shipping over Rs. 5,000.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-xs uppercase tracking-wider px-4 py-2.5 transition-colors shadow-xs"
-              >
-                Browse All {LOGIVIS_BRAND.skuCount}+ Parts
-              </Link>
-              <a
-                href={buildWhatsAppFitmentUrl(null, selectedVehicle)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/90 hover:bg-emerald-50 border border-emerald-200 text-[#047857] font-heading font-bold text-xs px-4 py-2.5 transition-colors shadow-2xs"
-              >
-                <span className="w-2 h-2 rounded-full bg-[#059669]" />
-                <span>WhatsApp Fitment</span>
-              </a>
-            </div>
+      {/* 1. SHOP BY 6 CORE MAINTENANCE PILLARS */}
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+          <div>
+            <span className="text-xs font-bold uppercase text-[#0284C7] tracking-[0.18em]">
+              In-Stock Island-Wide Catalog
+            </span>
+            <h1 className="font-heading text-2xl md:text-3xl font-bold text-[#0F172A] tracking-tight mt-1">
+              Shop By 6 Core Maintenance Pillars
+            </h1>
           </div>
+          <Link
+            href="/shop"
+            className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] transition-colors"
+          >
+            View All {LOGIVIS_BRAND.skuCount}+ SKUs →
+          </Link>
+        </div>
 
-          <VehiclePartsFinder variant="bar" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
+            const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
+            const rawImg = matchedCat?.images?.[0]?.image_path || '';
+            const catImgUrl = rawImg
+              ? rawImg.startsWith('http')
+                ? rawImg
+                : `${baseMediaUrl}/categories/${rawImg}`
+              : '';
+            const href = matchedCat?.slug
+              ? `/shop?category=${encodeURIComponent(matchedCat.slug.trim())}`
+              : `/shop?query=${encodeURIComponent(pillar.searchQuery)}`;
+
+            return (
+              <Link
+                key={pillar.id}
+                href={href}
+                className="bg-white/85 backdrop-blur-md border border-[#DCE4EE] rounded-2xl p-4 sm:p-5 text-center shadow-glass hover:shadow-glass-hover hover:border-[#0284C7]/55 hover:bg-white transition-all duration-200 group flex flex-col items-center"
+              >
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden mb-3.5 border border-[#E8EEF5] group-hover:border-[#0284C7]/45 transition-all bg-[#F4F7FB] flex items-center justify-center p-2 text-[#0F172A] group-hover:text-[#0369A1]">
+                  {catImgUrl ? (
+                    <img
+                      loading="lazy"
+                      src={catImgUrl}
+                      alt={pillar.name}
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <PillarIcon id={pillar.id} />
+                  )}
+                </div>
+                <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0F172A] group-hover:text-[#0369A1] transition-colors leading-snug">
+                  {pillar.name}
+                </h3>
+                <span className="text-[11px] text-[#475569] mt-1 leading-snug line-clamp-2">
+                  {pillar.shortDesc}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* 2. PRIMARY PRODUCT CATALOG GRID (PROMOTED ABOVE THE FOLD) */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
+      {/* 2. ISLAND-WIDE COURIER-READY TRENDING PARTS & CAR CARE */}
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 mb-4 md:mb-6 gap-4">
           <div>
             <span className="text-[11px] font-bold uppercase text-[#0284C7] tracking-[0.18em]">
@@ -447,72 +463,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 3. STREAMLINED 6 ACTIVE INVENTORY PILLARS */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-          <div>
-            <span className="text-xs font-bold uppercase text-[#0284C7] tracking-[0.18em]">
-              In-Stock Island-Wide Catalog
-            </span>
-            <h2 className="font-heading text-2xl md:text-3xl font-bold text-[#0F172A] tracking-tight mt-1">
-              Shop By 6 Core Maintenance Pillars
-            </h2>
-          </div>
-          <Link
-            href="/shop"
-            className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] transition-colors"
-          >
-            View All {LOGIVIS_BRAND.skuCount}+ SKUs →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
-            const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
-            const rawImg = matchedCat?.images?.[0]?.image_path || '';
-            const catImgUrl = rawImg
-              ? rawImg.startsWith('http')
-                ? rawImg
-                : `${baseMediaUrl}/categories/${rawImg}`
-              : '';
-            const href = matchedCat?.slug
-              ? `/shop?category=${encodeURIComponent(matchedCat.slug.trim())}`
-              : `/shop?query=${encodeURIComponent(pillar.searchQuery)}`;
-
-            return (
-              <Link
-                key={pillar.id}
-                href={href}
-                className="bg-white/85 backdrop-blur-md border border-[#DCE4EE] rounded-2xl p-4 sm:p-5 text-center shadow-glass hover:shadow-glass-hover hover:border-[#0284C7]/55 hover:bg-white transition-all duration-200 group flex flex-col items-center"
-              >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden mb-3.5 border border-[#E8EEF5] group-hover:border-[#0284C7]/45 transition-all bg-[#F4F7FB] flex items-center justify-center p-2 text-[#0F172A] group-hover:text-[#0369A1]">
-                  {catImgUrl ? (
-                    <img
-                      loading="lazy"
-                      src={catImgUrl}
-                      alt={pillar.name}
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <PillarIcon id={pillar.id} />
-                  )}
-                </div>
-                <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0F172A] group-hover:text-[#0369A1] transition-colors leading-snug">
-                  {pillar.name}
-                </h3>
-                <span className="text-[11px] text-[#475569] mt-1 leading-snug line-clamp-2">
-                  {pillar.shortDesc}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. GENUINE BRAND SHOWCASE */}
-      <GenuineBrandShowcase />
-
-      {/* 5. TRIPLE PROMO BANNERS */}
+      {/* 3. THREE PROMOTIONAL ADVERTISEMENTS GRID */}
       {homepageView.showTriplePromoBanners && (
         <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -618,65 +569,10 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 6. ISLAND-WIDE FULFILLMENT & TRUST HIGHLIGHTS */}
-      <section className="bg-white/75 backdrop-blur-md border-y border-[#DCE4EE] py-8 md:py-10 my-4">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            <div className="flex items-center gap-4 rounded-2xl bg-[#F4F7FB]/80 border border-[#DCE4EE] p-4">
-              <div className="w-12 h-12 bg-sky-50 border border-sky-200 rounded-xl flex items-center justify-center text-[#0369A1] flex-shrink-0">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-[#0F172A]">1–2 Day Island-Wide Courier</h3>
-                <p className="text-xs text-[#475569] mt-0.5">Free delivery across Sri Lanka over Rs. 5,000</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 rounded-2xl bg-[#F4F7FB]/80 border border-[#DCE4EE] p-4">
-              <div className="w-12 h-12 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-center text-[#047857] flex-shrink-0">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-[#0F172A]">100% Genuine Guarantee</h3>
-                <p className="text-xs text-[#475569] mt-0.5">Direct-sourced OEM &amp; Tier-1 car care</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 rounded-2xl bg-[#F4F7FB]/80 border border-[#DCE4EE] p-4">
-              <div className="w-12 h-12 bg-cyan-50 border border-cyan-200 rounded-xl flex items-center justify-center text-[#0E7490] flex-shrink-0">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-[#0F172A]">Chassis-Matched Fitment</h3>
-                <p className="text-xs text-[#475569] mt-0.5">Verified for Toyota, Honda, Nissan &amp; Suzuki</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 rounded-2xl bg-[#F4F7FB]/80 border border-[#DCE4EE] p-4">
-              <div className="w-12 h-12 bg-[#E8EEF5] border border-slate-200 rounded-xl flex items-center justify-center text-[#0F172A] flex-shrink-0">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-heading text-sm font-bold text-[#0F172A]">Island-Wide Fitment Desk</h3>
-                <p className="text-xs text-[#475569] mt-0.5 font-mono">{LOGIVIS_BRAND.phoneDisplay}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. SPECIALIST PICK & FAST-MOVING ESSENTIALS */}
+      {/* 4. SPECIALIST PICK & FAST-MOVING MAINTENANCE ESSENTIALS */}
       <DealAndFeaturedSection dealProduct={dealProduct} featuredProducts={bestSellers} />
 
-      {/* 8. TECHNICAL MAINTENANCE GUIDES */}
+      {/* 5. MAINTENANCE GUIDES & DIY TUTORIALS */}
       {blogArticles.length > 0 && (
         <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans">
           <div className="flex items-center justify-between mb-6">
@@ -745,7 +641,7 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 9. MAINTENANCE REMINDERS & RESTOCK ALERTS */}
+      {/* 6. GENUINE RESTOCK & SERVICE INTERVAL ALERTS */}
       <section className="w-full surface-metallic border-t border-[#DCE4EE] py-12 md:py-14 mt-6 mb-0">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="glass-panel rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col lg:flex-row items-center justify-between gap-8">
