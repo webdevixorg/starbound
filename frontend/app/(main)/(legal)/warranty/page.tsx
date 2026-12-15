@@ -47,7 +47,7 @@ export default function WarrantyPage() {
               </h2>
               <div className="prose prose-lg max-w-none text-gray-700">
                 <p className="text-lg leading-relaxed mb-6">
-                  At Starbound Automotive, we stand behind the quality and
+                  At Logivis Automotive, we stand behind the quality and
                   craftsmanship of our products. Our comprehensive warranty
                   program ensures that your investment is protected against
                   manufacturing defects and premature failures.
@@ -441,7 +441,7 @@ export default function WarrantyPage() {
                   </div>
                   <div>
                     <p className="font-medium">Call Us</p>
-                    <p className="text-blue-100">1-800-STARBOUND</p>
+                    <p className="text-blue-100">077 3700 121</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -462,7 +462,7 @@ export default function WarrantyPage() {
                   </div>
                   <div>
                     <p className="font-medium">Email Support</p>
-                    <p className="text-blue-100">warranty@starbound.com</p>
+                    <p className="text-blue-100">info@logivis.com</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

@@ -323,10 +323,10 @@ export default function OrderReceived() {
           <p className="text-sm text-gray-500">
             Questions about your order? Contact us at{' '}
             <a
-              href="mailto:support@starbound.com"
+              href="mailto:info@logivis.com"
               className="text-indigo-600 hover:underline"
             >
-              support@starbound.com
+              info@logivis.com
             </a>
           </p>
         </div>

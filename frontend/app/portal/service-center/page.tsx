@@ -297,7 +297,7 @@ export default function ServiceCenterDashboard() {
         <div className="p-4 lg:p-6 border-b border-slate-200/80 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900">Live Workshop Requisitions</h2>
-            <p className="text-xs text-slate-500">Track sourcing and delivery status across Starbound supplier network.</p>
+            <p className="text-xs text-slate-500">Track sourcing and delivery status across Logivis Automotive supplier network.</p>
           </div>
           <span className="text-xs font-bold text-slate-400">
             Showing {filteredRequests.length} of {requests.length}

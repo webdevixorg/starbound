@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchCategories } from '@/services/api';
 import { fetchLocations } from '@/services/apiProducts';
@@ -690,39 +689,41 @@ const ShopClient: React.FC = () => {
           </div>
         </div>
 
-        {/* 5. Bottom Description Block */}
-        <div className="mt-20 border-t border-gray-100 pt-16">
-          <p className="text-gray-500 text-[14px] leading-relaxed mb-8">
-            The transmission and drivetrain are responsible for transferring power from the engine to the wheels, enabling movement and gear control. This category includes automatic and manual transmissions, clutches, axles, driveshafts, differentials, and CV joints. These components ensure that the vehicle responds smoothly to acceleration and gear changes while maintaining fuel efficiency and torque delivery. A well-maintained drivetrain is key to seamless driving performance and handling.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-            <div className="relative w-full h-[280px] rounded-2xl overflow-hidden bg-gray-100 group">
-               <Image src="/img/banners/mechanic1.jpg" alt="Mechanic" fill className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
-            </div>
-            <div className="relative w-full h-[280px] rounded-2xl overflow-hidden bg-gray-100 group">
-               <Image src="/img/banners/mechanic2.jpg" alt="Mechanic" fill className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
+        {/* 5. Bottom Catalog & Fulfillment Overview */}
+        <div className="mt-16 border-t border-[#E2E8F0] pt-10">
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8">
+            <h2 className="font-heading text-lg font-bold text-[#0F172A] mb-3">
+              Curated Fast-Moving Maintenance Parts &amp; Tier-1 Car Care — Dispatched from Kandy
+            </h2>
+            <p className="text-[#475569] text-sm leading-relaxed mb-4">
+              Logivis Automotive specializes in 74 curated, courier-friendly (&lt; 2.00 kg) genuine
+              replacement components and detailing essentials tailored for Sri Lanka&apos;s primary
+              vehicle fleet: Toyota (Aqua, Prius, Axio, Premio, Vitz), Honda (Vezel, Fit, Civic,
+              Grace), Nissan (Leaf, X-Trail, Dayz), and Suzuki (Wagon R, Alto, Swift, Spacia).
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#475569]">
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                <strong className="block text-[#0F172A] font-heading mb-1">
+                  100% Genuine Authenticity
+                </strong>
+                Direct-sourced OEM filters, spark plugs, brake pads, hybrid wipers, and synthetic
+                fluids with zero counterfeit risk.
+              </div>
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                <strong className="block text-[#0F172A] font-heading mb-1">
+                  1–2 Business Day Islandwide Courier
+                </strong>
+                Packed and dispatched from Kandy with free standard shipping on orders over Rs. 5,000.
+              </div>
+              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4">
+                <strong className="block text-[#0F172A] font-heading mb-1">
+                  Chassis-Verified Fitment Help
+                </strong>
+                Not sure about your chassis code? Reach our Kandy fitment desk on{' '}
+                <span className="font-mono font-semibold text-[#0F172A]">077 3700 121</span>.
+              </div>
             </div>
           </div>
-          <p className="text-gray-500 text-[14px] leading-relaxed mb-5">
-            The braking system is essential for vehicle safety, allowing the driver to slow down, stop, or maintain control under various driving conditions. It includes brake pads, rotors, calipers, drums, master cylinders, and ABS modules. Each component plays a vital role in providing reliable stopping power and maintaining stability during braking. Regular inspection and replacement of worn brake parts are crucial for driver safety and system effectiveness.
-          </p>
-          <ul className="list-none space-y-3 text-[14px] text-gray-500">
-            <li className="flex items-start gap-2">
-              <span className="text-gray-300 mt-1">•</span> Cabin components that enhance comfort, safety, and driver control.
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-gray-300 mt-1">•</span> Includes bumpers, mirrors, fenders, grilles, and door components.
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-gray-300 mt-1">•</span> Components include mufflers, catalytic converters, and oxygen sensors.
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-gray-300 mt-1">•</span> Helps meet environmental standards while improving engine efficiency.
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-gray-300 mt-1">•</span> Designed for functionality, ergonomics, and passenger experience.
-            </li>
-          </ul>
         </div>
       </div>
     </div>

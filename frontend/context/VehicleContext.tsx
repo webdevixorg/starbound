@@ -24,7 +24,9 @@ interface VehicleContextType {
   isVehicleLoaded: boolean;
 }
 
-const STORAGE_KEY = 'starbound_selected_vehicle';
+const STORAGE_KEY = 'logivis_selected_vehicle';
+const LEGACY_STORAGE_KEY = 'starbound_selected_vehicle';
+const VEHICLE_CHANGE_EVENT = 'logivis:vehicleChange';
 
 const VehicleContext = createContext<VehicleContextType | undefined>(undefined);
 
@@ -32,15 +34,22 @@ export const VehicleProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [selectedVehicle, setSelectedVehicleState] = useState<SelectedVehicle | null>(null);
   const [isVehicleLoaded, setIsVehicleLoaded] = useState(false);
 
-  // Initialize from localStorage/sessionStorage
+  // Initialize from localStorage/sessionStorage (with legacy key migration)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+        const stored =
+          localStorage.getItem(STORAGE_KEY) ||
+          sessionStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem(LEGACY_STORAGE_KEY) ||
+          sessionStorage.getItem(LEGACY_STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (parsed && typeof parsed === 'object' && parsed.brand) {
             setSelectedVehicleState(parsed);
+            localStorage.setItem(STORAGE_KEY, stored);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            sessionStorage.removeItem(LEGACY_STORAGE_KEY);
           }
         }
       } catch (err) {
@@ -70,11 +79,11 @@ export const VehicleProvider: React.FC<{ children: ReactNode }> = ({ children })
       };
 
       window.addEventListener('storage', handleStorageChange);
-      window.addEventListener('starbound:vehicleChange', handleCustomVehicleChange);
+      window.addEventListener(VEHICLE_CHANGE_EVENT, handleCustomVehicleChange);
 
       return () => {
         window.removeEventListener('storage', handleStorageChange);
-        window.removeEventListener('starbound:vehicleChange', handleCustomVehicleChange);
+        window.removeEventListener(VEHICLE_CHANGE_EVENT, handleCustomVehicleChange);
       };
     }
   }, []);
@@ -91,9 +100,10 @@ export const VehicleProvider: React.FC<{ children: ReactNode }> = ({ children })
           localStorage.removeItem(STORAGE_KEY);
           sessionStorage.removeItem(STORAGE_KEY);
         }
-        // Dispatch custom event for same-tab reactive components
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        sessionStorage.removeItem(LEGACY_STORAGE_KEY);
         window.dispatchEvent(
-          new CustomEvent('starbound:vehicleChange', { detail: vehicle })
+          new CustomEvent(VEHICLE_CHANGE_EVENT, { detail: vehicle })
         );
       } catch (err) {
         console.error('Failed to save selected vehicle to storage:', err);

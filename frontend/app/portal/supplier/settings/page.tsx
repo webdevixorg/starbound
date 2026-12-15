@@ -33,13 +33,13 @@ export default function SupplierSettingsPage() {
 
   // Store & Profile settings
   const [profile, setProfile] = useState({
-    shop_name: 'Starbound Auto Supplies',
+    shop_name: 'Logivis Auto Supplies',
     contact_person: 'Alex Mercer',
     phone: '+1 (555) 382-9901',
-    user_email: 'supplier@starbound.com',
+    user_email: 'info@logivis.com',
     address: '458 Commerce Parkway, Suite 100, Industrial District',
     tax_id: 'TAX-88942-SB',
-    currency: 'USD'
+    currency: 'LKR'
   });
 
   // POS & Terminal settings
@@ -54,7 +54,7 @@ export default function SupplierSettingsPage() {
   // Settlement & Banking settings
   const [bankSettings, setBankSettings] = useState({
     bank_name: 'First National Bank',
-    account_holder: 'Starbound Auto Supplies LLC',
+    account_holder: 'Logivis Automotive',
     account_number: '•••• •••• •••• 9842',
     routing_number: '121000358',
     swift_code: 'FNBAUS33XXX',
@@ -244,7 +244,7 @@ export default function SupplierSettingsPage() {
               <div className="space-y-6">
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">Store & Business Details</h3>
-                  <p className="text-xs text-slate-500 mt-1">General profile information visible on Starbound B2B network invoices.</p>
+                  <p className="text-xs text-slate-500 mt-1">General profile information visible on Logivis Automotive B2B network invoices.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -620,7 +620,7 @@ export default function SupplierSettingsPage() {
 
                   <div className="border-t border-slate-200 pt-5 space-y-4">
                     <h4 className="text-sm font-bold text-slate-900">Account Password & Authentication</h4>
-                    <p className="text-xs text-slate-500">To update your password, use the central Starbound account security portal.</p>
+                    <p className="text-xs text-slate-500">To update your password, use the central Logivis account security portal.</p>
                     <button
                       type="button"
                       onClick={() => toast.info('Redirecting to Auth Security Center...')}

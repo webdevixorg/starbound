@@ -1,17 +1,18 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import ProductListSidebar from '@/components/PageComponents/ProductListSidebar';
 import CategoryFilter from './Filters/CategoryFilter';
-
 import AvailabilityFilter from './Filters/AvailabilityFilter';
 import BrandFilter from './Filters/BrandFilter';
 import PriceFilter from './Filters/PriceFilter';
 import {
-  Category,
-  SubCategory,
-  Filter,
-} from '@/types/types';
+  ACTIVE_CATEGORY_PILLARS,
+  GENUINE_PARTNER_BRANDS,
+  resolveCategoryForPillar,
+} from '@/config/brand';
+import { Category, SubCategory, Filter } from '@/types/types';
 
 interface ShopSidebarProps {
   categories: Category[];
@@ -46,42 +47,100 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
   onBack,
   onPriceFilter,
 }) => {
+  const activeCategoryFilter = filters.find((f) => f.type === 'categories');
+
   return (
     <aside className="hidden lg:block">
-      {/* Categories Block */}
-      <div className="bg-white border border-gray-100 rounded-xl mb-6 overflow-hidden">
-        <div className="bg-gray-100 px-5 py-3 font-bold text-gray-900 text-[14px] uppercase tracking-wider mb-2">
-          Categories
+      {/* 6 Active Inventory Pillars Block */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl mb-6 overflow-hidden shadow-sm">
+        <div className="bg-[#0F172A] px-5 py-3 font-heading font-bold text-white text-xs uppercase tracking-wider">
+          6 Active Inventory Pillars
         </div>
-        <div className="px-5 pt-2">
-          <CategoryFilter
-            categories={categories}
-            subCategories={subCategories}
-            filters={filters}
-            isOpen={categoryOpen}
-            onToggle={onCategoryToggle}
-            onFilterChange={onFilterChange}
-            onBack={onBack}
-          />
+        <div className="px-4 py-3">
+          {activeCategoryFilter ? (
+            <CategoryFilter
+              categories={categories}
+              subCategories={subCategories}
+              filters={filters}
+              isOpen={categoryOpen}
+              onToggle={onCategoryToggle}
+              onFilterChange={onFilterChange}
+              onBack={onBack}
+            />
+          ) : (
+            <ul className="space-y-1.5">
+              {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
+                const matchedCat = resolveCategoryForPillar(pillar, categories);
+                if (matchedCat) {
+                  return (
+                    <li key={pillar.id}>
+                      <button
+                        type="button"
+                        onClick={() => onFilterChange('categories', matchedCat.id)}
+                        className="w-full text-left group flex items-center justify-between p-2.5 rounded-lg hover:bg-[#F8FAFC] border border-transparent hover:border-[#E2E8F0] transition-all"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#DC2626] transition-colors">
+                            {pillar.name}
+                          </span>
+                          <span className="block text-[11px] text-[#475569] truncate">
+                            {pillar.shortDesc}
+                          </span>
+                        </div>
+                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 group-hover:bg-[#DC2626] group-hover:text-white transition-colors shrink-0">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                          </svg>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={pillar.id}>
+                    <Link
+                      href={`/shop?query=${encodeURIComponent(pillar.searchQuery)}`}
+                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-lg hover:bg-[#F8FAFC] border border-transparent hover:border-[#E2E8F0] transition-all"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#DC2626] transition-colors">
+                          {pillar.name}
+                        </span>
+                        <span className="block text-[11px] text-[#475569] truncate">
+                          {pillar.shortDesc}
+                        </span>
+                      </div>
+                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 group-hover:bg-[#DC2626] group-hover:text-white transition-colors shrink-0">
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </div>
 
       {/* Filter By Block */}
-      <div className="bg-white border border-gray-100 rounded-xl mb-6 overflow-hidden">
-        <div className="bg-gray-100 px-5 py-3 font-bold text-gray-900 text-[14px] uppercase tracking-wider mb-2">
-          Filter By
+      <div className="bg-white border border-[#E2E8F0] rounded-xl mb-6 overflow-hidden shadow-sm">
+        <div className="bg-[#0F172A] px-5 py-3 font-heading font-bold text-white text-xs uppercase tracking-wider">
+          Filter Catalog
         </div>
         <div className="px-5 pt-4 pb-4 space-y-6">
-          <AvailabilityFilter inStockCount={20} outOfStockCount={1} />
-          <div className="border-t border-gray-100" />
+          <AvailabilityFilter inStockCount={74} outOfStockCount={0} />
+          <div className="border-t border-[#E2E8F0]" />
           <BrandFilter
-            brands={[
-              { id: 'honda', name: 'Honda Genuine', count: 24 },
-              { id: 'pilot', name: 'Pilot Automotive', count: 1 },
-              { id: 'omp', name: 'OMP Racing', count: 1 },
-            ]}
+            brands={GENUINE_PARTNER_BRANDS.map((b) => ({
+              id: b.id,
+              name: b.name,
+              count: 0,
+            }))}
           />
-          <div className="border-t border-gray-100" />
+          <div className="border-t border-[#E2E8F0]" />
           <PriceFilter
             minPrice={minPrice}
             maxPrice={maxPrice}

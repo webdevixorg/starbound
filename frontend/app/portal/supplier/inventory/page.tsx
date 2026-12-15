@@ -337,7 +337,7 @@ export default function SupplierInventoryPage() {
             <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <div>
                 <h2 className="text-lg font-black text-slate-900 tracking-tight">Add Product to Inventory</h2>
-                <p className="text-xs text-slate-500 font-medium">Search the Starbound global catalog to add products</p>
+                <p className="text-xs text-slate-500 font-medium">Search the Logivis Automotive catalog to add products</p>
               </div>
               <button 
                 onClick={() => setIsAddModalOpen(false)} 

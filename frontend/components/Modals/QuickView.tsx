@@ -139,7 +139,7 @@ const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <li className="flex items-center mb-2">
                   <TickSheildIcon />
                   <p className="text-sm text-gray-600 ml-2">
-                    Shipping & Returns: On all orders over Rs. 20,000
+                    Shipping & Returns: Free courier on orders over Rs. 5,000
                   </p>
                 </li>
               </ul>

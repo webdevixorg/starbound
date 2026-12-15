@@ -434,7 +434,7 @@ export default function AddProductPage() {
         // Fetch base currency
         try {
           const siteSettingsData = await fetchSiteSettings();
-          const currencyCode = siteSettingsData?.company_details?.currency || 'USD';
+          const currencyCode = siteSettingsData?.company_details?.currency || 'LKR';
           const formatter = new Intl.NumberFormat('en-US', {
             style: 'currency',
             currency: currencyCode,

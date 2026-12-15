@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
@@ -11,10 +11,16 @@ import SafeImage from '@/components/UI/SafeImage';
 import { useAuth } from '@/context/AuthContext';
 
 import { fetchPostBySlug } from '@/services/api';
-import { Post } from '@/types/types';
+import { fetchProducts, fetchProductsForSections } from '@/services/apiProducts';
+import { Post, Product } from '@/types/types';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import PostListSidebar from '@/components/PageComponents/PostListSidebar';
 import ProductListSidebar from '@/components/PageComponents/ProductListSidebar';
+import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
+import {
+  resolveEditorialAuthor,
+  sanitizeEditorialHtml,
+} from '@/config/brand';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -120,12 +126,24 @@ const PostSkeleton: React.FC = () => (
   </div>
 );
 
+const inferGuideProductKeyword = (title: string): string => {
+  const lower = title.toLowerCase();
+  if (lower.includes('wiper')) return 'wiper';
+  if (lower.includes('brake')) return 'brake';
+  if (lower.includes('spark') || lower.includes('plug') || lower.includes('ignition')) return 'spark plug';
+  if (lower.includes('filter') || lower.includes('cabin') || lower.includes('air')) return 'filter';
+  if (lower.includes('oil') || lower.includes('cvt') || lower.includes('coolant')) return 'oil';
+  if (lower.includes('wax') || lower.includes('wash') || lower.includes('detail')) return 'sonax';
+  return '';
+};
+
 const SinglePost: React.FC = () => {
   const { isAuthenticated } = useAuth();
 
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
   const [post, setPost] = useState<Post | null>(null);
+  const [recommendedParts, setRecommendedParts] = useState<Product[]>([]);
 
   useEffect(() => {
     const getPost = async () => {
@@ -133,6 +151,23 @@ const SinglePost: React.FC = () => {
         if (slug) {
           const fetchedPost = await fetchPostBySlug('post', slug);
           setPost(fetchedPost);
+
+          if (fetchedPost) {
+            const keyword = inferGuideProductKeyword(fetchedPost.title || '');
+            try {
+              const matched = keyword
+                ? await fetchProducts('-created_at', 1, 3, [{ type: 'query', name: keyword }])
+                : null;
+              if (matched?.results?.length) {
+                setRecommendedParts(matched.results.slice(0, 3));
+              } else {
+                const fallback = await fetchProductsForSections('popular', 3);
+                setRecommendedParts(fallback?.results?.slice(0, 3) || []);
+              }
+            } catch {
+              setRecommendedParts([]);
+            }
+          }
         }
       } catch (error) {
         console.error('Error fetching post:', error);
@@ -146,14 +181,11 @@ const SinglePost: React.FC = () => {
     return <PostSkeleton />;
   }
 
-  const authorName =
-    [post.author.first_name, post.author.last_name]
-      .filter(Boolean)
-      .join(' ')
-      .trim() || 'Logivis';
+  const authorName = resolveEditorialAuthor(post.author?.first_name, post.author?.last_name);
+  const cleanDescriptionHtml = sanitizeEditorialHtml(post.description);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#F8FAFC]">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumbs */}
         <div className="mb-8">
@@ -164,7 +196,7 @@ const SinglePost: React.FC = () => {
           {/* Main Content */}
           <article className="flex-1">
             {/* Header Card */}
-            <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden mb-8 shadow-sm">
               {/* Hero Image */}
               <div className="aspect-[16/9] w-full relative overflow-hidden">
                 <SafeImage
@@ -191,7 +223,7 @@ const SinglePost: React.FC = () => {
                     {post.categories.slice(0, 3).map((category, index) => (
                       <span
                         key={index}
-                        className="px-3 py-1 bg-blue-600/90 text-white text-xs font-medium rounded-full backdrop-blur-sm"
+                        className="px-3 py-1 bg-[#0F172A]/90 text-white text-xs font-semibold rounded-full backdrop-blur-sm"
                       >
                         {category.name}
                       </span>
@@ -203,7 +235,7 @@ const SinglePost: React.FC = () => {
               {/* Content Overlay */}
               <div className="p-8">
                 {/* Title */}
-                <h1 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                <h1 className="font-heading text-3xl lg:text-4xl font-bold text-[#0F172A] mb-6 leading-tight tracking-tight">
                   {post.title}
                 </h1>
 
@@ -213,34 +245,31 @@ const SinglePost: React.FC = () => {
                     <div className="relative">
                       <SafeImage
                         alt={authorName}
-                        className="rounded-full h-12 w-12 object-cover ring-2 ring-blue-100"
+                        className="rounded-full h-12 w-12 object-cover ring-2 ring-slate-200"
                         images={[
                           {
                             image_path: getPublicImageUrl(
                               'profiles',
-                              post.author.id,
-                              post.author.profile.image_path
+                              post.author?.id,
+                              post.author?.profile?.image_path
                             ),
                           },
                         ]}
                         width={48}
                         height={48}
                       />
-                      <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                      <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-[#059669] border-2 border-white rounded-full"></div>
                     </div>
                     <div>
-                      <Link
-                        href={`/authors/${post.author.profile?.slug || post.author.id}`}
-                        className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
-                      >
+                      <span className="font-heading font-bold text-[#0F172A] block">
                         {authorName}
-                      </Link>
-                      <div className="flex items-center text-sm text-gray-600 space-x-3">
+                      </span>
+                      <div className="flex items-center text-sm text-[#475569] space-x-2.5">
                         <time dateTime={post.created_at}>
                           {formatDate(post.created_at)}
                         </time>
-                        <span>ÔÇó</span>
-                        <span>6 min read</span>
+                        <span>•</span>
+                        <span>Technical Maintenance Guide</span>
                       </div>
                     </div>
                   </div>
@@ -250,7 +279,7 @@ const SinglePost: React.FC = () => {
                     {isAuthenticated && (
                       <Link
                         href={`/profile/posts/add-post?slug=${post.slug}`}
-                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 hover:text-white transition-all duration-300 text-sm font-medium shadow shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-600/5"
+                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F172A] text-white rounded-xl hover:bg-[#DC2626] transition-all duration-200 text-sm font-semibold"
                       >
                         <svg
                           className="w-4 h-4 transition-transform duration-300"
@@ -268,37 +297,54 @@ const SinglePost: React.FC = () => {
                         <span className="relative">Edit Post</span>
                       </Link>
                     )}
-                    <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors duration-200">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
-                        />
-                      </svg>
-                    </button>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Article Content */}
-            <article className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8 shadow-sm">
+            {/* Article Content (Sanitized against residual dummy strings) */}
+            <article className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden mb-8 shadow-sm">
               <div className="p-6 sm:p-8 lg:p-10">
                 <div className="mx-auto">
-                  <HtmlContent htmlContent={post.description} />
+                  <HtmlContent htmlContent={cleanDescriptionHtml} />
                 </div>
               </div>
             </article>
 
+            {/* Dynamic In-Stock SKU Purchase Cards Embedded Inside Tutorial */}
+            {recommendedParts.length > 0 && (
+              <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 mb-8 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E2E8F0]">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
+                      In-Stock in Kandy • 1–2 Day Islandwide Dispatch
+                    </span>
+                    <h2 className="font-heading text-lg sm:text-xl font-bold text-[#0F172A] mt-0.5">
+                      Genuine Parts Recommended for This Guide
+                    </h2>
+                  </div>
+                  <Link
+                    href="/shop"
+                    className="text-xs font-bold uppercase tracking-wider text-[#DC2626] hover:underline shrink-0"
+                  >
+                    Browse All Parts →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {recommendedParts.map((part, idx) => (
+                    <ProductCardGrid
+                      key={part.id}
+                      product={part}
+                      imageHeight="aspect-square"
+                      index={idx}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* About the Author */}
-            <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 overflow-hidden mb-8">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden mb-8 shadow-sm">
               <div className="p-8">
                 <div className="flex items-start gap-6">
                   <div className="relative flex-shrink-0">

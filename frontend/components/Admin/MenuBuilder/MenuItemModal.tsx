@@ -576,7 +576,7 @@ export default function MenuItemModal({ isOpen, onClose, onSave, initialData }: 
                                 value={img.price || ''} 
                                 onChange={e => updateImage(imgIdx, 'price', e.target.value)}
                                 className="w-full text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-md px-2 py-1 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
-                                placeholder="Price (e.g. $50)"
+                                placeholder="Price (e.g. Rs. 4,500)"
                               />
                               <div className="flex items-center gap-2 w-full col-span-2">
                                 <label className="text-xs text-gray-500 whitespace-nowrap">Text Color:</label>

@@ -50,7 +50,7 @@ export const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { orderId } = await params;
   return {
-    title: `Order Confirmation #${orderId} | Starbound`,
+    title: `Order Confirmation #${orderId} | Logivis Automotive`,
     description: `Order confirmation for order #${orderId}. View your order details, shipping information, and payment confirmation.`,
     robots: { index: false, follow: false },
   };
@@ -166,10 +166,10 @@ export default async function OrderReceived({
         <p className="text-sm text-gray-500">
           Need help? Contact our support team at{' '}
           <a
-            href="mailto:support@starbound.com"
+            href="mailto:info@logivis.com"
             className="text-indigo-600 hover:underline"
           >
-            support@starbound.com
+            info@logivis.com
           </a>
         </p>
         <Link

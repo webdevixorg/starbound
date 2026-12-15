@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Custom Installation Services | Starbound',
+  title: 'Custom Installation Services',
   description:
     'Professional custom installation services for your home or business. Expert installation solutions tailored to your needs.',
 };

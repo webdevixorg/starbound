@@ -17,8 +17,8 @@ const highlights = [
         />
       </svg>
     ),
-    title: 'Free Shipping',
-    description: 'On all orders over $150',
+    title: 'Islandwide Courier',
+    description: 'Free shipping on orders over Rs. 5,000',
   },
   {
     icon: (
@@ -36,8 +36,8 @@ const highlights = [
         />
       </svg>
     ),
-    title: 'Secure Payment',
-    description: '100% secure payment processing',
+    title: '100% Genuine OEM',
+    description: 'Direct-sourced authentic parts',
   },
   {
     icon: (
@@ -55,8 +55,8 @@ const highlights = [
         />
       </svg>
     ),
-    title: 'Easy Returns',
-    description: '90-day hassle-free returns',
+    title: '1–2 Day Dispatch',
+    description: 'Packed & shipped fast from Kandy',
   },
   {
     icon: (
@@ -74,8 +74,8 @@ const highlights = [
         />
       </svg>
     ),
-    title: '24/7 Support',
-    description: 'Dedicated automotive experts',
+    title: 'Fitment Concierge',
+    description: 'WhatsApp chassis check: 077 3700 121',
   },
 ];
 

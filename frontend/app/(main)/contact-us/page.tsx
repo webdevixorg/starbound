@@ -7,27 +7,27 @@ import { NEXT_PUBLIC_COMPANY_ADDRESS, NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PU
 
 // SEO Metadata
 export const metadata: Metadata = {
-  title: 'Contact Us | Starbound',
+  title: 'Contact Us',
   description:
-    "Get in touch with Starbound. Send us your questions, feedback, or support requests. We're here to help you.",
+    "Get in touch with Logivis Automotive. Send us your questions, feedback, or support requests. We're here to help you.",
   keywords: [
     'contact',
     'support',
     'help',
     'customer service',
-    'starbound',
+    'logivis automotive',
     'get in touch',
   ],
   robots: 'index, follow',
   openGraph: {
-    title: 'Contact Us | Starbound',
-    description: "Get in touch with Starbound. We're here to help you.",
+    title: 'Contact Us',
+    description: "Get in touch with Logivis Automotive. We're here to help you.",
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Contact Us | Starbound',
-    description: "Get in touch with Starbound. We're here to help you.",
+    title: 'Contact Us',
+    description: "Get in touch with Logivis Automotive. We're here to help you.",
   },
 };
 
@@ -36,10 +36,10 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   name: 'Contact Us',
-  description: 'Contact page for Starbound customer support and inquiries',
+  description: 'Contact page for Logivis Automotive customer support and inquiries',
   publisher: {
     '@type': 'Organization',
-    name: 'Starbound',
+    name: 'Logivis Automotive',
   },
 };
 

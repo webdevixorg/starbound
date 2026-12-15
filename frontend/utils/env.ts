@@ -59,7 +59,7 @@ export const NEXT_PUBLIC_WEBSITE_URL = getPublicEnv(
   false
 ).replace(/\/+$/, '');
 
-let defaultWebsiteName = 'starbound.com';
+let defaultWebsiteName = 'logivis.com';
 try {
   defaultWebsiteName = new URL(NEXT_PUBLIC_WEBSITE_URL).hostname || defaultWebsiteName;
 } catch {
@@ -70,19 +70,19 @@ try {
 export const NEXT_PUBLIC_COMPANY_NAME = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_NAME',
   process.env.NEXT_PUBLIC_COMPANY_NAME,
-  'Starbound',
+  'Logivis Automotive',
   false
 );
 export const NEXT_PUBLIC_COMPANY_GENERAL_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_GENERAL_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_GENERAL_EMAIL,
-  'info@starbound.com',
+  'info@logivis.com',
   false
 );
 export const NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_SUPPORT_EMAIL,
-  'support@starbound.com',
+  'info@logivis.com',
   false
 );
 export const NEXT_PUBLIC_WEBSITE_NAME = getPublicEnv(
@@ -94,19 +94,19 @@ export const NEXT_PUBLIC_WEBSITE_NAME = getPublicEnv(
 export const NEXT_PUBLIC_COMPANY_ADDRESS = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_ADDRESS',
   process.env.NEXT_PUBLIC_COMPANY_ADDRESS,
-  '',
+  'Kandy, Sri Lanka',
   false
 );
 export const NEXT_PUBLIC_COMPANY_PHONE = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_PHONE',
   process.env.NEXT_PUBLIC_COMPANY_PHONE,
-  '',
+  '077 3700 121',
   false
 );
 export const NEXT_PUBLIC_COMPANY_CAREER_EMAIL = getPublicEnv(
   'NEXT_PUBLIC_COMPANY_CAREER_EMAIL',
   process.env.NEXT_PUBLIC_COMPANY_CAREER_EMAIL,
-  'careers@starbound.com',
+  'info@logivis.com',
   false
 );
 
