@@ -141,6 +141,13 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin'],
   },
   {
+    href: '/admin/ai-config',
+    icon: <CogWheelIcon size={20} />,
+    text: 'AI Engine & Keys',
+    alert: false,
+    type: ['admin'],
+  },
+  {
     href: '/admin/company-details',
     icon: <CogWheelIcon size={20} />,
     text: 'Company Details',

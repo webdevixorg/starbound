@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
 import { createOrder } from '@/services/apiProducts';
+import { validateAIPromoCode } from '@/services/apiAiEngine';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { countries } from '@/modules/country';
 import SafeImage from '@/components/UI/SafeImage';
@@ -33,6 +34,10 @@ const CheckoutPage: React.FC = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<string>('bank');
   const [couponCode, setCouponCode] = useState('');
+  const [appliedPromoLabel, setAppliedPromoLabel] = useState('');
+  const [promoStatus, setPromoStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [validatingPromo, setValidatingPromo] = useState(false);
+  const [expressSubsidized, setExpressSubsidized] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
   // Ensure we're on the client side to prevent hydration issues
@@ -42,6 +47,13 @@ const CheckoutPage: React.FC = () => {
     setShippingZone(saved.zoneId);
     setShippingMethod(saved.methodId);
   }, []);
+
+  // Sync AI-applied bundle/social-share promo code from CartContext
+  useEffect(() => {
+    if (state.promoCode && !couponCode) {
+      setCouponCode(state.promoCode);
+    }
+  }, [state.promoCode, couponCode]);
 
   const handleCreateAccountChange = () => {
     setCreateAccount(!createAccount);
@@ -174,22 +186,99 @@ const CheckoutPage: React.FC = () => {
     }
   }, [activeCity, zoneManuallySelected]);
 
+  const computeTotals = React.useCallback(
+    (cartSubtotal: number, nextDiscount: number, subsidizedExpress: boolean) => {
+      const shippingCalc = calculateShippingStrategy(
+        cartSubtotal,
+        shippingZone,
+        shippingMethod
+      );
+      const effectiveShipping =
+        subsidizedExpress && shippingMethod === 'express'
+          ? 0
+          : shippingCalc.shippingCostLkr;
+      setSubtotal(cartSubtotal);
+      setDiscount(nextDiscount);
+      setShipping(effectiveShipping);
+      setTotal(Math.max(0, cartSubtotal + effectiveShipping - nextDiscount));
+    },
+    [shippingZone, shippingMethod]
+  );
+
+  const evaluatePromoDiscount = React.useCallback(
+    async (codeToCheck: string, showFeedback: boolean) => {
+      const cartSubtotal = state.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
+      const totalQty = state.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+      const normalized = codeToCheck.trim().toUpperCase();
+
+      if (showFeedback) setValidatingPromo(true);
+      try {
+        const res = await validateAIPromoCode({
+          promo_code: normalized,
+          cart_items: state.items.map((i) => ({
+            id: i.id,
+            name: i.name,
+            price: i.price,
+            quantity: i.quantity,
+          })),
+          subtotal_lkr: cartSubtotal,
+        });
+
+        setAppliedPromoLabel(res.applied_label || '');
+        setExpressSubsidized(Boolean(res.express_delivery_subsidized));
+        computeTotals(cartSubtotal, res.discount_lkr || 0, Boolean(res.express_delivery_subsidized));
+
+        if (res.valid && res.promo_code) {
+          dispatch({ type: 'SET_PROMO_CODE', payload: { promoCode: res.promo_code } });
+        }
+        if (showFeedback || normalized) {
+          setPromoStatus({
+            type: res.valid ? 'success' : 'error',
+            text: res.message || (res.valid ? 'Discount applied.' : 'Invalid promo code.'),
+          });
+        } else if (res.applied_label) {
+          setPromoStatus({ type: 'success', text: res.applied_label });
+        } else {
+          setPromoStatus(null);
+        }
+      } catch {
+        // Offline / fallback tiered calculation matching backend rules
+        let pct = totalQty >= 3 ? 12 : totalQty === 2 ? 8 : 0;
+        let label =
+          totalQty >= 3
+            ? 'Level 3 Unlocked — 12% Off + Subsidized Express Courier'
+            : totalQty === 2
+              ? 'Level 2 Unlocked — 8% Instant Rebate'
+              : '';
+        if (normalized === 'COMBO10' && totalQty >= 2 && pct < 10) {
+          pct = 10;
+          label = 'Smart Service Combo (COMBO10 — 10% Off)';
+        } else if (normalized === 'CREW5') {
+          pct = Math.min(15, pct + 5);
+          label = label ? `${label} + CREW5 (5% Off)` : 'Car Club Share Unlock (CREW5 — 5% Off)';
+        }
+        const fallbackDiscount = Math.round(cartSubtotal * (pct / 100));
+        setAppliedPromoLabel(label);
+        setExpressSubsidized(totalQty >= 3);
+        computeTotals(cartSubtotal, fallbackDiscount, totalQty >= 3);
+      } finally {
+        if (showFeedback) setValidatingPromo(false);
+      }
+    },
+    [state.items, dispatch, computeTotals]
+  );
+
   useEffect(() => {
-    const cartSubtotal = state.items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
-    const nextDiscount = cartSubtotal * 0.1;
-    const shippingCalc = calculateShippingStrategy(
-      cartSubtotal,
-      shippingZone,
-      shippingMethod
-    );
-    setSubtotal(cartSubtotal);
-    setDiscount(nextDiscount);
-    setShipping(shippingCalc.shippingCostLkr);
-    setTotal(Math.max(0, cartSubtotal + shippingCalc.shippingCostLkr - nextDiscount));
-  }, [state.items, shippingZone, shippingMethod]);
+    evaluatePromoDiscount(state.promoCode || couponCode, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.items, state.promoCode, shippingZone, shippingMethod]);
+
+  const handleApplyPromoCode = () => {
+    evaluatePromoDiscount(couponCode, true);
+  };
 
   const handleInputChange =
     <T extends Record<string, string>>(
@@ -867,18 +956,29 @@ const CheckoutPage: React.FC = () => {
                 <input
                   type="text"
                   name="couponCode"
-                  className="flex-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Coupon code"
+                  className="flex-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase font-mono text-sm"
+                  placeholder="Promo code (e.g. COMBO10, CREW5)"
                   value={couponCode}
                   onChange={handleCouponCodeChange}
                 />
                 <button
                   type="button"
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                  disabled={validatingPromo}
+                  onClick={handleApplyPromoCode}
+                  className="px-4 py-2 bg-[#0369A1] text-white font-semibold text-sm rounded hover:bg-[#075985] disabled:opacity-50 transition-colors"
                 >
-                  Apply
+                  {validatingPromo ? '...' : 'Apply'}
                 </button>
               </div>
+              {promoStatus && (
+                <p
+                  className={`mt-2 text-xs font-medium ${
+                    promoStatus.type === 'success' ? 'text-emerald-700' : 'text-rose-600'
+                  }`}
+                >
+                  {promoStatus.text}
+                </p>
+              )}
             </div>
 
             {/* Shipping Strategy Selector */}
@@ -934,14 +1034,25 @@ const CheckoutPage: React.FC = () => {
                 <span className="text-gray-600">Subtotal</span>
                 <span className="font-medium">{formatCurrency(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Discount</span>
-                <span className="font-medium">-{formatCurrency(discount)}</span>
+              <div className="flex justify-between text-sm items-start gap-2">
+                <div className="flex flex-col">
+                  <span className="text-gray-600">Discount</span>
+                  {appliedPromoLabel && (
+                    <span className="text-[11px] font-semibold text-emerald-700">
+                      {appliedPromoLabel}
+                    </span>
+                  )}
+                </div>
+                <span className="font-medium text-emerald-700">-{formatCurrency(discount)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Shipping</span>
                 <span className={`font-medium ${shipping === 0 ? 'text-emerald-600 font-bold' : ''}`}>
-                  {shipping === 0 ? 'FREE (Over Rs. 5,000)' : formatCurrency(shipping)}
+                  {shipping === 0
+                    ? expressSubsidized
+                      ? 'FREE (Level 3 Express)'
+                      : 'FREE (Over Rs. 5,000)'
+                    : formatCurrency(shipping)}
                 </span>
               </div>
               <div className="border-t pt-2">

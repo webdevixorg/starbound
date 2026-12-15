@@ -12,3 +12,5 @@ supabase>=2.0.0
 django-stubs==6.0.7
 djangorestframework-stubs==3.17.1
 django-redis>=5.4.0
+cryptography>=44.0.0
+google-genai>=3.8.0

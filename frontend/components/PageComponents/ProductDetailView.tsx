@@ -24,6 +24,10 @@ const ReviewsSystem = dynamic(() => import('./Review'), {
   ssr: false,
 });
 
+const SalesAssistant = dynamic(() => import('@/components/ai/SalesAssistant'), {
+  ssr: false,
+});
+
 interface ProductDetailViewProps {
   product: Product | null;
   relatedProducts: Product[];
@@ -671,6 +675,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         </svg>
         <span>Consult Fitment on WhatsApp</span>
       </a>
+
+      {/* Real-Time AI Parts & Bundle Sales Assistant */}
+      <SalesAssistant product={product} relatedProducts={relatedProducts} />
     </div>
   );
 };

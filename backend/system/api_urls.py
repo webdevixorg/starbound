@@ -30,4 +30,6 @@ urlpatterns = [
     # File uploads
     path('', include('uploads.urls')),
     path('', include('workflows.urls')),
+    # AI Sales Assistant & Admin Key Management
+    path('', include('ai_engine.urls')),
 ]

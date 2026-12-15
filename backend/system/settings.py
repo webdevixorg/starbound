@@ -100,6 +100,7 @@ INSTALLED_APPS = [
     'support',
     'user_settings',
     'workflows',
+    'ai_engine',
 ]
 
 MIDDLEWARE = [
@@ -181,9 +182,14 @@ REST_FRAMEWORK = {
         'anon': '10000/minute',
         'user': '100000/minute',
         'login': '50/minute',
-        'password_reset': '30/minute'
+        'password_reset': '30/minute',
+        'ai_anon': '20/minute',
+        'ai_user': '60/minute',
     }
 }
+
+# Field-level Fernet encryption key for AI API credentials stored in Neon DB
+FIELD_ENCRYPTION_KEY = os.getenv('FIELD_ENCRYPTION_KEY', '').strip()
 
 # JWT settings
 SIMPLE_JWT = {

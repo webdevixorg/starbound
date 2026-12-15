@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 
-interface CartItem {
+export interface CartItem {
   id: number;
   name: string;
   slug?: string;
@@ -19,6 +19,7 @@ interface CartItem {
 
 interface CartState {
   items: CartItem[];
+  promoCode: string;
 }
 
 interface CartAction {
@@ -28,9 +29,13 @@ interface CartAction {
     | 'INCREMENT_QUANTITY'
     | 'DECREMENT_QUANTITY'
     | 'CLEAR_CART'
-    | 'LOAD_CART';
-  payload: Partial<CartItem> & { id?: number; items?: CartItem[] };
+    | 'LOAD_CART'
+    | 'SET_PROMO_CODE'
+    | 'CLEAR_PROMO_CODE';
+  payload: Partial<CartItem> & { id?: number; items?: CartItem[]; promoCode?: string };
 }
+
+const PROMO_STORAGE_KEY = 'cart_promo_code';
 
 const CartContext = createContext<
   | {
@@ -43,7 +48,7 @@ const CartContext = createContext<
 
 const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
-    case 'ADD_TO_CART':
+    case 'ADD_TO_CART': {
       const existingItem = state.items.find(
         (item) => item.id === action.payload.id
       );
@@ -76,16 +81,19 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
           },
         ],
       };
-    case 'REMOVE_FROM_CART':
+    }
+    case 'REMOVE_FROM_CART': {
       const updatedItems = state.items.filter(
         (item) => item.id !== action.payload.id
       );
-      // Save the updated cart state to localStorage
-      localStorage.setItem('cart', JSON.stringify(updatedItems));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('cart', JSON.stringify(updatedItems));
+      }
       return {
         ...state,
         items: updatedItems,
       };
+    }
     case 'INCREMENT_QUANTITY':
       return {
         ...state,
@@ -105,11 +113,42 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         ),
       };
     case 'CLEAR_CART':
-      // Clear localStorage when cart is cleared
-      localStorage.removeItem('cart');
-      return { ...state, items: [] };
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('cart');
+        localStorage.removeItem(PROMO_STORAGE_KEY);
+      }
+      return { items: [], promoCode: '' };
     case 'LOAD_CART':
-      return { ...state, items: action.payload.items || [] };
+      return {
+        ...state,
+        items: action.payload.items || [],
+        promoCode:
+          action.payload.promoCode !== undefined
+            ? action.payload.promoCode
+            : state.promoCode,
+      };
+    case 'SET_PROMO_CODE': {
+      const normalized = (action.payload.promoCode || '').trim().toUpperCase();
+      if (typeof window !== 'undefined') {
+        if (normalized) {
+          localStorage.setItem(PROMO_STORAGE_KEY, normalized);
+        } else {
+          localStorage.removeItem(PROMO_STORAGE_KEY);
+        }
+      }
+      return {
+        ...state,
+        promoCode: normalized,
+      };
+    }
+    case 'CLEAR_PROMO_CODE':
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(PROMO_STORAGE_KEY);
+      }
+      return {
+        ...state,
+        promoCode: '',
+      };
     default:
       return state;
   }
@@ -120,28 +159,28 @@ interface CartProviderProps {
 }
 
 export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
-  const [state, dispatch] = useReducer(cartReducer, { items: [] });
+  const [state, dispatch] = useReducer(cartReducer, { items: [], promoCode: '' });
   const [alert, setAlert] = useState<string>('');
 
-  // Load cart state from localStorage on mount
+  // Load cart and applied promo code from localStorage on mount
   useEffect(() => {
     try {
       const storedCart = localStorage.getItem('cart');
-      if (storedCart) {
-        const parsedCart = JSON.parse(storedCart);
-        if (Array.isArray(parsedCart)) {
-          dispatch({
-            type: 'LOAD_CART',
-            payload: { items: parsedCart },
-          });
-        }
-      }
+      const storedPromo = localStorage.getItem(PROMO_STORAGE_KEY) || '';
+      const parsedCart = storedCart ? JSON.parse(storedCart) : [];
+      dispatch({
+        type: 'LOAD_CART',
+        payload: {
+          items: Array.isArray(parsedCart) ? parsedCart : [],
+          promoCode: storedPromo,
+        },
+      });
     } catch (error) {
       console.error('Failed to load cart from localStorage:', error);
     }
   }, []);
 
-  // Save cart state to localStorage whenever it changes
+  // Save cart state to localStorage whenever items change
   useEffect(() => {
     if (state.items.length > 0) {
       try {
