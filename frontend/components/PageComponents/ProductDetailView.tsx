@@ -212,13 +212,11 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             )}
 
             <div className="flex flex-col mb-3">
-              {/* Category Chips + Genuine Seal */}
-              <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#059669] bg-emerald-50 border border-[#059669]/30 px-2.5 py-1 rounded uppercase tracking-wider">
-                  <span>✓</span> 100% Genuine Direct Import
-                </span>
-                {product.categories &&
-                  product.categories
+              {/* Category Chips */}
+              {product.categories &&
+                product.categories.filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart')).length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  {product.categories
                     .filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart'))
                     .map((category) => (
                     <Link
@@ -229,7 +227,8 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                       {category.name}
                     </Link>
                   ))}
-              </div>
+                </div>
+              )}
 
               <div className="hidden lg:flex justify-between items-start gap-3">
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
@@ -719,7 +718,6 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                               product.full_model_name || product.model_name ? { name: 'Model Compatibility', value: product.full_model_name || product.model_name } : null,
                               product.sku ? { name: 'Part Number / SKU', value: product.sku } : null,
                               product.categories && product.categories.length > 0 ? { name: 'Product Category', value: product.categories.map(c => c.name).join(', ') } : null,
-                              { name: 'Authenticity', value: '100% Genuine Direct Import' },
                               { name: 'Delivery Coverage', value: 'Island-Wide Courier Across Sri Lanka (1–2 Business Days)' },
                               { name: 'Stock Availability', value: product.in_stock !== false ? (product.stock_quantity ? `${product.stock_quantity} Units In Stock` : 'In Stock') : 'Out of Stock' },
                             ].filter(Boolean) as Array<{ name: string; value: string }>;
