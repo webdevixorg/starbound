@@ -29,6 +29,7 @@ from ai_engine.serializers import (
 from ai_engine.services.gemini_service import (
     GeminiService,
     build_context_payload,
+    build_personalized_pitch,
     build_share_url,
     build_social_proof_badge,
     evaluate_tiered_status,
@@ -287,7 +288,8 @@ class AIPromotionsAPIView(APIView):
             product_sku=data.get("product_sku", ""),
         )
         cart_items = data.get("cart_items", [])
-        _, promotions = build_context_payload(product, cart_items)
+        selected_vehicle = data.get("selected_vehicle")
+        _, promotions = build_context_payload(product, cart_items, selected_vehicle)
 
         total_qty = sum(int(i.get("quantity", 1) or 1) for i in cart_items)
         subtotal_lkr = sum(
@@ -296,6 +298,7 @@ class AIPromotionsAPIView(APIView):
         )
 
         primary = promotions[0] if promotions else None
+        tier_status = evaluate_tiered_status(total_qty, subtotal_lkr)
         bundle_offer = (
             {
                 "is_available": True,
@@ -322,12 +325,20 @@ class AIPromotionsAPIView(APIView):
             "platforms": ["whatsapp", "copy"],
         }
 
+        personalized_pitch = build_personalized_pitch(
+            product=product,
+            selected_vehicle=selected_vehicle,
+            primary_bundle=primary,
+            tier_status=tier_status,
+        )
+
         return Response(
             {
                 "bundle_offer": bundle_offer,
                 "social_share_card": social_share_card,
                 "social_proof_badge": build_social_proof_badge(product),
-                "tier_status": evaluate_tiered_status(total_qty, subtotal_lkr),
+                "tier_status": tier_status,
+                "personalized_pitch": personalized_pitch,
                 "trigger_prompts": {
                     "dwell": "Checking fitment for your vehicle? Let me confirm compatibility with your chassis code.",
                     "add_to_cart": (

@@ -286,9 +286,18 @@ def _find_best_promotions_for_product(product: Optional[Product]) -> List[Dict[s
         .exclude(id=product.id)
         .order_by("-is_featured", "-avg_rating", "-id")
     )
-    # Prefer same brand or compatible vehicle when available
+    # Prefer shared compatible vehicle first, then same brand, then featured lightweight parts
     companion = None
-    if product.brand_id:
+    compat_ids = list(product.compatible_vehicles.values_list("id", flat=True)[:20])
+    if compat_ids:
+        for candidate in (
+            companion_qs.filter(compatible_vehicles__id__in=compat_ids).distinct()[:15]
+        ):
+            if _classify_courier_class(candidate) == "STANDARD_LIGHTWEIGHT":
+                companion = candidate
+                break
+
+    if companion is None and product.brand_id:
         for candidate in companion_qs.filter(brand_id=product.brand_id)[:12]:
             if _classify_courier_class(candidate) == "STANDARD_LIGHTWEIGHT":
                 companion = candidate
@@ -324,6 +333,89 @@ def _find_best_promotions_for_product(product: Optional[Product]) -> List[Dict[s
         )
 
     return promotions
+
+
+def build_personalized_pitch(
+    product: Optional[Product],
+    selected_vehicle: Optional[Dict[str, Any]],
+    primary_bundle: Optional[Dict[str, Any]],
+    tier_status: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Build calm, context-aware promotional insights for inline PDP display without
+    requiring an intrusive popup or blocking LLM call on page load.
+    """
+    vehicle_parts = []
+    if isinstance(selected_vehicle, dict):
+        for key in ("brand", "model", "chassisCode", "engine"):
+            val = (selected_vehicle.get(key) or "").strip()
+            if val and val not in vehicle_parts:
+                vehicle_parts.append(val)
+    vehicle_label = " ".join(vehicle_parts).strip()
+
+    price_lkr = _effective_price(product) if product else 0.0
+    oem_ref = (product.part_number or product.sku) if product else ""
+    stock_qty = int(product.stock_quantity) if product else 0
+
+    if vehicle_label:
+        headline = f"Tailored for your {vehicle_label}"
+    elif product and product.brand_name:
+        headline = f"Genuine {product.brand_name} Service Pick"
+    else:
+        headline = "Smart One-Parcel Service Pick"
+
+    if primary_bundle:
+        bundled_name = primary_bundle.get("bundled_title", "a matching maintenance part")
+        savings_label = primary_bundle.get("savings_label", "10% off")
+        if vehicle_label:
+            mechanic_tip = (
+                f"Servicing your {vehicle_label}? Pairing this item with {bundled_name} ships "
+                f"in the same courier parcel and unlocks {savings_label} automatically."
+            )
+        else:
+            mechanic_tip = (
+                f"Most workshops replace companion wear items together — adding {bundled_name} "
+                f"fits in the same parcel and gives you {savings_label} with no extra courier wait."
+            )
+    else:
+        next_hint = tier_status.get("next_tier_hint") or "Pair 2+ service items for an automatic 8%–12% rebate."
+        if vehicle_label:
+            mechanic_tip = f"Keeping your {vehicle_label} on schedule? {next_hint}"
+        else:
+            mechanic_tip = f"Genuine OEM specification verified for Sri Lankan driving conditions. {next_hint}"
+
+    value_points: List[str] = []
+    if oem_ref:
+        value_points.append(f"Verified OEM ref {oem_ref}")
+    if price_lkr >= 5000:
+        value_points.append("Qualifies immediately for FREE island-wide shipping")
+    else:
+        remaining = max(0, round(5000 - price_lkr))
+        value_points.append(f"Only Rs. {remaining:,} away from FREE island-wide courier")
+    if stock_qty > 0:
+        value_points.append(f"{stock_qty} units ready for 1–2 day Sri Lanka dispatch")
+
+    exit_rule = (
+        PromotionRule.objects.filter(rule_type="EXIT_INTENT", is_active=True)
+        .order_by("threshold_amount_lkr")
+        .first()
+    )
+    exit_voucher = None
+    if exit_rule and exit_rule.promo_code:
+        exit_voucher = {
+            "rule_name": exit_rule.rule_name,
+            "promo_code": exit_rule.promo_code,
+            "discount_percent": float(exit_rule.discount_percentage or Decimal("0")),
+            "threshold_amount_lkr": float(exit_rule.threshold_amount_lkr or Decimal("0")),
+        }
+
+    return {
+        "headline": headline,
+        "vehicle_label": vehicle_label,
+        "mechanic_tip": mechanic_tip,
+        "value_points": value_points[:3],
+        "exit_voucher": exit_voucher,
+    }
 
 
 def build_share_url(product: Optional[Product], promo_code: str = "CREW5") -> str:

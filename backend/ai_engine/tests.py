@@ -231,3 +231,30 @@ class AIEngineSecurityAndFlowTests(TestCase):
         self.assertTrue(res_tier3.data["valid"])
         self.assertEqual(res_tier3.data["discount_lkr"], 1500.0)
         self.assertTrue(res_tier3.data["express_delivery_subsidized"])
+
+    def test_promotions_endpoint_returns_personalized_pitch(self):
+        PromotionRule.objects.create(
+            rule_name="Priority Dispatch Voucher",
+            rule_type="EXIT_INTENT",
+            promo_code="EXPRESS5",
+            threshold_amount_lkr=Decimal("5000.00"),
+            discount_percentage=Decimal("5.00"),
+            is_active=True,
+        )
+        res = self.client.post(
+            "/api/ai/promotions/",
+            {
+                "trigger_type": "init",
+                "cart_items": [],
+                "selected_vehicle": {
+                    "brand": "Suzuki",
+                    "model": "Wagon R",
+                    "chassisCode": "MH55S",
+                },
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+        pitch = res.data["personalized_pitch"]
+        self.assertIn("Suzuki Wagon R", pitch["headline"])
+        self.assertEqual(pitch["exit_voucher"]["promo_code"], "EXPRESS5")

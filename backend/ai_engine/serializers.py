@@ -220,6 +220,7 @@ class AIPromotionsRequestSerializer(serializers.Serializer):
         required=False,
         default=list,
     )
+    selected_vehicle = serializers.DictField(required=False, allow_null=True)
 
 
 class PromoValidationRequestSerializer(serializers.Serializer):

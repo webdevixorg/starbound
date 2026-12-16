@@ -101,11 +101,27 @@ export interface AIChatResponse {
   fallback_mode?: boolean;
 }
 
+export interface ExitVoucherInfo {
+  rule_name: string;
+  promo_code: string;
+  discount_percent: number;
+  threshold_amount_lkr: number;
+}
+
+export interface PersonalizedPitch {
+  headline: string;
+  vehicle_label: string;
+  mechanic_tip: string;
+  value_points: string[];
+  exit_voucher: ExitVoucherInfo | null;
+}
+
 export interface AIPromotionsResponse {
   bundle_offer: BundleOffer;
   social_share_card: SocialShareCardPayload;
   social_proof_badge: string;
   tier_status: TierStatus;
+  personalized_pitch?: PersonalizedPitch;
   trigger_prompts: {
     dwell: string;
     add_to_cart: string;
@@ -259,6 +275,7 @@ export async function fetchAIPromotions(payload: {
   product_sku?: string;
   trigger_type?: 'init' | 'dwell' | 'add_to_cart' | 'exit_intent';
   cart_items?: Array<{ id?: number; name?: string; price: number; quantity: number }>;
+  selected_vehicle?: { brand?: string; model?: string; engine?: string; chassisCode?: string } | null;
 }): Promise<AIPromotionsResponse> {
   const res = await axiosInstanceNoAuth.post<AIPromotionsResponse>('/ai/promotions/', payload);
   return res.data;
