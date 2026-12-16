@@ -439,19 +439,19 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         </div>
 
         {/* Tabbed Info + Sticky Personalized Promo Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 items-start">
-        <div className="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-[#DCE3EC] overflow-hidden min-h-[540px] flex flex-col">
-          {/* Enhanced Tab Navigation Header */}
-          <div className="flex border-b border-[#DCE3EC] bg-gray-50/80 px-2 sm:px-6 pt-2 overflow-x-auto gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10 items-start">
+        <div className="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col">
+          {/* Tab Navigation Header */}
+          <div className="flex border-b border-[#DCE3EC] bg-gray-50/80 px-3 sm:px-5 pt-1.5 overflow-x-auto gap-1.5">
             <button
               onClick={() => setActiveTab('description')}
-              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
+              className={`flex items-center gap-2 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all rounded-t-xl border-b-2 shrink-0 ${
                 activeTab === 'description'
-                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-xs font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h7" />
               </svg>
               <span>Description</span>
@@ -459,13 +459,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
             <button
               onClick={() => setActiveTab('specifications')}
-              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
+              className={`flex items-center gap-2 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all rounded-t-xl border-b-2 shrink-0 ${
                 activeTab === 'specifications'
-                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-xs font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
               <span>Technical Specifications</span>
@@ -473,17 +473,17 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
+              className={`flex items-center gap-2 px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all rounded-t-xl border-b-2 shrink-0 ${
                 activeTab === 'reviews'
-                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-xs font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
-              <svg className="w-5 h-5 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-current" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
               </svg>
               <span>Reviews</span>
-              <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold transition-colors ${
+              <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold transition-colors ${
                 activeTab === 'reviews'
                   ? 'bg-[#ff003eeb] text-white'
                   : 'bg-gray-200 text-gray-700'
@@ -493,13 +493,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             </button>
           </div>
 
-          {/* Tab Content Body with Generous Minimum Height & Premium Typography */}
-          <div className="p-8 sm:p-12 md:p-14 flex-1 flex flex-col justify-start">
+          {/* Tab Content Body — matched to Buy Box p-5 md:p-7 */}
+          <div className="p-5 md:p-7 flex-1 flex flex-col justify-start">
             {activeTab === 'description' && (
-              <div className="space-y-10">
+              <div className="space-y-6">
                 {/* Dynamic Product Highlights Grid */}
                 {product.highlights && product.highlights.length > 0 && (
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${HIGHLIGHT_GRID_COLS[Math.min(product.highlights.length, 4)] || 'lg:grid-cols-4'} gap-4`}>
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${HIGHLIGHT_GRID_COLS[Math.min(product.highlights.length, 4)] || 'lg:grid-cols-4'} gap-3`}>
                     {product.highlights.map((highlight, hIdx) => {
                       const getHighlightSvg = (iconName?: string) => {
                         switch (iconName) {
@@ -529,9 +529,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                       };
 
                       return (
-                        <div key={hIdx} className="p-5 rounded-2xl bg-slate-50/90 border border-[#DCE3EC] hover:border-[#FF003E]/35 hover:bg-[#FFF0F3]/40 transition-all duration-300 group shadow-sm">
-                          <div className="w-10 h-10 rounded-xl bg-[#FFF0F3] text-[#C2002F] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div key={hIdx} className="p-4 rounded-xl bg-slate-50/90 border border-[#DCE3EC] hover:border-[#FF003E]/35 hover:bg-[#FFF0F3]/40 transition-all duration-300 group shadow-xs">
+                          <div className="w-9 h-9 rounded-lg bg-[#FFF0F3] text-[#C2002F] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               {getHighlightSvg(highlight.icon)}
                             </svg>
                           </div>
@@ -544,13 +544,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 )}
 
                 {/* Main Prose Section */}
-                <div className="relative pl-6 border-l-2 border-[#FF003E]/45">
+                <div className="relative pl-4 border-l-2 border-[#FF003E]/45">
                   <div className="product-description-content max-w-none">
                     {product.description ? (
                       <div dangerouslySetInnerHTML={{ __html: product.description }} />
                     ) : (
-                      <div className="py-12 text-center text-gray-400">
-                        <p className="text-lg">No detailed description available for this product.</p>
+                      <div className="py-8 text-center text-gray-400">
+                        <p className="text-sm">No detailed description available for this product.</p>
                       </div>
                     )}
                   </div>
@@ -558,17 +558,17 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
                 {/* Compatible Chassis Breakdown Table */}
                 {product.compatible_vehicles_detail && product.compatible_vehicles_detail.length > 0 && (
-                  <div className="pt-8 border-t border-[#E2E8F0]">
-                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-[#5CAA2E]/15 text-[#2E6B12] flex items-center justify-center shrink-0">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="pt-5 border-t border-[#E2E8F0]">
+                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 sm:p-5 shadow-xs">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-[#E2E8F0]">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-lg bg-[#5CAA2E]/15 text-[#2E6B12] flex items-center justify-center shrink-0">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
                           <div>
-                            <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0B1320]">
+                            <h4 className="font-heading text-sm sm:text-base font-bold uppercase tracking-wider text-[#0B1320]">
                               Compatible Chassis Breakdown
                             </h4>
                             <p className="text-xs text-[#475569]">
@@ -590,9 +590,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                         <table className="min-w-full text-sm">
                           <thead className="bg-[#0B192C] text-white">
                             <tr>
-                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Make</th>
-                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Model</th>
-                              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/2">Chassis / Variants</th>
+                              <th className="px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider w-1/4">Make</th>
+                              <th className="px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider w-1/4">Model</th>
+                              <th className="px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-wider w-1/2">Chassis / Variants</th>
                             </tr>
                           </thead>
                           <tbody className="bg-white">
@@ -625,14 +625,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                                       }`}
                                     >
                                       {modelIdx === 0 && (
-                                        <td className="px-4 py-3.5 align-top whitespace-nowrap bg-white border-r border-slate-100" rowSpan={models.length}>
+                                        <td className="px-3.5 py-2.5 align-top whitespace-nowrap bg-white border-r border-slate-100" rowSpan={models.length}>
                                           <span className="font-heading text-[#0B1320] font-bold">{make}</span>
                                         </td>
                                       )}
-                                      <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                      <td className="px-3.5 py-2.5 align-top whitespace-nowrap">
                                         <span className="text-[#0B1320] font-semibold">{model}</span>
                                       </td>
-                                      <td className="px-4 py-3.5">
+                                      <td className="px-3.5 py-2.5">
                                         <div className="flex flex-wrap gap-1.5">
                                           {variants.map((v) => (
                                             <span
@@ -662,22 +662,22 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
                 {/* Additional Information Section */}
                 {product.additional_info && (
-                  <div className="pt-8 border-t border-[#E2E8F0]">
-                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
-                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
-                        <div className="w-9 h-9 rounded-xl bg-[#FF003E]/10 text-[#C2002F] flex items-center justify-center shrink-0">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="pt-5 border-t border-[#E2E8F0]">
+                    <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 sm:p-5 shadow-xs">
+                      <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-[#E2E8F0]">
+                        <div className="w-8 h-8 rounded-lg bg-[#FF003E]/10 text-[#C2002F] flex items-center justify-center shrink-0">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div>
-                          <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0B1320]">
+                          <h4 className="font-heading text-sm sm:text-base font-bold uppercase tracking-wider text-[#0B1320]">
                             Installation &amp; Maintenance Guidelines
                           </h4>
                           <p className="text-xs text-[#475569]">Important manufacturer instructions and recommended service intervals</p>
                         </div>
                       </div>
-                      <div className="prose max-w-none text-[#475569] leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                      <div className="prose max-w-none text-sm text-[#475569] leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
                     </div>
                   </div>
                 )}
@@ -685,13 +685,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             )}
 
             {activeTab === 'specifications' && (
-              <div className="space-y-6 w-full">
+              <div className="space-y-4 w-full">
                 <div className="overflow-x-auto rounded-xl border border-[#DCE3EC] shadow-glass bg-white">
-                  <table className="w-full text-left text-sm md:text-base divide-y divide-[#DCE3EC]">
+                  <table className="w-full text-left text-sm divide-y divide-[#DCE3EC]">
                     <thead className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] text-[#0B1320] text-xs uppercase tracking-wider border-b border-[#DCE3EC]">
                       <tr>
-                        <th className="py-4 px-6 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
-                        <th className="py-4 px-6 font-bold">Standard Value / Parameter</th>
+                        <th className="py-3 px-4 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
+                        <th className="py-3 px-4 font-bold">Standard Value / Parameter</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-[#475569]">
@@ -712,20 +712,20 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                           const isTechnicalCode = /sku|part|oem|code|chassis|number/i.test(spec.name);
                           return (
                             <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F4F7FB]'} hover:bg-[#FFF0F3]/60 transition-colors`}>
-                              <td className="py-4 px-6 font-semibold text-[#0B1320] border-r border-slate-100 text-sm">
+                              <td className="py-3 px-4 font-semibold text-[#0B1320] border-r border-slate-100 text-sm">
                                 <div className="flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-[#ff003eeb] shrink-0"></span>
                                   <span>{spec.name}</span>
                                 </div>
                               </td>
-                              <td className={`py-4 px-6 text-[#0B1320] text-sm ${isTechnicalCode ? 'font-mono font-semibold' : 'font-medium'}`}>
+                              <td className={`py-3 px-4 text-[#0B1320] text-sm ${isTechnicalCode ? 'font-mono font-semibold' : 'font-medium'}`}>
                                 {spec.value}
                               </td>
                             </tr>
                           );
                         }) : (
                           <tr>
-                            <td colSpan={2} className="py-8 px-6 text-center text-[#475569] italic">
+                            <td colSpan={2} className="py-6 px-4 text-center text-[#475569] italic">
                               No technical specifications available for this product.
                             </td>
                           </tr>
@@ -738,7 +738,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             )}
 
             {activeTab === 'reviews' && (
-              <div className="w-full py-2">
+              <div className="w-full">
                 <ReviewsSystem product={product} />
               </div>
             )}
