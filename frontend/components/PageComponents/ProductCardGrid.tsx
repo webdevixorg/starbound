@@ -31,8 +31,8 @@ export const ProductCardGridSkeleton: React.FC<{
         >
           <div className="product-card h-full flex flex-col bg-white border border-[#E2E8F0] rounded-lg relative overflow-hidden">
             {/* Skeleton Image */}
-            <div className="relative w-full aspect-square overflow-hidden bg-[#F8FAFC] p-4">
-              <Skeleton height="100%" borderRadius="0.5rem" />
+            <div className="relative w-full aspect-square overflow-hidden bg-white">
+              <Skeleton height="100%" borderRadius={0} />
             </div>
 
             {/* Skeleton Product Details */}
@@ -150,9 +150,9 @@ const ProductCardGrid: React.FC<{
   if (variant === 'list-small') {
     return (
       <div
-        className={`product-card flex h-full bg-white/85 backdrop-blur-md overflow-hidden border border-[#DCE3EC] rounded-xl p-3 shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/55 transition-all duration-300 ${className}`}
+        className={`product-card flex h-full bg-white/85 backdrop-blur-md overflow-hidden border border-[#DCE3EC] rounded-xl shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/55 transition-all duration-300 ${className}`}
       >
-        <div className="relative w-1/3 min-w-[80px] bg-[#F4F7FB] group rounded-lg overflow-hidden border border-slate-100">
+        <div className="relative w-1/3 min-w-[80px] bg-white group overflow-hidden">
           <Link href={`/shop/${product.slug}`} className="block h-full">
             {product.images && product.images.length > 0 ? (
               (() => {
@@ -167,7 +167,7 @@ const ProductCardGrid: React.FC<{
                     src={finalUrl}
                     alt={product.title || 'Product'}
                     fill
-                    className="object-contain p-1 transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   />
                 ) : null;
@@ -176,7 +176,7 @@ const ProductCardGrid: React.FC<{
           </Link>
         </div>
 
-        <div className="w-2/3 pl-3.5 flex flex-col justify-center min-w-0">
+        <div className="w-2/3 py-3 pr-3.5 pl-3.5 flex flex-col justify-center min-w-0">
           <Link href={`/shop/${product.slug}`} className="block mb-1">
             <h2 className="font-heading text-xs font-bold text-[#0B1320] line-clamp-2 hover:text-[#C2002F] transition-colors leading-snug">
               {product.title}
@@ -260,8 +260,8 @@ const ProductCardGrid: React.FC<{
         </button>
       </div>
 
-      {/* Image Container — Cool alabaster backdrop */}
-      <div className="relative w-full aspect-square overflow-hidden bg-[#F4F7FB] p-5">
+      {/* Image Container — Full-bleed edge-to-edge */}
+      <div className="relative w-full aspect-square overflow-hidden bg-white">
         <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
           {product.images && product.images.length > 0 ? (
             (() => {
@@ -285,7 +285,7 @@ const ProductCardGrid: React.FC<{
                       src={finalUrl2}
                       alt={`${product.title} - Alternate`}
                       fill
-                      className="object-contain p-2 transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                      className="object-cover transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   )}
@@ -294,7 +294,7 @@ const ProductCardGrid: React.FC<{
                       src={finalUrl1}
                       alt={product.title || 'Product'}
                       fill
-                      className={`object-contain p-2 transition-opacity duration-500 ease-in-out ${
+                      className={`object-cover transition-opacity duration-500 ease-in-out ${
                         hasSecondImage && finalUrl2
                           ? 'opacity-100 group-hover/card:opacity-0'
                           : 'opacity-100'

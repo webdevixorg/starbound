@@ -57,26 +57,26 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
     : '/images/placeholder.jpg';
 
   return (
-    <div className="flex h-full bg-white/85 backdrop-blur-md border border-[#DCE3EC] p-4 rounded-xl overflow-hidden shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/55 transition-all">
+    <div className="flex h-full bg-white/85 backdrop-blur-md border border-[#DCE3EC] rounded-xl overflow-hidden shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/55 transition-all">
       {/* Image Side */}
-      <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[96px] flex-shrink-0 bg-[#F4F7FB] rounded-lg border border-slate-100">
-        <div className="relative aspect-square">
-          <Image src={finalUrl} alt={product.title} fill className="object-contain p-1.5" sizes="(max-width: 768px) 33vw, 150px" />
+      <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[96px] flex-shrink-0 bg-white overflow-hidden">
+        <div className="relative w-full h-full min-h-[112px]">
+          <Image src={finalUrl} alt={product.title} fill className="object-cover" sizes="(max-width: 768px) 33vw, 150px" />
         </div>
         {discountPercent > 0 && (
-          <span className="absolute top-1 left-1 bg-[#ff003eeb] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span className="absolute top-1.5 left-1.5 bg-[#ff003eeb] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
             -{discountPercent}%
           </span>
         )}
         {product.stock_quantity === 0 && (
-          <span className="absolute top-1 left-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span className="absolute top-1.5 left-1.5 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
             OUT OF STOCK
           </span>
         )}
       </Link>
 
       {/* Content Side */}
-      <div className="w-2/3 pl-4 flex flex-col justify-center min-w-0">
+      <div className="w-2/3 p-3.5 sm:p-4 flex flex-col justify-center min-w-0">
         <Link href={`/shop/${product.slug}`}>
           <h3 className="font-heading text-sm font-semibold text-[#0B1320] hover:text-[#C2002F] line-clamp-2 leading-snug mb-1 transition-colors">
             {product.title}
@@ -171,27 +171,27 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
           </div>
 
           {dealProduct && (
-            <div className="border border-[#FF003E]/40 bg-white/90 backdrop-blur-md p-6 relative flex flex-col flex-1 rounded-2xl overflow-hidden shadow-glass">
+            <div className="border border-[#FF003E]/40 bg-white/90 backdrop-blur-md relative flex flex-col flex-1 rounded-2xl overflow-hidden shadow-glass">
               {dealDiscount > 0 && (
-                <span className="absolute top-4 left-4 z-10 bg-[#ff003eeb] text-white text-xs font-bold px-2 py-0.5 rounded-md">
+                <span className="absolute top-3 left-3 z-10 bg-[#ff003eeb] text-white text-xs font-bold px-2 py-0.5 rounded-md">
                   -{dealDiscount}%
                 </span>
               )}
 
               <Link
                 href={`/shop/${dealProduct.slug}`}
-                className="block relative aspect-square w-full mb-4 bg-[#F4F7FB] rounded-xl flex-1 min-h-[150px] border border-slate-100"
+                className="block relative aspect-square w-full bg-white flex-1 min-h-[180px] overflow-hidden"
               >
                 <Image
                   src={finalDealImg}
                   alt={dealProduct.title}
                   fill
-                  className="object-contain p-4"
+                  className="object-cover"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
               </Link>
 
-              <div className="text-center flex flex-col items-center mt-auto">
+              <div className="text-center flex flex-col items-center mt-auto p-5 border-t border-[#E8EEF5]">
                 {dealProduct.sku && (
                   <span className="font-mono text-[11px] text-[#475569] bg-[#E8EEF5] px-2.5 py-0.5 rounded-md mb-2">
                     {dealProduct.sku}

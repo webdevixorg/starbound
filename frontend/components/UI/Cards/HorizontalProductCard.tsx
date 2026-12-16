@@ -16,9 +16,9 @@ const HorizontalProductCard: React.FC<HorizontalProductCardProps> = ({ product, 
   const hasDiscount = salePrice !== undefined && salePrice < price;
 
   return (
-    <Link href={`/shop/${product.slug}`} className="flex items-center bg-white p-3 md:p-4 rounded-[4px] group transition-shadow duration-300 hover:shadow-md">
+    <Link href={`/shop/${product.slug}`} className="flex items-stretch bg-white rounded-[4px] overflow-hidden group transition-shadow duration-300 hover:shadow-md">
       {/* Left: Image & Badge */}
-      <div className="relative w-24 h-24 flex-shrink-0 flex items-center justify-center bg-transparent mr-4">
+      <div className="relative w-24 min-h-24 flex-shrink-0 flex items-center justify-center bg-white overflow-hidden">
         {/* Badges */}
         {hasDiscount && badgeType === 'discount' && (
           <div className="absolute top-0 left-0 z-10 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-[2px]">
@@ -37,7 +37,7 @@ const HorizontalProductCard: React.FC<HorizontalProductCardProps> = ({ product, 
             images={[{ image_path: getPublicImageUrl('products', product.id, product.images[0].image_path) }]}
             alt={product.title}
             fill
-            className="object-contain transform transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transform transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full bg-gray-50 flex items-center justify-center text-gray-300 text-xs">No Image</div>
@@ -45,7 +45,7 @@ const HorizontalProductCard: React.FC<HorizontalProductCardProps> = ({ product, 
       </div>
 
       {/* Right: Details */}
-      <div className="flex flex-col justify-center overflow-hidden">
+      <div className="flex flex-col justify-center overflow-hidden p-3 md:p-4">
         <h4 className="text-[13px] font-medium text-gray-800 line-clamp-2 hover:text-[#C2002F] transition-colors mb-2 leading-[1.3]">
           {product.title}
         </h4>
