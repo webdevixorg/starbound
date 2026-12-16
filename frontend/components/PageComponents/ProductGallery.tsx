@@ -88,7 +88,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
 
       {/* Large Main Image */}
       {selectedImage && (
-        <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white rounded-2xl md:rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden group">
+        <div className="main-image relative w-full h-[400px] md:h-[550px] block flex-grow bg-white rounded-2xl md:rounded-[2rem] overflow-hidden group">
           <div
             className={`relative w-full h-full transition-opacity duration-300 flex items-center justify-center ${
               fadeIn ? 'opacity-100' : 'opacity-0'
