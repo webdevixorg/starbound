@@ -58,6 +58,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const [aiOpenSignal, setAiOpenSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
   const [showPostCartSheet, setShowPostCartSheet] = useState<boolean>(false);
   const [showStickyWhatsapp, setShowStickyWhatsapp] = useState<boolean>(false);
+  const [showAllCategories, setShowAllCategories] = useState<boolean>(false);
   const buyBoxWhatsappRef = useRef<HTMLAnchorElement | null>(null);
 
   const vehicleLabel = useMemo(() => {
@@ -151,6 +152,12 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
   const resolvedRating = Number(product.rating || product.average_rating || 0);
   const hasReviews = (product.reviews_count || 0) > 0 || resolvedRating > 0;
+  const filteredCategories = (product.categories || []).filter(
+    (category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart')
+  );
+  const displayedCategories = showAllCategories
+    ? filteredCategories
+    : filteredCategories.slice(0, 3);
 
   return (
     <div className="w-full bg-[#F8FAFC] pb-20 pt-4 font-sans text-[#0F172A]">
@@ -212,24 +219,6 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             )}
 
             <div className="flex flex-col mb-3">
-              {/* Category Chips */}
-              {product.categories &&
-                product.categories.filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart')).length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 mb-2.5">
-                  {product.categories
-                    .filter((category) => !category.name.toLowerCase().replace(/\s+/g, '').includes('autopart'))
-                    .map((category) => (
-                    <Link
-                      key={category.id}
-                      href={`/shop?category=${encodeURIComponent(category.slug.trim())}`}
-                      className="text-[11px] font-bold text-[#475569] hover:text-white bg-slate-100 hover:bg-[#0F172A] border border-[#E2E8F0] px-2.5 py-1 rounded transition-colors uppercase tracking-wider"
-                    >
-                      {category.name}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
               <div className="hidden lg:flex justify-between items-start gap-3">
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
                   {product.title}
@@ -246,7 +235,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               </div>
 
               {/* OEM Part Number / SKU (JetBrains Mono) & Brand + Stock Status */}
-              <div className="flex flex-wrap items-center gap-3 mt-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 lg:mt-3 text-xs">
                 {product.sku && (
                   <div className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1">
                     <span className="text-[#475569] font-semibold">SKU:</span>
@@ -449,6 +438,33 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 </div>
               </div>
             </div>
+
+            {/* Concise Category Metadata Footer */}
+            {filteredCategories.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-3 mt-3 border-t border-[#E8EEF5] text-[12px] text-[#64748B]">
+                <span className="font-semibold text-[#475569]">Categories:</span>
+                {displayedCategories.map((category, idx) => (
+                  <React.Fragment key={category.id}>
+                    <Link
+                      href={`/shop?category=${encodeURIComponent(category.slug.trim())}`}
+                      className="text-[#475569] hover:text-[#C2002F] hover:underline transition-colors"
+                    >
+                      {category.name}
+                    </Link>
+                    {idx < displayedCategories.length - 1 && <span className="text-slate-300">,</span>}
+                  </React.Fragment>
+                ))}
+                {filteredCategories.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCategories((prev) => !prev)}
+                    className="ml-1 text-[11px] font-semibold text-[#C2002F] hover:underline"
+                  >
+                    {showAllCategories ? 'Show less' : `+${filteredCategories.length - 3} more`}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
         </div>
