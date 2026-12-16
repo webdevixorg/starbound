@@ -370,7 +370,7 @@ const ProductCardGrid: React.FC<{
               <Link
                 href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
                 title={mainSubCategory.name}
-                className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] hover:bg-[#ff003eeb] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
+                className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] hover:bg-[#2E6B12] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
               >
                 {mainSubCategory.name}
               </Link>
