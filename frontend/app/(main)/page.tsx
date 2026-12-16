@@ -372,13 +372,13 @@ export default function HomePage() {
                   className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-br from-[#ff003eeb]/10 via-[#ff003eeb]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 />
 
-                <div>
+                <div className="flex items-start gap-3">
                   {/* Top Row: Framed Icon/Thumb + Badge */}
-                  <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="shrink-0">
                     <Link
                       href={href}
                       aria-label={`Browse ${pillar.name}`}
-                      className="w-10 h-10 rounded-xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
+                      className="w-14 h-14 rounded-xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
                     >
                       {catImgUrl ? (
                         <img
@@ -396,7 +396,7 @@ export default function HomePage() {
                   </div>
 
                   {/* Title & Subtitle */}
-                  <Link href={href} className="block">
+                  <Link href={href} className="block min-w-0 flex-1">
                     <h2 className="font-heading text-base sm:text-lg font-bold text-[#0B1320] group-hover:text-[#C2002F] transition-colors leading-snug">
                       {pillar.name}
                     </h2>
