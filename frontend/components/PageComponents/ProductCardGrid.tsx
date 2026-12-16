@@ -220,12 +220,6 @@ const ProductCardGrid: React.FC<{
             </h2>
           </Link>
 
-          {product.sku && (
-            <span className="font-mono text-[10px] text-[#475569] truncate mb-1">
-              {product.sku}
-            </span>
-          )}
-
           <div className="mb-1">
             <div className="flex items-center gap-0.5">
               {[...Array(5)].map((_, i) => (
@@ -392,33 +386,6 @@ const ProductCardGrid: React.FC<{
         {/* Product Content Block */}
         <div className="product-inner px-3 pb-3.5 pt-3 sm:px-4 sm:pb-4 sm:pt-3.5 flex flex-col flex-grow bg-white/95 z-10 relative border-t border-[#E8EEF5]">
           <div className="flex-grow">
-            {/* Brand / Main Subcategory & SKU Code */}
-            <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[18px]">
-              {product.brand_name ? (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] px-2 py-0.5 rounded-md truncate max-w-[55%]">
-                  {product.brand_name}
-                </span>
-              ) : mainSubCategory ? (
-                <Link
-                  href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
-                  title={mainSubCategory.name}
-                  className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] hover:bg-[#2E6B12] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
-                >
-                  {mainSubCategory.name}
-                </Link>
-              ) : (
-                <span />
-              )}
-              {product.sku && (
-                <span
-                  className="font-mono text-[10px] font-medium text-[#475569] truncate"
-                  title={`Part # / SKU: ${product.sku}`}
-                >
-                  {product.sku}
-                </span>
-              )}
-            </div>
-
             {/* Fixed 2-line Title */}
             <Link href={`/shop/${product.slug}`} className="block mb-2">
               <h2 className="font-heading text-[13.5px] sm:text-[14px] font-semibold text-[#0B1320] line-clamp-2 hover:text-[#C2002F] transition-colors leading-[1.35] h-[2.7em] overflow-hidden">
@@ -448,6 +415,24 @@ const ProductCardGrid: React.FC<{
                 <span className="text-[10px] font-semibold text-[#2E6B12] shrink-0">
                   {product.stock_quantity} ready
                 </span>
+              )}
+            </div>
+            {/* Brand / Main Subcategory (below rating stars) */}
+            <div className="mb-2.5 sm:mb-3 min-h-[18px]">
+              {product.brand_name ? (
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] px-2 py-0.5 rounded-md truncate max-w-[55%]">
+                  {product.brand_name}
+                </span>
+              ) : mainSubCategory ? (
+                <Link
+                  href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
+                  title={mainSubCategory.name}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] hover:bg-[#2E6B12] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
+                >
+                  {mainSubCategory.name}
+                </Link>
+              ) : (
+                <span />
               )}
             </div>
           </div>

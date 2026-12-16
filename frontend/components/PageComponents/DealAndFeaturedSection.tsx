@@ -82,11 +82,6 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
             {product.title}
           </h3>
         </Link>
-        {product.sku && (
-          <span className="font-mono text-[10px] text-[#475569] truncate mb-1">
-            {product.sku}
-          </span>
-        )}
         <div className="flex items-center gap-0.5 mb-2">
           {[...Array(5)].map((_, i) => (
             <span key={i} className={`text-xs ${i < (product.rating || 5) ? 'text-[#D97706]' : 'text-slate-300'}`}>
@@ -192,11 +187,6 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
               </Link>
 
               <div className="text-center flex flex-col items-center mt-auto p-5 border-t border-[#E8EEF5]">
-                {dealProduct.sku && (
-                  <span className="font-mono text-[11px] text-[#475569] bg-[#E8EEF5] px-2.5 py-0.5 rounded-md mb-2">
-                    {dealProduct.sku}
-                  </span>
-                )}
                 <Link href={`/shop/${dealProduct.slug}`}>
                   <h3 className="font-heading text-sm font-bold text-[#0B1320] hover:text-[#C2002F] line-clamp-2 leading-snug mb-2 transition-colors">
                     {dealProduct.title}
