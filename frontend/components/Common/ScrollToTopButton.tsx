@@ -1,9 +1,17 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 const ScrollToTopButton: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const pathname = usePathname();
+  const isProductPage = Boolean(
+    pathname &&
+      pathname.startsWith('/shop/') &&
+      pathname !== '/shop/cart' &&
+      pathname !== '/shop/checkout'
+  );
 
   // Show button when page is scrolled down
   useEffect(() => {
@@ -34,7 +42,11 @@ const ScrollToTopButton: React.FC = () => {
     <button
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className="fixed bottom-6 right-6 z-50 p-3 bg-[#ff003eeb] text-white rounded-full shadow-lg hover:bg-[#C2002F] hover:scale-110 transition-standard focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:ring-offset-2"
+      className={`fixed z-40 bg-[#ff003eeb] text-white rounded-full shadow-lg hover:bg-[#C2002F] hover:scale-110 transition-standard focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:ring-offset-2 ${
+        isProductPage
+          ? 'bottom-[68px] right-3 sm:bottom-20 sm:right-5 p-2.5'
+          : 'bottom-6 right-6 p-3'
+      }`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -42,7 +54,7 @@ const ScrollToTopButton: React.FC = () => {
         viewBox="0 0 24 24"
         strokeWidth={2.5}
         stroke="currentColor"
-        className="w-6 h-6"
+        className={isProductPage ? 'w-5 h-5' : 'w-6 h-6'}
       >
         <path
           strokeLinecap="round"

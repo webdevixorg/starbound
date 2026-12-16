@@ -331,7 +331,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2.5 max-w-[calc(100vw-2rem)]">
+    <div className="fixed bottom-4 right-3 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-2.5 max-w-[calc(100vw-1.5rem)]">
       {/* Proactive Behavioral Trigger Chip */}
       {!isOpen && proactiveChip && (
         <div
@@ -522,10 +522,11 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({
           type="button"
           onClick={() => handleOpenAssistant()}
           aria-label="Open AI Parts & Deals Assistant"
-          className="inline-flex items-center gap-2 rounded-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-white/25 transition-all hover:scale-[1.02]"
+          className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white px-3 sm:px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-white/25 transition-all hover:scale-[1.02]"
         >
           <span className="w-2 h-2 rounded-full bg-[#00D4FF] animate-pulse" />
-          <span>AI Parts &amp; Bundle Advisor</span>
+          <span className="sm:hidden">AI Advisor</span>
+          <span className="hidden sm:inline">AI Parts &amp; Bundle Advisor</span>
         </button>
       )}
     </div>
