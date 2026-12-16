@@ -40,6 +40,12 @@ const ProductDetailSkeleton: React.FC = () => {
       </section>
 
       <div className="container mx-auto">
+        {/* Mobile Title Skeleton (before Product Gallery) */}
+        <div className="lg:hidden mb-4">
+          <Skeleton width="90%" height={28} />
+          <Skeleton width="60%" height={28} />
+        </div>
+
         <div className="mb-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
           
@@ -64,8 +70,8 @@ const ProductDetailSkeleton: React.FC = () => {
 
           {/* Right Column: Product Details Skeleton (6 columns) */}
           <div className="lg:col-span-6 flex flex-col pt-2 bg-white rounded-lg p-0 md:p-4 space-y-4">
-            {/* Title and Edit Link */}
-            <div className="flex justify-between items-start mb-2">
+            {/* Title and Edit Link (Desktop) */}
+            <div className="hidden lg:flex justify-between items-start mb-2">
               <Skeleton width="85%" height={36} />
             </div>
 

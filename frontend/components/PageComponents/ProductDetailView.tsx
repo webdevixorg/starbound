@@ -157,15 +157,31 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
       <div className="container mx-auto px-4">
         
         {/* Breadcrumbs */}
-        <div className="mb-6 bg-white py-3 px-6 rounded-xl shadow-sm border border-[#E2E8F0]">
+        <div className="mb-4 lg:mb-6 bg-white py-3 px-4 sm:px-6 rounded-xl shadow-sm border border-[#E2E8F0]">
           <BreadcrumbsComponent product={product} />
         </div>
 
+        {/* Mobile Product Name (before Product Gallery) */}
+        <div className="lg:hidden mb-4 flex justify-between items-start gap-3">
+          <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight leading-snug">
+            {product.title}
+          </h1>
+          {role === 'admin' && (
+            <Link
+              href={`/admin/products/add-product?slug=${product.slug}`}
+              className="text-sm font-medium text-[#DC2626] hover:underline flex items-center gap-1 shrink-0 mt-0.5"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+              Edit
+            </Link>
+          )}
+        </div>
+
         {/* Core Product Info Split Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10 lg:mb-12">
           
           {/* Left Column: Product Gallery */}
-          <div className="lg:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="lg:col-span-6 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between">
             <ProductGallery product={product} />
           </div>
 
@@ -215,10 +231,10 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                   ))}
               </div>
 
-              <div className="flex justify-between items-start gap-3">
-                <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
+              <div className="hidden lg:flex justify-between items-start gap-3">
+                <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
                   {product.title}
-                </h1>
+                </h2>
                 {role === 'admin' && (
                   <Link
                     href={`/admin/products/add-product?slug=${product.slug}`}
