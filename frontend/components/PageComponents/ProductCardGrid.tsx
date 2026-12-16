@@ -256,11 +256,6 @@ const ProductCardGrid: React.FC<{
       >
         {/* Top-Left Badges (Discount + Stock Status) */}
         <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1.5 pointer-events-none select-none">
-          {discountPercent > 0 && (
-            <span className="bg-[#ff003eeb] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
-              -{discountPercent}%
-            </span>
-          )}
           {isOutOfStock ? (
             <span className="bg-slate-700 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
               Out of Stock
@@ -444,8 +439,15 @@ const ProductCardGrid: React.FC<{
                 {convertPrice(product.price).formatted}
               </span>
               {product.compare_price && product.compare_price > product.price && (
-                <span className="text-[11px] text-slate-400 line-through leading-tight truncate">
-                  {convertPrice(product.compare_price).formatted}
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-[11px] text-slate-400 line-through leading-tight truncate">
+                    {convertPrice(product.compare_price).formatted}
+                  </span>
+                  {discountPercent > 0 && (
+                    <span className="bg-[#ff003eeb] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 leading-none">
+                      -{discountPercent}%
+                    </span>
+                  )}
                 </span>
               )}
             </div>
