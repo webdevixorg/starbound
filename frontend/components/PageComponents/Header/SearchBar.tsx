@@ -506,7 +506,7 @@ function SearchBarContent({
             <input
               ref={inputRef}
               type="text"
-              className="w-full h-full border-none outline-none bg-transparent text-[14px] font-medium text-[#0B1320] placeholder:text-[#64748B] placeholder:text-[14px] placeholder:font-normal pr-8"
+              className="w-full h-full border-none outline-none ring-0 shadow-none focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none bg-transparent text-[14px] font-medium text-[#0B1320] placeholder:text-[#64748B] placeholder:text-[14px] placeholder:font-normal pr-8"
               placeholder={placeholder}
               value={query}
               onChange={handleInputChange}
@@ -623,7 +623,7 @@ function SearchBarContent({
           {/* Search Button */}
           <button
             type="submit"
-            className="flex items-center justify-center px-[22px] h-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] disabled:bg-slate-300 disabled:text-slate-600 text-white font-heading font-bold text-[13px] uppercase tracking-[0.6px] transition-colors duration-200"
+            className="flex items-center justify-center px-[22px] h-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-[0.96] focus-visible:ring-inset focus-visible:ring-offset-0 focus-visible:ring-white/70 disabled:bg-[#ff003eeb] disabled:text-white disabled:opacity-80 disabled:cursor-not-allowed text-white font-heading font-bold text-[13px] uppercase tracking-[0.6px] transition-all duration-150"
             aria-label="Search"
             disabled={!query.trim()}
           >

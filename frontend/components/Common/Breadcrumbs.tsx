@@ -160,16 +160,20 @@ const BreadcrumbsComponent = ({
                 </li>
               </>
             )}
-            {separator}
-            <li className="min-w-0 max-w-full flex-1 sm:flex-initial">
-              <span
-                aria-current="page"
-                title={titleText}
-                className="block truncate sm:whitespace-normal font-semibold text-gray-900"
-              >
-                {titleText}
-              </span>
-            </li>
+            {!product && (
+              <>
+                {separator}
+                <li className="min-w-0 max-w-full flex-1 sm:flex-initial">
+                  <span
+                    aria-current="page"
+                    title={titleText}
+                    className="block truncate sm:whitespace-normal font-semibold text-gray-900"
+                  >
+                    {titleText}
+                  </span>
+                </li>
+              </>
+            )}
           </>
         )}
 

@@ -351,7 +351,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
             const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
             const rawImg = matchedCat?.images?.[0]?.image_path || '';
@@ -371,7 +371,7 @@ export default function HomePage() {
             return (
               <div
                 key={pillar.id}
-                className="group relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-5 sm:p-6"
+                className="group relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-4 sm:p-4"
               >
                 {/* Subtle crimson radial accent glow on hover */}
                 <div
@@ -381,11 +381,11 @@ export default function HomePage() {
 
                 <div>
                   {/* Top Row: Framed Icon/Thumb + Badge */}
-                  <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex items-start justify-between gap-4 mb-3">
                     <Link
                       href={href}
                       aria-label={`Browse ${pillar.name}`}
-                      className="w-16 h-16 rounded-2xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2.5 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
+                      className="w-12 h-12 rounded-2xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2.5 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
                     >
                       {catImgUrl ? (
                         <img
@@ -399,9 +399,7 @@ export default function HomePage() {
                       )}
                     </Link>
 
-                    <span className="inline-flex items-center rounded-full bg-[#F4F7FB] group-hover:bg-[#FFF0F3] border border-[#DCE3EC] group-hover:border-[#FF003E]/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#475569] group-hover:text-[#C2002F] transition-colors">
-                      {pillar.badgeLabel}
-                    </span>
+
                   </div>
 
                   {/* Title & Subtitle */}
@@ -416,7 +414,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Quick Sub-Category Filter Chips + Explore Link */}
-                <div className="mt-5 pt-4 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-3 pt-3 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {pillar.quickTags.map((tag) => (
                       <Link
