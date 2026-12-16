@@ -34,7 +34,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
   onViewChange,
 }) => {
   return (
-    <div className="mb-6">
+    <div className={filters.length > 0 ? 'mb-4 md:mb-6' : 'md:mb-6'}>
       {/* Active Filters Row (if any) */}
       {filters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -43,7 +43,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
             <div
               key={`${filter.type}-${filter.id}`}
               onClick={filter.onClick}
-              className="bg-white border border-gray-200 rounded-full text-[12px] font-medium text-gray-700 px-3 py-1 cursor-pointer inline-flex items-center gap-2 hover:border-orange-500 hover:text-orange-600 transition-colors shadow-sm"
+              className="bg-white border border-gray-200 rounded-full text-[12px] font-medium text-gray-700 px-3 py-1 cursor-pointer inline-flex items-center gap-2 hover:border-[#ff003eeb] hover:text-[#C2002F] transition-colors shadow-sm"
             >
               <span>{filter.name}</span>
               <CloseIcon style={{ width: '12px', height: '12px' }} />
@@ -51,22 +51,23 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
           ))}
           <button
             onClick={onClearAllFilters}
-            className="text-[12px] font-bold uppercase tracking-wider text-orange-600 hover:text-orange-700 ml-2"
+            className="text-[12px] font-bold uppercase tracking-wider text-[#C2002F] hover:text-[#990025] ml-2"
           >
             Clear All
           </button>
         </div>
       )}
 
-      <div className="bg-white border border-gray-100 rounded-xl px-5 py-3 flex flex-col sm:flex-row justify-between items-center gap-4">
-        {/* Left: View Controls */}
+      {/* Desktop Toolbar (hidden on mobile: list view removed, sort & count moved to top breadcrumb rows) */}
+      <div className="hidden md:flex bg-white border border-gray-100 rounded-xl px-5 py-3 flex-row justify-between items-center gap-4">
+        {/* Left: View Controls (Desktop only) */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onViewChange('grid')}
             className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${
               viewType === 'grid'
-                ? 'bg-orange-600 text-white'
+                ? 'bg-[#ff003eeb] text-white'
                 : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
             }`}
             title="Grid View"
@@ -80,7 +81,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
             onClick={() => onViewChange('list')}
             className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors ${
               viewType === 'list'
-                ? 'bg-orange-600 text-white'
+                ? 'bg-[#ff003eeb] text-white'
                 : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
             }`}
             title="List View"
@@ -107,7 +108,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
             value={orderBy}
             onChange={onOrderChange}
             aria-label="Sort products"
-            className="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-700 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer min-w-[160px]"
+            className="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-700 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#ff003eeb] cursor-pointer min-w-[160px]"
           >
             <option value="-created_at">Newest First</option>
             <option value="created_at">Oldest First</option>

@@ -107,12 +107,20 @@ const ShopClient: React.FC = () => {
   const loadingStartTime = React.useRef<number | null>(null);
 
   const [viewType, setViewType] = useState<'list' | 'grid'>('grid');
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [orderBy, setOrderBy] = useState(DEFAULT_SHOP_ORDER_BY);
 
-  // Restore saved view mode (tile/grid vs list) from localStorage on mount
+  // Restore saved view mode (tile/grid vs list) from localStorage on mount & force grid on mobile
   useEffect(() => {
     setViewType(getSavedShopViewMode());
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const syncViewport = () => setIsMobileViewport(mq.matches);
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
+    return () => mq.removeEventListener('change', syncViewport);
   }, []);
+  const effectiveViewType: 'list' | 'grid' = isMobileViewport ? 'grid' : viewType;
   const [page, setPage] = useState<number>(
     () => parsePositivePage(searchParams?.get('page')) || 1
   );
@@ -519,7 +527,7 @@ const ShopClient: React.FC = () => {
   // Only show full-page skeleton on initial mount before sidebar/categories are ready.
   // Subsequent filter/category changes keep filters mounted and only show loading in ProductsGrid.
   if (!initialLoaded && showSkeleton && products.length === 0 && !query && !selectedCategory) {
-    return <ShopPageSkeleton viewType={viewType} count={pageSize} />;
+    return <ShopPageSkeleton viewType={effectiveViewType} count={pageSize} />;
   }
 
   if (error) {
@@ -557,38 +565,71 @@ const ShopClient: React.FC = () => {
   }
   return (
     <div className="bg-white min-h-screen pb-12">
-      {/* 1. Top Breadcrumbs */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-8">
-        <div className="flex items-center gap-2 text-[14px] text-gray-500 font-medium">
-          <Link href="/" className="hover:text-[#C2002F] transition-colors">Home</Link>
-          <span className="text-gray-400">/</span>
-          {activeParentCategory ? (
-            <>
-              <Link href="/shop" className="hover:text-[#C2002F] transition-colors">Shop</Link>
-              <span className="text-gray-400">/</span>
-              {activeSubCategory ? (
-                <>
-                  <Link
-                    href={`/shop?category=${encodeURIComponent(activeParentCategory.slug)}`}
-                    className="hover:text-[#C2002F] transition-colors"
-                  >
-                    {activeParentCategory.name}
-                  </Link>
-                  <span className="text-gray-400">/</span>
-                  <span className="text-gray-900">{activeSubCategory.name}</span>
-                </>
-              ) : (
-                <span className="text-gray-900">{activeParentCategory.name}</span>
-              )}
-            </>
-          ) : activeFilterLabel ? (
-            <>
-              <Link href="/shop" className="hover:text-[#C2002F] transition-colors">Shop</Link>
-              <span className="text-gray-400">/</span>
-              <span className="text-gray-900">{activeFilterLabel}</span>
-            </>
+      {/* 1. Top Breadcrumbs (+ Mobile Sort By left of Breadcrumb & Product Count Row) */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-6 mb-4 md:mb-8">
+        <div className="flex items-center justify-between md:justify-start gap-2.5">
+          {/* Mobile Sort By (Left of Breadcrumb Row) */}
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
+            <label htmlFor="mobile-shop-sort" className="text-[12px] font-bold text-gray-700 whitespace-nowrap">
+              Sort by:
+            </label>
+            <select
+              id="mobile-shop-sort"
+              value={orderBy}
+              onChange={handleOrderChange}
+              aria-label="Sort products"
+              className="border border-gray-200 rounded-lg px-2 py-1 text-[12px] text-gray-700 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#ff003eeb] cursor-pointer max-w-[145px]"
+            >
+              <option value="-created_at">Newest First</option>
+              <option value="created_at">Oldest First</option>
+              <option value="price">Price: Low to High</option>
+              <option value="-price">Price: High to Low</option>
+              <option value="title">Name: A to Z</option>
+              <option value="-title">Name: Z to A</option>
+            </select>
+          </div>
+
+          {/* Breadcrumb Trail */}
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[14px] text-gray-500 font-medium min-w-0 justify-end md:justify-start overflow-x-auto whitespace-nowrap">
+            <Link href="/" className="hover:text-[#C2002F] transition-colors shrink-0">Home</Link>
+            <span className="text-gray-400 shrink-0">/</span>
+            {activeParentCategory ? (
+              <>
+                <Link href="/shop" className="hover:text-[#C2002F] transition-colors shrink-0">Shop</Link>
+                <span className="text-gray-400 shrink-0">/</span>
+                {activeSubCategory ? (
+                  <>
+                    <Link
+                      href={`/shop?category=${encodeURIComponent(activeParentCategory.slug)}`}
+                      className="hover:text-[#C2002F] transition-colors truncate"
+                    >
+                      {activeParentCategory.name}
+                    </Link>
+                    <span className="text-gray-400 shrink-0">/</span>
+                    <span className="text-gray-900 truncate">{activeSubCategory.name}</span>
+                  </>
+                ) : (
+                  <span className="text-gray-900 truncate">{activeParentCategory.name}</span>
+                )}
+              </>
+            ) : activeFilterLabel ? (
+              <>
+                <Link href="/shop" className="hover:text-[#C2002F] transition-colors shrink-0">Shop</Link>
+                <span className="text-gray-400 shrink-0">/</span>
+                <span className="text-gray-900 truncate">{activeFilterLabel}</span>
+              </>
+            ) : (
+              <span className="text-gray-900 shrink-0">Shop</span>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Product Count Row */}
+        <div className="md:hidden mt-2 pt-2 border-t border-gray-100 text-[12px] text-gray-600 font-medium">
+          {query ? (
+            <span>Search results for <strong>&quot;{query}&quot;</strong> ({totalPosts} products)</span>
           ) : (
-            <span className="text-gray-900">Shop</span>
+            <span>There are {totalPosts} products.</span>
           )}
         </div>
       </div>
@@ -596,9 +637,9 @@ const ShopClient: React.FC = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Main Grid with Sidebar */}
-        <div className="grid grid-cols-12 gap-8">
+        <div className="grid grid-cols-12 gap-6 lg:gap-8">
           {/* Sidebar */}
-          <div className="col-span-12 lg:col-span-3">
+          <div className="hidden lg:block lg:col-span-3">
             <ShopSidebar
               categories={categories}
               subCategories={subCategories}
@@ -643,7 +684,7 @@ const ShopClient: React.FC = () => {
               filters={filters}
               filterList={filterList}
               orderBy={orderBy}
-              viewType={viewType}
+              viewType={effectiveViewType}
               onClearAllFilters={() => {
                 setPage(1);
                 writeSavedPagination(1, '');
@@ -655,7 +696,7 @@ const ShopClient: React.FC = () => {
             />
             <ProductsGrid
               products={categoryNotFound ? [] : products}
-              viewType={viewType}
+              viewType={effectiveViewType}
               page={page}
               totalPosts={categoryNotFound ? 0 : totalPosts}
               pageSize={pageSize}
@@ -696,7 +737,7 @@ const ShopClient: React.FC = () => {
               Curated Fast-Moving Maintenance Parts &amp; Tier-1 Car Care — Island-Wide Across Sri Lanka
             </h2>
             <p className="text-[#475569] text-sm leading-relaxed mb-4">
-              Logivis Automotive specializes in 74 curated, courier-friendly (&lt; 2.00 kg) genuine
+              Logivis Automotive specializes in 82 curated, courier-friendly (&lt; 2.00 kg) genuine
               replacement components and detailing essentials tailored for Sri Lanka&apos;s primary
               vehicle fleet: Toyota (Aqua, Prius, Axio, Premio, Vitz), Honda (Vezel, Fit, Civic,
               Grace), Nissan (Leaf, X-Trail, Dayz), and Suzuki (Wagon R, Alto, Swift, Spacia) —
