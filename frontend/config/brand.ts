@@ -15,11 +15,11 @@ export const LOGIVIS_BRAND = {
   currencyCode: 'LKR',
   currencySymbol: 'Rs.',
   dispatchSummary: '1–2 Business Days Island-Wide Courier Across Sri Lanka',
-  skuCount: 74,
+  skuCount: 82,
   freeShippingThresholdLkr: 5000,
   tagline: '100% Genuine Fast-Moving Parts & Tier-1 Car Care for Sri Lankan Motorists',
   description:
-    'Specialist Sri Lankan online automotive retailer holding 74 curated, courier-friendly fast-moving maintenance parts and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — backed by 100% genuine guarantees and 1–2 business day island-wide courier delivery across Sri Lanka.',
+    'Specialist Sri Lankan online automotive retailer holding 82 curated, courier-friendly fast-moving maintenance parts, roadside tech, and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — backed by 100% genuine guarantees and 1–2 business day island-wide courier delivery across Sri Lanka.',
   socials: {
     facebook: 'https://www.facebook.com/LogivisAutomotive',
     instagram: 'https://www.instagram.com/LogivisAutomotive',
@@ -35,60 +35,98 @@ export interface ActiveCategoryPillar {
   shortDesc: string;
   searchQuery: string;
   matchKeywords: string[];
+  badgeLabel: string;
+  quickTags: Array<{ label: string; query: string }>;
 }
 
 /**
  * Six active warehouse inventory pillars matching Logivis Automotive's
- * 74 curated lightweight (< 2.00 kg) fast-moving SKUs.
+ * 82 curated courier-friendly fast-moving SKUs.
  */
 export const ACTIVE_CATEGORY_PILLARS: ActiveCategoryPillar[] = [
   {
     id: 'engine-filters',
     name: 'Engine & Filters',
     slug: 'engine-filters',
-    shortDesc: 'Cabin air, engine air & micro-oil filters',
+    shortDesc: 'Cabin air, engine air & genuine OEM oil filters',
     searchQuery: 'filter',
     matchKeywords: ['filter', 'cabin', 'engine', 'oil filter', 'air filter', 'intake'],
+    badgeLabel: 'OEM Fitment',
+    quickTags: [
+      { label: 'Oil Filters', query: 'oil filter' },
+      { label: 'Cabin Filters', query: 'cabin filter' },
+      { label: 'Air Filters', query: 'air filter' },
+    ],
   },
   {
     id: 'brake-pads-maintenance',
     name: 'Brake Pads & Maintenance',
     slug: 'brake-pads-maintenance',
-    shortDesc: 'Disc pads, brake shoes & wear hardware',
+    shortDesc: 'Ceramic disc pads, DOT 4 fluids & brake cleaners',
     searchQuery: 'brake',
     matchKeywords: ['brake', 'pad', 'shoe', 'rotor', 'caliper', 'kashiyama'],
+    badgeLabel: 'Safety Critical',
+    quickTags: [
+      { label: 'Brake Pads', query: 'brake pad' },
+      { label: 'DOT 4 Fluid', query: 'brake fluid' },
+      { label: 'Cleaners', query: 'brake cleaner' },
+    ],
   },
   {
     id: 'ignition-electrical',
-    name: 'Ignition & Electrical',
+    name: 'Ignition, Power & Tech',
     slug: 'ignition-electrical',
-    shortDesc: 'Laser Iridium plugs, nickel plugs & key cells',
+    shortDesc: 'Iridium plugs, jump starters, inflators & dash cams',
     searchQuery: 'spark plug',
-    matchKeywords: ['spark', 'plug', 'ignition', 'iridium', 'electrical', 'battery', 'key', 'coil'],
+    matchKeywords: ['spark', 'plug', 'ignition', 'iridium', 'electrical', 'battery', 'key', 'coil', 'jump', 'charger'],
+    badgeLabel: 'Roadside Ready',
+    quickTags: [
+      { label: 'Iridium Plugs', query: 'spark plug' },
+      { label: 'Jump Starters', query: 'jump starter' },
+      { label: 'Tyre Inflators', query: 'inflator' },
+    ],
   },
   {
     id: 'wipers-visibility',
     name: 'Wipers & Visibility',
     slug: 'wipers-visibility',
-    shortDesc: 'Hybrid blades, silicone refills & OSRAM/Philips bulbs',
+    shortDesc: 'Frameless hybrid blades, rain repellents & LED bulbs',
     searchQuery: 'wiper',
     matchKeywords: ['wiper', 'blade', 'refill', 'bulb', 'light', 'lamp', 'headlight', 'osram', 'philips', 'visibility'],
+    badgeLabel: 'Monsoon Ready',
+    quickTags: [
+      { label: 'Hybrid Wipers', query: 'wiper' },
+      { label: 'H4 / H11 LEDs', query: 'led' },
+      { label: 'Glass Care', query: 'windscreen' },
+    ],
   },
   {
     id: 'oils-cvt-coolants',
     name: 'Oils, CVT Fluids & Coolants',
     slug: 'oils-cvt-coolants',
-    shortDesc: '0W-20, 5W-30 synthetics, HCF-2/CVTF & coolants',
+    shortDesc: '0W-20, 5W-30 synthetics, HCF-2/CVTF & SLLC coolants',
     searchQuery: 'oil',
     matchKeywords: ['oil', 'fluid', 'cvt', 'hcf', 'coolant', 'lubricant', 'transmission', '0w-20', '5w-30', 'liqui moly'],
+    badgeLabel: 'Direct Import',
+    quickTags: [
+      { label: 'CVT / HCF-2', query: 'cvt' },
+      { label: '0W-20 / 5W-30', query: 'engine oil' },
+      { label: 'Coolants', query: 'coolant' },
+    ],
   },
   {
     id: 'car-care-detailing',
     name: 'Car Care & Detailing',
     slug: 'car-care-detailing',
-    shortDesc: 'Sonax, Soft99, Turtle Wax, STR & Dash',
+    shortDesc: '9H ceramic coatings, snow foam, waxes & plush microfiber',
     searchQuery: 'car care',
-    matchKeywords: ['care', 'detail', 'wax', 'polish', 'wash', 'shampoo', 'cleaner', 'sonax', 'soft99', 'turtle', 'dash', 'protectant', 'interior', 'exterior'],
+    matchKeywords: ['care', 'detail', 'wax', 'polish', 'wash', 'shampoo', 'cleaner', 'ceramic', 'microfiber', 'dash', 'protectant', 'interior', 'exterior'],
+    badgeLabel: 'Showroom Finish',
+    quickTags: [
+      { label: '9H Ceramic', query: 'ceramic' },
+      { label: 'Wash & Wax', query: 'wax' },
+      { label: 'Microfiber', query: 'microfiber' },
+    ],
   },
 ];
 
