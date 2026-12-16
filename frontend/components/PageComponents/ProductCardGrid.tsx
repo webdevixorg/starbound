@@ -41,7 +41,7 @@ export const ProductCardGridSkeleton: React.FC<{
             </div>
 
             {/* Skeleton Product Content Block matching ProductCardGrid */}
-            <div className="product-inner px-4 pb-4 pt-3.5 flex flex-col flex-grow bg-white border-t border-[#E8EEF5]">
+            <div className="product-inner px-3 pb-3.5 pt-3 sm:px-4 sm:pb-4 sm:pt-3.5 flex flex-col flex-grow bg-white border-t border-[#E8EEF5]">
               <div className="flex-grow">
                 {/* Brand Tag & SKU */}
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -65,7 +65,9 @@ export const ProductCardGridSkeleton: React.FC<{
               {/* Price + Right-Aligned Add to Cart Row */}
               <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
                 <Skeleton width={82} height={22} />
-                <Skeleton width={92} height={34} borderRadius="0.5rem" />
+                <div className="product-card-inline-cta">
+                  <Skeleton width={92} height={34} borderRadius="0.5rem" />
+                </div>
               </div>
             </div>
           </div>
@@ -253,198 +255,229 @@ const ProductCardGrid: React.FC<{
   }
 
   return (
-    <div
-      key={product.id}
-      className={`product-card product-card-grid group/card h-full flex flex-col bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl overflow-hidden shadow-glass hover:border-[#FF003E]/60 hover:shadow-glass-hover transition-all duration-300 relative ${className}`}
-    >
-      {/* Top-Left Badges (Discount + Stock Status) */}
-      <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none select-none">
-        {discountPercent > 0 && (
-          <span className="bg-[#ff003eeb] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
-            -{discountPercent}%
-          </span>
-        )}
-        {isOutOfStock ? (
-          <span className="bg-slate-700 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
-            Out of Stock
-          </span>
-        ) : isLowStock ? (
-          <span className="bg-[#B45309] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
-            Only {product.stock_quantity} Left
-          </span>
-        ) : (
-          <span className="bg-[#EFF8E9] backdrop-blur-xs text-[#2E6B12] border border-[#5CAA2E]/40 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md w-fit">
-            In Stock
-          </span>
-        )}
-      </div>
-
-      {/* Hover Quick Actions */}
-      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2 opacity-0 translate-x-2 group-hover/card:opacity-100 group-hover/card:translate-x-0 transition-all duration-300">
-        <button
-          type="button"
-          onClick={() => setModalVisible(true)}
-          className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-md border border-[#DCE3EC] shadow-xs hover:bg-[#ff003eeb] hover:border-[#ff003eeb] hover:text-white flex items-center justify-center text-[#334155] transition-colors"
-          title="Quick View"
-          aria-label="Quick View"
-        >
-          <svg className="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-        </button>
-      </div>
-
-      {/* Image Container — Full-bleed edge-to-edge */}
-      <div className="relative w-full aspect-square overflow-hidden bg-white">
-        <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
-          {product.images && product.images.length > 0 ? (
-            (() => {
-              const finalUrl1 = getPublicImageUrl(
-                'products',
-                product.id,
-                product.images[0].image_path
-              );
-              const finalUrl2 = hasSecondImage
-                ? getPublicImageUrl(
-                    'products',
-                    product.id,
-                    product.images[1].image_path
-                  )
-                : '';
-
-              return (
-                <>
-                  {hasSecondImage && finalUrl2 && (
-                    <Image
-                      src={finalUrl2}
-                      alt={`${product.title} - Alternate`}
-                      fill
-                      className="object-cover transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  )}
-                  {finalUrl1 && (
-                    <Image
-                      src={finalUrl1}
-                      alt={product.title || 'Product'}
-                      fill
-                      className={`object-cover transition-opacity duration-500 ease-in-out ${
-                        hasSecondImage && finalUrl2
-                          ? 'opacity-100 group-hover/card:opacity-0'
-                          : 'opacity-100'
-                      }`}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  )}
-                </>
-              );
-            })()
-          ) : null}
-        </Link>
-      </div>
-
-      {/* Dynamic Vehicle Fitment Verification Bar */}
-      {fitment && (
-        <div
-          className={`px-3.5 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-y ${
-            fitment.status === 'fits'
-              ? 'bg-[#EFF8E9] text-[#2E6B12] border-[#5CAA2E]/35'
-              : 'bg-amber-50 text-amber-800 border-amber-200/80'
-          }`}
-        >
-          <span className="truncate">{fitment.badgeText}</span>
+    <>
+      <div
+        key={product.id}
+        className={`product-card product-card-grid group/card h-full flex flex-col bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl overflow-hidden shadow-glass hover:border-[#FF003E]/60 hover:shadow-glass-hover transition-all duration-300 relative ${className}`}
+      >
+        {/* Top-Left Badges (Discount + Stock Status) */}
+        <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1.5 pointer-events-none select-none">
+          {discountPercent > 0 && (
+            <span className="bg-[#ff003eeb] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
+              -{discountPercent}%
+            </span>
+          )}
+          {isOutOfStock ? (
+            <span className="bg-slate-700 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
+              Out of Stock
+            </span>
+          ) : isLowStock ? (
+            <span className="bg-[#B45309] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shadow-xs w-fit">
+              Only {product.stock_quantity} Left
+            </span>
+          ) : (
+            <span className="bg-[#EFF8E9] backdrop-blur-xs text-[#2E6B12] border border-[#5CAA2E]/40 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md w-fit">
+              In Stock
+            </span>
+          )}
         </div>
-      )}
 
-      {/* Product Content Block */}
-      <div className="product-inner px-4 pb-4 pt-3.5 flex flex-col flex-grow bg-white/95 z-10 relative border-t border-[#E8EEF5]">
-        <div className="flex-grow">
-          {/* Brand / Main Subcategory & SKU Code */}
-          <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[18px]">
-            {product.brand_name ? (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] px-2 py-0.5 rounded-md truncate max-w-[55%]">
-                {product.brand_name}
-              </span>
-            ) : mainSubCategory ? (
-              <Link
-                href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
-                title={mainSubCategory.name}
-                className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] hover:bg-[#2E6B12] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
-              >
-                {mainSubCategory.name}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {product.sku && (
-              <span
-                className="font-mono text-[10px] font-medium text-[#475569] truncate"
-                title={`Part # / SKU: ${product.sku}`}
-              >
-                {product.sku}
-              </span>
-            )}
-          </div>
+        {/* Hover Quick Actions */}
+        <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10 flex flex-col gap-2 opacity-0 translate-x-2 group-hover/card:opacity-100 group-hover/card:translate-x-0 transition-all duration-300">
+          <button
+            type="button"
+            onClick={() => setModalVisible(true)}
+            className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-md border border-[#DCE3EC] shadow-xs hover:bg-[#ff003eeb] hover:border-[#ff003eeb] hover:text-white flex items-center justify-center text-[#334155] transition-colors"
+            title="Quick View"
+            aria-label="Quick View"
+          >
+            <svg className="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
 
-          {/* Fixed 2-line Title */}
-          <Link href={`/shop/${product.slug}`} className="block mb-2">
-            <h2 className="font-heading text-[14px] font-semibold text-[#0B1320] line-clamp-2 hover:text-[#C2002F] transition-colors leading-[1.35] h-[2.7em] overflow-hidden">
-              {product.title}
-            </h2>
+        {/* Image Container — Full-bleed edge-to-edge */}
+        <div className="relative w-full aspect-square overflow-hidden bg-white">
+          <Link href={`/shop/${product.slug}`} className="block relative w-full h-full">
+            {product.images && product.images.length > 0 ? (
+              (() => {
+                const finalUrl1 = getPublicImageUrl(
+                  'products',
+                  product.id,
+                  product.images[0].image_path
+                );
+                const finalUrl2 = hasSecondImage
+                  ? getPublicImageUrl(
+                      'products',
+                      product.id,
+                      product.images[1].image_path
+                    )
+                  : '';
+
+                return (
+                  <>
+                    {hasSecondImage && finalUrl2 && (
+                      <Image
+                        src={finalUrl2}
+                        alt={`${product.title} - Alternate`}
+                        fill
+                        className="object-cover transition-opacity duration-500 ease-in-out opacity-0 group-hover/card:opacity-100"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    )}
+                    {finalUrl1 && (
+                      <Image
+                        src={finalUrl1}
+                        alt={product.title || 'Product'}
+                        fill
+                        className={`object-cover transition-opacity duration-500 ease-in-out ${
+                          hasSecondImage && finalUrl2
+                            ? 'opacity-100 group-hover/card:opacity-0'
+                            : 'opacity-100'
+                        }`}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    )}
+                  </>
+                );
+              })()
+            ) : null}
           </Link>
 
-          {/* Rating & Inventory Meta */}
-          <div className="flex items-center justify-between gap-1.5 mb-3">
-            <div className="flex items-center gap-1">
-              <div className="flex text-[#D97706]">
-                {[...Array(5)].map((_, i) => (
-                  <svg
-                    key={i}
-                    className={`w-3.5 h-3.5 ${i < (product.rating || 5) ? 'fill-current' : 'text-slate-200'}`}
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                ))}
-              </div>
-              <span className="text-[11px] text-[#475569]">
-                ({product.reviews_count || 0})
-              </span>
-            </div>
-            {!isOutOfStock && typeof product.stock_quantity === 'number' && product.stock_quantity > 0 && (
-              <span className="text-[10px] font-semibold text-[#2E6B12]">
-                {product.stock_quantity} ready
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Price + Right-Aligned Add to Cart Row */}
-        <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
-          <div className="flex flex-col min-w-0">
-            <span className="font-heading text-[16px] sm:text-[17px] font-bold text-[#0B1320] leading-tight whitespace-nowrap">
-              {convertPrice(product.price).formatted}
-            </span>
-            {product.compare_price && product.compare_price > product.price && (
-              <span className="text-[11px] text-slate-400 line-through leading-tight whitespace-nowrap">
-                {convertPrice(product.compare_price).formatted}
-              </span>
-            )}
-          </div>
-
+          {/* Compact Floating Round Add-to-Cart Button on narrow tiles (<250px) */}
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className={`shrink-0 transition-all duration-200 font-heading font-bold uppercase text-[11px] tracking-wider px-3 py-2 rounded-lg flex items-center justify-center whitespace-nowrap ${
+            title={isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+            aria-label={isOutOfStock ? `${product.title} is out of stock` : `Add ${product.title} to cart`}
+            className={`product-card-fab absolute bottom-2.5 right-2.5 z-10 w-9 h-9 rounded-full items-center justify-center ring-2 ring-white/95 transition-all duration-200 ${
               isOutOfStock
-                ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
-                : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
+                ? 'bg-slate-200/95 text-slate-400 cursor-not-allowed shadow-sm'
+                : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-95 text-white shadow-md'
             }`}
           >
-            {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+            <svg
+              className="w-[18px] h-[18px]"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
           </button>
+        </div>
+
+        {/* Dynamic Vehicle Fitment Verification Bar */}
+        {fitment && (
+          <div
+            className={`px-3 sm:px-3.5 py-1.5 text-[11px] font-bold flex items-center gap-1.5 border-y ${
+              fitment.status === 'fits'
+                ? 'bg-[#EFF8E9] text-[#2E6B12] border-[#5CAA2E]/35'
+                : 'bg-amber-50 text-amber-800 border-amber-200/80'
+            }`}
+          >
+            <span className="truncate">{fitment.badgeText}</span>
+          </div>
+        )}
+
+        {/* Product Content Block */}
+        <div className="product-inner px-3 pb-3.5 pt-3 sm:px-4 sm:pb-4 sm:pt-3.5 flex flex-col flex-grow bg-white/95 z-10 relative border-t border-[#E8EEF5]">
+          <div className="flex-grow">
+            {/* Brand / Main Subcategory & SKU Code */}
+            <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[18px]">
+              {product.brand_name ? (
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] px-2 py-0.5 rounded-md truncate max-w-[55%]">
+                  {product.brand_name}
+                </span>
+              ) : mainSubCategory ? (
+                <Link
+                  href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
+                  title={mainSubCategory.name}
+                  className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] hover:bg-[#2E6B12] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
+                >
+                  {mainSubCategory.name}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {product.sku && (
+                <span
+                  className="font-mono text-[10px] font-medium text-[#475569] truncate"
+                  title={`Part # / SKU: ${product.sku}`}
+                >
+                  {product.sku}
+                </span>
+              )}
+            </div>
+
+            {/* Fixed 2-line Title */}
+            <Link href={`/shop/${product.slug}`} className="block mb-2">
+              <h2 className="font-heading text-[13.5px] sm:text-[14px] font-semibold text-[#0B1320] line-clamp-2 hover:text-[#C2002F] transition-colors leading-[1.35] h-[2.7em] overflow-hidden">
+                {product.title}
+              </h2>
+            </Link>
+
+            {/* Rating & Inventory Meta */}
+            <div className="flex items-center justify-between gap-1.5 mb-2.5 sm:mb-3">
+              <div className="flex items-center gap-1 min-w-0">
+                <div className="flex text-[#D97706] shrink-0">
+                  {[...Array(5)].map((_, i) => (
+                    <svg
+                      key={i}
+                      className={`w-3.5 h-3.5 ${i < (product.rating || 5) ? 'fill-current' : 'text-slate-200'}`}
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <span className="text-[11px] text-[#475569] truncate">
+                  ({product.reviews_count || 0})
+                </span>
+              </div>
+              {!isOutOfStock && typeof product.stock_quantity === 'number' && product.stock_quantity > 0 && (
+                <span className="text-[10px] font-semibold text-[#2E6B12] shrink-0">
+                  {product.stock_quantity} ready
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Price + Right-Aligned Add to Cart Row (inline CTA shown only when card >= 250px) */}
+          <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
+            <div className="flex flex-col min-w-0">
+              <span className="font-heading text-[15px] sm:text-[17px] font-bold text-[#0B1320] leading-tight truncate">
+                {convertPrice(product.price).formatted}
+              </span>
+              {product.compare_price && product.compare_price > product.price && (
+                <span className="text-[11px] text-slate-400 line-through leading-tight truncate">
+                  {convertPrice(product.compare_price).formatted}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isOutOfStock}
+              className={`product-card-inline-cta shrink-0 transition-all duration-200 font-heading font-bold uppercase text-[11px] tracking-wider px-3 py-2 rounded-lg items-center justify-center whitespace-nowrap ${
+                isOutOfStock
+                  ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                  : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
+              }`}
+            >
+              {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -455,7 +488,7 @@ const ProductCardGrid: React.FC<{
           onClose={() => setModalVisible(false)}
         />
       )}
-    </div>
+    </>
   );
 };
 

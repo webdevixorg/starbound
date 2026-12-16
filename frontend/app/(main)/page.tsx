@@ -496,13 +496,13 @@ export default function HomePage() {
         </div>
 
         {productsLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
             {Array.from({ length: 5 }).map((_, idx) => (
               <div key={idx} className="bg-white/80 border border-[#DCE3EC] rounded-2xl h-96 animate-pulse" />
             ))}
           </div>
         ) : getActiveProducts().length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
             {getActiveProducts().slice(0, 5).map((product, idx) => (
               <ProductCardGrid
                 key={product.id}

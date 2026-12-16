@@ -276,4 +276,28 @@ html {
   font-weight: 650;
 }
 
+/* Adaptive ProductCardGrid CTA: floating round cart button on narrow tiles (<250px), inline CTA on wider tiles */
+.product-card-grid {
+  container-type: inline-size;
+  container-name: product-card;
+}
+
+.product-card-fab {
+  display: inline-flex;
+}
+
+.product-card-inline-cta {
+  display: none;
+}
+
+@container product-card (min-width: 250px) {
+  .product-card-fab {
+    display: none;
+  }
+
+  .product-card-inline-cta {
+    display: inline-flex;
+  }
+}
+
 
