@@ -60,15 +60,13 @@ export const ProductCardGridSkeleton: React.FC<{
                   <Skeleton width={88} height={13} />
                   <Skeleton width={46} height={12} />
                 </div>
-
-                {/* LKR Price */}
-                <div className="mb-3.5">
-                  <Skeleton width={96} height={22} />
-                </div>
               </div>
 
-              {/* Full-width Add to Cart CTA */}
-              <Skeleton height={38} borderRadius="0.5rem" />
+              {/* Price + Right-Aligned Add to Cart Row */}
+              <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
+                <Skeleton width={82} height={22} />
+                <Skeleton width={92} height={34} borderRadius="0.5rem" />
+              </div>
             </div>
           </div>
         </div>
@@ -401,33 +399,34 @@ const ProductCardGrid: React.FC<{
               </span>
             )}
           </div>
+        </div>
 
-          {/* Uniform Bold LKR Pricing */}
-          <div className="flex items-baseline gap-2 mb-3.5">
-            <span className="font-heading text-[17px] font-bold text-[#0B1320]">
+        {/* Price + Right-Aligned Add to Cart Row */}
+        <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
+          <div className="flex flex-col min-w-0">
+            <span className="font-heading text-[16px] sm:text-[17px] font-bold text-[#0B1320] leading-tight whitespace-nowrap">
               {convertPrice(product.price).formatted}
             </span>
             {product.compare_price && product.compare_price > product.price && (
-              <span className="text-[12px] text-slate-400 line-through">
+              <span className="text-[11px] text-slate-400 line-through leading-tight whitespace-nowrap">
                 {convertPrice(product.compare_price).formatted}
               </span>
             )}
           </div>
-        </div>
 
-        {/* Harmonized #ff003eeb Add to Cart CTA */}
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={isOutOfStock}
-          className={`w-full transition-all duration-200 font-heading font-bold uppercase text-[12px] tracking-wider py-2.5 rounded-lg flex items-center justify-center mt-auto ${
-            isOutOfStock
-              ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
-              : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
-          }`}
-        >
-          {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-        </button>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className={`shrink-0 transition-all duration-200 font-heading font-bold uppercase text-[11px] tracking-wider px-3 py-2 rounded-lg flex items-center justify-center whitespace-nowrap ${
+              isOutOfStock
+                ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
+            }`}
+          >
+            {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+          </button>
+        </div>
       </div>
 
       {modalVisible && (
