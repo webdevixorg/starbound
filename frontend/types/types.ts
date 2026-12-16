@@ -235,6 +235,7 @@ export interface ProductInventory {
 export interface ProductMetadata {
   rating?: number;
   reviews_count?: number;
+  part_number?: string | null;
   features?: string[];
   specifications?: Array<{
     name: string;

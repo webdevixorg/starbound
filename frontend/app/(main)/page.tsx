@@ -318,25 +318,40 @@ export default function HomePage() {
       )}
 
       {/* 1. SHOP BY 6 CORE MAINTENANCE PILLARS */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-          <div>
-            <span className="text-xs font-bold uppercase text-[#C2002F] tracking-[0.18em]">
-              In-Stock Island-Wide Catalog
-            </span>
-            <h1 className="font-heading text-2xl md:text-3xl font-bold text-[#0B1320] tracking-tight mt-1">
-              Shop By 6 Core Maintenance Pillars
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#C2002F] tracking-[0.16em] bg-[#FFF0F3] border border-[#FF003E]/25 px-3 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb]" />
+                In-Stock Island-Wide Catalog
+              </span>
+              {selectedVehicle?.brand && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#2E6B12] bg-[#EFF8E9] border border-[#5CAA2E]/30 px-3 py-1 rounded-full">
+                  <span>✓</span>
+                  <span>
+                    Tailored for {[selectedVehicle.brand, selectedVehicle.model].filter(Boolean).join(' ')}
+                  </span>
+                </span>
+              )}
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl md:text-[34px] font-bold text-[#0B1320] tracking-tight leading-tight">
+              Shop By Category
             </h1>
+            <p className="text-sm text-[#475569] max-w-2xl">
+              Explore {LOGIVIS_BRAND.skuCount}+ genuine OEM parts, roadside essentials, and Tier-1 detailing supplies ready for 1–2 day courier dispatch across Sri Lanka.
+            </p>
           </div>
           <Link
             href="/shop"
-            className="text-xs font-bold uppercase tracking-wider text-[#C2002F] hover:text-[#0B1320] transition-colors"
+            className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl bg-white hover:bg-[#ff003eeb] text-[#0B1320] hover:text-white border border-[#DCE3EC] hover:border-[#ff003eeb] px-4 py-2.5 text-xs font-heading font-bold uppercase tracking-wider shadow-xs transition-all duration-200"
           >
-            View All {LOGIVIS_BRAND.skuCount}+ SKUs →
+            <span>Browse All {LOGIVIS_BRAND.skuCount}+ Products</span>
+            <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
             const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
             const rawImg = matchedCat?.images?.[0]?.image_path || '';
@@ -345,35 +360,84 @@ export default function HomePage() {
                 ? rawImg
                 : `${baseMediaUrl}/categories/${rawImg}`
               : '';
-            const href = matchedCat?.slug
+            const baseHref = matchedCat?.slug
               ? `/shop?category=${encodeURIComponent(matchedCat.slug.trim())}`
               : `/shop?query=${encodeURIComponent(pillar.searchQuery)}`;
+            const vehicleSuffix = selectedVehicle?.brand
+              ? `&brand=${encodeURIComponent(selectedVehicle.brand)}`
+              : '';
+            const href = `${baseHref}${vehicleSuffix}`;
 
             return (
-              <Link
+              <div
                 key={pillar.id}
-                href={href}
-                className="bg-white/85 backdrop-blur-md border border-[#DCE3EC] rounded-2xl p-4 sm:p-5 text-center shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/60 hover:bg-white transition-all duration-200 group flex flex-col items-center"
+                className="group relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-5 sm:p-6"
               >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden mb-3.5 border border-[#E8EEF5] group-hover:border-[#FF003E]/45 transition-all bg-[#F4F7FB] group-hover:bg-[#FFF0F3] flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F]">
-                  {catImgUrl ? (
-                    <img
-                      loading="lazy"
-                      src={catImgUrl}
-                      alt={pillar.name}
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <PillarIcon id={pillar.id} />
-                  )}
+                {/* Subtle crimson radial accent glow on hover */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-br from-[#ff003eeb]/10 via-[#ff003eeb]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                />
+
+                <div>
+                  {/* Top Row: Framed Icon/Thumb + Badge */}
+                  <div className="flex items-start justify-between gap-4 mb-4">
+                    <Link
+                      href={href}
+                      aria-label={`Browse ${pillar.name}`}
+                      className="w-16 h-16 rounded-2xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2.5 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
+                    >
+                      {catImgUrl ? (
+                        <img
+                          loading="lazy"
+                          src={catImgUrl}
+                          alt={pillar.name}
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                        />
+                      ) : (
+                        <PillarIcon id={pillar.id} />
+                      )}
+                    </Link>
+
+                    <span className="inline-flex items-center rounded-full bg-[#F4F7FB] group-hover:bg-[#FFF0F3] border border-[#DCE3EC] group-hover:border-[#FF003E]/25 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#475569] group-hover:text-[#C2002F] transition-colors">
+                      {pillar.badgeLabel}
+                    </span>
+                  </div>
+
+                  {/* Title & Subtitle */}
+                  <Link href={href} className="block">
+                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#0B1320] group-hover:text-[#C2002F] transition-colors leading-snug">
+                      {pillar.name}
+                    </h2>
+                    <p className="text-xs sm:text-[13px] text-[#475569] mt-1 leading-relaxed">
+                      {pillar.shortDesc}
+                    </p>
+                  </Link>
                 </div>
-                <h3 className="font-heading text-xs sm:text-sm font-bold text-[#0B1320] group-hover:text-[#C2002F] transition-colors leading-snug">
-                  {pillar.name}
-                </h3>
-                <span className="text-[11px] text-[#475569] mt-1 leading-snug line-clamp-2">
-                  {pillar.shortDesc}
-                </span>
-              </Link>
+
+                {/* Quick Sub-Category Filter Chips + Explore Link */}
+                <div className="mt-5 pt-4 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {pillar.quickTags.map((tag) => (
+                      <Link
+                        key={tag.label}
+                        href={`/shop?query=${encodeURIComponent(tag.query)}${vehicleSuffix}`}
+                        className="rounded-full bg-[#F4F7FB] hover:bg-[#ff003eeb] border border-[#DCE3EC] hover:border-[#ff003eeb] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:text-white transition-colors"
+                      >
+                        {tag.label}
+                      </Link>
+                    ))}
+                  </div>
+
+                  <Link
+                    href={href}
+                    className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#C2002F] group-hover:translate-x-0.5 transition-transform shrink-0"
+                  >
+                    <span>Explore</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
             );
           })}
         </div>

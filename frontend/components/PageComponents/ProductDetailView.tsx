@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types/types';
 import { useCart } from '@/context/CartContext';
@@ -18,6 +18,12 @@ import {
   buildWhatsAppFitmentUrl,
   evaluateProductFitment,
 } from '@/config/brand';
+import { AIPromotionsResponse, fetchAIPromotions } from '@/services/apiAiEngine';
+import {
+  PostAddToCartPromoSheet,
+  ProductBuyBoxPromoStrip,
+  ProductPromoSidebar,
+} from '@/components/ai/ProductPromoRail';
 
 const ReviewsSystem = dynamic(() => import('./Review'), {
   loading: () => <p className="text-gray-500 py-8 text-center">Loading reviews...</p>,
@@ -28,19 +34,97 @@ const SalesAssistant = dynamic(() => import('@/components/ai/SalesAssistant'), {
   ssr: false,
 });
 
+const HIGHLIGHT_GRID_COLS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+};
+
 interface ProductDetailViewProps {
   product: Product | null;
   relatedProducts: Product[];
 }
 
 const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedProducts }) => {
-  const { dispatch } = useCart();
+  const { state: cartState, dispatch } = useCart();
   const { showToast } = useToast();
   const { role } = useAuth();
   const { convertPrice } = useSiteSettings();
   const { selectedVehicle } = useSelectedVehicle();
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
+  const [promotions, setPromotions] = useState<AIPromotionsResponse | null>(null);
+  const [aiOpenSignal, setAiOpenSignal] = useState<{ nonce: number; prompt?: string } | null>(null);
+  const [showPostCartSheet, setShowPostCartSheet] = useState<boolean>(false);
+  const [showStickyWhatsapp, setShowStickyWhatsapp] = useState<boolean>(false);
+  const buyBoxWhatsappRef = useRef<HTMLAnchorElement | null>(null);
+
+  const vehicleLabel = useMemo(() => {
+    if (!selectedVehicle?.brand) return '';
+    return [selectedVehicle.brand, selectedVehicle.model, selectedVehicle.chassisCode || selectedVehicle.engine]
+      .filter(Boolean)
+      .join(' ');
+  }, [selectedVehicle]);
+
+  const handleAskAI = useCallback((prompt?: string) => {
+    setShowPostCartSheet(false);
+    setAiOpenSignal({ nonce: Date.now(), prompt });
+  }, []);
+
+  // Hydrate personalized promotions once and share across inline strip, sticky sidebar, and AI assistant
+  useEffect(() => {
+    if (!product) return;
+    let active = true;
+    const hydratePromos = async () => {
+      try {
+        const res = await fetchAIPromotions({
+          product_id: product.id,
+          product_slug: product.slug,
+          product_sku: product.sku,
+          trigger_type: 'init',
+          cart_items: cartState.items.map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          selected_vehicle: selectedVehicle
+            ? {
+                brand: selectedVehicle.brand,
+                model: selectedVehicle.model,
+                engine: selectedVehicle.engine,
+                chassisCode: selectedVehicle.chassisCode,
+              }
+            : null,
+        });
+        if (active) setPromotions(res);
+      } catch {
+        // Non-blocking fallback if backend is offline
+      }
+    };
+    hydratePromos();
+    return () => {
+      active = false;
+    };
+  }, [product, cartState.items, selectedVehicle]);
+
+  // Show sticky bottom-left WhatsApp pill only after scrolling past the Buy Box WhatsApp button
+  useEffect(() => {
+    const target = buyBoxWhatsappRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      setShowStickyWhatsapp(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setShowStickyWhatsapp(!entries[0]?.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [product?.id]);
 
   if (!product) {
     return (
@@ -65,6 +149,8 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
   const fitment = evaluateProductFitment(product, selectedVehicle);
   const whatsappUrl = buildWhatsAppFitmentUrl(product, selectedVehicle);
   const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
+  const resolvedRating = Number(product.rating || product.average_rating || 0);
+  const hasReviews = (product.reviews_count || 0) > 0 || resolvedRating > 0;
 
   return (
     <div className="w-full bg-[#F8FAFC] pb-20 pt-4 font-sans text-[#0F172A]">
@@ -148,8 +234,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               <div className="flex flex-wrap items-center gap-3 mt-3 text-xs">
                 {product.sku && (
                   <div className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1">
-                    <span className="text-[#475569] font-semibold">Part # / SKU:</span>
+                    <span className="text-[#475569] font-semibold">SKU:</span>
                     <span className="font-mono font-semibold text-[#0F172A]">{product.sku}</span>
+                  </div>
+                )}
+                {product.part_number && product.part_number !== product.sku && (
+                  <div className="inline-flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-2.5 py-1">
+                    <span className="text-[#475569] font-semibold">OEM Part #:</span>
+                    <span className="font-mono font-semibold text-[#0F172A]">{product.part_number}</span>
                   </div>
                 )}
                 {product.brand_name && (
@@ -181,7 +273,11 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 {[...Array(5)].map((_, i) => (
                   <svg
                     key={i}
-                    className={`w-4 h-4 ${i < (product.rating || 5) ? 'fill-current' : 'text-slate-300'}`}
+                    className={`w-4 h-4 ${
+                      hasReviews && i < Math.round(resolvedRating)
+                        ? 'fill-current'
+                        : 'fill-current text-slate-300'
+                    }`}
                     viewBox="0 0 20 20"
                   >
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -189,7 +285,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 ))}
               </div>
               <span className="text-sm text-[#475569] hover:text-[#C2002F] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
-                Read reviews ({product.reviews_count || 0})
+                {hasReviews ? `Read reviews (${product.reviews_count || 0})` : 'No reviews yet'}
               </span>
               <span className="text-slate-300">|</span>
               <span className="text-sm text-[#475569] hover:text-[#C2002F] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
@@ -273,6 +369,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                     },
                   });
                   showToast(`"${product.title}" added to cart!`, 'success');
+                  setShowPostCartSheet(true);
                 }}
                 className={`flex-1 min-w-[170px] h-12 rounded-xl font-heading font-bold uppercase text-sm tracking-wider flex items-center justify-center transition-all shadow-xs ${
                   isOutOfStock
@@ -284,6 +381,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               </button>
 
               <a
+                ref={buyBoxWhatsappRef}
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -303,6 +401,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               unitPrice={Number(product.price) || 0}
               quantity={quantity}
               onSelectQuantity={(nextQty) => setQuantity(Math.max(1, nextQty))}
+            />
+
+            {/* Calm Contextual Social Proof & Tiered Parcel Savings Strip */}
+            <ProductBuyBoxPromoStrip
+              promotions={promotions}
+              vehicleLabel={vehicleLabel}
+              onAskAI={handleAskAI}
             />
             
             {/* Trust & Fulfillment Guarantees */}
@@ -333,8 +438,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
         </div>
 
-        {/* Tabbed Info section: Description, Product Details, Reviews */}
-        <div className="bg-white rounded-3xl shadow-sm border border-[#DCE3EC] overflow-hidden mb-12 min-h-[540px] flex flex-col">
+        {/* Tabbed Info + Sticky Personalized Promo Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 items-start">
+        <div className="lg:col-span-8 bg-white rounded-3xl shadow-sm border border-[#DCE3EC] overflow-hidden min-h-[540px] flex flex-col">
           {/* Enhanced Tab Navigation Header */}
           <div className="flex border-b border-[#DCE3EC] bg-gray-50/80 px-2 sm:px-6 pt-2 overflow-x-auto gap-2">
             <button
@@ -393,7 +499,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               <div className="space-y-10">
                 {/* Dynamic Product Highlights Grid */}
                 {product.highlights && product.highlights.length > 0 && (
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${Math.min(product.highlights.length, 4)} gap-4`}>
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${HIGHLIGHT_GRID_COLS[Math.min(product.highlights.length, 4)] || 'lg:grid-cols-4'} gap-4`}>
                     {product.highlights.map((highlight, hIdx) => {
                       const getHighlightSvg = (iconName?: string) => {
                         switch (iconName) {
@@ -639,9 +745,20 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
           </div>
         </div>
 
+        {/* Sticky Personalized Service Advisor & Smart Bundle Rail */}
+        <div className="lg:col-span-4">
+          <ProductPromoSidebar
+            product={product}
+            promotions={promotions}
+            vehicleLabel={vehicleLabel}
+            onAskAI={handleAskAI}
+          />
+        </div>
+        </div>
+
         {/* Related Products Section */}
         {relatedProducts && relatedProducts.length > 0 && (
-          <div className="w-full">
+          <div id="related-maintenance-parts" className="w-full scroll-mt-24">
             <div className="flex items-center gap-2 mb-6">
               <h2 className="font-heading text-xl md:text-2xl font-bold uppercase text-[#0F172A] tracking-tight">
                 Related Maintenance Parts
@@ -662,22 +779,38 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
       </div>
 
-      {/* Sticky WhatsApp Fitment Concierge Action */}
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#059669] hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-emerald-400/40 transition-all hover:scale-[1.02]"
-        title="Confirm chassis fitment on WhatsApp"
-      >
-        <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
-        </svg>
-        <span>Consult Fitment on WhatsApp</span>
-      </a>
+      {/* Sticky WhatsApp Fitment Concierge Action (only shown after scrolling past Buy Box) */}
+      {showStickyWhatsapp && (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#059669] hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-emerald-400/40 transition-all hover:scale-[1.02]"
+          title="Confirm chassis fitment on WhatsApp"
+        >
+          <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.9 7c0 5.46-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+          </svg>
+          <span>Consult Fitment on WhatsApp</span>
+        </a>
+      )}
 
-      {/* Real-Time AI Parts & Bundle Sales Assistant */}
-      <SalesAssistant product={product} relatedProducts={relatedProducts} />
+      {/* Calm Intent-Triggered Confirmation & Bundle Sheet (only on Add to Cart) */}
+      <PostAddToCartPromoSheet
+        isOpen={showPostCartSheet}
+        onClose={() => setShowPostCartSheet(false)}
+        product={product}
+        promotions={promotions}
+      />
+
+      {/* Real-Time AI Parts & Bundle Sales Assistant (Quiet Mode: on-demand + 1 exit nudge max) */}
+      <SalesAssistant
+        product={product}
+        relatedProducts={relatedProducts}
+        externalPromotions={promotions}
+        openSignal={aiOpenSignal}
+        quietMode
+      />
     </div>
   );
 };

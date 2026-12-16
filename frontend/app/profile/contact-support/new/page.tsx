@@ -81,7 +81,7 @@ const NewTicketPage: React.FC = () => {
 
       // Redirect to ticket details after a short delay
       setTimeout(() => {
-        router.push(`/support/contact/${ticket.id}`);
+        router.push(`/profile/contact-support/${ticket.id}`);
       }, 2000);
     } catch (err: unknown) {
       const errorMessage =

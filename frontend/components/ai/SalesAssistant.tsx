@@ -6,6 +6,7 @@ import { useCart } from '@/context/CartContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 import useToast from '@/hooks/useToast';
 import {
+  AIPromotionsResponse,
   BundleOffer,
   SocialShareCardPayload,
   TierStatus,
@@ -30,6 +31,9 @@ interface ChatMessage {
 interface SalesAssistantProps {
   product: Product;
   relatedProducts?: Product[];
+  externalPromotions?: AIPromotionsResponse | null;
+  openSignal?: { nonce: number; prompt?: string } | null;
+  quietMode?: boolean;
 }
 
 const getOrCreateSessionId = (): string => {
@@ -41,7 +45,12 @@ const getOrCreateSessionId = (): string => {
   return created;
 };
 
-const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
+const SalesAssistant: React.FC<SalesAssistantProps> = ({
+  product,
+  externalPromotions,
+  openSignal,
+  quietMode = false,
+}) => {
   const { state: cartState, dispatch } = useCart();
   const { selectedVehicle } = useSelectedVehicle();
   const { showToast } = useToast();
@@ -72,6 +81,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
   });
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const lastHandledSignalRef = useRef<number>(0);
   const cartItemCount = useMemo(
     () => cartState.items.reduce((sum, item) => sum + (item.quantity || 1), 0),
     [cartState.items]
@@ -95,8 +105,21 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
     }
   }, [dispatch, showToast]);
 
-  // Hydrate product promotions, social proof badge, and tier status
+  // Sync externally hydrated promotions from ProductDetailView when provided
   useEffect(() => {
+    if (!externalPromotions) return;
+    setInitialBundle(externalPromotions.bundle_offer || null);
+    setInitialShareCard(externalPromotions.social_share_card || null);
+    setSocialProofBadge(externalPromotions.social_proof_badge || '');
+    setTierStatus(externalPromotions.tier_status || null);
+    if (externalPromotions.trigger_prompts) {
+      setTriggerPrompts(externalPromotions.trigger_prompts);
+    }
+  }, [externalPromotions]);
+
+  // Hydrate product promotions directly only when not supplied by parent
+  useEffect(() => {
+    if (externalPromotions !== undefined) return;
     let active = true;
     const hydrate = async () => {
       try {
@@ -111,6 +134,14 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
             price: i.price,
             quantity: i.quantity,
           })),
+          selected_vehicle: selectedVehicle
+            ? {
+                brand: selectedVehicle.brand,
+                model: selectedVehicle.model,
+                engine: selectedVehicle.engine,
+                chassisCode: selectedVehicle.chassisCode,
+              }
+            : null,
         });
         if (!active) return;
         setInitialBundle(res.bundle_offer || null);
@@ -128,7 +159,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
     return () => {
       active = false;
     };
-  }, [product.id, product.slug, product.sku, cartItemCount, cartState.items]);
+  }, [externalPromotions, product.id, product.slug, product.sku, cartItemCount, cartState.items, selectedVehicle]);
 
   // Auto-scroll chat drawer
   useEffect(() => {
@@ -218,12 +249,43 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
     ]
   );
 
-  // Wire client-side behavioral triggers (16s dwell, add-to-cart, exit-intent)
+  // Allow inline PDP links/buttons to open the assistant with an optional contextual question
+  useEffect(() => {
+    if (!openSignal || openSignal.nonce === lastHandledSignalRef.current) return;
+    lastHandledSignalRef.current = openSignal.nonce;
+    setIsOpen(true);
+    setProactiveChip(null);
+    if (openSignal.prompt && openSignal.prompt.trim()) {
+      sendMessageToAI(openSignal.prompt.trim(), 'chat');
+    } else if (messages.length === 0) {
+      setMessages([
+        {
+          id: 'welcome',
+          role: 'assistant',
+          text: `Hi! I'm the Logivis Parts Specialist for ${product.title}. Tell me your vehicle make & chassis code (e.g., Toyota Aqua NHP10, Honda Vezel RU3, Suzuki Wagon R MH34S) to verify 100% genuine fitment or unlock a multi-item courier bundle.`,
+          bundle_offer: initialBundle || undefined,
+          social_share_card: initialShareCard || undefined,
+        },
+      ]);
+    }
+  }, [openSignal, sendMessageToAI, messages.length, product.title, initialBundle, initialShareCard]);
+
+  // Wire client-side behavioral triggers (session-capped in quietMode to prevent popup fatigue)
   useBehavioralTriggers({
     productId: product.id,
     cartItemCount,
     isAssistantOpen: isOpen,
     onTrigger: (trigger) => {
+      if (quietMode) {
+        // Inline promo rail & post-add-to-cart sheet handle dwell/add-to-cart calmly;
+        // allow at most 1 subtle exit-intent reminder per browser session.
+        if (trigger !== 'exit_intent') return;
+        if (typeof window !== 'undefined') {
+          const shownKey = 'logivis_ai_exit_nudge_shown';
+          if (sessionStorage.getItem(shownKey)) return;
+          sessionStorage.setItem(shownKey, '1');
+        }
+      }
       const promptText = triggerPrompts[trigger];
       setProactiveChip({ trigger, text: promptText });
     },
