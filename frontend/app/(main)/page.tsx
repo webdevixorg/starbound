@@ -318,14 +318,10 @@ export default function HomePage() {
       )}
 
       {/* 1. SHOP BY 6 CORE MAINTENANCE PILLARS */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <section className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-[#C2002F] tracking-[0.16em] bg-[#FFF0F3] border border-[#FF003E]/25 px-3 py-1 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb]" />
-                In-Stock Island-Wide Catalog
-              </span>
               {selectedVehicle?.brand && (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#2E6B12] bg-[#EFF8E9] border border-[#5CAA2E]/30 px-3 py-1 rounded-full">
                   <span>✓</span>
@@ -338,9 +334,6 @@ export default function HomePage() {
             <h1 className="font-heading text-2xl sm:text-3xl md:text-[34px] font-bold text-[#0B1320] tracking-tight leading-tight">
               Shop By Category
             </h1>
-            <p className="text-sm text-[#475569] max-w-2xl">
-              Explore {LOGIVIS_BRAND.skuCount}+ genuine OEM parts, roadside essentials, and Tier-1 detailing supplies ready for 1–2 day courier dispatch across Sri Lanka.
-            </p>
           </div>
           <Link
             href="/shop"
@@ -351,7 +344,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
             const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
             const rawImg = matchedCat?.images?.[0]?.image_path || '';
@@ -371,7 +364,7 @@ export default function HomePage() {
             return (
               <div
                 key={pillar.id}
-                className="group relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-4 sm:p-4"
+                className="group relative overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-3 sm:p-3.5"
               >
                 {/* Subtle crimson radial accent glow on hover */}
                 <div
@@ -381,11 +374,11 @@ export default function HomePage() {
 
                 <div>
                   {/* Top Row: Framed Icon/Thumb + Badge */}
-                  <div className="flex items-start justify-between gap-4 mb-3">
+                  <div className="flex items-start justify-between gap-3 mb-2">
                     <Link
                       href={href}
                       aria-label={`Browse ${pillar.name}`}
-                      className="w-12 h-12 rounded-2xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2.5 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
+                      className="w-10 h-10 rounded-xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
                     >
                       {catImgUrl ? (
                         <img
@@ -414,7 +407,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Quick Sub-Category Filter Chips + Explore Link */}
-                <div className="mt-3 pt-3 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-2 pt-2 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {pillar.quickTags.map((tag) => (
                       <Link
