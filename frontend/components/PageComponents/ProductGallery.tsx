@@ -37,10 +37,10 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
   const hasMultipleImages = sortedImages.length > 1;
 
   return (
-    <div className="product-gallery flex flex-col-reverse md:flex-row h-full">
+    <div className="product-gallery flex flex-col-reverse h-full">
       {/* Thumbnail Tiles (Vertical on desktop, horizontal on mobile; shown when >1 image) */}
       {hasMultipleImages && (
-        <div className="thumbnail-gallery flex md:flex-col gap-2.5 overflow-auto shrink-0 p-3 md:py-3 md:pl-3 md:pr-2 border-t md:border-t-0 md:border-r border-[#E8EEF5] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <div className="thumbnail-gallery flex flex-row gap-2.5 overflow-x-auto shrink-0 p-3 border-t border-[#E8EEF5] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {sortedImages.map((image, index) => {
             const isSelected = selectedImage && selectedImage.id === image.id;
             return (
@@ -91,7 +91,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({ product }) => {
 
       {/* Large Main Image — zero padding/margin edge-to-edge */}
       {selectedImage && (
-        <div className="main-image relative w-full aspect-square md:aspect-auto md:h-[540px] block flex-grow bg-white overflow-hidden group">
+        <div className="main-image relative w-full aspect-square md:aspect-auto md:h-[540px] block flex-grow min-h-0 bg-white overflow-hidden group">
           <div
             className={`relative w-full h-full transition-opacity duration-300 flex items-center justify-center ${
               fadeIn ? 'opacity-100' : 'opacity-0'
