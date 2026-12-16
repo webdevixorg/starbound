@@ -51,7 +51,7 @@ export default function CategoryButton() {
     <div className="mr-2 w-[250px] relative z-50 flex items-center h-full" ref={menuRef}>
       <button
         type="button"
-        className="w-full text-left font-heading font-bold text-[12px] uppercase tracking-wider flex items-center bg-white/90 text-[#0F172A] border border-slate-300/80 py-[9px] px-[14px] rounded-lg transition-all hover:bg-[#0369A1] hover:text-white hover:border-[#0369A1] shadow-2xs"
+        className="w-full text-left font-heading font-bold text-[12px] uppercase tracking-wider flex items-center bg-white text-[#C2002F] border border-white/90 py-[9px] px-[14px] rounded-lg transition-all hover:bg-[#FFF0F3] hover:text-[#990025] shadow-2xs"
         onClick={() => setMenuOpen(!menuOpen)}
       >
         <div className="flex items-center">
@@ -61,7 +61,7 @@ export default function CategoryButton() {
       </button>
 
       {menuOpen && (
-        <ul className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-xl shadow-glass overflow-hidden mt-2">
+        <ul className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border border-[#DCE3EC] rounded-xl shadow-glass overflow-hidden mt-2">
           {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
             const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
             const href = matchedCat?.slug
@@ -75,7 +75,7 @@ export default function CategoryButton() {
               >
                 <Link
                   href={href}
-                  className="w-full text-left py-3 px-4 hover:bg-[#F4F7FB] hover:text-[#0369A1] text-[#0F172A] font-semibold text-sm flex justify-between items-center transition-colors"
+                  className="w-full text-left py-3 px-4 hover:bg-[#FFF0F3] hover:text-[#C2002F] text-[#0B1320] font-semibold text-sm flex justify-between items-center transition-colors"
                   onClick={() => setMenuOpen(false)}
                 >
                   <div>
@@ -90,10 +90,10 @@ export default function CategoryButton() {
             );
           })}
 
-          <li className="border-t border-slate-200 bg-[#F4F7FB]">
+          <li className="border-t border-[#DCE3EC] bg-[#FFF0F3]">
             <Link
               href="/shop"
-              className="block w-full py-2.5 px-4 text-[#0369A1] hover:underline text-xs font-bold uppercase tracking-wider text-center"
+              className="block w-full py-2.5 px-4 text-[#C2002F] hover:text-[#990025] hover:underline text-xs font-bold uppercase tracking-wider text-center"
               onClick={() => setMenuOpen(false)}
             >
               Browse All 74+ In-Stock Parts →

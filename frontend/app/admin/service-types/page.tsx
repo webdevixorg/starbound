@@ -132,7 +132,7 @@ export default function ServiceTypesPage() {
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-[#e05c0b] sm:text-sm transition-colors"
+            className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-[#ff003eeb] sm:text-sm transition-colors"
             placeholder="Search service types..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -168,14 +168,14 @@ export default function ServiceTypesPage() {
               {serviceTypes.map((type) => (
                 <tr key={type.id} className="hover:bg-gray-50/50 transition-colors group">
                   <td className="py-4 px-4 font-mono text-gray-500 text-xs">
-                    <Link href={`/admin/service-types/${type.id}`} className="hover:text-[#e05c0b] transition-colors">
+                    <Link href={`/admin/service-types/${type.id}`} className="hover:text-[#C2002F] transition-colors">
                       ST-{type.id.toString().padStart(3, '0')}
                     </Link>
                   </td>
                   <td className="py-4 px-4 font-semibold text-gray-900">
                     <Link 
                       href={`/admin/service-types/${type.id}`}
-                      className="hover:text-[#e05c0b] transition-colors focus:outline-none text-left"
+                      className="hover:text-[#C2002F] transition-colors focus:outline-none text-left"
                     >
                       {type.name}
                     </Link>
@@ -196,7 +196,7 @@ export default function ServiceTypesPage() {
                     <div className="relative group inline-block">
                       <button
                         onClick={() => handleOpenEditModal(type)}
-                        className="p-2 text-gray-400 hover:text-[#e05c0b] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
+                        className="p-2 text-gray-400 hover:text-[#C2002F] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M12 20h9" />
@@ -246,7 +246,7 @@ export default function ServiceTypesPage() {
                         onClick={() => setCurrentPage(i + 1)}
                         className={`relative inline-flex items-center px-4 py-2 text-sm font-semibold focus:z-20 ${
                           currentPage === i + 1 
-                            ? 'z-10 bg-[#e05c0b] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e05c0b]' 
+                            ? 'z-10 bg-[#ff003eeb] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff003eeb]' 
                             : 'text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:outline-offset-0'
                         }`}
                       >
@@ -294,7 +294,7 @@ export default function ServiceTypesPage() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-[#e05c0b] outline-none transition-all"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-[#ff003eeb] outline-none transition-all"
                   placeholder="e.g. Oil Change"
                 />
               </div>
@@ -305,7 +305,7 @@ export default function ServiceTypesPage() {
                   rows={3}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-[#e05c0b] outline-none transition-all resize-none"
+                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-[#ff003eeb] outline-none transition-all resize-none"
                   placeholder="Provide details about this service..."
                 ></textarea>
               </div>
@@ -318,7 +318,7 @@ export default function ServiceTypesPage() {
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#e05c0b]"></div>
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff003eeb]"></div>
                 </label>
                 <span className="text-sm font-medium text-gray-700">
                   {formData.is_active ? 'Active (Visible to users)' : 'Inactive (Hidden)'}
@@ -336,7 +336,7 @@ export default function ServiceTypesPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-4 py-2 text-white bg-[#e05c0b] hover:bg-[#c24e09] rounded-xl font-medium transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 text-white bg-[#ff003eeb] hover:bg-[#c24e09] rounded-xl font-medium transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : 'Save Service'}
                 </button>

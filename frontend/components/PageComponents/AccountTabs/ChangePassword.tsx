@@ -76,7 +76,7 @@ const ChangePasswordTab: React.FC<Props> = ({
       {/* Header Section */}
       <div className="mb-8">
         <div className="flex items-center mb-6">
-          <div className="p-3 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl mr-4 shadow-lg shadow-gray-900/20 text-[#e05c0b]">
+          <div className="p-3 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl mr-4 shadow-lg shadow-gray-900/20 text-[#C2002F]">
             <ShieldCheckIcon className="h-6 w-6" />
           </div>
           <div>
@@ -101,7 +101,7 @@ const ChangePasswordTab: React.FC<Props> = ({
           </label>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#C2002F] transition-colors" />
             </div>
             <input
               id="current_password"
@@ -109,7 +109,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.current ? 'text' : 'password'}
               value={formData.current_password}
               onChange={handleChange}
-              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
               placeholder="Enter your existing password"
             />
             <button
@@ -140,7 +140,7 @@ const ChangePasswordTab: React.FC<Props> = ({
           </label>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#C2002F] transition-colors" />
             </div>
             <input
               id="new_password"
@@ -148,7 +148,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.new ? 'text' : 'password'}
               value={formData.new_password}
               onChange={handleChange}
-              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
               placeholder="Enter your new password"
             />
             <button
@@ -213,7 +213,7 @@ const ChangePasswordTab: React.FC<Props> = ({
           </label>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#e05c0b] transition-colors" />
+              <KeyIcon className="h-5 w-5 text-gray-400 group-focus-within:text-[#C2002F] transition-colors" />
             </div>
             <input
               id="confirm_password"
@@ -221,7 +221,7 @@ const ChangePasswordTab: React.FC<Props> = ({
               type={showPasswords.confirm ? 'text' : 'password'}
               value={formData.confirm_password}
               onChange={handleChange}
-              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
+              className="block w-full pl-11 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] hover:border-gray-300 transition-all bg-gray-50/50 focus:bg-white text-sm"
               placeholder="Enter your new password again"
             />
             <button
@@ -488,7 +488,7 @@ const ChangePasswordTab: React.FC<Props> = ({
             disabled={
               isLoading || !passwordsMatch || passwordStrength.strength < 3
             }
-            className="group inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
+            className="group inline-flex items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-[#FF003E] border border-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
           >
             {isLoading ? (
               <>

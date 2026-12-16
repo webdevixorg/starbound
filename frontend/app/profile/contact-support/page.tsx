@@ -10,7 +10,7 @@ import ModalAlert from '@/components/Modals/ModalAlert';
 import { contactSupportAPI, SupportTicket } from '@/services/apiSupport';
 
 const STATUS_COLORS = {
-  open: 'bg-sky-100/80 text-sky-800 border border-sky-200/80',
+  open: 'bg-sky-100/80 text-sky-800 border border-[#FF003E]/30/80',
   in_progress: 'bg-amber-100/80 text-amber-800 border border-amber-200/80',
   resolved: 'bg-emerald-100/80 text-emerald-800 border border-emerald-200/80',
   closed: 'bg-slate-100/80 text-slate-800 border border-slate-200/80',
@@ -182,7 +182,7 @@ export default function HelpCenterPage() {
                   onClick={() => handleTabChange(category.id)}
                   className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold rounded-2xl transition-all duration-200 ${
                     activeTab === category.id
-                      ? 'bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white shadow-md shadow-orange-500/20'
+                      ? 'bg-gradient-to-r from-[#FF003E] to-orange-500 text-white shadow-md shadow-orange-500/20'
                       : 'text-gray-600 hover:bg-white/80 hover:text-gray-900'
                   }`}
                 >
@@ -208,7 +208,7 @@ export default function HelpCenterPage() {
         <div className="pt-6 mt-6 border-t border-gray-100">
           <button
             onClick={() => router.push('/profile/contact-support/new')}
-            className="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-orange-500/20 transition-all"
+            className="w-full flex items-center justify-center px-4 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-2xl shadow-lg shadow-orange-500/20 transition-all"
           >
             <svg
               className="w-4 h-4 mr-2"
@@ -271,7 +271,7 @@ export default function HelpCenterPage() {
         {/* Header Card */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 relative z-10">
-            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
               <svg
                 className="w-5 h-5 text-white"
                 fill="none"
@@ -287,7 +287,7 @@ export default function HelpCenterPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                 Contact Support
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -298,7 +298,7 @@ export default function HelpCenterPage() {
 
           <button
             onClick={() => router.push('/profile/contact-support/new')}
-            className="inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 shadow-md shadow-orange-500/20 transition-all"
+            className="inline-flex items-center justify-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-[#c85008] hover:to-orange-600 shadow-md shadow-orange-500/20 transition-all"
           >
             <svg
               className="w-5 h-5 mr-2"
@@ -376,7 +376,7 @@ export default function HelpCenterPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
-                            <h3 className="text-base font-bold text-gray-900 group-hover:text-[#e05c0b] transition-colors">
+                            <h3 className="text-base font-bold text-gray-900 group-hover:text-[#C2002F] transition-colors">
                               {ticket.subject}
                             </h3>
                             <span
@@ -411,7 +411,7 @@ export default function HelpCenterPage() {
                           </div>
                         </div>
 
-                        <div className="w-8 h-8 rounded-full bg-orange-50 text-[#e05c0b] flex items-center justify-center group-hover:bg-[#e05c0b] group-hover:text-white transition-all shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-orange-50 text-[#C2002F] flex items-center justify-center group-hover:bg-[#ff003eeb] group-hover:text-white transition-all shrink-0">
                           <svg
                             className="w-4 h-4"
                             fill="none"
@@ -433,7 +433,7 @@ export default function HelpCenterPage() {
               </div>
             ) : (
               <div className="text-center py-16">
-                <div className="w-16 h-16 bg-orange-50 text-[#e05c0b] rounded-2xl mx-auto mb-4 flex items-center justify-center border border-orange-100">
+                <div className="w-16 h-16 bg-orange-50 text-[#C2002F] rounded-2xl mx-auto mb-4 flex items-center justify-center border border-orange-100">
                   <svg
                     className="w-8 h-8"
                     fill="none"
@@ -458,7 +458,7 @@ export default function HelpCenterPage() {
                 </p>
                 <button
                   onClick={() => router.push('/profile/contact-support/new')}
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-orange-500/25 transition-all"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-[#c85008] hover:to-orange-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-orange-500/25 transition-all"
                 >
                   <svg
                     className="w-4 h-4 mr-2"

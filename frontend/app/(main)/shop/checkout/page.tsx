@@ -934,7 +934,7 @@ const CheckoutPage: React.FC = () => {
                       width={48}
                       height={48}
                     />
-                    <span className="absolute -top-2 -right-2 bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
+                    <span className="absolute -top-2 -right-2 bg-[#ff003eeb] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
                       {item.quantity}
                     </span>
                   </div>
@@ -965,7 +965,7 @@ const CheckoutPage: React.FC = () => {
                   type="button"
                   disabled={validatingPromo}
                   onClick={handleApplyPromoCode}
-                  className="px-4 py-2 bg-[#0369A1] text-white font-semibold text-sm rounded hover:bg-[#075985] disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 bg-[#ff003eeb] text-white font-semibold text-sm rounded hover:bg-[#C2002F] disabled:opacity-50 transition-colors"
                 >
                   {validatingPromo ? '...' : 'Apply'}
                 </button>
@@ -1160,7 +1160,7 @@ const CheckoutPage: React.FC = () => {
             {/* Place Order Button */}
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white font-medium py-3 px-6 rounded-lg shadow hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-[#ff003eeb] text-white font-medium py-3 px-6 rounded-lg shadow hover:bg-[#C2002F] active:bg-[#990025] transition-colors focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               onClick={handlePlaceOrder}
               disabled={!termsAccepted}
             >

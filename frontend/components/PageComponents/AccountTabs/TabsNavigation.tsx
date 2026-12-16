@@ -61,8 +61,8 @@ const TabsNavigation: React.FC<Props> = ({ activeTab, setActiveTab }) => {
                 <Icon
                   className={`w-5 h-5 transition-all duration-300 ${
                     isActive
-                      ? 'text-[#e05c0b] scale-110'
-                      : 'text-gray-400 group-hover:text-[#e05c0b]'
+                      ? 'text-[#C2002F] scale-110'
+                      : 'text-gray-400 group-hover:text-[#C2002F]'
                   }`}
                 />
                 <div className="flex flex-col items-start">
@@ -78,7 +78,7 @@ const TabsNavigation: React.FC<Props> = ({ activeTab, setActiveTab }) => {
                   </span>
                 </div>
                 {isActive && (
-                  <div className="absolute -bottom-px left-1/2 transform -translate-x-1/2 w-8 h-1 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-full shadow-sm" />
+                  <div className="absolute -bottom-px left-1/2 transform -translate-x-1/2 w-8 h-1 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-full shadow-sm" />
                 )}
               </button>
             );

@@ -84,7 +84,7 @@ export default function OrderTrackingPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <ShoppingBag className="w-6 h-6 text-[#e05c0b]" />
+                <ShoppingBag className="w-6 h-6 text-[#C2002F]" />
                 <h1 className="text-2xl font-black text-slate-900 tracking-tight">Track Your Order</h1>
               </div>
               <p className="text-slate-500 font-medium">
@@ -102,7 +102,7 @@ export default function OrderTrackingPage() {
         {/* Tracking Timeline */}
         <div className="bg-white rounded-3xl p-6 md:p-10 shadow-sm border border-slate-200/60 overflow-hidden relative">
           <h2 className="text-xl font-bold text-slate-900 mb-8 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-[#e05c0b]" /> 
+            <MapPin className="w-5 h-5 text-[#C2002F]" /> 
             Delivery Status
           </h2>
 
@@ -117,7 +117,7 @@ export default function OrderTrackingPage() {
               {/* Progress Line */}
               <div className="absolute top-6 left-8 right-8 h-1.5 bg-slate-100 rounded-full z-0 hidden md:block">
                 <div 
-                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-orange-400 to-[#e05c0b] rounded-full transition-all duration-700"
+                  className="absolute top-0 left-0 h-full bg-gradient-to-r from-orange-400 to-[#FF003E] rounded-full transition-all duration-700"
                   style={{ width: `${(Math.max(0, stepIndex) / (STATUS_STEPS.length - 1)) * 100}%` }}
                 ></div>
               </div>
@@ -137,7 +137,7 @@ export default function OrderTrackingPage() {
                     <div key={step} className="flex md:flex-col items-center gap-4 md:gap-3 text-center group">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-300 ${
                         isCompleted 
-                          ? 'bg-[#e05c0b] text-white shadow-lg shadow-orange-500/30' 
+                          ? 'bg-[#ff003eeb] text-white shadow-lg shadow-orange-500/30' 
                           : 'bg-slate-100 text-slate-400 border border-slate-200'
                       } ${isCurrent ? 'ring-4 ring-orange-500/20 scale-110' : ''}`}>
                         <Icon className={`w-5 h-5 ${isCurrent ? 'animate-bounce-subtle' : ''}`} />

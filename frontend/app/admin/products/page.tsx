@@ -392,7 +392,7 @@ const ProductsListPage: React.FC = () => {
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
             <div className="flex items-center gap-3.5">
-              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                 <svg
                   className="w-5 h-5 text-white"
                   fill="none"
@@ -408,7 +408,7 @@ const ProductsListPage: React.FC = () => {
                 </svg>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                   Products
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -418,7 +418,7 @@ const ProductsListPage: React.FC = () => {
             </div>
             <Link
               href="/admin/products/add-product"
-              className="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all duration-200 shrink-0"
+              className="inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 hover:-translate-y-0.5 transition-all duration-200 shrink-0"
             >
               + Add New Product
             </Link>
@@ -437,7 +437,7 @@ const ProductsListPage: React.FC = () => {
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                     <svg
-                      className={`h-5 w-5 ${isSearching ? 'text-[#e05c0b]' : 'text-gray-400'}`}
+                      className={`h-5 w-5 ${isSearching ? 'text-[#C2002F]' : 'text-gray-400'}`}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -452,7 +452,7 @@ const ProductsListPage: React.FC = () => {
                   </div>
                   <input
                     type="text"
-                    className="block w-full pl-10 pr-10 py-3 border border-gray-200/80 rounded-xl leading-5 bg-white/80 placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-all duration-200"
+                    className="block w-full pl-10 pr-10 py-3 border border-gray-200/80 rounded-xl leading-5 bg-white/80 placeholder-gray-400 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] transition-all duration-200"
                     placeholder="Search products by title, description..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
@@ -494,7 +494,7 @@ const ProductsListPage: React.FC = () => {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] ${
                         activeTab === tab.id
-                          ? 'bg-[#e05c0b]/10 text-[#e05c0b] font-bold'
+                          ? 'bg-[#FF003E]/10 text-[#C2002F] font-bold'
                           : 'bg-gray-200/70 text-gray-600'
                       }`}
                     >
@@ -567,7 +567,7 @@ const ProductsListPage: React.FC = () => {
                 {activeTab === 'published' && (
                   <Link
                     href="/admin/products/add-product"
-                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all duration-200"
+                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all duration-200"
                   >
                     + Add your first product
                   </Link>

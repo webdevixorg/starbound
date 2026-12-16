@@ -100,17 +100,17 @@ export default function AdminDashboard() {
         {/* Premium Header */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
           {/* Subtle decorative background gradient */}
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#e05c0b]/10 blur-3xl rounded-full pointer-events-none"></div>
+          <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#FF003E]/10 blur-3xl rounded-full pointer-events-none"></div>
           <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/5 blur-3xl rounded-full pointer-events-none"></div>
           
           <div className="relative z-10 flex items-center gap-4">
-            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 text-white shrink-0">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 text-white shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                 Admin Dashboard
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
       {/* Quick Actions Panel */}
       <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-sm border border-gray-100/50">
         <h2 className="text-xl font-bold text-gray-900 mb-8 flex items-center gap-2">
-          <svg className="w-5 h-5 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-[#C2002F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
           Management Hub
@@ -165,13 +165,13 @@ export default function AdminDashboard() {
           {/* Add Product */}
           <Link
             href="/admin/products/add-product"
-            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-[#e05c0b]/30 hover:shadow-lg hover:shadow-[#e05c0b]/5"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-[#FF003E]/30 hover:shadow-lg hover:shadow-[#FF003E]/5"
           >
-            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-[#e05c0b]">
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-[#C2002F]">
                <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" /></svg>
             </div>
             <div className="relative z-10 flex flex-col gap-4">
-              <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#e05c0b] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+              <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#C2002F] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>

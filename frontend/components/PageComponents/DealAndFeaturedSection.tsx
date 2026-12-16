@@ -57,14 +57,14 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
     : '/images/placeholder.jpg';
 
   return (
-    <div className="flex h-full bg-white/85 backdrop-blur-md border border-[#DCE4EE] p-4 rounded-xl overflow-hidden shadow-glass hover:shadow-glass-hover hover:border-[#0284C7]/45 transition-all">
+    <div className="flex h-full bg-white/85 backdrop-blur-md border border-[#DCE3EC] p-4 rounded-xl overflow-hidden shadow-glass hover:shadow-glass-hover hover:border-[#FF003E]/55 transition-all">
       {/* Image Side */}
       <Link href={`/shop/${product.slug}`} className="relative w-1/3 min-w-[96px] flex-shrink-0 bg-[#F4F7FB] rounded-lg border border-slate-100">
         <div className="relative aspect-square">
           <Image src={finalUrl} alt={product.title} fill className="object-contain p-1.5" sizes="(max-width: 768px) 33vw, 150px" />
         </div>
         {discountPercent > 0 && (
-          <span className="absolute top-1 left-1 bg-[#DC2626] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+          <span className="absolute top-1 left-1 bg-[#ff003eeb] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
             -{discountPercent}%
           </span>
         )}
@@ -78,7 +78,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
       {/* Content Side */}
       <div className="w-2/3 pl-4 flex flex-col justify-center min-w-0">
         <Link href={`/shop/${product.slug}`}>
-          <h3 className="font-heading text-sm font-semibold text-[#0F172A] hover:text-[#0369A1] line-clamp-2 leading-snug mb-1 transition-colors">
+          <h3 className="font-heading text-sm font-semibold text-[#0B1320] hover:text-[#C2002F] line-clamp-2 leading-snug mb-1 transition-colors">
             {product.title}
           </h3>
         </Link>
@@ -96,7 +96,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
           <span className="text-xs text-[#475569] ml-1">({product.reviews_count || 0})</span>
         </div>
         <div className="flex items-center gap-2 mb-2">
-          <span className="font-heading text-sm font-bold text-[#0F172A]">
+          <span className="font-heading text-sm font-bold text-[#0B1320]">
             {convertPrice(product.price).formatted}
           </span>
           {product.compare_price && product.compare_price > product.price && (
@@ -108,7 +108,7 @@ const ProductHorizontalCard: React.FC<{ product: Product }> = ({ product }) => {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="text-xs font-bold text-[#0369A1] hover:text-[#0F172A] uppercase tracking-wide text-left w-max transition-colors"
+          className="text-xs font-bold text-[#C2002F] hover:text-[#990025] uppercase tracking-wide text-left w-max transition-colors"
         >
           + Add To Cart
         </button>
@@ -162,18 +162,18 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
         {/* Left Column: Featured Spotlight */}
         <div className="lg:col-span-4 xl:col-span-3 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
+            <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0B1320] tracking-tight">
               Specialist Pick
             </h2>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#047857] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] border border-[#5CAA2E]/35 px-2 py-0.5 rounded-md">
               In Stock
             </span>
           </div>
 
           {dealProduct && (
-            <div className="border border-[#0284C7]/40 bg-white/90 backdrop-blur-md p-6 relative flex flex-col flex-1 rounded-2xl overflow-hidden shadow-glass">
+            <div className="border border-[#FF003E]/40 bg-white/90 backdrop-blur-md p-6 relative flex flex-col flex-1 rounded-2xl overflow-hidden shadow-glass">
               {dealDiscount > 0 && (
-                <span className="absolute top-4 left-4 z-10 bg-[#DC2626] text-white text-xs font-bold px-2 py-0.5 rounded-md">
+                <span className="absolute top-4 left-4 z-10 bg-[#ff003eeb] text-white text-xs font-bold px-2 py-0.5 rounded-md">
                   -{dealDiscount}%
                 </span>
               )}
@@ -198,13 +198,13 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
                   </span>
                 )}
                 <Link href={`/shop/${dealProduct.slug}`}>
-                  <h3 className="font-heading text-sm font-bold text-[#0F172A] hover:text-[#0369A1] line-clamp-2 leading-snug mb-2 transition-colors">
+                  <h3 className="font-heading text-sm font-bold text-[#0B1320] hover:text-[#C2002F] line-clamp-2 leading-snug mb-2 transition-colors">
                     {dealProduct.title}
                   </h3>
                 </Link>
 
                 <div className="flex items-center justify-center gap-2 mb-4">
-                  <span className="font-heading text-lg font-bold text-[#0F172A]">
+                  <span className="font-heading text-lg font-bold text-[#0B1320]">
                     {convertPrice(dealProduct.price).formatted}
                   </span>
                   {dealProduct.compare_price && dealProduct.compare_price > dealProduct.price && (
@@ -216,10 +216,10 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
 
                 {/* Genuine & Island-Wide Dispatch Guarantee */}
                 <div className="w-full grid grid-cols-2 gap-2 mb-5 text-[11px]">
-                  <div className="rounded-lg bg-emerald-50 border border-emerald-200 text-[#047857] font-semibold py-1.5 px-2">
+                  <div className="rounded-lg bg-[#EFF8E9] border border-[#5CAA2E]/35 text-[#2E6B12] font-semibold py-1.5 px-2">
                     ✓ 100% Genuine
                   </div>
-                  <div className="rounded-lg bg-[#F4F7FB] border border-[#DCE4EE] text-[#0F172A] font-semibold py-1.5 px-2">
+                  <div className="rounded-lg bg-[#F4F7FB] border border-[#DCE3EC] text-[#0B1320] font-semibold py-1.5 px-2">
                     1–2 Day Courier
                   </div>
                 </div>
@@ -227,7 +227,7 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleAddDealToCart}
-                  className="w-full bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold px-6 py-2.5 rounded-lg text-xs uppercase tracking-wider transition-colors shadow-xs"
+                  className="w-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white font-heading font-bold px-6 py-2.5 rounded-lg text-xs uppercase tracking-wider transition-colors shadow-xs"
                 >
                   Add To Cart
                 </button>
@@ -239,12 +239,12 @@ const DealAndFeaturedSection: React.FC<DealAndFeaturedSectionProps> = ({
         {/* Right Column: Featured Products */}
         <div className="lg:col-span-8 xl:col-span-9 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
+            <h2 className="font-heading text-xl md:text-2xl font-bold text-[#0B1320] tracking-tight">
               Fast-Moving Maintenance Essentials
             </h2>
             <Link
               href="/shop"
-              className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:text-[#0F172A] hover:underline transition-colors"
+              className="text-xs font-bold uppercase tracking-wider text-[#C2002F] hover:text-[#0B1320] hover:underline transition-colors"
             >
               View All →
             </Link>

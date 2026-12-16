@@ -70,7 +70,7 @@ export default function ReportingPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e05c0b] to-orange-500 text-white shadow-lg shadow-orange-200">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF003E] to-orange-500 text-white shadow-lg shadow-orange-200">
             <BarChart className="h-7 w-7" />
           </div>
           <div>
@@ -152,7 +152,7 @@ export default function ReportingPage() {
               {loading ? (
                 <Skeleton width={60} height={40} />
               ) : (
-                <div className="text-4xl font-black text-[#e05c0b]">{stats?.recent_delivered || 0}</div>
+                <div className="text-4xl font-black text-[#C2002F]">{stats?.recent_delivered || 0}</div>
               )}
               <div className="mt-2 text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" /> Past 7 days

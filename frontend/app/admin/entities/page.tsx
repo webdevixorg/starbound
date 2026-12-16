@@ -170,7 +170,7 @@ const EntitiesPage: React.FC = () => {
               setCurrentPage(1); // Reset page on toggle
               setShowPopularOnly(e.target.checked);
             }}
-            className="w-5 h-5 text-[#e05c0b] border-gray-300 rounded focus:ring-[#e05c0b] cursor-pointer"
+            className="w-5 h-5 text-[#C2002F] border-gray-300 rounded focus:ring-[#ff003eeb] cursor-pointer"
           />
           <label htmlFor="global_popular_filter" className="text-sm font-semibold text-gray-700 cursor-pointer">
             Show Popular Entities Only
@@ -194,7 +194,7 @@ const EntitiesPage: React.FC = () => {
             <h2 className="text-xl font-bold text-gray-800">Makers</h2>
             <button 
               onClick={() => handleAddNew('brand')}
-              className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#e05c0b] transition-colors shadow-sm"
+              className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#ff003eeb] transition-colors shadow-sm"
             >
               + Add Maker
             </button>
@@ -213,7 +213,7 @@ const EntitiesPage: React.FC = () => {
                   <tr 
                     key={brand.id} 
                     onClick={() => handleBrandSelect(brand)}
-                    className={`cursor-pointer transition-colors ${selectedBrand?.id === brand.id ? 'bg-[#e05c0b]/5 border-l-4 border-l-[#e05c0b]' : 'hover:bg-gray-50 border-l-4 border-l-transparent'}`}
+                    className={`cursor-pointer transition-colors ${selectedBrand?.id === brand.id ? 'bg-[#FF003E]/5 border-l-4 border-l-[#ff003eeb]' : 'hover:bg-gray-50 border-l-4 border-l-transparent'}`}
                   >
                     <td className="py-3 px-4 text-sm font-medium text-gray-800 flex items-center gap-2">{brand.name} {brand.is_popular && <span title="Popular Maker">⭐</span>}</td>
                     <td className="py-3 px-4 text-right">
@@ -256,11 +256,11 @@ const EntitiesPage: React.FC = () => {
           {/* Models Section */}
           <div className={`bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col transition-opacity ${selectedBrand ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-gray-800">Models {selectedBrand ? <span>for <span className="text-[#e05c0b]">{selectedBrand.name}</span></span> : ''}</h2>
+              <h2 className="text-xl font-bold text-gray-800">Models {selectedBrand ? <span>for <span className="text-[#C2002F]">{selectedBrand.name}</span></span> : ''}</h2>
               <button 
                 onClick={() => handleAddNew('model')}
                 disabled={!selectedBrand}
-                className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#e05c0b] transition-colors shadow-sm disabled:opacity-50"
+                className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#ff003eeb] transition-colors shadow-sm disabled:opacity-50"
               >
                 + Add Model
               </button>
@@ -279,7 +279,7 @@ const EntitiesPage: React.FC = () => {
                     <tr 
                       key={model.id} 
                       onClick={() => handleModelSelect(model)}
-                      className={`cursor-pointer transition-colors ${selectedModel?.id === model.id ? 'bg-[#e05c0b]/5 border-l-4 border-l-[#e05c0b]' : 'hover:bg-gray-50 border-l-4 border-l-transparent'}`}
+                      className={`cursor-pointer transition-colors ${selectedModel?.id === model.id ? 'bg-[#FF003E]/5 border-l-4 border-l-[#ff003eeb]' : 'hover:bg-gray-50 border-l-4 border-l-transparent'}`}
                     >
                       <td className="py-3 px-4 text-sm font-medium text-gray-800 flex items-center gap-2">{model.name} {model.is_popular && <span title="Popular Model">⭐</span>}</td>
                       <td className="py-3 px-4 text-right">
@@ -303,11 +303,11 @@ const EntitiesPage: React.FC = () => {
           {/* Variants Section */}
           <div className={`bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col transition-opacity ${selectedModel ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-gray-800">Variants {selectedModel ? <span>for <span className="text-[#e05c0b]">{selectedModel.name}</span></span> : ''}</h2>
+              <h2 className="text-xl font-bold text-gray-800">Variants {selectedModel ? <span>for <span className="text-[#C2002F]">{selectedModel.name}</span></span> : ''}</h2>
               <button 
                 onClick={() => handleAddNew('variant')}
                 disabled={!selectedModel}
-                className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#e05c0b] transition-colors shadow-sm disabled:opacity-50"
+                className="text-sm bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-[#ff003eeb] transition-colors shadow-sm disabled:opacity-50"
               >
                 + Add Variant
               </button>
@@ -367,7 +367,7 @@ const EntitiesPage: React.FC = () => {
                 <select 
                   value={formData.type}
                   onChange={e => setFormData({ ...formData, type: e.target.value as 'brand' | 'model' | 'variant' | 'other' })}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-1 focus:ring-[#e05c0b] outline-none transition-all appearance-none bg-gray-50 text-gray-800 font-medium"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-1 focus:ring-[#ff003eeb] outline-none transition-all appearance-none bg-gray-50 text-gray-800 font-medium"
                   disabled={!!editItem}
                 >
                   <option value="brand">Maker</option>
@@ -387,7 +387,7 @@ const EntitiesPage: React.FC = () => {
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   placeholder={`Enter ${formData.type === 'brand' ? 'Maker' : formData.type} name...`}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-1 focus:ring-[#e05c0b] outline-none transition-all bg-gray-50"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-1 focus:ring-[#ff003eeb] outline-none transition-all bg-gray-50"
                 />
               </div>
               
@@ -398,7 +398,7 @@ const EntitiesPage: React.FC = () => {
                   value={formData.slug}
                   onChange={e => setFormData({ ...formData, slug: e.target.value })}
                   placeholder="Auto-generated if left blank"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-1 focus:ring-[#e05c0b] outline-none transition-all bg-gray-50"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-1 focus:ring-[#ff003eeb] outline-none transition-all bg-gray-50"
                 />
               </div>
               
@@ -408,7 +408,7 @@ const EntitiesPage: React.FC = () => {
                   id="is_popular"
                   checked={formData.is_popular}
                   onChange={e => setFormData({ ...formData, is_popular: e.target.checked })}
-                  className="w-5 h-5 text-[#e05c0b] border-gray-300 rounded focus:ring-[#e05c0b]"
+                  className="w-5 h-5 text-[#C2002F] border-gray-300 rounded focus:ring-[#ff003eeb]"
                 />
                 <label htmlFor="is_popular" className="ml-3 block text-sm font-semibold text-gray-700">
                   Mark as Popular (appears on homepage/highlights)
@@ -426,7 +426,7 @@ const EntitiesPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={loading || (formData.type === 'model' && !selectedBrand) || (formData.type === 'variant' && !selectedModel)}
-                  className="flex-1 py-3.5 bg-gray-900 hover:bg-[#e05c0b] text-white font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex-1 py-3.5 bg-gray-900 hover:bg-[#ff003eeb] text-white font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {loading ? <LoadingSpinner /> : (editItem ? 'Save Changes' : 'Create Entity')}
                 </button>

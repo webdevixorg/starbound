@@ -152,7 +152,7 @@ const ResetPasswordForm: React.FC = () => {
               <div className="space-y-3">
                 <Link
                   href="/forgot-password"
-                  className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition duration-200 text-center"
+                  className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] transition duration-200 text-center"
                 >
                   Request New Reset Link
                 </Link>
@@ -213,7 +213,7 @@ const ResetPasswordForm: React.FC = () => {
               </p>
               <Link
                 href="/signin"
-                className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition duration-200 text-center"
+                className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] transition duration-200 text-center"
               >
                 Go to Sign In
               </Link>
@@ -359,7 +359,7 @@ const ResetPasswordForm: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 px-4 text-sm font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 flex items-center justify-center transition duration-200 disabled:opacity-50"
+                className="w-full py-2 px-4 text-sm font-semibold rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] disabled:bg-blue-400 flex items-center justify-center transition duration-200 disabled:opacity-50"
               >
                 {isLoading ? (
                   <>

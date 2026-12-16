@@ -283,7 +283,7 @@ export default function FrontPageSettings() {
             onClick={handleSave}
             disabled={isSaving}
             className={`relative inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all duration-300 overflow-hidden ${
-              isSaving ? 'bg-indigo-400 cursor-not-allowed' : 'bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:-translate-y-0.5'
+              isSaving ? 'bg-indigo-400 cursor-not-allowed' : 'bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:-translate-y-0.5'
             }`}
           >
             {isSaving ? (
@@ -406,7 +406,7 @@ export default function FrontPageSettings() {
                       <label className="block text-[10px] font-semibold text-gray-600 uppercase tracking-wider mb-1">Background Color</label>
                       <input
                         type="color"
-                        value={banner.backgroundColor || (index === 1 ? '#e05c0b' : '#f6f6f6')}
+                        value={banner.backgroundColor || (index === 1 ? '#ff003eeb' : '#f6f6f6')}
                         onChange={(e) => handleTripleBannerChange(index, 'backgroundColor', e.target.value)}
                         className="w-full h-9 p-1 bg-white border border-gray-200 rounded-lg cursor-pointer transition-all duration-300"
                       />
@@ -429,13 +429,13 @@ export default function FrontPageSettings() {
                     
                     <div 
                       className="group/upload relative w-full aspect-[2/1] rounded-[5px] overflow-hidden border-2 border-dashed border-gray-200 transition-all duration-300 flex items-center cursor-pointer" 
-                      style={{ backgroundColor: banner.backgroundColor || (index === 1 ? '#e05c0b' : '#f4f4f4') }}
+                      style={{ backgroundColor: banner.backgroundColor || (index === 1 ? '#ff003eeb' : '#f4f4f4') }}
                     >
                       
                       {/* Live Preview Text */}
                       <div className="w-[60%] p-3 md:p-4 z-10 flex flex-col justify-center h-full relative pointer-events-none">
                         {banner.subtitle && (
-                          <span className={`text-[9px] md:text-[10px] font-semibold mb-1 ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#e05c0b]'}`}>
+                          <span className={`text-[9px] md:text-[10px] font-semibold mb-1 ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#C2002F]'}`}>
                             {banner.subtitle}
                           </span>
                         )}
@@ -449,7 +449,7 @@ export default function FrontPageSettings() {
                             {(banner as any).description}
                           </p>
                         )}
-                        <span className={`text-[8px] font-bold underline uppercase mt-2 w-max ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#e05c0b]'}`} style={{ textUnderlineOffset: '2px' }}>
+                        <span className={`text-[8px] font-bold underline uppercase mt-2 w-max ${banner.textColor === 'light' || (index === 1 && !banner.textColor) ? 'text-white' : 'text-[#C2002F]'}`} style={{ textUnderlineOffset: '2px' }}>
                           Shop Now
                         </span>
                       </div>

@@ -248,7 +248,7 @@ const SignInContent: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-2 px-4 text-sm font-semibold rounded-lg text-white bg-blue-600 hover:bg-blue-700 flex items-center justify-center transition duration-200 disabled:opacity-50"
+                    className="w-full py-2 px-4 text-sm font-semibold rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] flex items-center justify-center transition duration-200 disabled:opacity-50"
                   >
                     {isLoading ? (
                       <>

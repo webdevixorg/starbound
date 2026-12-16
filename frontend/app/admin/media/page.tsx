@@ -86,13 +86,13 @@ const MediaLibraryPage = () => {
           
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 text-white shrink-0">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 text-white shrink-0">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                   Media Library
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -115,7 +115,7 @@ const MediaLibraryPage = () => {
                 className={`cursor-pointer inline-flex items-center px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 ${
                   uploading 
                     ? 'bg-gray-400 text-white shadow-none cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] text-white shadow-lg shadow-orange-500/30 hover:scale-105'
+                    : 'bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-[#FF003E] text-white shadow-lg shadow-orange-500/30 hover:scale-105'
                 }`}
               >
                 {uploading ? (
@@ -141,7 +141,7 @@ const MediaLibraryPage = () => {
                   setFilter(e.target.value);
                   setPage(1);
                 }}
-                className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white/80 backdrop-blur-sm text-sm font-medium text-gray-700 shadow-sm hover:border-gray-300 focus:ring-2 focus:ring-[#e05c0b] focus:border-[#e05c0b] outline-none transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white/80 backdrop-blur-sm text-sm font-medium text-gray-700 shadow-sm hover:border-gray-300 focus:ring-2 focus:ring-[#ff003eeb] focus:border-[#ff003eeb] outline-none transition-all cursor-pointer"
               >
                 <option value="">All Types</option>
                 <option value="banner">Banners</option>

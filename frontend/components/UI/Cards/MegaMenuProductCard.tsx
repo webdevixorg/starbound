@@ -34,7 +34,7 @@ const MegaMenuProductCard: React.FC<MegaMenuProductCardProps> = ({ product }) =>
         </div>
       )}
       {(!product.stock_quantity || product.stock_quantity === 0) && (
-        <div className="absolute top-4 left-4 z-10 bg-[#e05c0b] text-white text-[11px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
+        <div className="absolute top-4 left-4 z-10 bg-[#ff003eeb] text-white text-[11px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">
           Out of Stock
         </div>
       )}
@@ -58,7 +58,7 @@ const MegaMenuProductCard: React.FC<MegaMenuProductCardProps> = ({ product }) =>
       {/* Details */}
       <div className="flex flex-col flex-1 text-center">
         <Link href={`/shop/${product.slug}`}>
-          <h4 className="text-[14px] font-medium text-gray-800 line-clamp-2 hover:text-[#e05c0b] transition-colors h-[42px] leading-[21px]">
+          <h4 className="text-[14px] font-medium text-gray-800 line-clamp-2 hover:text-[#C2002F] transition-colors h-[42px] leading-[21px]">
             {product.title}
           </h4>
         </Link>
@@ -78,17 +78,17 @@ const MegaMenuProductCard: React.FC<MegaMenuProductCardProps> = ({ product }) =>
           {salePrice !== undefined && salePrice < price ? (
             <>
               <span className="text-[13px] text-gray-400 line-through">${price.toFixed(2)}</span>
-              <span className="text-[15px] font-bold text-[#e05c0b]">${salePrice.toFixed(2)}</span>
+              <span className="text-[15px] font-bold text-[#C2002F]">${salePrice.toFixed(2)}</span>
             </>
           ) : (
-            <span className="text-[15px] font-bold text-[#e05c0b]">${price.toFixed(2)}</span>
+            <span className="text-[15px] font-bold text-[#C2002F]">${price.toFixed(2)}</span>
           )}
         </div>
 
         {/* Add to Cart Button */}
         <div className="mt-auto">
           <button 
-            className="w-full py-[10px] bg-[#f5f5f5] hover:bg-[#e05c0b] hover:text-white transition-colors text-[#111111] text-[12px] font-[700] uppercase tracking-[0.5px] rounded-[3px]"
+            className="w-full py-[10px] bg-[#f5f5f5] hover:bg-[#ff003eeb] hover:text-white transition-colors text-[#111111] text-[12px] font-[700] uppercase tracking-[0.5px] rounded-[3px]"
             onClick={(e) => {
               e.preventDefault();
               // Add to cart logic

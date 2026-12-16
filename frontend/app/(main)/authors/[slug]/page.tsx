@@ -62,7 +62,7 @@ const AuthorPostCard: React.FC<{ post: Post }> = ({ post }) => {
   const category = post.categories?.[0];
 
   return (
-    <article className="group bg-white rounded-2xl border border-gray-200/70 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus-within:ring-2 focus-within:ring-[#e05c0b]">
+    <article className="group bg-white rounded-2xl border border-gray-200/70 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 focus-within:ring-2 focus-within:ring-[#ff003eeb]">
       <Link
         href={`/posts/${post.slug}`}
         className="block focus:outline-none"
@@ -87,7 +87,7 @@ const AuthorPostCard: React.FC<{ post: Post }> = ({ post }) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           {category && (
-            <span className="absolute top-3 left-3 px-3 py-1 text-xs font-semibold text-white bg-[#e05c0b]/90 rounded-full backdrop-blur-sm">
+            <span className="absolute top-3 left-3 px-3 py-1 text-xs font-semibold text-white bg-[#FF003E]/90 rounded-full backdrop-blur-sm">
               {category.name}
             </span>
           )}
@@ -99,13 +99,13 @@ const AuthorPostCard: React.FC<{ post: Post }> = ({ post }) => {
           >
             {formatDate(post.created_at)}
           </time>
-          <h3 className="mt-2 text-lg font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-[#e05c0b] transition-colors">
+          <h3 className="mt-2 text-lg font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-[#C2002F] transition-colors">
             {post.title}
           </h3>
           {excerpt && (
             <p className="mt-2 text-sm text-gray-600 line-clamp-3">{excerpt}…</p>
           )}
-          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#e05c0b]">
+          <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#C2002F]">
             Read article
             <svg
               className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
@@ -201,7 +201,7 @@ const AuthorPage: React.FC = () => {
     return (
       <main className="min-h-[70vh] flex items-center justify-center px-4">
         <div className="text-center max-w-md">
-          <div className="mx-auto mb-6 w-20 h-20 rounded-3xl bg-gradient-to-br from-[#e05c0b] to-orange-400 flex items-center justify-center shadow-lg shadow-orange-500/30">
+          <div className="mx-auto mb-6 w-20 h-20 rounded-3xl bg-gradient-to-br from-[#FF003E] to-orange-400 flex items-center justify-center shadow-lg shadow-orange-500/30">
             <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -212,7 +212,7 @@ const AuthorPage: React.FC = () => {
           </p>
           <Link
             href="/posts"
-            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e05c0b] text-white font-semibold hover:bg-[#c94f08] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#e05c0b]"
+            className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#ff003eeb] text-white font-semibold hover:bg-[#C2002F] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff003eeb]"
           >
             Browse all posts
           </Link>
@@ -239,7 +239,7 @@ const AuthorPage: React.FC = () => {
         aria-hidden="true"
         className="relative h-56 sm:h-64 overflow-hidden bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900"
       >
-        <div className="absolute -top-24 -right-16 w-96 h-96 rounded-full bg-[#e05c0b]/30 blur-3xl" />
+        <div className="absolute -top-24 -right-16 w-96 h-96 rounded-full bg-[#FF003E]/30 blur-3xl" />
         <div className="absolute -bottom-32 -left-10 w-96 h-96 rounded-full bg-orange-400/20 blur-3xl" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] [background-size:24px_24px]" />
       </section>
@@ -272,7 +272,7 @@ const AuthorPage: React.FC = () => {
                 />
               </div>
               <span
-                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-[#e05c0b] to-orange-400 flex items-center justify-center shadow-lg ring-2 ring-white"
+                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-br from-[#FF003E] to-orange-400 flex items-center justify-center shadow-lg ring-2 ring-white"
                 title="Verified author"
               >
                 <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -283,7 +283,7 @@ const AuthorPage: React.FC = () => {
             </div>
 
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#e05c0b]">Author</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#C2002F]">Author</p>
               <h1 className="mt-1 text-3xl sm:text-4xl font-bold text-gray-900">{author.full_name}</h1>
               <p className="mt-3 text-gray-600 leading-relaxed max-w-2xl mx-auto sm:mx-0">{bio}</p>
 
@@ -310,7 +310,7 @@ const AuthorPage: React.FC = () => {
                     <li key={c.id}>
                       <Link
                         href={`/posts?category=${c.slug}`}
-                        className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 hover:bg-[#e05c0b] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e05c0b]"
+                        className="inline-block px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 hover:bg-[#ff003eeb] hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff003eeb]"
                       >
                         {c.name}
                       </Link>
@@ -334,7 +334,7 @@ const AuthorPage: React.FC = () => {
           {posts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center">
               <p className="text-gray-600">No published articles yet.</p>
-              <Link href="/posts" className="mt-4 inline-block font-semibold text-[#e05c0b] hover:underline">
+              <Link href="/posts" className="mt-4 inline-block font-semibold text-[#C2002F] hover:underline">
                 Explore other posts
               </Link>
             </div>
@@ -353,7 +353,7 @@ const AuthorPage: React.FC = () => {
                     type="button"
                     onClick={loadMore}
                     disabled={loadingMore}
-                    className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gray-900 text-white font-semibold hover:bg-[#e05c0b] disabled:opacity-60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#e05c0b]"
+                    className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gray-900 text-white font-semibold hover:bg-[#ff003eeb] disabled:opacity-60 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff003eeb]"
                   >
                     {loadingMore ? 'Loading…' : 'Load more articles'}
                   </button>

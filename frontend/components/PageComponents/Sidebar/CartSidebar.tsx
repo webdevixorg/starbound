@@ -132,25 +132,25 @@ const SidebarCart: React.FC<SidebarCartProps> = ({ isOpen, onClose }) => {
               <div className="actions-wrapper flex justify-between my-2">
                 <a
                   onClick={handleShowModal}
-                  className="mb-4 text-blue-500 underline hover:text-blue-700 cursor-pointer"
+                  className="mb-4 text-[#C2002F] underline hover:text-[#990025] cursor-pointer"
                 >
                   Clear All
                 </a>
               </div>
 
-              <div className="flex justify-between">
-                <div className="flex justify-center">
+              <div className="flex justify-between gap-2">
+                <div className="flex justify-center flex-1">
                   <button
                     onClick={() => router.push('/shop/cart')}
-                    className="bg-blue-500 text-white text-sm text-center py-2 px-4 rounded mt-4 w-full"
+                    className="bg-white border border-[#ff003eeb] text-[#C2002F] hover:bg-[#FFF0F3] font-semibold text-sm text-center py-2 px-4 rounded mt-4 w-full transition-colors"
                   >
                     View Cart
                   </button>
                 </div>
-                <div className="flex justify-center">
+                <div className="flex justify-center flex-1">
                   <button
                     onClick={() => router.push('/shop/checkout')}
-                    className="bg-blue-500 text-white text-sm text-center py-2 px-4 rounded mt-4 w-full"
+                    className="bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white font-semibold text-sm text-center py-2 px-4 rounded mt-4 w-full transition-colors"
                   >
                     Proceed to Checkout
                   </button>

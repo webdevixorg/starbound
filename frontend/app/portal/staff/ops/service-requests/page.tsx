@@ -81,7 +81,7 @@ export default function ServiceRequestsPage() {
                   <td className="py-4 px-4 font-semibold text-gray-800">
                     <button 
                       onClick={() => handleOpenModal(req)}
-                      className="hover:text-[#e05c0b] transition-colors focus:outline-none text-left"
+                      className="hover:text-[#C2002F] transition-colors focus:outline-none text-left"
                     >
                       {req.service_center_name || `ID: ${req.service_center}`}
                     </button>
@@ -115,7 +115,7 @@ export default function ServiceRequestsPage() {
                     <div className="relative group/btn inline-block">
                       <button 
                         onClick={() => handleOpenModal(req)}
-                        className="p-2 text-gray-400 hover:text-[#e05c0b] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
+                        className="p-2 text-gray-400 hover:text-[#C2002F] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />

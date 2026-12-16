@@ -279,7 +279,7 @@ const SinglePost: React.FC = () => {
                     {isAuthenticated && (
                       <Link
                         href={`/profile/posts/add-post?slug=${post.slug}`}
-                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-[#0369A1] text-white rounded-xl hover:bg-[#075985] transition-all duration-200 text-sm font-semibold shadow-xs"
+                        className="group relative inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff003eeb] text-white rounded-xl hover:bg-[#C2002F] transition-all duration-200 text-sm font-semibold shadow-xs"
                       >
                         <svg
                           className="w-4 h-4 transition-transform duration-300"
@@ -325,7 +325,7 @@ const SinglePost: React.FC = () => {
                   </div>
                   <Link
                     href="/shop"
-                    className="text-xs font-bold uppercase tracking-wider text-[#0369A1] hover:underline shrink-0"
+                    className="text-xs font-bold uppercase tracking-wider text-[#C2002F] hover:underline shrink-0"
                   >
                     Browse All Parts →
                   </Link>

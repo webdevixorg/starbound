@@ -88,7 +88,7 @@ const ModalAlert: React.FC<ModalProps> = ({
                 type="button"
                 className={`w-full sm:flex-1 py-2.5 px-4 text-sm font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 text-center ${
                   extraText.toLowerCase().includes('view product')
-                    ? 'bg-[#e05c0b] hover:bg-orange-600 text-white shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none'
+                    ? 'bg-[#ff003eeb] hover:bg-orange-600 text-white shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none'
                     : 'text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-200'
                 }`}
                 onClick={onExtraAction}

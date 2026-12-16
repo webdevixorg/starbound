@@ -73,27 +73,27 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-8 lg:gap-10">
           {/* Column 1: About Our Store */}
           <div className="col-span-2 lg:col-span-1 flex flex-col gap-4">
-            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+            <h5 className="font-heading text-[#0B1320] font-bold text-xs uppercase tracking-wider border-b-2 border-[#ff003eeb] pb-2 w-fit">
               About {LOGIVIS_BRAND.name}
             </h5>
             <p className="text-[13px] leading-relaxed text-[#475569] mt-1">
               {siteSettings.company.description}
             </p>
-            <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white/80 backdrop-blur-md border border-slate-200/90 px-3 py-2 text-xs text-[#047857] font-semibold w-fit shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[#059669] shrink-0" />
+            <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white/80 backdrop-blur-md border border-[#DCE3EC] px-3 py-2 text-xs text-[#047857] font-semibold w-fit shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-[#5CAA2E] shrink-0" />
               <span>100% Genuine OEM • Island-Wide Sri Lanka</span>
             </div>
           </div>
 
           {/* Column 2: Quick Links */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+            <h5 className="font-heading text-[#0B1320] font-bold text-xs uppercase tracking-wider border-b-2 border-[#ff003eeb] pb-2 w-fit">
               Company
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.company.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#C2002F] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -103,13 +103,13 @@ const Footer: React.FC = () => {
 
           {/* Column 3: Support */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+            <h5 className="font-heading text-[#0B1320] font-bold text-xs uppercase tracking-wider border-b-2 border-[#ff003eeb] pb-2 w-fit">
               Support &amp; Help
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.support.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#C2002F] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -119,13 +119,13 @@ const Footer: React.FC = () => {
 
           {/* Column 4: 6 Active Inventory Pillars */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+            <h5 className="font-heading text-[#0B1320] font-bold text-xs uppercase tracking-wider border-b-2 border-[#ff003eeb] pb-2 w-fit">
               Shop Categories
             </h5>
             <ul className="flex flex-col gap-2.5 text-[13px] mt-1 font-medium">
               {siteSettings.links.services.map((link, index) => (
                 <li key={index}>
-                  <Link href={link.href} className="text-[#475569] hover:text-[#0369A1] transition-colors">
+                  <Link href={link.href} className="text-[#475569] hover:text-[#C2002F] transition-colors">
                     {link.label}
                   </Link>
                 </li>
@@ -135,28 +135,28 @@ const Footer: React.FC = () => {
 
           {/* Column 5: Island-Wide Dispatch & Fitment Support */}
           <div className="min-w-0 flex flex-col gap-3 sm:gap-4">
-            <h5 className="font-heading text-[#0F172A] font-bold text-xs uppercase tracking-wider border-b-2 border-[#0284C7] pb-2 w-fit">
+            <h5 className="font-heading text-[#0B1320] font-bold text-xs uppercase tracking-wider border-b-2 border-[#ff003eeb] pb-2 w-fit">
               Island-Wide Dispatch
             </h5>
             <div className="flex flex-col gap-3 text-[13px] mt-1 leading-relaxed text-[#334155] font-medium">
               <p className="flex items-center gap-2 min-w-0">
-                <span className="text-[#0284C7] shrink-0">
+                <span className="text-[#ff003eeb] shrink-0">
                   <PhoneIcon className="w-4 h-4" />
                 </span>
                 <a
                   href={LOGIVIS_BRAND.phoneHref}
-                  className="font-mono text-[#0F172A] font-bold hover:text-[#0369A1] transition-colors break-words"
+                  className="font-mono text-[#0B1320] font-bold hover:text-[#C2002F] transition-colors break-words"
                 >
                   {LOGIVIS_BRAND.phoneDisplay}
                 </a>
               </p>
               <p className="flex items-center gap-2 min-w-0">
-                <span className="text-[#0284C7] shrink-0">
+                <span className="text-[#ff003eeb] shrink-0">
                   <EnvelopeIcon className="w-4 h-4" />
                 </span>
                 <a
                   href={`mailto:${LOGIVIS_BRAND.email}`}
-                  className="hover:text-[#0369A1] transition-colors break-all"
+                  className="hover:text-[#C2002F] transition-colors break-all"
                 >
                   {LOGIVIS_BRAND.email}
                 </a>
@@ -168,7 +168,7 @@ const Footer: React.FC = () => {
                 href={buildWhatsAppFitmentUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-bold px-3.5 py-2 transition-colors w-fit shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5CAA2E] hover:bg-[#4B8F24] text-white text-xs font-bold px-3.5 py-2 transition-colors w-fit shadow-xs"
               >
                 <span>Consult Fitment on WhatsApp</span>
               </a>
@@ -181,7 +181,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on Facebook"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white/85 border border-[#DCE3EC] text-[#334155] hover:bg-[#ff003eeb] hover:border-[#ff003eeb] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <FacebookIcon className="w-4 h-4" />
               </a>
@@ -190,7 +190,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on Instagram"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white/85 border border-[#DCE3EC] text-[#334155] hover:bg-[#ff003eeb] hover:border-[#ff003eeb] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <InstagramIcon className="w-4 h-4" />
               </a>
@@ -199,7 +199,7 @@ const Footer: React.FC = () => {
                 aria-label="Logivis Automotive on YouTube"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-white/85 border border-slate-200/90 text-[#334155] hover:bg-[#0369A1] hover:border-[#0369A1] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white/85 border border-[#DCE3EC] text-[#334155] hover:bg-[#ff003eeb] hover:border-[#ff003eeb] hover:text-white flex items-center justify-center transition-colors shadow-2xs"
               >
                 <YoutubeIcon className="w-4 h-4" />
               </a>

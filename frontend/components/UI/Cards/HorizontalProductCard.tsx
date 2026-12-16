@@ -46,7 +46,7 @@ const HorizontalProductCard: React.FC<HorizontalProductCardProps> = ({ product, 
 
       {/* Right: Details */}
       <div className="flex flex-col justify-center overflow-hidden">
-        <h4 className="text-[13px] font-medium text-gray-800 line-clamp-2 hover:text-[#e05c0b] transition-colors mb-2 leading-[1.3]">
+        <h4 className="text-[13px] font-medium text-gray-800 line-clamp-2 hover:text-[#C2002F] transition-colors mb-2 leading-[1.3]">
           {product.title}
         </h4>
 
@@ -55,10 +55,10 @@ const HorizontalProductCard: React.FC<HorizontalProductCardProps> = ({ product, 
           {hasDiscount ? (
             <>
               <span className="text-[13px] text-gray-400 line-through">${price.toFixed(2)}</span>
-              <span className="text-[14px] font-bold text-[#e05c0b]">${salePrice.toFixed(2)}</span>
+              <span className="text-[14px] font-bold text-[#C2002F]">${salePrice.toFixed(2)}</span>
             </>
           ) : (
-            <span className="text-[14px] font-bold text-[#e05c0b]">${price.toFixed(2)}</span>
+            <span className="text-[14px] font-bold text-[#C2002F]">${price.toFixed(2)}</span>
           )}
         </div>
       </div>

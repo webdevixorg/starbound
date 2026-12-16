@@ -265,7 +265,7 @@ export default function FeedbackPage() {
 
         {/* Header Card */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex items-center gap-4">
-          <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+          <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
             <svg
               className="w-5 h-5 text-white"
               fill="none"
@@ -281,7 +281,7 @@ export default function FeedbackPage() {
             </svg>
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
               Share Your Feedback
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -357,7 +357,7 @@ export default function FeedbackPage() {
                   onChange={handleChange}
                   disabled={state.submitting}
                   placeholder="Brief description of your feedback"
-                  className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 placeholder:text-gray-400 text-sm"
+                  className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 placeholder:text-gray-400 text-sm"
                   required
                 />
               </div>
@@ -377,7 +377,7 @@ export default function FeedbackPage() {
                   value={formData.contact_email}
                   onChange={handleChange}
                   disabled={state.submitting}
-                  className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 text-sm"
+                  className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 text-sm"
                   required
                 />
               </div>
@@ -397,7 +397,7 @@ export default function FeedbackPage() {
                 value={formData.feedback_type}
                 onChange={handleChange}
                 disabled={state.submitting}
-                className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 text-sm"
+                className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 text-sm"
               >
                 {FEEDBACK_CATEGORIES.map((category) => (
                   <option key={category.value} value={category.value}>
@@ -421,7 +421,7 @@ export default function FeedbackPage() {
                     disabled={state.submitting}
                     className={`flex flex-col items-center p-4 rounded-2xl border-2 transition-all duration-200 ${
                       formData.overall_rating === rating.value
-                        ? 'border-[#e05c0b] bg-orange-50/80 shadow-md shadow-orange-500/10 scale-[1.02]'
+                        ? 'border-[#ff003eeb] bg-orange-50/80 shadow-md shadow-orange-500/10 scale-[1.02]'
                         : 'border-white/60 bg-white/60 hover:bg-white/90 hover:border-gray-300'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
@@ -456,7 +456,7 @@ export default function FeedbackPage() {
                 onChange={handleChange}
                 disabled={state.submitting}
                 placeholder="Please share your experience, what you liked, what could be improved, or any issues you encountered..."
-                className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 placeholder:text-gray-400 text-sm resize-vertical"
+                className="block w-full px-4 py-3 bg-white/80 border border-gray-200/80 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-gray-900 placeholder:text-gray-400 text-sm resize-vertical"
                 required
               />
             </div>
@@ -470,7 +470,7 @@ export default function FeedbackPage() {
                   checked={formData.allow_contact}
                   onChange={handleChange}
                   disabled={state.submitting}
-                  className="w-4 h-4 rounded border-gray-300 text-[#e05c0b] focus:ring-[#e05c0b] focus:ring-offset-0"
+                  className="w-4 h-4 rounded border-gray-300 text-[#C2002F] focus:ring-[#ff003eeb] focus:ring-offset-0"
                 />
                 <span className="ml-3 text-sm font-medium text-gray-700">
                   Allow our team to contact me about this feedback
@@ -497,7 +497,7 @@ export default function FeedbackPage() {
                   !formData.contact_email.trim() ||
                   !formData.message.trim()
                 }
-                className="inline-flex items-center px-8 py-3 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-[#c85008] hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 shadow-lg shadow-orange-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center px-8 py-3 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-[#c85008] hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 shadow-lg shadow-orange-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {state.submitting ? (
                   <>
@@ -549,7 +549,7 @@ export default function FeedbackPage() {
         {/* Additional Info */}
         <div className="mt-8 bg-orange-50/60 backdrop-blur-xl border border-orange-100/80 rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#e05c0b]"></span>
+            <span className="w-2 h-2 rounded-full bg-[#ff003eeb]"></span>
             Why Your Feedback Matters
           </h3>
           <ul className="text-sm text-gray-600 space-y-2 font-medium">

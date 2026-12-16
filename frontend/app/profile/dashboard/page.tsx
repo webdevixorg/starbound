@@ -62,7 +62,7 @@ const RecentList: React.FC<{
           {viewAllLink && (
             <Link
               href={viewAllLink}
-              className="text-sm font-semibold text-[#e05c0b] hover:text-orange-600 transition-colors flex items-center gap-1"
+              className="text-sm font-semibold text-[#C2002F] hover:text-orange-600 transition-colors flex items-center gap-1"
             >
               View All
               <svg
@@ -128,7 +128,7 @@ const RecentList: React.FC<{
                       }
                       className="block focus:outline-none"
                     >
-                      <h3 className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#e05c0b] transition-colors">
+                      <h3 className="text-sm font-semibold text-gray-900 truncate group-hover:text-[#C2002F] transition-colors">
                         {item.title}
                       </h3>
                       {item.subtitle && (
@@ -157,7 +157,7 @@ const RecentList: React.FC<{
                           ? `${linkBase}/${item.slug}`
                           : `${linkBase}/${item.id}`
                       }
-                      className="p-1.5 rounded-lg text-[#e05c0b] hover:bg-orange-50 transition-colors inline-block"
+                      className="p-1.5 rounded-lg text-[#C2002F] hover:bg-orange-50 transition-colors inline-block"
                     >
                       <svg
                         className="w-4 h-4"
@@ -415,7 +415,7 @@ export default function AutomotiveDashboard() {
 
         {/* Header Card */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden flex items-center gap-4">
-          <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+          <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
             <svg
               className="w-5 h-5 text-white"
               fill="none"
@@ -431,7 +431,7 @@ export default function AutomotiveDashboard() {
             </svg>
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
               Welcome back, {user?.first_name || 'User'}!
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -533,7 +533,7 @@ export default function AutomotiveDashboard() {
               <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                 🛒
               </div>
-              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#C2002F] transition-colors">
                 Shop Parts
               </div>
             </Link>
@@ -545,7 +545,7 @@ export default function AutomotiveDashboard() {
               <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                 📦
               </div>
-              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#C2002F] transition-colors">
                 {isClientRole ? 'My Orders' : 'Manage Orders'}
               </div>
             </Link>
@@ -558,7 +558,7 @@ export default function AutomotiveDashboard() {
                 <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                   ❤️
                 </div>
-                <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                <div className="text-sm font-bold text-gray-800 group-hover:text-[#C2002F] transition-colors">
                   My Wishlist
                 </div>
               </Link>
@@ -570,7 +570,7 @@ export default function AutomotiveDashboard() {
                 <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                   ⭐
                 </div>
-                <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+                <div className="text-sm font-bold text-gray-800 group-hover:text-[#C2002F] transition-colors">
                   Manage Reviews
                 </div>
               </Link>
@@ -583,7 +583,7 @@ export default function AutomotiveDashboard() {
               <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-200">
                 💬
               </div>
-              <div className="text-sm font-bold text-gray-800 group-hover:text-[#e05c0b] transition-colors">
+              <div className="text-sm font-bold text-gray-800 group-hover:text-[#C2002F] transition-colors">
                 Forum
               </div>
             </Link>

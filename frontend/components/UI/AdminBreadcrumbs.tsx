@@ -34,7 +34,7 @@ export default function AdminBreadcrumbs() {
                   {formattedSegment}
                 </span>
               ) : (
-                <Link href={href} className="hover:text-[#e05c0b] transition-colors">
+                <Link href={href} className="hover:text-[#C2002F] transition-colors">
                   {formattedSegment}
                 </Link>
               )}

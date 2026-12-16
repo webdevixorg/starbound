@@ -60,7 +60,7 @@ export function SidebarItem({
           {/* Notification Dot */}
           {alert && (
             <div
-              className={`absolute w-2 h-2 rounded-full bg-[#e05c0b] border-2 border-white top-2 ${
+              className={`absolute w-2 h-2 rounded-full bg-[#ff003eeb] border-2 border-white top-2 ${
                 expanded ? 'left-2.5' : 'left-5'
               } z-10 animate-pulse`}
             />
@@ -68,7 +68,7 @@ export function SidebarItem({
 
           {/* Icon */}
           <div className={`flex items-center justify-center min-w-[24px] transition-transform duration-300 ${!expanded && isActive ? 'scale-110' : ''} ${!expanded && 'mx-auto'}`}>
-             <span className={`${isActive ? 'text-white' : 'text-gray-400 group-hover/item:text-[#e05c0b]'} transition-colors duration-300`}>
+             <span className={`${isActive ? 'text-white' : 'text-gray-400 group-hover/item:text-[#C2002F]'} transition-colors duration-300`}>
                {icon}
              </span>
           </div>

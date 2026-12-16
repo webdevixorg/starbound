@@ -183,7 +183,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
                   <span>Staff Portal</span>
                   <ChevronRight className="w-3.5 h-3.5" />
-                  <span className="text-[#e05c0b] font-bold">{currentNav?.label || 'Dashboard'}</span>
+                  <span className="text-[#C2002F] font-bold">{currentNav?.label || 'Dashboard'}</span>
                 </div>
                 <h1 className="text-xl lg:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
                   {currentNav?.label || 'Staff Dashboard'}
@@ -199,7 +199,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
                 </span>
               ) : (
                 <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200/60">
-                  <span className="w-2 h-2 rounded-full bg-[#e05c0b] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[#ff003eeb] animate-pulse" />
                   System Online
                 </span>
               )}

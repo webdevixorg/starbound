@@ -90,23 +90,23 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
       {/* Compact Free Shipping (> Rs. 5,000) Progress */}
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0B1320]">
             <span
               className={`inline-block h-2 w-2 rounded-full ${
                 calculation.qualifiesForFreeStandardShipping
-                  ? 'bg-[#059669]'
-                  : 'bg-[#0284C7]'
+                  ? 'bg-[#5CAA2E]'
+                  : 'bg-[#ff003eeb]'
               }`}
               aria-hidden="true"
             />
             {calculation.qualifiesForFreeStandardShipping ? (
-              <span className="text-[#047857]">
+              <span className="text-[#2E6B12]">
                 Free Island-Wide Shipping Unlocked (over {convertPrice(FREE_SHIPPING_THRESHOLD_LKR).formatted})
               </span>
             ) : (
               <span>
                 Add{' '}
-                <strong className="text-[#0369A1]">
+                <strong className="text-[#C2002F]">
                   {convertPrice(calculation.amountRemainingForFreeShippingLkr).formatted}
                 </strong>{' '}
                 for FREE island-wide shipping (&gt; {convertPrice(FREE_SHIPPING_THRESHOLD_LKR).formatted})
@@ -119,20 +119,20 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectQuantity?.(suggestedFreeShippingQty!)}
-                className="rounded-full border border-[#0284C7] bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0369A1] hover:bg-[#0369A1] hover:text-white transition-colors"
+                className="rounded-full border border-[#ff003eeb] bg-[#FFF0F3] px-2.5 py-0.5 text-[11px] font-bold text-[#C2002F] hover:bg-[#ff003eeb] hover:text-white transition-colors"
               >
                 Qty {suggestedFreeShippingQty} = Free
               </button>
             )}
             {existingOtherCartSubtotal > 0 && (
-              <div className="inline-flex rounded-md border border-[#DCE4EE] bg-white p-0.5 text-[10px] font-semibold">
+              <div className="inline-flex rounded-md border border-[#DCE3EC] bg-white p-0.5 text-[10px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setIncludeCart(true)}
                   className={`px-1.5 py-0.5 rounded transition-colors ${
                     includeCart
-                      ? 'bg-[#0369A1] text-white'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-[#ff003eeb] text-white'
+                      : 'text-[#475569] hover:text-[#0B1320]'
                   }`}
                 >
                   +Cart
@@ -142,8 +142,8 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
                   onClick={() => setIncludeCart(false)}
                   className={`px-1.5 py-0.5 rounded transition-colors ${
                     !includeCart
-                      ? 'bg-[#0369A1] text-white'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-[#ff003eeb] text-white'
+                      : 'text-[#475569] hover:text-[#0B1320]'
                   }`}
                 >
                   Item
@@ -154,7 +154,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
         </div>
 
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE4EE]"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]"
           role="progressbar"
           aria-label="Progress toward Rs. 5,000 free shipping threshold"
           aria-valuemin={0}
@@ -164,8 +164,8 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
           <div
             className={`h-full rounded-full transition-all duration-300 ${
               calculation.qualifiesForFreeStandardShipping
-                ? 'bg-[#059669]'
-                : 'bg-[#0284C7]'
+                ? 'bg-[#5CAA2E]'
+                : 'bg-[#ff003eeb]'
             }`}
             style={{ width: `${calculation.progressPercent}%` }}
           />
@@ -185,7 +185,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
             id="product-shipping-zone"
             value={zoneId}
             onChange={(e) => handleZoneChange(e.target.value as ShippingZoneId)}
-            className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+            className="w-full rounded-lg border border-[#DCE3EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0B1320] focus:border-[#ff003eeb] focus:outline-none"
           >
             {SHIPPING_ZONES.map((zone) => (
               <option key={zone.id} value={zone.id}>
@@ -206,7 +206,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
             id="product-shipping-method"
             value={methodId}
             onChange={(e) => handleMethodChange(e.target.value as ShippingMethodId)}
-            className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+            className="w-full rounded-lg border border-[#DCE3EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0B1320] focus:border-[#ff003eeb] focus:outline-none"
           >
             {SHIPPING_METHODS.map((method) => {
               const preview = calculateShippingStrategy(effectiveSubtotal, zoneId, method.id);
@@ -230,7 +230,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
             Shipping:{' '}
             <strong
               className={
-                calculation.isFreeShipping ? 'text-[#047857]' : 'text-[#0F172A]'
+                calculation.isFreeShipping ? 'text-[#2E6B12]' : 'text-[#0B1320]'
               }
             >
               {calculation.isFreeShipping
@@ -241,7 +241,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
           <span className="text-slate-300" aria-hidden="true">|</span>
           <span>
             Est. Total:{' '}
-            <strong className="text-[#0369A1]">
+            <strong className="text-[#C2002F]">
               {convertPrice(calculation.estimatedTotalLkr).formatted}
             </strong>
           </span>
@@ -252,7 +252,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
           <button
             type="button"
             onClick={() => setShowStrategyDetails((prev) => !prev)}
-            className="font-semibold text-[#0369A1] hover:underline"
+            className="font-semibold text-[#C2002F] hover:underline"
             aria-expanded={showStrategyDetails}
           >
             {showStrategyDetails ? 'Hide Policy' : 'Shipping Policy'}
@@ -261,7 +261,7 @@ const ProductShippingEstimator: React.FC<ProductShippingEstimatorProps> = ({
       </div>
 
       {showStrategyDetails && (
-        <div className="rounded-lg border border-sky-200 bg-white p-2.5 text-[11px] text-[#475569] space-y-1">
+        <div className="rounded-lg border border-[#FF003E]/30 bg-white p-2.5 text-[11px] text-[#475569] space-y-1">
           <p>
             <strong>Free Shipping:</strong> Orders over{' '}
             {convertPrice(FREE_SHIPPING_THRESHOLD_LKR).formatted} ship{' '}

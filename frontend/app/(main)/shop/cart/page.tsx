@@ -180,7 +180,7 @@ const CartPage: React.FC = () => {
             Shopping Cart
           </h1>
           {state.items.length > 0 && (
-            <span className="rounded-full bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-xs font-semibold text-[#e05c0b]">
+            <span className="rounded-full bg-[#FFF0F3] border border-[#FF003E]/30 px-2.5 py-0.5 text-xs font-semibold text-[#C2002F]">
               {state.items.reduce((sum, item) => sum + item.quantity, 0)} items
             </span>
           )}
@@ -188,7 +188,7 @@ const CartPage: React.FC = () => {
         <button
           type="button"
           onClick={() => router.back()}
-          className="text-sm font-semibold text-[#e05c0b] hover:underline cursor-pointer"
+          className="text-sm font-semibold text-[#C2002F] hover:underline cursor-pointer"
         >
           &larr; Continue Shopping
         </button>
@@ -211,7 +211,7 @@ const CartPage: React.FC = () => {
             </p>
             <button
               onClick={() => router.push('/shop')}
-              className="group relative inline-flex items-center justify-center px-8 py-3.5 text-sm font-bold text-white transition-all duration-300 bg-[#e05c0b] rounded-full hover:bg-[#d05308] hover:shadow-lg hover:-translate-y-0.5 overflow-hidden"
+              className="group relative inline-flex items-center justify-center px-8 py-3.5 text-sm font-bold text-white transition-all duration-300 bg-[#ff003eeb] rounded-full hover:bg-[#C2002F] hover:shadow-lg hover:-translate-y-0.5 overflow-hidden"
             >
               <span className="relative z-10 flex items-center gap-2">
                 Continue Shopping
@@ -267,7 +267,7 @@ const CartPage: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <Link
                             href={itemHref}
-                            className="text-sm sm:text-base font-semibold text-gray-900 hover:text-[#e05c0b] transition-colors leading-snug line-clamp-2 break-words block"
+                            className="text-sm sm:text-base font-semibold text-gray-900 hover:text-[#C2002F] transition-colors leading-snug line-clamp-2 break-words block"
                           >
                             {item.name}
                           </Link>
@@ -303,7 +303,7 @@ const CartPage: React.FC = () => {
                             <button
                               type="button"
                               aria-label={`Decrease quantity of ${item.name}`}
-                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#e05c0b] hover:text-white transition-colors"
+                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#ff003eeb] hover:text-white transition-colors"
                               onClick={() => handleDecrement(item.id)}
                             >
                               &minus;
@@ -318,7 +318,7 @@ const CartPage: React.FC = () => {
                             <button
                               type="button"
                               aria-label={`Increase quantity of ${item.name}`}
-                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#e05c0b] hover:text-white transition-colors"
+                              className="w-9 h-9 flex items-center justify-center text-gray-700 font-bold hover:bg-[#ff003eeb] hover:text-white transition-colors"
                               onClick={() => handleIncrement(item.id)}
                             >
                               +
@@ -364,14 +364,14 @@ const CartPage: React.FC = () => {
                         ? 'Free Standard Shipping Unlocked!'
                         : `Free Shipping over ${convertPrice(FREE_SHIPPING_THRESHOLD_LKR).formatted}`}
                     </span>
-                    <span className={shippingCalc.qualifiesForFreeStandardShipping ? 'text-emerald-600 font-bold' : 'text-[#e05c0b]'}>
+                    <span className={shippingCalc.qualifiesForFreeStandardShipping ? 'text-emerald-600 font-bold' : 'text-[#C2002F]'}>
                       {shippingCalc.progressPercent}%
                     </span>
                   </div>
                   <div className="h-2 w-full bg-[#E8EEF5] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-[#059669]' : 'bg-[#0284C7]'
+                        shippingCalc.qualifiesForFreeStandardShipping ? 'bg-[#059669]' : 'bg-[#ff003eeb]'
                       }`}
                       style={{ width: `${shippingCalc.progressPercent}%` }}
                     />
@@ -393,7 +393,7 @@ const CartPage: React.FC = () => {
                       id="cart-shipping-zone"
                       value={shippingZone}
                       onChange={(e) => handleZoneChange(e.target.value as ShippingZoneId)}
-                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#ff003eeb] focus:outline-none"
                     >
                       {SHIPPING_ZONES.map((z) => (
                         <option key={z.id} value={z.id}>
@@ -410,7 +410,7 @@ const CartPage: React.FC = () => {
                       id="cart-shipping-method"
                       value={shippingMethod}
                       onChange={(e) => handleMethodChange(e.target.value as ShippingMethodId)}
-                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-2 text-xs text-[#0F172A] focus:border-[#ff003eeb] focus:outline-none"
                     >
                       {SHIPPING_METHODS.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -439,7 +439,7 @@ const CartPage: React.FC = () => {
                 <div className="pt-3 border-t border-[#E8EEF5]">
                   <div className="flex justify-between mb-1 font-bold text-base">
                     <span className="text-[#0F172A]">Estimated Total</span>
-                    <span className="text-[#0369A1]">
+                    <span className="text-[#C2002F]">
                       {convertPrice(shippingCalc.estimatedTotalLkr).formatted}
                     </span>
                   </div>
@@ -452,7 +452,7 @@ const CartPage: React.FC = () => {
                   </label>
                   <textarea
                     id="cart-order-note"
-                    className="mt-1.5 p-2.5 border border-[#DCE4EE] rounded-lg w-full text-sm focus:border-[#0284C7] focus:outline-none"
+                    className="mt-1.5 p-2.5 border border-[#DCE4EE] rounded-lg w-full text-sm focus:border-[#ff003eeb] focus:outline-none"
                     placeholder="Enter special delivery instructions here..."
                   ></textarea>
                 </div>
@@ -461,7 +461,7 @@ const CartPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => router.push('/shop/checkout')}
-                    className="bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold uppercase tracking-wider text-xs text-center py-3.5 px-4 rounded-xl mt-1 w-full transition-colors shadow-xs"
+                    className="bg-[#ff003eeb] hover:bg-[#C2002F] text-white font-heading font-bold uppercase tracking-wider text-xs text-center py-3.5 px-4 rounded-xl mt-1 w-full transition-colors shadow-xs"
                   >
                     Proceed to Checkout
                   </button>

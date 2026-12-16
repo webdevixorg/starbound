@@ -560,17 +560,17 @@ const ShopClient: React.FC = () => {
       {/* 1. Top Breadcrumbs */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-6 mb-8">
         <div className="flex items-center gap-2 text-[14px] text-gray-500 font-medium">
-          <Link href="/" className="hover:text-[#e05c0b] transition-colors">Home</Link>
+          <Link href="/" className="hover:text-[#C2002F] transition-colors">Home</Link>
           <span className="text-gray-400">/</span>
           {activeParentCategory ? (
             <>
-              <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
+              <Link href="/shop" className="hover:text-[#C2002F] transition-colors">Shop</Link>
               <span className="text-gray-400">/</span>
               {activeSubCategory ? (
                 <>
                   <Link
                     href={`/shop?category=${encodeURIComponent(activeParentCategory.slug)}`}
-                    className="hover:text-[#e05c0b] transition-colors"
+                    className="hover:text-[#C2002F] transition-colors"
                   >
                     {activeParentCategory.name}
                   </Link>
@@ -583,7 +583,7 @@ const ShopClient: React.FC = () => {
             </>
           ) : activeFilterLabel ? (
             <>
-              <Link href="/shop" className="hover:text-[#e05c0b] transition-colors">Shop</Link>
+              <Link href="/shop" className="hover:text-[#C2002F] transition-colors">Shop</Link>
               <span className="text-gray-400">/</span>
               <span className="text-gray-900">{activeFilterLabel}</span>
             </>
@@ -721,7 +721,7 @@ const ShopClient: React.FC = () => {
                   Chassis-Verified Fitment Help
                 </strong>
                 Not sure about your chassis code? Reach our island-wide fitment desk on{' '}
-                <span className="font-mono font-semibold text-[#0369A1]">077 3700 121</span>.
+                <span className="font-mono font-semibold text-[#C2002F]">077 3700 121</span>.
               </div>
             </div>
           </div>

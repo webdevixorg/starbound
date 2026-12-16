@@ -144,7 +144,7 @@ export default function StaffPage() {
         </div>
         <button 
           onClick={handleOpenAddModal}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e05c0b] hover:bg-[#c94d07] text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 transition-all duration-300 hover:-translate-y-0.5"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#ff003eeb] hover:bg-[#c94d07] text-white font-bold rounded-xl shadow-lg shadow-orange-500/30 transition-all duration-300 hover:-translate-y-0.5"
         >
           <Plus className="w-5 h-5" />
           Add Staff
@@ -184,9 +184,9 @@ export default function StaffPage() {
                     <td className="py-4 px-4 font-medium text-gray-900">
                       <button 
                         onClick={() => handleOpenViewModal(staff)}
-                        className="hover:text-[#e05c0b] transition-colors focus:outline-none text-left font-semibold flex items-center gap-2"
+                        className="hover:text-[#C2002F] transition-colors focus:outline-none text-left font-semibold flex items-center gap-2"
                       >
-                        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 font-bold text-xs uppercase group-hover:bg-[#e05c0b]/10 group-hover:text-[#e05c0b] transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 font-bold text-xs uppercase group-hover:bg-[#FF003E]/10 group-hover:text-[#C2002F] transition-colors">
                           {staff.full_name.charAt(0)}
                         </div>
                         {staff.full_name}
@@ -260,7 +260,7 @@ export default function StaffPage() {
                       required
                       value={formData.full_name}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-2 focus:ring-[#e05c0b]/20 outline-none transition-all font-medium text-gray-900"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-2 focus:ring-[#FF003E]/20 outline-none transition-all font-medium text-gray-900"
                       placeholder="e.g. John Doe"
                     />
                   )}
@@ -281,7 +281,7 @@ export default function StaffPage() {
                         name="staff_type"
                         value={formData.staff_type}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-2 focus:ring-[#e05c0b]/20 outline-none transition-all font-medium text-gray-900 bg-white"
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-2 focus:ring-[#FF003E]/20 outline-none transition-all font-medium text-gray-900 bg-white"
                       >
                         <option value="delivery_agent">Delivery Agent</option>
                         <option value="operations_manager">Operations Manager</option>
@@ -303,7 +303,7 @@ export default function StaffPage() {
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-2 focus:ring-[#e05c0b]/20 outline-none transition-all font-medium text-gray-900"
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-2 focus:ring-[#FF003E]/20 outline-none transition-all font-medium text-gray-900"
                         placeholder="e.g. +1 234 567 8900"
                       />
                     )}
@@ -322,7 +322,7 @@ export default function StaffPage() {
                         name="vehicle_number"
                         value={formData.vehicle_number}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#e05c0b] focus:ring-2 focus:ring-[#e05c0b]/20 outline-none transition-all font-medium text-gray-900"
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-[#ff003eeb] focus:ring-2 focus:ring-[#FF003E]/20 outline-none transition-all font-medium text-gray-900"
                         placeholder="e.g. ABC-1234"
                       />
                     )}
@@ -364,7 +364,7 @@ export default function StaffPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenEditModal(formData as Staff)}
-                      className="px-6 py-2.5 bg-[#e05c0b] hover:bg-[#c94d07] text-white rounded-xl font-bold transition-colors focus:outline-none"
+                      className="px-6 py-2.5 bg-[#ff003eeb] hover:bg-[#c94d07] text-white rounded-xl font-bold transition-colors focus:outline-none"
                     >
                       Edit Staff
                     </button>
@@ -388,7 +388,7 @@ export default function StaffPage() {
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="px-6 py-2.5 bg-[#e05c0b] hover:bg-[#c94d07] disabled:bg-orange-300 text-white rounded-xl font-bold transition-all shadow-md shadow-orange-500/20 focus:outline-none flex items-center gap-2"
+                      className="px-6 py-2.5 bg-[#ff003eeb] hover:bg-[#c94d07] disabled:bg-orange-300 text-white rounded-xl font-bold transition-all shadow-md shadow-orange-500/20 focus:outline-none flex items-center gap-2"
                     >
                       {isSaving ? (
                         <>

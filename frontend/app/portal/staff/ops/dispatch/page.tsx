@@ -161,7 +161,7 @@ function DispatchControlContent() {
       switch (status) {
         case 'pending': return 'bg-gray-100 text-gray-700 border-gray-200';
         case 'assigned_to_staff': return 'bg-blue-50 text-blue-700 border-blue-100';
-        case 'sourced': return 'bg-orange-50 text-[#e05c0b] border-orange-100';
+        case 'sourced': return 'bg-orange-50 text-[#C2002F] border-orange-100';
         case 'in_transit': return 'bg-purple-50 text-purple-700 border-purple-100';
         case 'delivered': return 'bg-emerald-50 text-emerald-700 border-emerald-100';
         case 'cancelled': return 'bg-red-50 text-red-700 border-red-100';
@@ -226,7 +226,7 @@ function DispatchControlContent() {
           </div>
         </div>
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
-          <div className="bg-orange-50 p-4 rounded-full"><UserPlus className="w-6 h-6 text-[#e05c0b]" /></div>
+          <div className="bg-orange-50 p-4 rounded-full"><UserPlus className="w-6 h-6 text-[#C2002F]" /></div>
           <div>
             <p className="text-sm font-bold text-gray-500 uppercase">Needs Assignment</p>
             <p className="text-2xl font-black text-gray-900">{loading ? <Skeleton width={40}/> : requests.filter(r => !r.assigned_staff && !r.third_party_delivery && r.status !== 'delivered' && r.status !== 'cancelled').length}</p>

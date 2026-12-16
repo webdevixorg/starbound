@@ -53,7 +53,7 @@ const DashboardHeader: React.FC = () => {
               {/* Visit Main Site Link */}
               <Link
                 href="/"
-                className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-700 hover:text-[#e05c0b] hover:bg-white/80 backdrop-blur-md border border-gray-200/50 hover:border-orange-200/80 shadow-xs hover:shadow-sm transition-all duration-300 group"
+                className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-700 hover:text-[#C2002F] hover:bg-white/80 backdrop-blur-md border border-gray-200/50 hover:border-orange-200/80 shadow-xs hover:shadow-sm transition-all duration-300 group"
               >
                 <ExternalLinkIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 Visit Store
@@ -62,7 +62,7 @@ const DashboardHeader: React.FC = () => {
               {/* Notification Button */}
               <Link
                 href="/profile/notifications"
-                className="relative p-2.5 rounded-xl text-gray-600 hover:text-[#e05c0b] hover:bg-white/80 border border-transparent hover:border-gray-200/60 transition-all duration-300"
+                className="relative p-2.5 rounded-xl text-gray-600 hover:text-[#C2002F] hover:bg-white/80 border border-transparent hover:border-gray-200/60 transition-all duration-300"
                 title="Notifications"
               >
                 <svg
@@ -78,7 +78,7 @@ const DashboardHeader: React.FC = () => {
                     d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                   />
                 </svg>
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#e05c0b] ring-2 ring-white"></span>
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#ff003eeb] ring-2 ring-white"></span>
               </Link>
 
               {/* User Profile Badge */}
@@ -86,7 +86,7 @@ const DashboardHeader: React.FC = () => {
                 href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/edit-profile'}
                 className="flex items-center gap-2.5 p-1.5 pr-3.5 rounded-2xl hover:bg-white/80 border border-transparent hover:border-gray-200/60 transition-all duration-300"
               >
-                <div className="w-8 h-8 rounded-xl overflow-hidden bg-gradient-to-tr from-[#e05c0b] to-orange-400 flex items-center justify-center text-white font-bold text-xs shadow-sm shadow-orange-500/20 shrink-0">
+                <div className="w-8 h-8 rounded-xl overflow-hidden bg-gradient-to-tr from-[#FF003E] to-orange-400 flex items-center justify-center text-white font-bold text-xs shadow-sm shadow-orange-500/20 shrink-0">
                   {user && profile?.image_path ? (
                     <SafeImage
                       alt={userDisplayName}
@@ -128,7 +128,7 @@ const DashboardHeader: React.FC = () => {
           ) : (
             <Link
               href="/signin"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-gray-900 to-gray-800 hover:from-[#e05c0b] hover:to-orange-500 shadow-md hover:shadow-lg hover:shadow-orange-500/20 hover:-translate-y-0.5 transition-all duration-300 group"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-gray-900 to-gray-800 hover:from-[#FF003E] hover:to-orange-500 shadow-md hover:shadow-lg hover:shadow-orange-500/20 hover:-translate-y-0.5 transition-all duration-300 group"
             >
               <SignInIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1" />
               Sign In
@@ -138,7 +138,7 @@ const DashboardHeader: React.FC = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={toggleDrawer}
-            className="md:hidden p-2.5 rounded-xl text-gray-700 hover:text-[#e05c0b] hover:bg-[#e05c0b]/10 border border-transparent hover:border-[#e05c0b]/20 transition-all duration-300"
+            className="md:hidden p-2.5 rounded-xl text-gray-700 hover:text-[#C2002F] hover:bg-[#FF003E]/10 border border-transparent hover:border-[#FF003E]/20 transition-all duration-300"
             aria-label="Open navigation menu"
           >
             <MenuIcon />

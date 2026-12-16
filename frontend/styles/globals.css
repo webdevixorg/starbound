@@ -4,10 +4,11 @@
 
 /* Color palette */
 :root {
-  --primary: #0284c7;
-  --primary-dark: #0f172a;
+  --primary: #ff003eeb;
+  --primary-hover: #c2002f;
+  --primary-dark: #0b192c;
   --secondary: #475569;
-  --accent: #e8eef5;
+  --accent: #fff0f3;
   --background: #f4f7fb;
 }
 
@@ -17,8 +18,8 @@
 /* custom scrollbar */
 ::-webkit-scrollbar { width:5px; }
 ::-webkit-scrollbar-track { background:#f4f7fb; }
-::-webkit-scrollbar-thumb { background:#0284c7; border-radius:5px; }
-::-webkit-scrollbar-thumb:hover { background:#0369a1; }
+::-webkit-scrollbar-thumb { background:#ff003eeb; border-radius:5px; }
+::-webkit-scrollbar-thumb:hover { background:#c2002f; }
 
 /* Shimmer animation */
 @keyframes shimmer {

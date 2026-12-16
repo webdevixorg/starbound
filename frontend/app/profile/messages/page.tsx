@@ -477,7 +477,7 @@ export default function ChatPage() {
                       key={conversation.id}
                       className={`p-4 border-b border-gray-100/50 cursor-pointer hover:bg-white/50 transition-colors ${
                         state.selectedConversation?.id === conversation.id
-                          ? 'bg-white/80 font-semibold border-l-4 border-l-[#e05c0b]'
+                          ? 'bg-white/80 font-semibold border-l-4 border-l-[#ff003eeb]'
                           : ''
                       }`}
                       onClick={() => handleConversationSelect(conversation)}
@@ -545,7 +545,7 @@ export default function ChatPage() {
                           onChange={handleInputChange}
                           onKeyDown={handleKeyDown}
                           disabled={state.isSending}
-                          className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/60 backdrop-blur-sm text-sm disabled:opacity-50"
+                          className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] transition-colors bg-white/60 backdrop-blur-sm text-sm disabled:opacity-50"
                         />
                       </div>
 
@@ -566,7 +566,7 @@ export default function ChatPage() {
                       <button
                         onClick={handleSendMessage}
                         disabled={!state.messageInput.trim() || state.isSending}
-                        className="p-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white rounded-xl hover:shadow-lg hover:shadow-orange-500/30 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                        className="p-3 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white rounded-xl hover:shadow-lg hover:shadow-orange-500/30 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                         title="Send message"
                       >
                         <PaperPlaneIcon />

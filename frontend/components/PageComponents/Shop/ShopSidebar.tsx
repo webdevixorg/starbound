@@ -52,9 +52,9 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
   return (
     <aside className="hidden lg:block">
       {/* 6 Active Inventory Pillars Block */}
-      <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl mb-6 overflow-hidden shadow-glass">
-        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE4EE] px-5 py-3.5 font-heading font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
+      <div className="bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl mb-6 overflow-hidden shadow-glass">
+        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE3EC] px-5 py-3.5 font-heading font-bold text-[#0B1320] text-xs uppercase tracking-wider flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb]" />
           <span>6 Active Inventory Pillars</span>
         </div>
         <div className="px-4 py-3">
@@ -78,17 +78,17 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                       <button
                         type="button"
                         onClick={() => onFilterChange('categories', matchedCat.id)}
-                        className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F4F7FB] border border-transparent hover:border-[#DCE4EE] transition-all"
+                        className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF0F3] border border-transparent hover:border-[#FF003E]/30 transition-all"
                       >
                         <div className="min-w-0 pr-2">
-                          <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#0369A1] transition-colors">
+                          <span className="block text-[13px] font-semibold text-[#0B1320] group-hover:text-[#C2002F] transition-colors">
                             {pillar.name}
                           </span>
                           <span className="block text-[11px] text-[#475569] truncate">
                             {pillar.shortDesc}
                           </span>
                         </div>
-                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#0369A1] group-hover:text-white transition-colors shrink-0">
+                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#ff003eeb] group-hover:text-white transition-colors shrink-0">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                           </svg>
@@ -102,17 +102,17 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                   <li key={pillar.id}>
                     <Link
                       href={`/shop?query=${encodeURIComponent(pillar.searchQuery)}`}
-                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F4F7FB] border border-transparent hover:border-[#DCE4EE] transition-all"
+                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF0F3] border border-transparent hover:border-[#FF003E]/30 transition-all"
                     >
                       <div className="min-w-0 pr-2">
-                        <span className="block text-[13px] font-semibold text-[#0F172A] group-hover:text-[#0369A1] transition-colors">
+                        <span className="block text-[13px] font-semibold text-[#0B1320] group-hover:text-[#C2002F] transition-colors">
                           {pillar.name}
                         </span>
                         <span className="block text-[11px] text-[#475569] truncate">
                           {pillar.shortDesc}
                         </span>
                       </div>
-                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#0369A1] group-hover:text-white transition-colors shrink-0">
+                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#ff003eeb] group-hover:text-white transition-colors shrink-0">
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                         </svg>
@@ -127,9 +127,9 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
       </div>
 
       {/* Filter By Block */}
-      <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl mb-6 overflow-hidden shadow-glass">
-        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE4EE] px-5 py-3.5 font-heading font-bold text-[#0F172A] text-xs uppercase tracking-wider flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
+      <div className="bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl mb-6 overflow-hidden shadow-glass">
+        <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE3EC] px-5 py-3.5 font-heading font-bold text-[#0B1320] text-xs uppercase tracking-wider flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#00D4FF]" />
           <span>Filter Catalog</span>
         </div>
         <div className="px-5 pt-4 pb-4 space-y-6">

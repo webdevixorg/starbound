@@ -517,7 +517,7 @@ const AddPostPage: React.FC = () => {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500 transition-colors"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500 transition-colors"
                   placeholder="Enter post title..."
                 />
               </div>
@@ -537,7 +537,7 @@ const AddPostPage: React.FC = () => {
                           type="text"
                           value={postSlug}
                           onChange={(e) => setPostSlug(e.target.value)}
-                          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                          className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                           placeholder="product-slug"
                         />
                         <button
@@ -634,7 +634,7 @@ const AddPostPage: React.FC = () => {
                           setIsEditingDate(false);
                         }
                       }}
-                      className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
+                      className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#ff003eeb] focus:border-blue-500"
                     />
                   ) : (
                     <span
@@ -657,7 +657,7 @@ const AddPostPage: React.FC = () => {
                     id="status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#e05c0b] focus:border-blue-500"
+                    className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-1 focus:ring-[#ff003eeb] focus:border-blue-500"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -671,7 +671,7 @@ const AddPostPage: React.FC = () => {
                   type="submit"
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="w-full py-3 px-4 text-sm font-semibold rounded-lg text-white bg-[#e05c0b] hover:bg-orange-600 disabled:bg-blue-400 flex items-center justify-center transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                  className="w-full py-3 px-4 text-sm font-semibold rounded-lg text-white bg-[#ff003eeb] hover:bg-orange-600 disabled:bg-blue-400 flex items-center justify-center transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
                 >
                   {loading ? (
                     <>
@@ -798,7 +798,7 @@ const AddPostPage: React.FC = () => {
                                 type="checkbox"
                                 checked={isParentChecked}
                                 onChange={() => handleCategoryChange(category)}
-                                className="h-4 w-4 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
+                                className="h-4 w-4 text-blue-600 focus:ring-[#ff003eeb] border-gray-300 rounded"
                               />
                               <span className="text-sm font-medium text-gray-800">
                                 {category.name}
@@ -838,7 +838,7 @@ const AddPostPage: React.FC = () => {
                                         onChange={() =>
                                           handleCategoryChange(subcategory)
                                         }
-                                        className="h-3 w-3 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
+                                        className="h-3 w-3 text-blue-600 focus:ring-[#ff003eeb] border-gray-300 rounded"
                                       />
                                       <span className="text-xs text-gray-600 group-hover:text-gray-800">
                                         {subcategory.name}

@@ -65,7 +65,7 @@ export default function AboutUsPage() {
         {/* Page Intro Header (Futuristic Luminous Slate) */}
         <section className="w-full surface-metallic border-b border-[#DCE4EE]">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-[#DCE4EE] px-3.5 py-1 text-xs font-semibold text-[#0369A1] mb-4 shadow-2xs">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-[#DCE4EE] px-3.5 py-1 text-xs font-semibold text-[#C2002F] mb-4 shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#06B6D4]" />
               <span>Island-Wide Sri Lanka • Direct-to-Consumer Auto Parts Specialist</span>
             </span>
@@ -74,7 +74,7 @@ export default function AboutUsPage() {
             </h1>
             <p className="text-base sm:text-lg text-[#334155] max-w-3xl leading-relaxed">
               {LOGIVIS_BRAND.name} is a specialist Sri Lankan online automotive retailer holding{' '}
-              <span className="font-mono text-[#0369A1] font-semibold">{LOGIVIS_BRAND.skuCount}</span>{' '}
+              <span className="font-mono text-[#C2002F] font-semibold">{LOGIVIS_BRAND.skuCount}</span>{' '}
               curated, courier-friendly (&lt; 2.00 kg) fast-moving maintenance components and
               Tier-1 car care essentials engineered for Toyota, Honda, Nissan, and Suzuki vehicles —
               serving vehicle owners and workshops island-wide.
@@ -88,7 +88,7 @@ export default function AboutUsPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
             <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl p-5 shadow-glass">
               <div className="font-mono text-2xl font-bold text-[#0F172A]">74</div>
-              <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#0369A1] mt-1">
+              <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#C2002F] mt-1">
                 Curated Active SKUs
               </div>
               <p className="text-xs text-[#475569] mt-1">
@@ -106,7 +106,7 @@ export default function AboutUsPage() {
             </div>
             <div className="bg-white/90 backdrop-blur-md border border-[#DCE4EE] rounded-2xl p-5 shadow-glass">
               <div className="font-mono text-2xl font-bold text-[#0F172A]">1–2 Days</div>
-              <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#0369A1] mt-1">
+              <div className="font-heading text-xs font-bold uppercase tracking-wider text-[#C2002F] mt-1">
                 Island-Wide Dispatch
               </div>
               <p className="text-xs text-[#475569] mt-1">
@@ -167,9 +167,9 @@ export default function AboutUsPage() {
                     <Link
                       key={pillar.id}
                       href={`/shop?query=${encodeURIComponent(pillar.searchQuery)}`}
-                      className="group rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] hover:bg-white hover:border-[#0284C7] p-4 transition-all"
+                      className="group rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] hover:bg-white hover:border-[#ff003eeb] p-4 transition-all"
                     >
-                      <h3 className="font-heading text-sm font-bold text-[#0F172A] group-hover:text-[#0369A1] transition-colors">
+                      <h3 className="font-heading text-sm font-bold text-[#0F172A] group-hover:text-[#C2002F] transition-colors">
                         {pillar.name}
                       </h3>
                       <p className="text-xs text-[#475569] mt-1">{pillar.shortDesc}</p>
@@ -192,7 +192,7 @@ export default function AboutUsPage() {
                     <Link
                       key={brand.id}
                       href={`/shop?query=${encodeURIComponent(brand.query)}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-[#F4F7FB] hover:border-[#0284C7] hover:bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:text-[#0369A1] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-[#F4F7FB] hover:border-[#ff003eeb] hover:bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:text-[#C2002F] transition-colors"
                     >
                       <span>{brand.name}</span>
                       <span className="font-mono text-[10px] font-normal text-[#475569]">
@@ -222,7 +222,7 @@ export default function AboutUsPage() {
                     <span className="text-xs text-[#475569] block">Phone / WhatsApp</span>
                     <a
                       href={LOGIVIS_BRAND.phoneHref}
-                      className="font-mono font-bold text-[#0369A1] hover:text-[#0F172A] transition-colors"
+                      className="font-mono font-bold text-[#C2002F] hover:text-[#0F172A] transition-colors"
                     >
                       {LOGIVIS_BRAND.phoneDisplay}
                     </a>
@@ -231,7 +231,7 @@ export default function AboutUsPage() {
                     <span className="text-xs text-[#475569] block">Email</span>
                     <a
                       href={`mailto:${LOGIVIS_BRAND.email}`}
-                      className="font-medium text-[#0F172A] hover:text-[#0369A1] hover:underline"
+                      className="font-medium text-[#0F172A] hover:text-[#C2002F] hover:underline"
                     >
                       {LOGIVIS_BRAND.email}
                     </a>
@@ -252,7 +252,7 @@ export default function AboutUsPage() {
                   </a>
                   <Link
                     href="/shop"
-                    className="w-full inline-flex items-center justify-center rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-xs uppercase tracking-wider py-3 px-4 transition-colors shadow-xs"
+                    className="w-full inline-flex items-center justify-center rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] text-white font-heading font-bold text-xs uppercase tracking-wider py-3 px-4 transition-colors shadow-xs"
                   >
                     Browse Genuine Parts
                   </Link>

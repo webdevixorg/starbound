@@ -156,7 +156,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
       <div className="bg-white/95 backdrop-blur-2xl dark:bg-neutral-900/95 shadow-[0_20px_40px_rgba(0,0,0,0.08)] border-t border-gray-100 dark:border-neutral-800 relative overflow-hidden">
         
         {/* Subtle top gradient accent line */}
-        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#e05c0b]/50 to-transparent opacity-50" />
+        <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#FF003E]/50 to-transparent opacity-50" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 max-w-[1450px]">
           {layout === 'shop-by' ? (
@@ -175,7 +175,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                   ) : (
                     categories.slice(0, 8).map((category) => (
                       <Link key={category.id} href={`/shop?category=${category.slug}`} className="flex flex-col items-center group">
-                        <div className="w-24 h-24 rounded-full border-2 border-gray-100 group-hover:border-[#e05c0b] p-2 mb-3 bg-white transition-all duration-300 flex items-center justify-center relative overflow-hidden">
+                        <div className="w-24 h-24 rounded-full border-2 border-gray-100 group-hover:border-[#ff003eeb] p-2 mb-3 bg-white transition-all duration-300 flex items-center justify-center relative overflow-hidden">
                           {category.images && category.images.length > 0 ? (
                             <NextImage
                               src={normalizeImageUrl(category.images[0].image_path)}
@@ -188,7 +188,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                             <span className="text-gray-300 text-xs">No img</span>
                           )}
                         </div>
-                        <span className="text-[13px] font-medium text-gray-800 group-hover:text-[#e05c0b] transition-colors text-center">
+                        <span className="text-[13px] font-medium text-gray-800 group-hover:text-[#C2002F] transition-colors text-center">
                           {category.name}
                         </span>
                       </Link>
@@ -223,7 +223,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                 <p className="text-gray-500 text-[13px] leading-relaxed mb-6">
                   {showcaseDescription || "It sounds like you're asking about new product arrivals for the year, This will help me give you the most relevant and up-to-date information!"}
                 </p>
-                <Link href="/shop" className="text-[14px] font-bold text-gray-900 border-b border-gray-900 pb-[1px] hover:text-[#e05c0b] hover:border-[#e05c0b] transition-colors inline-block mt-auto">
+                <Link href="/shop" className="text-[14px] font-bold text-gray-900 border-b border-gray-900 pb-[1px] hover:text-[#C2002F] hover:border-[#ff003eeb] transition-colors inline-block mt-auto">
                   {showcaseLinkText || 'Shop Now'}
                 </Link>
               </div>
@@ -264,13 +264,13 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                   ) : (
                     categories.map((category) => (
                       <div key={category.id} className="flex flex-col">
-                        <a href={`/shop?category=${category.slug}`} className="font-bold text-[15px] text-gray-900 mb-5 hover:text-[#e05c0b] transition-colors">
+                        <a href={`/shop?category=${category.slug}`} className="font-bold text-[15px] text-gray-900 mb-5 hover:text-[#C2002F] transition-colors">
                           {category.name}
                         </a>
                         <ul className="flex flex-col space-y-3.5">
                           {category.children && category.children.slice(0, 4).map((child) => (
                             <li key={child.id}>
-                              <a href={`/shop?category=${child.slug}`} className="text-[14px] text-gray-500 hover:text-[#e05c0b] transition-colors">
+                              <a href={`/shop?category=${child.slug}`} className="text-[14px] text-gray-500 hover:text-[#C2002F] transition-colors">
                                 {child.name}
                               </a>
                             </li>
@@ -315,10 +315,10 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                     href={menu.href}
                     className="group flex items-center gap-2 mb-5"
                   >
-                    <span className="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm transition-colors group-hover:text-[#e05c0b]">
+                    <span className="font-bold text-gray-900 dark:text-white uppercase tracking-wider text-sm transition-colors group-hover:text-[#C2002F]">
                       {menu.title}
                     </span>
-                    <span className="h-[2px] w-6 bg-[#e05c0b] rounded-full transform origin-left transition-all duration-300 scale-x-0 group-hover:scale-x-100" />
+                    <span className="h-[2px] w-6 bg-[#ff003eeb] rounded-full transform origin-left transition-all duration-300 scale-x-0 group-hover:scale-x-100" />
                   </a>
                   
                   <ul className="flex flex-col space-y-3.5">
@@ -331,7 +331,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                             ? { target: '_blank', rel: 'noopener noreferrer' }
                             : {})}
                         >
-                          <span className="absolute -left-3 opacity-0 text-[#e05c0b] transition-all duration-300 transform -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 text-xs">
+                          <span className="absolute -left-3 opacity-0 text-[#C2002F] transition-all duration-300 transform -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 text-xs">
                             ▸
                           </span>
                           <span className="transition-transform duration-300 group-hover/link:translate-x-2">
@@ -413,7 +413,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">Latest Articles</h3>
                     <p className="text-sm text-gray-500 mt-1">Insights and updates</p>
                   </div>
-                  <Link href="/posts" className="text-sm font-semibold text-[#e05c0b] hover:text-black transition-colors">
+                  <Link href="/posts" className="text-sm font-semibold text-[#C2002F] hover:text-black transition-colors">
                     View All →
                   </Link>
                 </div>

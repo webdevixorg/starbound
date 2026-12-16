@@ -104,7 +104,7 @@ export default function StaffSettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-[#e05c0b]" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#C2002F]" />
       </div>
     );
   }
@@ -128,7 +128,7 @@ export default function StaffSettingsPage() {
           onClick={() => setActiveTab('profile')}
           className={`pb-4 text-sm font-semibold transition-all relative ${
             activeTab === 'profile'
-              ? 'text-[#e05c0b]'
+              ? 'text-[#C2002F]'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -137,14 +137,14 @@ export default function StaffSettingsPage() {
             Profile Details
           </div>
           {activeTab === 'profile' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#e05c0b] rounded-t-full" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#ff003eeb] rounded-t-full" />
           )}
         </button>
         <button
           onClick={() => setActiveTab('security')}
           className={`pb-4 text-sm font-semibold transition-all relative ${
             activeTab === 'security'
-              ? 'text-[#e05c0b]'
+              ? 'text-[#C2002F]'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
@@ -153,7 +153,7 @@ export default function StaffSettingsPage() {
             Security Options
           </div>
           {activeTab === 'security' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#e05c0b] rounded-t-full" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#ff003eeb] rounded-t-full" />
           )}
         </button>
       </div>
@@ -162,13 +162,13 @@ export default function StaffSettingsPage() {
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between">
             <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <User className="w-5 h-5 text-[#e05c0b]" />
+              <User className="w-5 h-5 text-[#C2002F]" />
               Personal Information
             </h3>
             <button 
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-orange-600 text-white rounded-xl text-sm font-semibold shadow-md shadow-orange-200 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-orange-600 text-white rounded-xl text-sm font-semibold shadow-md shadow-orange-200 transition-all disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Changes

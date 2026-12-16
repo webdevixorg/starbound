@@ -1033,7 +1033,7 @@ export default function AddProductPage() {
                   href={`/shop/${slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-medium transition-all inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                  className="bg-[#ff003eeb] hover:bg-orange-600 text-white px-4 py-2 rounded-xl font-medium transition-all inline-flex items-center justify-center gap-2 shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
                 >
                   <svg
                     className="w-4 h-4"
@@ -1142,7 +1142,7 @@ export default function AddProductPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 transition-all duration-300 ${
                         validationErrors.title
                           ? 'border-red-300 focus:border-red-500 focus:ring-red-500/10'
-                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#e05c0b]/10'
+                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#FF003E]/10'
                       }`}
                       placeholder="Enter product title"
                       onBlur={() => {
@@ -1175,7 +1175,7 @@ export default function AddProductPage() {
                             type="text"
                             value={postSlug}
                             onChange={(e) => setPostSlug(e.target.value)}
-                            className="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300 focus:border-blue-500"
+                            className="px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FF003E]/10 focus:border-blue-500 transition-all duration-300 focus:border-blue-500"
                             placeholder="product-slug"
                           />
                           <button
@@ -1382,7 +1382,7 @@ export default function AddProductPage() {
                           e.target.value ? Number(e.target.value) : null
                         )
                       }
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FF003E]/10 focus:border-blue-500 transition-all duration-300"
                       placeholder="0"
                     />
                   </div>
@@ -1404,7 +1404,7 @@ export default function AddProductPage() {
                           setValidationErrors((prev) => ({ ...prev, sku: '' }));
                         }
                       }}
-                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 transition-all duration-300 ${
+                      className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FF003E]/10 transition-all duration-300 ${
                         validationErrors.sku
                           ? 'border-red-300 focus:border-red-500'
                           : 'border-slate-200 focus:border-blue-500'
@@ -1441,7 +1441,7 @@ export default function AddProductPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 transition-all duration-300 ${
                         validationErrors.partNumber
                           ? 'border-red-300 focus:border-red-500 focus:ring-red-500/10'
-                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#e05c0b]/10'
+                          : 'border-slate-200 focus:border-blue-500 focus:ring-[#FF003E]/10'
                       }`}
                       placeholder="e.g., 15400-RTA-003"
                     />
@@ -1476,7 +1476,7 @@ export default function AddProductPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div>
                     <h2 className="text-lg font-semibold tracking-tight text-slate-800 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-[#C2002F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                       </svg>
                       Technical Specifications & Parameters (Table Arrangement)
@@ -1489,7 +1489,7 @@ export default function AddProductPage() {
                   <button
                     type="button"
                     onClick={() => handleAddSpecification()}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#e05c0b] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#c94f08] transition-all shadow-sm shrink-0"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff003eeb] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#C2002F] transition-all shadow-sm shrink-0"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -1530,7 +1530,7 @@ export default function AddProductPage() {
                             handleAddSpecification(tag, '');
                           }
                         }}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#e05c0b] hover:text-[#e05c0b] hover:shadow-sm font-medium transition-all"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#ff003eeb] hover:text-[#C2002F] hover:shadow-sm font-medium transition-all"
                       >
                         + {tag}
                       </button>
@@ -1561,7 +1561,7 @@ export default function AddProductPage() {
                               value={spec.name}
                               onChange={(e) => handleSpecificationChange(index, 'name', e.target.value)}
                               placeholder="e.g. Thread Size, Dimensions"
-                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] font-semibold text-slate-800 transition-all placeholder:font-normal placeholder:text-slate-400"
+                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] font-semibold text-slate-800 transition-all placeholder:font-normal placeholder:text-slate-400"
                             />
                           </td>
                           <td className="py-3 px-4">
@@ -1570,7 +1570,7 @@ export default function AddProductPage() {
                               value={spec.value}
                               onChange={(e) => handleSpecificationChange(index, 'value', e.target.value)}
                               placeholder="e.g. M20 x 1.5, 295 g, 20 Microns"
-                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-700 transition-all placeholder:text-slate-400"
+                              className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] text-slate-700 transition-all placeholder:text-slate-400"
                             />
                           </td>
                           <td className="py-3 px-4 text-center">
@@ -1614,7 +1614,7 @@ export default function AddProductPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div>
                     <h2 className="text-lg font-semibold tracking-tight text-slate-800 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-[#e05c0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-[#C2002F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
                       Product Key Highlights (Description Cards)
@@ -1627,7 +1627,7 @@ export default function AddProductPage() {
                   <button
                     type="button"
                     onClick={() => handleAddHighlight()}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#e05c0b] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#c94f08] transition-all shadow-sm shrink-0"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff003eeb] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#C2002F] transition-all shadow-sm shrink-0"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
@@ -1663,7 +1663,7 @@ export default function AddProductPage() {
                             handleAddHighlight(preset.title, preset.desc, preset.icon);
                           }
                         }}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#e05c0b] hover:text-[#e05c0b] hover:shadow-sm font-medium transition-all"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#ff003eeb] hover:text-[#C2002F] hover:shadow-sm font-medium transition-all"
                       >
                         + {preset.title}
                       </button>
@@ -1685,7 +1685,7 @@ export default function AddProductPage() {
                         <select
                           value={item.icon || 'shield'}
                           onChange={(e) => handleHighlightChange(index, 'icon', e.target.value)}
-                          className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-800 font-medium transition-all"
+                          className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] text-slate-800 font-medium transition-all"
                         >
                           <option value="shield">🛡️ Shield / OEM</option>
                           <option value="bolt">⚡ Bolt / Efficiency</option>
@@ -1707,7 +1707,7 @@ export default function AddProductPage() {
                           value={item.title}
                           onChange={(e) => handleHighlightChange(index, 'title', e.target.value)}
                           placeholder="e.g. OEM Precision Fit"
-                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] font-bold text-slate-900 transition-all placeholder:font-normal placeholder:text-slate-400"
+                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] font-bold text-slate-900 transition-all placeholder:font-normal placeholder:text-slate-400"
                         />
                       </div>
 
@@ -1720,7 +1720,7 @@ export default function AddProductPage() {
                           value={item.description}
                           onChange={(e) => handleHighlightChange(index, 'description', e.target.value)}
                           placeholder="e.g. Direct replacement designed to exact engineering specifications."
-                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] text-slate-700 transition-all placeholder:text-slate-400"
+                          className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] text-slate-700 transition-all placeholder:text-slate-400"
                         />
                       </div>
 
@@ -1806,7 +1806,7 @@ export default function AddProductPage() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') setIsEditingDate(false);
                       }}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10 focus:border-blue-500 transition-all duration-300"
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#FF003E]/10 focus:border-blue-500 transition-all duration-300"
                     />
                   ) : (
                     <button
@@ -1834,7 +1834,7 @@ export default function AddProductPage() {
                       type="button"
                       id="status-button"
                       onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
-                      className="relative w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-left shadow-sm transition-all duration-300 ease-in-out hover:border-gray-400 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[#e05c0b]/10"
+                      className="relative w-full cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-left shadow-sm transition-all duration-300 ease-in-out hover:border-gray-400 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-[#FF003E]/10"
                     >
                       <span className="block truncate capitalize">
                         {status}
@@ -1897,7 +1897,7 @@ export default function AddProductPage() {
                   type="submit"
                   onClick={handleSubmit}
                   disabled={saving || loading}
-                  className={`w-full bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium text-[12px] xs:text-base py-2.5 md:py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 ring-1 ring-inset ring-white/10`}
+                  className={`w-full bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-[#FF003E] disabled:from-blue-400 disabled:to-indigo-400 text-white font-medium text-[12px] xs:text-base py-2.5 md:py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 ring-1 ring-inset ring-white/10`}
                 >
                   {saving ? (
                     <>
@@ -2028,7 +2028,7 @@ export default function AddProductPage() {
                               type="checkbox"
                               checked={isParentChecked}
                               onChange={() => handleCategoryChange(category)}
-                              className="h-4 w-4 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
+                              className="h-4 w-4 text-blue-600 focus:ring-[#ff003eeb] border-gray-300 rounded"
                             />
                             <span className="text-sm font-medium text-gray-800">
                               {category.name}
@@ -2067,7 +2067,7 @@ export default function AddProductPage() {
                                     onChange={() =>
                                       handleCategoryChange(subcategory)
                                     }
-                                    className="h-3 w-3 text-blue-600 focus:ring-[#e05c0b] border-gray-300 rounded"
+                                    className="h-3 w-3 text-blue-600 focus:ring-[#ff003eeb] border-gray-300 rounded"
                                   />
                                   <span className="text-xs text-gray-600 group-hover:text-gray-800">
                                     {subcategory.name}

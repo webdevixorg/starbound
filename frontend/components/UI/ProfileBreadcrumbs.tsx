@@ -24,7 +24,7 @@ const ProfileBreadcrumbs = () => {
     <nav aria-label="Breadcrumb" className="mb-6 relative z-10">
       <ol className="flex items-center space-x-2 text-sm text-gray-500">
         <li>
-          <Link href="/" className="hover:text-[#e05c0b] transition-colors">
+          <Link href="/" className="hover:text-[#C2002F] transition-colors">
             Home
           </Link>
         </li>
@@ -35,7 +35,7 @@ const ProfileBreadcrumbs = () => {
           {segments.length === 0 || segments[0] === 'dashboard' ? (
              <span className="text-gray-900 font-medium">Profile</span>
           ) : (
-             <Link href="/profile/dashboard" className="hover:text-[#e05c0b] transition-colors">
+             <Link href="/profile/dashboard" className="hover:text-[#C2002F] transition-colors">
               Profile
             </Link>
           )}
@@ -62,7 +62,7 @@ const ProfileBreadcrumbs = () => {
               {isLast ? (
                 <span className="text-gray-900 font-medium">{formattedSegment}</span>
               ) : (
-                <Link href={href} className="hover:text-[#e05c0b] transition-colors">
+                <Link href={href} className="hover:text-[#C2002F] transition-colors">
                   {formattedSegment}
                 </Link>
               )}

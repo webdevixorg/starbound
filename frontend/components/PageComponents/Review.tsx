@@ -171,7 +171,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit }) => {
             onChange={handleChange}
             required
             placeholder="e.g. John Doe"
-            className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+            className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
           />
         </div>
 
@@ -187,7 +187,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit }) => {
             onChange={handleChange}
             required
             placeholder="e.g. john@example.com"
-            className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+            className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
           />
         </div>
       </div>
@@ -202,7 +202,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit }) => {
           value={formData.rating}
           onChange={handleChange}
           required
-          className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none transition-all text-gray-800 font-medium"
+          className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent outline-none transition-all text-gray-800 font-medium"
         >
           <option value="5">★★★★★ (5/5) - Outstanding / Exceeded Expectations</option>
           <option value="4">★★★★☆ (4/5) - Very Good / High Quality</option>
@@ -224,7 +224,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit }) => {
           onChange={handleChange}
           required
           placeholder="Share details about quality, fitment, or performance..."
-          className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#e05c0b] focus:border-transparent outline-none transition-all placeholder:text-gray-400 leading-relaxed"
+          className="w-full px-4 py-3 text-sm bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#ff003eeb] focus:border-transparent outline-none transition-all placeholder:text-gray-400 leading-relaxed"
         />
       </div>
 
@@ -234,7 +234,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({ onSubmit }) => {
         className={`w-full py-3.5 px-6 rounded-xl font-extrabold text-sm uppercase tracking-wider text-white transition-all shadow-md ${
           isSubmitting
             ? 'bg-gray-400 cursor-not-allowed'
-            : 'bg-[#e05c0b] hover:bg-[#c94f08] active:scale-[0.99] shadow-orange-500/20'
+            : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:scale-[0.99] shadow-orange-500/20'
         }`}
       >
         {isSubmitting ? 'Submitting Review...' : 'Submit Customer Review'}

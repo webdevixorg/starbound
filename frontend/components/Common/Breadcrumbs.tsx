@@ -87,7 +87,7 @@ const BreadcrumbsComponent = ({
         <li className="shrink-0">
           <Link
             href="/"
-            className="hover:text-[#e05c0b] transition-colors font-medium"
+            className="hover:text-[#C2002F] transition-colors font-medium"
           >
             Home
           </Link>
@@ -107,7 +107,7 @@ const BreadcrumbsComponent = ({
               ) : (
                 <Link
                   href={baseHref}
-                  className="hover:text-[#e05c0b] transition-colors font-medium"
+                  className="hover:text-[#C2002F] transition-colors font-medium"
                 >
                   {pageName}
                 </Link>
@@ -134,7 +134,7 @@ const BreadcrumbsComponent = ({
                 ) : (
                   <Link
                     href={href}
-                    className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+                    className="block truncate hover:text-[#C2002F] transition-colors font-medium"
                   >
                     {label}
                   </Link>
@@ -153,7 +153,7 @@ const BreadcrumbsComponent = ({
                   <Link
                     href={`${baseHref}/categories/${categoryData.slug}`}
                     title={categoryData.name}
-                    className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+                    className="block truncate hover:text-[#C2002F] transition-colors font-medium"
                   >
                     {categoryData.name}
                   </Link>
@@ -179,7 +179,7 @@ const BreadcrumbsComponent = ({
             <li className="min-w-0 max-w-full">
               <Link
                 href={optional}
-                className="block truncate hover:text-[#e05c0b] transition-colors font-medium"
+                className="block truncate hover:text-[#C2002F] transition-colors font-medium"
               >
                 {optional}
               </Link>

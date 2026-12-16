@@ -478,7 +478,7 @@ const PageHeader = React.memo(function PageHeader() {
   return (
     <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
       <div className="flex items-center gap-4 relative z-10">
-        <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+        <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
           <svg
             className="w-5 h-5 text-white"
             fill="none"
@@ -494,7 +494,7 @@ const PageHeader = React.memo(function PageHeader() {
           </svg>
         </div>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
             Edit Profile
           </h1>
           <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -596,7 +596,7 @@ const ProfilePictureSection = React.memo<{
               />
             )
           ) : (
-            <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-[#e05c0b] to-orange-400 flex items-center justify-center border-4 border-orange-100 shadow-lg shadow-orange-500/20">
+            <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-[#FF003E] to-orange-400 flex items-center justify-center border-4 border-orange-100 shadow-lg shadow-orange-500/20">
               <span className="text-white font-bold text-4xl select-none">
                 {user.first_name
                   ? `${user.first_name.charAt(0)}${user.last_name ? user.last_name.charAt(0) : ''}`.toUpperCase()
@@ -640,7 +640,7 @@ const ProfilePictureSection = React.memo<{
             className={`inline-flex items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-xl text-white cursor-pointer transition-colors ${
               disabled
                 ? 'bg-gray-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] shadow-md shadow-orange-500/20'
+                : 'bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-[#FF003E] shadow-md shadow-orange-500/20'
             }`}
           >
             {uploadingImage ? (
@@ -797,7 +797,7 @@ const BioSection = React.memo<{
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
         placeholder="Tell us about yourself..."
       />
     </div>
@@ -919,7 +919,7 @@ const ActionButtons = React.memo<{
       <button
         type="submit"
         disabled={!canSubmit}
-        className="group inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-orange-600 hover:to-[#e05c0b] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
+        className="group inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-orange-600 hover:to-[#FF003E] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30 transform hover:-translate-y-0.5 backdrop-blur-sm"
       >
         {saving || uploadingImage ? (
           <>

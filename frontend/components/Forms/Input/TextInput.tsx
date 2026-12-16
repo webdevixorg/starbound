@@ -34,7 +34,7 @@ const TextInput: React.FC<TextInputProps> = ({
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors text-sm"
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors text-sm"
       />
     </div>
   );

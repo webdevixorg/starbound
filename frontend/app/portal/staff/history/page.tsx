@@ -30,7 +30,7 @@ export default function StaffHistoryPage() {
     <div className="space-y-6 pb-10">
       <div className="flex items-center gap-3">
         <div className="p-3 bg-orange-100 rounded-xl">
-          <PackageCheck className="w-6 h-6 text-[#e05c0b]" />
+          <PackageCheck className="w-6 h-6 text-[#C2002F]" />
         </div>
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Delivery History</h2>
@@ -68,7 +68,7 @@ export default function StaffHistoryPage() {
                     <td className="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
-                          <Truck className="w-4 h-4 text-[#e05c0b]" />
+                          <Truck className="w-4 h-4 text-[#C2002F]" />
                         </div>
                         #{run.id.substring(0, 8).toUpperCase()}
                       </div>

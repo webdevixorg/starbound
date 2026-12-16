@@ -274,11 +274,11 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
       {!isOpen && proactiveChip && (
         <div
           role="status"
-          className="w-72 sm:w-80 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#0284C7]/40 shadow-xl p-3.5 text-left animate-fade-in"
+          className="w-72 sm:w-80 rounded-2xl bg-white/95 backdrop-blur-xl border border-[#FF003E]/40 shadow-xl p-3.5 text-left animate-fade-in"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">
-              <span className="w-2 h-2 rounded-full bg-[#06B6D4] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C2002F]">
+              <span className="w-2 h-2 rounded-full bg-[#ff003eeb] animate-pulse" />
               {proactiveChip.trigger === 'add_to_cart'
                 ? 'Smart Parcel Bundle'
                 : proactiveChip.trigger === 'exit_intent'
@@ -294,13 +294,13 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
               ✕
             </button>
           </div>
-          <p className="text-xs text-[#0F172A] font-medium mt-1.5 leading-relaxed">
+          <p className="text-xs text-[#0B1320] font-medium mt-1.5 leading-relaxed">
             {proactiveChip.text}
           </p>
           <button
             type="button"
             onClick={() => handleOpenAssistant(proactiveChip.trigger)}
-            className="mt-2.5 w-full rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-[11px] uppercase tracking-wider py-2 px-3 transition-colors"
+            className="mt-2.5 w-full rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white font-heading font-bold text-[11px] uppercase tracking-wider py-2 px-3 transition-colors"
           >
             {proactiveChip.trigger === 'add_to_cart'
               ? 'View 10% Bundle Deal →'
@@ -314,18 +314,18 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
         <section
           role="dialog"
           aria-label="Logivis AI Sales Assistant"
-          className="w-[calc(100vw-2rem)] sm:w-[400px] h-[min(600px,calc(100vh-6rem))] rounded-3xl bg-white/95 backdrop-blur-xl border border-[#DCE4EE] shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-2rem)] sm:w-[400px] h-[min(600px,calc(100vh-6rem))] rounded-3xl bg-white/95 backdrop-blur-xl border border-[#DCE3EC] shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Drawer Header */}
-          <div className="bg-gradient-to-r from-[#0F172A] via-[#0C4A6E] to-[#0369A1] text-white px-4 py-3.5 flex items-center justify-between gap-3">
+          <div className="bg-gradient-to-r from-[#C2002F] via-[#E10037] to-[#ff003eeb] text-white px-4 py-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="w-2 h-2 rounded-full bg-[#00D4FF]" />
                 <h3 className="font-heading text-sm font-bold truncate">
                   Logivis AI Parts Specialist
                 </h3>
               </div>
-              <p className="text-[11px] text-sky-100/90 truncate mt-0.5">
+              <p className="text-[11px] text-white/90 truncate mt-0.5">
                 OEM Fitment &amp; Island-Wide Bundle Advisor
               </p>
             </div>
@@ -342,10 +342,10 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
           </div>
 
           {/* Localized Social Proof & Tiered Savings Meter */}
-          <div className="bg-[#F4F7FB] border-b border-[#DCE4EE] px-4 py-2.5 space-y-1.5">
+          <div className="bg-[#F4F7FB] border-b border-[#DCE3EC] px-4 py-2.5 space-y-1.5">
             {socialProofBadge && (
-              <p className="text-[11px] font-semibold text-[#047857] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <p className="text-[11px] font-semibold text-[#2E6B12] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5CAA2E] shrink-0" />
                 <span>{socialProofBadge}</span>
               </p>
             )}
@@ -353,7 +353,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
               <div className="flex items-center justify-between gap-2 text-[10px] font-semibold text-[#334155]">
                 <span>{tierStatus.label}</span>
                 {cartState.promoCode && (
-                  <span className="font-mono font-bold text-[#0369A1] bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">
+                  <span className="font-mono font-bold text-[#C2002F] bg-[#FFF0F3] border border-[#FF003E]/30 px-1.5 py-0.5 rounded">
                     {cartState.promoCode}
                   </span>
                 )}
@@ -371,8 +371,8 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
                 <div
                   className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.role === 'user'
-                      ? 'bg-[#0369A1] text-white rounded-br-md'
-                      : 'bg-[#F4F7FB] border border-[#DCE4EE] text-[#0F172A] rounded-bl-md'
+                      ? 'bg-[#ff003eeb] text-white rounded-br-md'
+                      : 'bg-[#F4F7FB] border border-[#DCE3EC] text-[#0B1320] rounded-bl-md'
                   }`}
                 >
                   {msg.text}
@@ -401,10 +401,10 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
             ))}
 
             {sending && (
-              <div className="inline-flex items-center gap-1.5 rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] px-3.5 py-2 text-xs text-[#475569]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0369A1] animate-bounce" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0369A1] animate-bounce [animation-delay:120ms]" />
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0369A1] animate-bounce [animation-delay:240ms]" />
+              <div className="inline-flex items-center gap-1.5 rounded-2xl bg-[#F4F7FB] border border-[#DCE3EC] px-3.5 py-2 text-xs text-[#475569]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb] animate-bounce" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb] animate-bounce [animation-delay:120ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb] animate-bounce [animation-delay:240ms]" />
                 <span className="ml-1 font-medium">Checking OEM catalog &amp; bundles...</span>
               </div>
             )}
@@ -423,7 +423,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
                 type="button"
                 disabled={sending}
                 onClick={() => sendMessageToAI(chip, 'chat')}
-                className="shrink-0 rounded-full bg-white hover:bg-sky-50 border border-[#DCE4EE] hover:border-sky-300 text-[11px] font-semibold text-[#334155] hover:text-[#0369A1] px-3 py-1 transition-colors"
+                className="shrink-0 rounded-full bg-white hover:bg-[#FFF0F3] border border-[#DCE3EC] hover:border-[#FF003E]/45 text-[11px] font-semibold text-[#334155] hover:text-[#C2002F] px-3 py-1 transition-colors"
               >
                 {chip}
               </button>
@@ -433,7 +433,7 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
           {/* Input Bar */}
           <form
             onSubmit={handleSubmit}
-            className="p-3 border-t border-[#DCE4EE] bg-white flex items-center gap-2"
+            className="p-3 border-t border-[#DCE3EC] bg-white flex items-center gap-2"
           >
             <input
               type="text"
@@ -441,12 +441,12 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Ask chassis fitment, SKU, or bundle..."
               aria-label="Message Logivis AI Sales Assistant"
-              className="flex-1 rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2 text-xs text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
+              className="flex-1 rounded-xl border border-[#DCE3EC] bg-[#F4F7FB] px-3.5 py-2 text-xs text-[#0B1320] focus:bg-white focus:border-[#ff003eeb] focus:outline-none"
             />
             <button
               type="submit"
               disabled={sending || !inputText.trim()}
-              className="rounded-xl bg-[#0369A1] hover:bg-[#075985] disabled:opacity-50 text-white font-heading font-bold text-xs uppercase tracking-wider px-4 py-2 transition-colors"
+              className="rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] disabled:opacity-50 text-white font-heading font-bold text-xs uppercase tracking-wider px-4 py-2 transition-colors"
             >
               Send
             </button>
@@ -460,9 +460,9 @@ const SalesAssistant: React.FC<SalesAssistantProps> = ({ product }) => {
           type="button"
           onClick={() => handleOpenAssistant()}
           aria-label="Open AI Parts & Deals Assistant"
-          className="inline-flex items-center gap-2 rounded-full bg-[#0369A1] hover:bg-[#075985] text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-sky-400/40 transition-all hover:scale-[1.02]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white px-4 py-2.5 text-xs font-heading font-bold shadow-lg border border-white/25 transition-all hover:scale-[1.02]"
         >
-          <span className="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[#00D4FF] animate-pulse" />
           <span>AI Parts &amp; Bundle Advisor</span>
         </button>
       )}

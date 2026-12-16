@@ -15,7 +15,7 @@ export default function WishlistPage() {
         </p>
         <Link 
           href="/shop"
-          className="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-blue-600 rounded-full hover:bg-blue-700 hover:scale-105 transition-all duration-300 ease-out shadow-md hover:shadow-lg w-full sm:w-auto"
+          className="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-white bg-[#ff003eeb] rounded-full hover:bg-[#C2002F] hover:scale-105 transition-all duration-300 ease-out shadow-md hover:shadow-lg w-full sm:w-auto"
         >
           Continue Shopping
         </Link>

@@ -105,7 +105,7 @@ export default function HistoryPage() {
         {/* Header */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
           <div className="flex items-center gap-3.5 relative z-10">
-            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
               <svg
                 className="w-5 h-5 text-white"
                 fill="none"
@@ -121,7 +121,7 @@ export default function HistoryPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                 Browsing History
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -162,7 +162,7 @@ export default function HistoryPage() {
                       placeholder="Search browsing history..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/50 backdrop-blur-sm text-sm"
+                      className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] transition-colors bg-white/50 backdrop-blur-sm text-sm"
                     />
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export default function HistoryPage() {
                     onChange={(e) =>
                       setSortBy(e.target.value as 'date' | 'title' | 'id')
                     }
-                    className="border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-[#e05c0b] transition-colors bg-white/50 backdrop-blur-sm text-sm text-gray-700"
+                    className="border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#FF003E]/20 focus:border-[#ff003eeb] transition-colors bg-white/50 backdrop-blur-sm text-sm text-gray-700"
                   >
                     <option value="date">Sort by Date</option>
                     <option value="title">Sort by Title</option>
@@ -217,7 +217,7 @@ export default function HistoryPage() {
                       onClick={() => setViewMode('list')}
                       className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                         viewMode === 'list'
-                          ? 'bg-white text-[#e05c0b] shadow-sm'
+                          ? 'bg-white text-[#C2002F] shadow-sm'
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -227,7 +227,7 @@ export default function HistoryPage() {
                       onClick={() => setViewMode('grid')}
                       className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                         viewMode === 'grid'
-                          ? 'bg-white text-[#e05c0b] shadow-sm'
+                          ? 'bg-white text-[#C2002F] shadow-sm'
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -263,7 +263,7 @@ export default function HistoryPage() {
               <p className="text-gray-600 mb-6 max-w-md mx-auto">{error}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all"
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all"
               >
                 Retry
               </button>
@@ -296,7 +296,7 @@ export default function HistoryPage() {
               {!searchQuery ? (
                 <button
                   onClick={() => router.push('/destinations')}
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b]"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb]"
                 >
                   <svg
                     className="w-4 h-4 mr-2"
@@ -316,7 +316,7 @@ export default function HistoryPage() {
               ) : (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#e05c0b] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b]"
+                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#FF003E] to-orange-500 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-orange-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb]"
                 >
                   Clear Search
                 </button>
@@ -362,7 +362,7 @@ export default function HistoryPage() {
                       </div>
 
                       {/* Product Title */}
-                      <h3 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-[#e05c0b] transition-colors">
+                      <h3 className="text-base font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-[#C2002F] transition-colors">
                         {visit.product?.title || `Product #${visit.item_id}`}
                       </h3>
 
@@ -400,7 +400,7 @@ export default function HistoryPage() {
                       </span>
                       <Link
                         href={`/product/${visit.item_id}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#e05c0b] hover:text-orange-600 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C2002F] hover:text-orange-600 transition-colors"
                       >
                         <span>View Item</span>
                         <svg
@@ -463,7 +463,7 @@ export default function HistoryPage() {
 
                       {/* Product Details */}
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-base font-semibold text-gray-900 group-hover:text-[#e05c0b] transition-colors truncate">
+                        <h3 className="text-base font-semibold text-gray-900 group-hover:text-[#C2002F] transition-colors truncate">
                           {visit.product?.title || `Product #${visit.item_id}`}
                         </h3>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-1">
@@ -502,11 +502,11 @@ export default function HistoryPage() {
                     <div className="flex-shrink-0 self-end sm:self-center">
                       <Link
                         href={`/product/${visit.item_id}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:text-[#e05c0b] hover:border-[#e05c0b]/40 hover:shadow-sm transition-all"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:text-[#C2002F] hover:border-[#FF003E]/40 hover:shadow-sm transition-all"
                       >
                         <span>View Again</span>
                         <svg
-                          className="w-3.5 h-3.5 text-[#e05c0b]"
+                          className="w-3.5 h-3.5 text-[#C2002F]"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -540,7 +540,7 @@ export default function HistoryPage() {
                 </span>{' '}
                 visits
                 {searchQuery && (
-                  <span className="ml-1 text-[#e05c0b]">
+                  <span className="ml-1 text-[#C2002F]">
                     for &quot;{searchQuery}&quot;
                   </span>
                 )}
@@ -553,7 +553,7 @@ export default function HistoryPage() {
                       setSortBy('date');
                       setSortOrder('desc');
                     }}
-                    className="text-xs font-medium text-[#e05c0b] hover:underline"
+                    className="text-xs font-medium text-[#C2002F] hover:underline"
                   >
                     Reset filters
                   </button>

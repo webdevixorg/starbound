@@ -76,7 +76,7 @@ export default function ServiceCentersPage() {
                   <td className="py-4 px-4 font-medium text-gray-900">
                     <button 
                       onClick={() => handleOpenModal(sc)}
-                      className="hover:text-[#e05c0b] transition-colors focus:outline-none text-left font-semibold"
+                      className="hover:text-[#C2002F] transition-colors focus:outline-none text-left font-semibold"
                     >
                       {sc.center_name}
                     </button>
@@ -92,7 +92,7 @@ export default function ServiceCentersPage() {
                     <div className="relative group/btn inline-block">
                       <button 
                         onClick={() => handleOpenModal(sc)}
-                        className="p-2 text-gray-400 hover:text-[#e05c0b] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
+                        className="p-2 text-gray-400 hover:text-[#C2002F] hover:bg-orange-50 rounded-lg transition-all focus:outline-none"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />

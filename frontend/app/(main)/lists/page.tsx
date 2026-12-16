@@ -38,7 +38,7 @@ export default function ListsPage() {
                 
                 {/* Badge */}
                 <div className="absolute top-6 left-6 z-10">
-                  <span className={`font-black uppercase text-xs tracking-widest px-4 py-1.5 rounded-full shadow-lg ${slide.invertBadge ? 'text-white bg-[#e05c0b]' : 'text-[#e05c0b] bg-white'}`}>
+                  <span className={`font-black uppercase text-xs tracking-widest px-4 py-1.5 rounded-full shadow-lg ${slide.invertBadge ? 'text-white bg-[#ff003eeb]' : 'text-[#C2002F] bg-white'}`}>
                     {slide.badge}
                   </span>
                 </div>
@@ -55,7 +55,7 @@ export default function ListsPage() {
                 
                 <Link
                   href={slide.link || '/shop'}
-                  className="inline-flex items-center justify-center w-full bg-gray-50 hover:bg-[#e05c0b] text-gray-900 hover:text-white font-extrabold uppercase text-sm tracking-wider px-6 py-4 rounded-xl transition-colors duration-300 border border-gray-200 hover:border-transparent group/btn"
+                  className="inline-flex items-center justify-center w-full bg-gray-50 hover:bg-[#ff003eeb] text-gray-900 hover:text-white font-extrabold uppercase text-sm tracking-wider px-6 py-4 rounded-xl transition-colors duration-300 border border-gray-200 hover:border-transparent group/btn"
                   aria-label={`Shop ${slide.badge} collection`}
                 >
                   {slide.ctaText}

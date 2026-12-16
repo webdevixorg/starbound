@@ -5,16 +5,32 @@
 @tailwind utilities;
 
 :root {
+  /* Core Brand & #ff003eeb Menu/CTA System */
+  --color-brand-crimson: #ff003eeb;
+  --color-brand-crimson-hover: #c2002f;
+  --color-brand-crimson-active: #990025;
+  --color-brand-crimson-tint: #fff0f3;
+  --color-brand-red-orange: #ff4500;
+  --color-brand-rust-orange: #c22b0a;
+  --color-brand-midnight-navy: #0b192c;
+  --color-brand-electric-cyan: #00d4ff;
+
+  /* Surfaces, Ink & Borders */
   --surface-canvas: #f4f7fb;
   --surface-slate: #e8eef5;
-  --surface-glass: rgba(255, 255, 255, 0.8);
-  --surface-border: rgba(203, 213, 225, 0.78);
-  --ink-primary: #0f172a;
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-border: rgba(220, 227, 236, 0.85);
+  --ink-primary: #0b1320;
   --ink-secondary: #334155;
   --ink-muted: #475569;
-  --accent-sky: #0284c7;
-  --accent-sky-strong: #0369a1;
-  --accent-cyan: #06b6d4;
+
+  /* Semantic Accents */
+  --accent-primary: #ff003eeb;
+  --accent-primary-strong: #c2002f;
+  --accent-cyan: #00d4ff;
+  --color-status-plus-security: #5caa2e;
+  --color-status-warning: #b45309;
+  --color-status-danger: #b91c1c;
 }
 
 @layer base {
@@ -32,7 +48,7 @@
   [role="checkbox"]:focus-visible,
   [role="radio"]:focus-visible,
   [role="switch"]:focus-visible {
-    @apply outline-none ring-2 ring-[#0284C7] ring-offset-2 ring-offset-[#F4F7FB];
+    @apply outline-none ring-2 ring-[#ff003eeb] ring-offset-2 ring-offset-[#F4F7FB];
   }
 }
 
@@ -52,31 +68,31 @@
 
   /* Futuristic Glassmorphism Surfaces */
   .glass-surface {
-    background: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(203, 213, 225, 0.75);
+    border: 1px solid rgba(220, 227, 236, 0.82);
     box-shadow:
-      0 8px 30px -12px rgba(15, 23, 42, 0.08),
+      0 8px 30px -12px rgba(11, 25, 44, 0.08),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
   }
 
   .glass-panel {
     background: linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(244, 247, 251, 0.82) 100%
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(244, 247, 251, 0.86) 100%
     );
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(203, 213, 225, 0.82);
+    border: 1px solid rgba(220, 227, 236, 0.88);
     box-shadow:
-      0 10px 34px -14px rgba(15, 23, 42, 0.1),
+      0 10px 34px -14px rgba(11, 25, 44, 0.1),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
   }
 
   .surface-metallic {
-    background: linear-gradient(135deg, #f4f7fb 0%, #e8eef5 55%, #e2f1fa 100%);
+    background: linear-gradient(135deg, #f4f7fb 0%, #fff0f3 55%, #f4f7fb 100%);
   }
 }
 
@@ -105,7 +121,7 @@ html {
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  background: linear-gradient(180deg, #ff003eeb 0%, #c2002f 100%);
 }
 
 @media (max-width: 768px) {
@@ -142,7 +158,7 @@ html {
     border-radius: 2px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: #0284c7;
+    background: #ff003eeb;
   }
 }
 
@@ -153,21 +169,21 @@ html {
   border-collapse: separate;
   border-spacing: 0;
   margin: 1.5rem 0;
-  border: 1px solid #dce4ee;
+  border: 1px solid #dce3ec;
   border-radius: 0.75rem;
   overflow: hidden;
-  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 16px -6px rgba(11, 25, 44, 0.06);
 }
 
 .product-description-content th,
 .product-specs-table th {
   background: linear-gradient(180deg, #f4f7fb 0%, #e8eef5 100%);
-  color: #0f172a;
+  color: #0b1320;
   font-weight: 600;
   text-align: left;
   padding: 0.875rem 1.25rem;
   font-size: 0.875rem;
-  border-bottom: 1px solid #dce4ee;
+  border-bottom: 1px solid #dce3ec;
   letter-spacing: 0.025em;
   text-transform: uppercase;
 }
@@ -192,7 +208,7 @@ html {
 
 .product-description-content tr:hover td,
 .product-specs-table tr:hover td {
-  background-color: #eef5fb;
+  background-color: #fff0f3;
   transition: background-color 0.15s ease-in-out;
 }
 
@@ -219,7 +235,7 @@ html {
 .product-description-content h2,
 .product-description-content h3,
 .product-description-content h4 {
-  color: #0f172a;
+  color: #0b1320;
   font-weight: 700;
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
@@ -249,14 +265,14 @@ html {
   top: 0.6rem;
   width: 0.55rem;
   height: 0.55rem;
-  background-color: #0284c7;
+  background-color: #ff003eeb;
   border-radius: 9999px;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
+  box-shadow: 0 0 0 3px rgba(255, 0, 62, 0.16);
 }
 
 .product-description-content strong,
 .product-description-content b {
-  color: #0f172a;
+  color: #0b1320;
   font-weight: 650;
 }
 

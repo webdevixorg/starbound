@@ -43,7 +43,7 @@ const TopBar = () => {
             </div>
           ) : (
             <span
-              className="truncate text-xs text-[#334155] [&_a]:text-[#0369A1] [&_a]:hover:text-[#0F172A]"
+              className="truncate text-xs text-[#334155] [&_a]:text-[#C2002F] [&_a]:hover:text-[#0B1320]"
               dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }}
             />
           )}
@@ -52,7 +52,7 @@ const TopBar = () => {
         {/* Right / Verified Contact, Help & Unified LKR Locale */}
         <div className="flex items-center space-x-5 shrink-0">
           <div className="flex items-center space-x-4">
-            <Link href="/help-center" className="text-[#334155] hover:text-[#0369A1] font-medium transition-colors">
+            <Link href="/help-center" className="text-[#334155] hover:text-[#C2002F] font-medium transition-colors">
               Help Center
             </Link>
             <a
@@ -65,14 +65,14 @@ const TopBar = () => {
             </a>
             <a
               href={`mailto:${LOGIVIS_BRAND.email}`}
-              className="hidden lg:inline text-[#334155] hover:text-[#0369A1] transition-colors"
+              className="hidden lg:inline text-[#334155] hover:text-[#C2002F] transition-colors"
             >
               {LOGIVIS_BRAND.email}
             </a>
           </div>
           <span className="h-3.5 w-px bg-slate-300" aria-hidden="true" />
           <span
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0F172A] bg-white/80 border border-slate-200/90 px-2 py-0.5 rounded-md shadow-2xs"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0B1320] bg-white/80 border border-[#DCE3EC] px-2 py-0.5 rounded-md shadow-2xs"
             title="All prices in Sri Lankan Rupees (LKR)"
           >
             <span>LK</span>

@@ -54,7 +54,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
           <EmptyState
             title={emptyTitle}
             description={emptyDescription}
-            icon={<ShoppingBagIcon className="w-12 h-12 text-[#e05c0b]" aria-hidden="true" />}
+            icon={<ShoppingBagIcon className="w-12 h-12 text-[#C2002F]" aria-hidden="true" />}
             actionText="Browse all products"
             {...(onClearFilters ? { onAction: onClearFilters } : { actionHref: '/shop' })}
           />

@@ -783,7 +783,7 @@ export default function OrdersPage() {
           <div className="flex items-center justify-between">
             <div className="space-y-2">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-br from-[#e05c0b] to-orange-500 rounded-xl shadow-lg">
+                <div className="p-2 bg-gradient-to-br from-[#FF003E] to-orange-500 rounded-xl shadow-lg">
                   <svg
                     className="w-6 h-6 text-white"
                     fill="none"
@@ -858,7 +858,7 @@ export default function OrdersPage() {
                     placeholder="Search orders..."
                     value={state.searchQuery}
                     onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -868,7 +868,7 @@ export default function OrdersPage() {
                 <select
                   value={state.filterBy}
                   onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                 >
                   {FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -881,7 +881,7 @@ export default function OrdersPage() {
                 <select
                   value={state.sortBy}
                   onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -923,7 +923,7 @@ export default function OrdersPage() {
             {!state.searchQuery && (
               <button
                 onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] transition-colors"
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] transition-colors"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -966,7 +966,7 @@ export default function OrdersPage() {
                     <button
                       onClick={() => handleBulkUpdate('processing')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#e05c0b] hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50"
+                      className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-[#ff003eeb] hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] disabled:opacity-50"
                     >
                       Process Selected
                     </button>
@@ -1145,7 +1145,7 @@ export default function OrdersPage() {
                                         'confirmed'
                                       );
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]"
+                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb]"
                                     title="Confirm Order"
                                   >
                                     ✓ Confirm
@@ -1221,7 +1221,7 @@ export default function OrdersPage() {
                                       e.stopPropagation();
                                       handleReorder(order.id);
                                     }}
-                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]"
+                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-700 bg-blue-100 border border-blue-200 rounded-md hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb]"
                                     title="Reorder Items"
                                   >
                                     🔄 Reorder

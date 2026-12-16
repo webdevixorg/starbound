@@ -153,7 +153,7 @@ export default function WishlistPage() {
           <div className="flex items-center justify-between relative z-10">
             <div>
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+                <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                   <svg
                     className="w-5 h-5 text-white"
                     fill="none"
@@ -169,7 +169,7 @@ export default function WishlistPage() {
                   </svg>
                 </div>
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                  <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                     My Wishlist
                   </h1>
                   <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -362,7 +362,7 @@ export default function WishlistPage() {
                           <div className="flex items-center justify-end space-x-2">
                             <Link
                               href={getProductUrl(item.product)}
-                              className="inline-flex items-center px-3 py-1.5 border border-[#e05c0b]/20 text-xs font-medium rounded-lg text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 border border-[#FF003E]/20 text-xs font-medium rounded-lg text-[#C2002F] bg-[#FF003E]/5 hover:bg-[#FF003E]/10 transition-colors"
                             >
                               View
                             </Link>
@@ -454,7 +454,7 @@ export default function WishlistPage() {
                             <div className="flex space-x-2">
                               <Link
                                 href={getProductUrl(item.product)}
-                                className="inline-flex items-center px-3 py-1.5 border border-[#e05c0b]/20 text-xs font-medium rounded-lg text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors"
+                                className="inline-flex items-center px-3 py-1.5 border border-[#FF003E]/20 text-xs font-medium rounded-lg text-[#C2002F] bg-[#FF003E]/5 hover:bg-[#FF003E]/10 transition-colors"
                               >
                                 View
                               </Link>

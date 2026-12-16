@@ -445,7 +445,7 @@ const CategoriesPage: React.FC = () => {
             <select
               value={currentContentType}
               onChange={(e) => handleTypeSwitch(e.target.value)}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-[#e05c0b]"
+              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-[#ff003eeb]"
             >
               <option value="post">Post Categories</option>
               <option value="product">Product Categories</option>
@@ -511,7 +511,7 @@ const CategoriesPage: React.FC = () => {
                       image: null,
                     });
                   }}
-                  className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
+                  className="bg-[#ff003eeb] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2"
                 >
                   {showAddForm ? (
                     <>
@@ -565,7 +565,7 @@ const CategoriesPage: React.FC = () => {
                         type="text"
                         value={newCategory.name}
                         onChange={handleNameChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                         placeholder="Enter category name"
                         required
                       />
@@ -583,7 +583,7 @@ const CategoriesPage: React.FC = () => {
                             slug: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                         placeholder="category-slug"
                         required
                       />
@@ -603,7 +603,7 @@ const CategoriesPage: React.FC = () => {
                         }))
                       }
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                       placeholder="Enter category description"
                     />
                   </div>
@@ -624,7 +624,7 @@ const CategoriesPage: React.FC = () => {
                             : null,
                         }))
                       }
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                     >
                       <option value="">None (Top Level)</option>
                       {categories.map((cat) => (
@@ -685,7 +685,7 @@ const CategoriesPage: React.FC = () => {
                           setSelectedImagePreview(file ? URL.createObjectURL(file) : '');
                           setNewCategory((prev) => ({ ...prev, image: file }));
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                       />
                       <p className="mt-2 text-xs text-gray-500">
                         Select a new file to replace the current image.
@@ -767,7 +767,7 @@ const CategoriesPage: React.FC = () => {
                   </p>
                   <button
                     onClick={() => setShowAddForm(true)}
-                    className="bg-[#e05c0b] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                    className="bg-[#ff003eeb] hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                   >
                     Add First Category
                   </button>

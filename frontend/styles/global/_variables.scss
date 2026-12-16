@@ -1,39 +1,39 @@
 // src/styles/_variables.scss
 
 // Primary Color Palette
-$primary-color: #0284c7; // Cyber Sky-Blue
-$primary-dark: #0369a1; // Deep Sky-Blue
-$primary-light: #06b6d4; // Cyber-Teal
+$primary-color: #ff003eeb; // Logivis Vivid Crimson (Menu Bar & Primary CTAs)
+$primary-dark: #c2002f; // Deep Crimson (Hover & AA Links on Light)
+$primary-light: #ff4500; // Logivis Red-Orange
 
 // Secondary Color Palette
-$secondary-color: #059669; // Verified Emerald
+$secondary-color: #5caa2e; // Plus & Security Emerald
 $secondary-dark: #047857; // Deep Emerald
-$secondary-light: #34d399; // Soft Emerald
+$secondary-light: #00d4ff; // Electric Cyan
 
 // Text Colors
 $text-color: #334155; // Cool slate for body text
-$text-light: #475569; // Slate 600 for secondary text
-$text-dark: #0f172a; // Midnight navy for headings and primary text
+$text-light: #475569; // Slate steel for secondary text
+$text-dark: #0b1320; // Abyssal ink for headings and primary text
 
 // Background Colors
-$background-light: #f4f7fb; // Luminous alabaster canvas
-$background-dark: #0f172a; // Deep midnight-navy accent
-$background-muted: #e8eef5; // Cool slate mist for secondary elements
+$background-light: #f4f7fb; // Cool alabaster canvas
+$background-dark: #0b192c; // Midnight cobalt navy accent
+$background-muted: #fff0f3; // Soft crimson blush tint for secondary elements
 
 // Alert/Notification Colors
-$success-color: #059669; // Emerald for success
-$error-color: #dc2626; // Red for errors
-$warning-color: #d97706; // Amber for warnings
-$info-color: #0284c7; // Cyber blue for information
+$success-color: #5caa2e; // Plus & Security Emerald
+$error-color: #b91c1c; // Alert Crimson
+$warning-color: #b45309; // Caution Amber
+$info-color: #00d4ff; // Electric Cyan
 
 // Button Colors
-$button-primary: $primary-dark;
-$button-secondary: $secondary-color;
+$button-primary: $primary-color;
+$button-secondary: $background-dark;
 $button-success: $success-color;
 $button-danger: $error-color;
 
 // Border Colors
-$border-light: #dce4ee; // Crisp cool slate border
+$border-light: #dce3ec; // Frost border stroke
 $border-dark: #64748b; // Darker slate border
 
 // Shadows

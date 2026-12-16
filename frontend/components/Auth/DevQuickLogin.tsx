@@ -70,7 +70,7 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <h4 id="dev-quick-login-title" className="text-sm font-bold text-gray-800 flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#e05c0b] animate-pulse" aria-hidden="true" />
+          <span className="inline-block h-2 w-2 rounded-full bg-[#ff003eeb] animate-pulse" aria-hidden="true" />
           Quick Access · Dev Accounts
         </h4>
         {users && (
@@ -85,7 +85,7 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search username or name…"
         aria-label="Search dev accounts"
-        className="w-full text-xs text-gray-800 border border-gray-200 bg-white px-3 py-2 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-[#e05c0b]/40"
+        className="w-full text-xs text-gray-800 border border-gray-200 bg-white px-3 py-2 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-[#FF003E]/40"
       />
 
       <div className="flex flex-wrap gap-1.5 mb-3" role="tablist" aria-label="Filter by role">
@@ -98,8 +98,8 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
               role="tab"
               aria-selected={active}
               onClick={() => setActiveRole(r)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e05c0b] ${
-                active ? 'bg-[#e05c0b] text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:border-[#e05c0b] hover:text-[#e05c0b]'
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff003eeb] ${
+                active ? 'bg-[#ff003eeb] text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:border-[#ff003eeb] hover:text-[#C2002F]'
               }`}
             >
               {r === 'all' ? 'All' : styleFor(r).label}
@@ -129,7 +129,7 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
                 disabled={disabled}
                 onClick={() => onSelect(u)}
                 aria-label={`Sign in as ${u.username} (${s.label})`}
-                className="group w-full flex items-center gap-3 rounded-lg bg-white border border-gray-100 px-3 py-2 text-left transition-all hover:border-[#e05c0b]/50 hover:shadow-md hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e05c0b] disabled:opacity-50"
+                className="group w-full flex items-center gap-3 rounded-lg bg-white border border-gray-100 px-3 py-2 text-left transition-all hover:border-[#FF003E]/50 hover:shadow-md hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff003eeb] disabled:opacity-50"
               >
                 <span className={`h-2 w-2 shrink-0 rounded-full ${s.dot}`} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
@@ -137,7 +137,7 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
                   <span className="block text-[11px] text-gray-500 truncate">{u.name || '—'}</span>
                 </span>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${s.badge}`}>{s.label}</span>
-                <span className="shrink-0 text-[11px] font-semibold text-[#e05c0b] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+                <span className="shrink-0 text-[11px] font-semibold text-[#C2002F] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                   Login →
                 </span>
               </button>

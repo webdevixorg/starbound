@@ -89,7 +89,7 @@ const FeatureHighlights: React.FC = () => {
               key={index}
               className="flex flex-col items-center text-center p-4 group"
             >
-              <div className="mb-4 text-[#0369A1] transition-transform duration-300 group-hover:scale-110">
+              <div className="mb-4 text-[#C2002F] transition-transform duration-300 group-hover:scale-110">
                 {item.icon}
               </div>
               <h3 className="font-heading text-sm font-bold uppercase tracking-widest text-[#0F172A] mb-1">

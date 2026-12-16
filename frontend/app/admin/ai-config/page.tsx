@@ -25,7 +25,7 @@ const DEFAULT_MODELS: SupportedGeminiModel[] = [
 ];
 
 const ACTION_BADGE_STYLES: Record<string, string> = {
-  CREATED: 'bg-sky-50 text-[#0369A1] border-sky-200',
+  CREATED: 'bg-[#FFF0F3] text-[#C2002F] border-[#FF003E]/30',
   ROTATED: 'bg-amber-50 text-amber-800 border-amber-200',
   ACTIVATED: 'bg-emerald-50 text-[#047857] border-emerald-200',
   DEACTIVATED: 'bg-rose-50 text-rose-700 border-rose-200',
@@ -242,7 +242,7 @@ export default function AdminAIConfigPage() {
       <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-[#DCE4EE] p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0369A1]">
+            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#C2002F]">
               <span className="w-2 h-2 rounded-full bg-[#06B6D4]" />
               Logivis AI Control Plane • Zero-Downtime Rotation
             </span>
@@ -261,7 +261,7 @@ export default function AdminAIConfigPage() {
             </div>
             <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] px-4 py-2.5 text-center">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Today&apos;s Tokens</div>
-              <div className="font-heading text-xl font-extrabold text-[#0369A1]">
+              <div className="font-heading text-xl font-extrabold text-[#C2002F]">
                 {totalUsage.toLocaleString()}
               </div>
             </div>
@@ -281,7 +281,7 @@ export default function AdminAIConfigPage() {
               onClick={() => setActiveSection(tab.id as any)}
               className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
                 activeSection === tab.id
-                  ? 'bg-[#0369A1] text-white shadow-xs'
+                  ? 'bg-[#ff003eeb] text-white shadow-xs'
                   : 'bg-[#F4F7FB] text-[#334155] border border-[#DCE4EE] hover:bg-white'
               }`}
             >
@@ -331,7 +331,7 @@ export default function AdminAIConfigPage() {
                   value={keyName}
                   onChange={(e) => setKeyName(e.target.value)}
                   placeholder="e.g. Primary Production Key"
-                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#ff003eeb] focus:outline-none"
                 />
               </div>
 
@@ -346,7 +346,7 @@ export default function AdminAIConfigPage() {
                   value={apiKeyInput}
                   onChange={(e) => setApiKeyInput(e.target.value)}
                   placeholder="AIzaSy••••••••••••••••••••"
-                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:bg-white focus:border-[#ff003eeb] focus:outline-none"
                 />
               </div>
 
@@ -357,7 +357,7 @@ export default function AdminAIConfigPage() {
                 <select
                   value={modelName}
                   onChange={(e) => setModelName(e.target.value)}
-                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:border-[#ff003eeb] focus:outline-none"
                 >
                   {models.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -377,7 +377,7 @@ export default function AdminAIConfigPage() {
                   step={50000}
                   value={dailyLimit}
                   onChange={(e) => setDailyLimit(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
+                  className="w-full rounded-xl border border-[#DCE4EE] bg-[#F4F7FB] px-3.5 py-2.5 text-sm font-mono text-[#0F172A] focus:bg-white focus:border-[#ff003eeb] focus:outline-none"
                 />
               </div>
 
@@ -387,7 +387,7 @@ export default function AdminAIConfigPage() {
                     type="checkbox"
                     checked={activateOnSave}
                     onChange={(e) => setActivateOnSave(e.target.checked)}
-                    className="rounded border-slate-300 text-[#0369A1]"
+                    className="rounded border-slate-300 text-[#C2002F]"
                   />
                   <span>Activate immediately for live storefront traffic</span>
                 </label>
@@ -396,7 +396,7 @@ export default function AdminAIConfigPage() {
                     type="checkbox"
                     checked={verifyBeforeSave}
                     onChange={(e) => setVerifyBeforeSave(e.target.checked)}
-                    className="rounded border-slate-300 text-[#0369A1]"
+                    className="rounded border-slate-300 text-[#C2002F]"
                   />
                   <span>Verify live Gemini connectivity before saving</span>
                 </label>
@@ -405,7 +405,7 @@ export default function AdminAIConfigPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-[#0369A1] hover:bg-[#075985] disabled:opacity-50 text-white font-heading font-bold text-xs uppercase tracking-wider py-3 transition-colors shadow-xs"
+                className="w-full rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] disabled:opacity-50 text-white font-heading font-bold text-xs uppercase tracking-wider py-3 transition-colors shadow-xs"
               >
                 {submitting ? 'Encrypting & Saving...' : 'Encrypt & Register Key'}
               </button>
@@ -439,7 +439,7 @@ export default function AdminAIConfigPage() {
                   <div
                     key={cfg.id}
                     className={`rounded-3xl bg-white/95 border p-5 sm:p-6 shadow-sm transition-all ${
-                      cfg.is_active ? 'border-[#0284C7]/50 ring-1 ring-[#0284C7]/15' : 'border-[#DCE4EE]'
+                      cfg.is_active ? 'border-[#FF003E]/50 ring-1 ring-[#FF003E]/15' : 'border-[#DCE4EE]'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -466,7 +466,7 @@ export default function AdminAIConfigPage() {
                             <span
                               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
                                 lastStatus === 'PASSED'
-                                  ? 'bg-sky-50 text-[#0369A1] border-sky-200'
+                                  ? 'bg-[#FFF0F3] text-[#C2002F] border-[#FF003E]/30'
                                   : 'bg-rose-50 text-rose-700 border-rose-200'
                               }`}
                             >
@@ -480,7 +480,7 @@ export default function AdminAIConfigPage() {
                           <span className="font-mono bg-[#F4F7FB] border border-[#DCE4EE] px-2.5 py-1 rounded-lg text-[#0F172A]">
                             Key: {cfg.encrypted_api_key || cfg.key_hint}
                           </span>
-                          <span className="font-mono text-[#0369A1] font-semibold">
+                          <span className="font-mono text-[#C2002F] font-semibold">
                             Model: {cfg.resolved_model_name || cfg.model_name}
                           </span>
                         </div>
@@ -492,7 +492,7 @@ export default function AdminAIConfigPage() {
                           type="button"
                           disabled={testingId === cfg.id}
                           onClick={() => handleTestConnection(cfg)}
-                          className="rounded-xl bg-[#F4F7FB] hover:bg-sky-50 border border-[#DCE4EE] hover:border-sky-300 text-[#0369A1] font-bold text-xs px-3.5 py-2 transition-colors disabled:opacity-50"
+                          className="rounded-xl bg-[#F4F7FB] hover:bg-[#FFF0F3] border border-[#DCE4EE] hover:border-sky-300 text-[#C2002F] font-bold text-xs px-3.5 py-2 transition-colors disabled:opacity-50"
                         >
                           {testingId === cfg.id ? 'Pinging Gemini...' : 'Test Connection'}
                         </button>
@@ -523,7 +523,7 @@ export default function AdminAIConfigPage() {
                         <div className="w-full h-2.5 rounded-full bg-[#E8EEF5] overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${
-                              usagePct > 85 ? 'bg-rose-500' : usagePct > 60 ? 'bg-amber-500' : 'bg-[#0284C7]'
+                              usagePct > 85 ? 'bg-rose-500' : usagePct > 60 ? 'bg-amber-500' : 'bg-[#ff003eeb]'
                             }`}
                             style={{ width: `${Math.max(2, usagePct)}%` }}
                           />
@@ -555,7 +555,7 @@ export default function AdminAIConfigPage() {
                             setRotatingId(rotatingId === cfg.id ? null : cfg.id);
                             setRotateKeyValue('');
                           }}
-                          className="text-xs font-bold text-[#0369A1] hover:underline"
+                          className="text-xs font-bold text-[#C2002F] hover:underline"
                         >
                           Rotate Key
                         </button>
@@ -579,13 +579,13 @@ export default function AdminAIConfigPage() {
                           value={rotateKeyValue}
                           onChange={(e) => setRotateKeyValue(e.target.value)}
                           placeholder="Enter replacement Gemini API key..."
-                          className="flex-1 rounded-xl border border-[#DCE4EE] bg-white px-3.5 py-2 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#0284C7]"
+                          className="flex-1 rounded-xl border border-[#DCE4EE] bg-white px-3.5 py-2 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#ff003eeb]"
                         />
                         <button
                           type="button"
                           disabled={busyId === cfg.id || !rotateKeyValue.trim()}
                           onClick={() => handleRotateKey(cfg.id)}
-                          className="rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-bold text-xs px-4 py-2 disabled:opacity-50"
+                          className="rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] text-white font-bold text-xs px-4 py-2 disabled:opacity-50"
                         >
                           Save Rotated Key
                         </button>
@@ -623,7 +623,7 @@ export default function AdminAIConfigPage() {
                 {promoRules.map((rule) => (
                   <tr key={rule.id} className="hover:bg-[#F4F7FB]/60">
                     <td className="py-3 px-3 font-semibold text-[#0F172A]">{rule.rule_name}</td>
-                    <td className="py-3 px-3 font-mono text-[#0369A1]">{rule.rule_type}</td>
+                    <td className="py-3 px-3 font-mono text-[#C2002F]">{rule.rule_type}</td>
                     <td className="py-3 px-3 font-mono font-bold">
                       {rule.promo_code || <span className="text-slate-400">Auto-Tier</span>}
                     </td>
@@ -675,7 +675,7 @@ export default function AdminAIConfigPage() {
             <button
               type="button"
               onClick={loadAll}
-              className="rounded-xl bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] px-3.5 py-2 text-xs font-bold text-[#0369A1]"
+              className="rounded-xl bg-[#F4F7FB] hover:bg-white border border-[#DCE4EE] px-3.5 py-2 text-xs font-bold text-[#C2002F]"
             >
               Refresh Logs
             </button>

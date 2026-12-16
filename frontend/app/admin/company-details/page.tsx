@@ -123,7 +123,7 @@ export default function CompanyDetails() {
             onClick={handleSave}
             disabled={isSaving}
             className={`relative inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all duration-300 overflow-hidden ${
-              isSaving ? 'bg-blue-400 cursor-not-allowed' : 'bg-gradient-to-r from-[#e05c0b] to-orange-500 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:-translate-y-0.5'
+              isSaving ? 'bg-blue-400 cursor-not-allowed' : 'bg-gradient-to-r from-[#FF003E] to-orange-500 hover:from-blue-500 hover:to-indigo-500 hover:shadow-lg hover:-translate-y-0.5'
             }`}
           >
             {isSaving ? (
@@ -196,7 +196,7 @@ export default function CompanyDetails() {
                 type="button"
                 onClick={() => logoInputRef.current?.click()}
                 disabled={isUploadingLogo}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e05c0b] text-white text-sm font-semibold hover:bg-[#c94f08] transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff003eeb] text-white text-sm font-semibold hover:bg-[#C2002F] transition-colors disabled:opacity-60"
               >
                 {isUploadingLogo ? (
                   <>
@@ -252,7 +252,7 @@ export default function CompanyDetails() {
                     type="text"
                     value={company.name}
                     onChange={(e) => handleCompanyChange('name', e.target.value)}
-                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300 font-medium"
+                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300 font-medium"
                     placeholder="e.g. Acme Corporation"
                   />
                 </div>
@@ -264,7 +264,7 @@ export default function CompanyDetails() {
                   value={company.description}
                   onChange={(e) => handleCompanyChange('description', e.target.value)}
                   rows={4}
-                  className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none resize-none transition-all duration-300"
+                  className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none resize-none transition-all duration-300"
                   placeholder="A brief description of your company..."
                 />
                 <p className="text-xs text-gray-500 mt-2 ml-1">This appears in the footer and SEO metadata.</p>
@@ -276,7 +276,7 @@ export default function CompanyDetails() {
                   value={(company as any).top_bar_announcement || ''}
                   onChange={(e) => handleCompanyChange('top_bar_announcement' as any, e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none resize-none transition-all duration-300 font-mono text-sm"
+                  className="w-full px-4 py-3 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none resize-none transition-all duration-300 font-mono text-sm"
                   placeholder="e.g. Get Upto 25% Cashback On First Order: GET25OFF - <a href='/shop'>SHOP NOW</a>"
                 />
                 <p className="text-xs text-gray-500 mt-2 ml-1">This appears at the very top of the site header. HTML is allowed.</p>
@@ -295,7 +295,7 @@ export default function CompanyDetails() {
                       type="email"
                       value={company.email}
                       onChange={(e) => handleCompanyChange('email', e.target.value)}
-                      className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300"
+                      className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300"
                       placeholder="support@example.com"
                     />
                   </div>
@@ -313,7 +313,7 @@ export default function CompanyDetails() {
                       type="text"
                       value={company.phone}
                       onChange={(e) => handleCompanyChange('phone', e.target.value)}
-                      className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300"
+                      className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300"
                       placeholder="+1 (555) 123-4567"
                     />
                   </div>
@@ -333,7 +333,7 @@ export default function CompanyDetails() {
                     type="text"
                     value={company.address}
                     onChange={(e) => handleCompanyChange('address', e.target.value)}
-                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300"
+                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300"
                     placeholder="123 Example Street, City, Country"
                   />
                 </div>
@@ -350,7 +350,7 @@ export default function CompanyDetails() {
                   <select
                     value={(company as any).currency || 'LKR'}
                     onChange={(e) => handleCompanyChange('currency' as any, e.target.value)}
-                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300 appearance-none"
+                    className="w-full pl-11 pr-4 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300 appearance-none"
                   >
                       <option value="USD">$ - US Dollar</option>
                       <option value="EUR">€ - Euro</option>
@@ -398,7 +398,7 @@ export default function CompanyDetails() {
                     type="url"
                     value={socials.facebook}
                     onChange={(e) => handleSocialChange('facebook', e.target.value)}
-                    className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#e05c0b]/20 focus:border-blue-500 outline-none transition-all duration-300 text-gray-600"
+                    className="w-full px-4 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#FF003E]/20 focus:border-blue-500 outline-none transition-all duration-300 text-gray-600"
                   />
                 </div>
               </div>

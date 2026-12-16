@@ -141,7 +141,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 selection:bg-[#e05c0b]/20 selection:text-[#e05c0b] relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 selection:bg-[#FF003E]/20 selection:text-[#C2002F] relative overflow-hidden">
       {/* Error Banner */}
       {error && (
         <div className="bg-red-50 border-l-4 border-red-400 p-4">
@@ -181,7 +181,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
       {/* Lazy load components */}
       <LazyDashboardHeader onError={setError} />
             {/* Elegant Background Elements */}
-      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#e05c0b]/5 blur-[150px] rounded-full pointer-events-none z-0"></div>
+      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#FF003E]/5 blur-[150px] rounded-full pointer-events-none z-0"></div>
       <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-gray-400/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
       <div className="profile-content relative z-10">
         <div className="flex min-h-[calc(100vh-64px)]">

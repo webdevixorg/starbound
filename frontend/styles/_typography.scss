@@ -30,7 +30,7 @@ article {
 
   h3 {
     font-size: 1.5rem;
-    color: #0d6efd; // Bootstrap's primary color
+    color: #c2002f;
   }
 
   h4 {
@@ -64,7 +64,7 @@ article {
 
   strong {
     font-weight: 600;
-    color: #0f172a;
+    color: #0b1320;
   }
 
   code {
@@ -73,13 +73,13 @@ article {
       monospace;
     padding: 0.2rem 0.4rem;
     font-size: 85%;
-    color: #0369a1;
-    background-color: #e8eef5;
+    color: #c2002f;
+    background-color: #fff0f3;
     border-radius: 0.25rem;
   }
 
   blockquote {
-    border-left: 4px solid #0284c7;
+    border-left: 4px solid #ff003eeb;
     padding-left: 1rem;
     color: #475569;
     font-style: italic;
@@ -87,11 +87,11 @@ article {
   }
 
   a {
-    color: #0369a1;
+    color: #c2002f;
     text-decoration: none;
 
     &:hover {
-      color: #0284c7;
+      color: #ff003eeb;
     }
   }
 

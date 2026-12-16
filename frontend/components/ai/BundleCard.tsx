@@ -70,19 +70,19 @@ const BundleCard: React.FC<BundleCardProps> = ({ bundle, fallbackProduct, onAdde
   };
 
   return (
-    <div className="rounded-2xl border border-[#0284C7]/35 bg-gradient-to-br from-[#F0F9FF] via-white to-[#F4F7FB] p-4 shadow-xs space-y-3">
+    <div className="rounded-2xl border border-[#FF003E]/35 bg-gradient-to-br from-[#FFF0F3] via-white to-[#F4F7FB] p-4 shadow-xs space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#0369A1]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#06B6D4]" />
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#C2002F]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb]" />
             Smart Courier Parcel Bundle
           </span>
-          <h4 className="font-heading text-sm font-bold text-[#0F172A] leading-snug mt-0.5">
+          <h4 className="font-heading text-sm font-bold text-[#0B1320] leading-snug mt-0.5">
             {bundle.title || 'Complete Service Maintenance Combo'}
           </h4>
         </div>
         {bundle.savings_label && (
-          <span className="shrink-0 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] text-[10px] font-bold px-2.5 py-0.5">
+          <span className="shrink-0 rounded-full bg-[#EFF8E9] border border-[#5CAA2E]/35 text-[#2E6B12] text-[10px] font-bold px-2.5 py-0.5">
             {bundle.savings_label}
           </span>
         )}
@@ -92,7 +92,7 @@ const BundleCard: React.FC<BundleCardProps> = ({ bundle, fallbackProduct, onAdde
         {bundle.items.map((item, idx) => (
           <li key={`${item.sku}-${idx}`} className="flex items-center justify-between gap-2 text-xs">
             <div className="min-w-0">
-              <p className="font-semibold text-[#0F172A] truncate">{item.name}</p>
+              <p className="font-semibold text-[#0B1320] truncate">{item.name}</p>
               <span className="font-mono text-[10px] text-[#64748B]">{item.sku}</span>
             </div>
             <span className="shrink-0 font-mono text-xs font-semibold text-[#334155]">
@@ -105,7 +105,7 @@ const BundleCard: React.FC<BundleCardProps> = ({ bundle, fallbackProduct, onAdde
       <div className="flex items-center justify-between text-xs">
         <div>
           <span className="text-[#475569]">Bundle Total: </span>
-          <span className="font-heading text-base font-extrabold text-[#0F172A]">
+          <span className="font-heading text-base font-extrabold text-[#0B1320]">
             {formatCurrency(discountedTotal)}
           </span>
           {regularTotal > discountedTotal && (
@@ -114,7 +114,7 @@ const BundleCard: React.FC<BundleCardProps> = ({ bundle, fallbackProduct, onAdde
             </span>
           )}
         </div>
-        <span className="font-mono text-[11px] font-bold text-[#0369A1] bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md">
+        <span className="font-mono text-[11px] font-bold text-[#C2002F] bg-[#FFF0F3] border border-[#FF003E]/30 px-2 py-0.5 rounded-md">
           {promoCode}
         </span>
       </div>
@@ -123,14 +123,14 @@ const BundleCard: React.FC<BundleCardProps> = ({ bundle, fallbackProduct, onAdde
         <button
           type="button"
           onClick={handleAddBundleToCart}
-          className="flex-1 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-heading font-bold text-xs uppercase tracking-wider py-2.5 px-3 transition-colors shadow-xs"
+          className="flex-1 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white font-heading font-bold text-xs uppercase tracking-wider py-2.5 px-3 transition-colors shadow-xs"
         >
           {added ? '✓ Bundle Added to Cart' : 'Add Bundle to Cart'}
         </button>
         {added && (
           <Link
             href="/shop/checkout"
-            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-xs uppercase tracking-wider py-2.5 px-3 transition-colors whitespace-nowrap"
+            className="rounded-xl bg-[#5CAA2E] hover:bg-[#4B8F24] text-white font-heading font-bold text-xs uppercase tracking-wider py-2.5 px-3 transition-colors whitespace-nowrap"
           >
             Checkout →
           </Link>

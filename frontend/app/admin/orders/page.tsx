@@ -776,7 +776,7 @@ export default function OrdersPage() {
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
                 <svg
                   className="w-5 h-5 text-white"
                   fill="none"
@@ -792,7 +792,7 @@ export default function OrdersPage() {
                 </svg>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                   {isClientRole ? 'My Orders' : 'All Orders'}
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
@@ -805,7 +805,7 @@ export default function OrdersPage() {
 
             <button
               onClick={() => router.push('/admin')}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-gray-700 hover:text-[#e05c0b] hover:bg-white/60 backdrop-blur-md border border-gray-200/50 hover:border-white/80 hover:shadow-sm transition-all duration-300 gap-2"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-gray-700 hover:text-[#C2002F] hover:bg-white/60 backdrop-blur-md border border-gray-200/50 hover:border-white/80 hover:shadow-sm transition-all duration-300 gap-2"
             >
               <svg
                 className="w-4 h-4"
@@ -857,7 +857,7 @@ export default function OrdersPage() {
                     placeholder="Search orders..."
                     value={state.searchQuery}
                     onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -867,7 +867,7 @@ export default function OrdersPage() {
                 <select
                   value={state.filterBy}
                   onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                 >
                   {FILTER_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -880,7 +880,7 @@ export default function OrdersPage() {
                 <select
                   value={state.sortBy}
                   onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e05c0b] focus:border-blue-500"
+                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -922,7 +922,7 @@ export default function OrdersPage() {
             {!state.searchQuery && (
               <button
                 onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] transition-colors"
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] transition-colors"
               >
                 <svg
                   className="w-4 h-4 mr-2"
@@ -965,7 +965,7 @@ export default function OrdersPage() {
                     <button
                       onClick={() => handleBulkUpdate('processing')}
                       disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-4 py-2 border border-[#e05c0b]/20 text-sm leading-4 font-medium rounded-xl text-[#e05c0b] bg-[#e05c0b]/5 hover:bg-[#e05c0b]/10 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#e05c0b] disabled:opacity-50"
+                      className="inline-flex items-center px-4 py-2 border border-[#FF003E]/20 text-sm leading-4 font-medium rounded-xl text-[#C2002F] bg-[#FF003E]/5 hover:bg-[#FF003E]/10 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] disabled:opacity-50"
                     >
                       Process Selected
                     </button>

@@ -102,9 +102,9 @@ const MobileMenuProducts = ({ products, layout, label }: { products?: string[], 
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h5 className="text-xs font-semibold text-gray-900 truncate group-hover:text-[#e05c0b] transition-colors">{product.title}</h5>
+            <h5 className="text-xs font-semibold text-gray-900 truncate group-hover:text-[#C2002F] transition-colors">{product.title}</h5>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-sm font-bold text-[#e05c0b]">${Number(product.price).toFixed(2)}</span>
+              <span className="text-sm font-bold text-[#C2002F]">${Number(product.price).toFixed(2)}</span>
               {product.compare_price && Number(product.compare_price) > Number(product.price) && (
                 <span className="text-[10px] text-gray-400 line-through">${Number(product.compare_price).toFixed(2)}</span>
               )}
@@ -150,10 +150,10 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
   return (
     <div className="w-full h-full flex flex-col bg-white pt-12">
       {/* Tabs */}
-      <div className="flex border-b border-slate-200">
+      <div className="flex border-b border-[#DCE3EC]">
         <button
           className={`flex-1 py-4 text-center font-bold text-sm transition-colors ${
-            activeTab === 'Menu' ? 'text-[#0369A1] border-b-2 border-[#0369A1]' : 'text-slate-500'
+            activeTab === 'Menu' ? 'text-[#C2002F] border-b-2 border-[#ff003eeb]' : 'text-slate-500'
           }`}
           onClick={() => setActiveTab('Menu')}
         >
@@ -161,7 +161,7 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
         </button>
         <button
           className={`flex-1 py-4 text-center font-bold text-sm transition-colors ${
-            activeTab === 'Categories' ? 'text-[#0369A1] border-b-2 border-[#0369A1]' : 'text-[#0F172A]'
+            activeTab === 'Categories' ? 'text-[#C2002F] border-b-2 border-[#ff003eeb]' : 'text-[#0B1320]'
           }`}
           onClick={() => setActiveTab('Categories')}
         >
@@ -173,11 +173,11 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
         {activeTab === 'Menu' && (
           <div className="flex flex-col">
             {onOpenPartFinder && (
-              <div className="p-3 border-b border-slate-100 bg-[#F4F7FB]">
+              <div className="p-3 border-b border-slate-100 bg-[#FFF0F3]">
                 <button
                   type="button"
                   onClick={onOpenPartFinder}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-bold text-sm transition-colors shadow-xs"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white font-bold text-sm transition-colors shadow-xs"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -190,13 +190,13 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
               {menuItems.map((item, index) => (
                 <li key={index} className="border-b border-slate-100">
                   <div className="flex items-center justify-between p-4">
-                    <Link href={item.href} className={`${expandedItems[item.label] ? 'text-[#0369A1]' : 'text-[#0F172A]'} font-medium text-sm flex-1 transition-colors`}>
+                    <Link href={item.href} className={`${expandedItems[item.label] ? 'text-[#C2002F]' : 'text-[#0B1320]'} font-medium text-sm flex-1 transition-colors`}>
                       {item.label}
                     </Link>
                     {(item.megaMenu || item.subItems) && (
                       <button 
                         onClick={() => toggleExpand(item.label)}
-                        className="p-2 -mr-2 text-[#0F172A]"
+                        className="p-2 -mr-2 text-[#0B1320]"
                         aria-label="Toggle sub-menu"
                       >
                         <span className="text-xl font-light leading-none">
@@ -215,13 +215,13 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
                         return (
                           <div key={idx} className="border-t border-slate-100">
                             <div className="flex items-center justify-between p-4 pl-8">
-                              <Link href={subItem.href} className={`${isNestedExpanded ? 'text-[#0369A1]' : 'text-[#0F172A]'} font-medium flex-1 transition-colors`}>
+                              <Link href={subItem.href} className={`${isNestedExpanded ? 'text-[#C2002F]' : 'text-[#0B1320]'} font-medium flex-1 transition-colors`}>
                                 {subItem.title}
                               </Link>
                               {subItem.items && subItem.items.length > 0 && (
                                 <button 
                                   onClick={() => toggleExpand(nestedKey)}
-                                  className="p-2 -mr-2 text-[#0F172A]"
+                                  className="p-2 -mr-2 text-[#0B1320]"
                                 >
                                   <span className="text-xl font-light leading-none">
                                     {isNestedExpanded ? '−' : '+'}
@@ -233,7 +233,7 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
                               <ul className="bg-[#F4F7FB] border-t border-slate-100">
                                 {subItem.items.map((nested, nIdx) => (
                                   <li key={nIdx} className="border-b border-slate-100 last:border-0">
-                                    <Link href={nested.href} className="text-[#475569] hover:text-[#0369A1] block p-4 pl-12 text-sm">
+                                    <Link href={nested.href} className="text-[#475569] hover:text-[#C2002F] block p-4 pl-12 text-sm">
                                       {nested.label}
                                     </Link>
                                   </li>
@@ -249,7 +249,7 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
                         <div>
                           {item.subItems.map((sub, idx) => (
                             <div key={idx} className="border-t border-slate-100">
-                              <Link href={sub.href} className="text-[#0F172A] font-medium hover:text-[#0369A1] block p-4 pl-8">
+                              <Link href={sub.href} className="text-[#0B1320] font-medium hover:text-[#C2002F] block p-4 pl-8">
                                 {sub.label}
                               </Link>
                             </div>
@@ -288,7 +288,7 @@ const SideBarMobile: React.FC<SideBarMobileProps> = ({ menuItems = [], onOpenPar
                                   )}
                                   {img.price && (
                                     <div 
-                                      className={`font-bold text-sm mt-1 ${!img.textColor ? 'text-[#e05c0b]' : ''}`}
+                                      className={`font-bold text-sm mt-1 ${!img.textColor ? 'text-[#C2002F]' : ''}`}
                                       style={img.textColor ? { color: img.textColor } : undefined}
                                     >
                                       {img.price}

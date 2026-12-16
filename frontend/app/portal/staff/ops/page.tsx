@@ -16,7 +16,7 @@ export default function OpsDashboardPage() {
       description: 'View real-time metrics, live data, and 7-day performance overview.',
       icon: <BarChart className="w-8 h-8 text-white" />,
       href: '/portal/staff/ops/reporting',
-      color: 'bg-gradient-to-br from-[#e05c0b] to-orange-500',
+      color: 'bg-gradient-to-br from-[#FF003E] to-orange-500',
       shadow: 'shadow-orange-200',
       stats: [
         { label: 'Live Metrics', icon: <Activity className="w-4 h-4 text-emerald-500" /> },
@@ -58,7 +58,7 @@ export default function OpsDashboardPage() {
                 <div className={`flex items-center justify-center w-16 h-16 rounded-2xl ${module.color} shadow-lg ${module.shadow} mb-6 transition-transform duration-300 group-hover:scale-110`}>
                   {module.icon}
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2 group-hover:text-[#e05c0b] transition-colors">{module.title}</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2 group-hover:text-[#C2002F] transition-colors">{module.title}</h3>
                 <p className="text-gray-500 font-medium leading-relaxed mb-6">{module.description}</p>
               </div>
               
@@ -73,7 +73,7 @@ export default function OpsDashboardPage() {
                     ))}
                   </div>
                   <div className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-orange-50 transition-colors">
-                    <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#e05c0b]" />
+                    <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#C2002F]" />
                   </div>
                 </div>
               </div>

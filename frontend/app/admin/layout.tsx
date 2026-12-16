@@ -109,12 +109,12 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center relative overflow-hidden">
         {/* Elegant glowing background elements */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#e05c0b]/5 blur-[100px] rounded-full opacity-60 animate-pulse"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF003E]/5 blur-[100px] rounded-full opacity-60 animate-pulse"></div>
         <div className="text-center relative z-10 p-8 rounded-3xl bg-white/60 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
           <div className="relative w-16 h-16 mx-auto mb-6">
             <div className="absolute inset-0 rounded-full border-2 border-slate-200/80"></div>
-            <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#e05c0b] animate-spin shadow-[0_0_10px_rgba(224,92,11,0.2)]"></div>
-            <div className="absolute inset-2 rounded-full border-b-2 border-l-2 border-[#e05c0b]/40 animate-spin animate-reverse" style={{ animationDirection: 'reverse' }}></div>
+            <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#ff003eeb] animate-spin shadow-[0_0_10px_rgba(224,92,11,0.2)]"></div>
+            <div className="absolute inset-2 rounded-full border-b-2 border-l-2 border-[#FF003E]/40 animate-spin animate-reverse" style={{ animationDirection: 'reverse' }}></div>
           </div>
           <p className="text-gray-800 font-semibold tracking-widest uppercase text-sm">Initializing System...</p>
         </div>
@@ -139,7 +139,7 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
           </p>
           <Link
             href={!isAuthenticated ? "/signin" : "/profile/dashboard"}
-            className="block w-full px-6 py-3.5 bg-gray-900 hover:bg-[#e05c0b] text-white font-semibold rounded-xl border border-transparent transition-all duration-300 shadow-[0_4px_15px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(224,92,11,0.2)] hover:-translate-y-0.5"
+            className="block w-full px-6 py-3.5 bg-gray-900 hover:bg-[#ff003eeb] text-white font-semibold rounded-xl border border-transparent transition-all duration-300 shadow-[0_4px_15px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_20px_rgba(224,92,11,0.2)] hover:-translate-y-0.5"
           >
             {!isAuthenticated ? "Authenticate Sequence" : "Return to Profile"}
           </Link>
@@ -149,9 +149,9 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 selection:bg-[#e05c0b]/20 selection:text-[#e05c0b] font-sans text-gray-900 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 selection:bg-[#FF003E]/20 selection:text-[#C2002F] font-sans text-gray-900 relative overflow-hidden">
       {/* Elegant Background Elements */}
-      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#e05c0b]/5 blur-[150px] rounded-full pointer-events-none"></div>
+      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#FF003E]/5 blur-[150px] rounded-full pointer-events-none"></div>
       <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-blue-500/5 blur-[150px] rounded-full pointer-events-none"></div>
       
       {/* Error Banner */}
@@ -364,7 +364,7 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
       {/* Mobile toggle button */}
       <div className="lg:hidden fixed bottom-6 right-6 z-50">
         <button
-          className="bg-[#e05c0b] text-white p-4 rounded-full shadow-[0_8px_20px_rgba(224,92,11,0.3)] hover:shadow-[0_12px_25px_rgba(224,92,11,0.4)] hover:bg-[#f26a19] hover:-translate-y-1 transition-all duration-300"
+          className="bg-[#ff003eeb] text-white p-4 rounded-full shadow-[0_8px_20px_rgba(224,92,11,0.3)] hover:shadow-[0_12px_25px_rgba(224,92,11,0.4)] hover:bg-[#f26a19] hover:-translate-y-1 transition-all duration-300"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle mobile menu"
         >
@@ -424,11 +424,11 @@ const MobileMenu: React.FC<{ filteredMenuItems: MenuItem[] }> = ({
                   >
                     <div className="flex items-center space-x-3">
                       {item.icon && (
-                        <span className="text-lg opacity-70 group-hover:opacity-100 group-hover:text-[#e05c0b] transition-colors">{item.icon}</span>
+                        <span className="text-lg opacity-70 group-hover:opacity-100 group-hover:text-[#C2002F] transition-colors">{item.icon}</span>
                       )}
                       <span className="font-medium">{item.text}</span>
                       {item.alert && (
-                        <span className="bg-[#e05c0b]/10 text-[#e05c0b] border border-[#e05c0b]/20 text-xs px-2.5 py-0.5 rounded-full ml-auto font-semibold">
+                        <span className="bg-[#FF003E]/10 text-[#C2002F] border border-[#FF003E]/20 text-xs px-2.5 py-0.5 rounded-full ml-auto font-semibold">
                           {item.alert}
                         </span>
                       )}

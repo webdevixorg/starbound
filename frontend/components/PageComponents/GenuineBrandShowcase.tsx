@@ -28,13 +28,13 @@ const GenuineBrandShowcase: React.FC = () => {
             <Link
               key={brand.id}
               href={`/shop?query=${encodeURIComponent(brand.query)}`}
-              className="group flex flex-col items-center justify-center rounded-xl border border-[#DCE4EE] bg-[#F4F7FB]/80 hover:bg-white hover:border-[#0284C7]/60 hover:shadow-glass px-2.5 py-3 text-center transition-all duration-200"
+              className="group flex flex-col items-center justify-center rounded-xl border border-[#DCE4EE] bg-[#F4F7FB]/80 hover:bg-white hover:border-[#FF003E]/60 hover:shadow-glass px-2.5 py-3 text-center transition-all duration-200"
               title={`Browse genuine ${brand.name} products`}
             >
-              <span className="font-heading text-[11px] sm:text-xs font-bold tracking-tight text-[#334155] group-hover:text-[#0369A1] transition-colors leading-tight">
+              <span className="font-heading text-[11px] sm:text-xs font-bold tracking-tight text-[#334155] group-hover:text-[#C2002F] transition-colors leading-tight">
                 {brand.name}
               </span>
-              <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-[#64748B] group-hover:text-[#0284C7] transition-colors">
+              <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-[#64748B] group-hover:text-[#C2002F] transition-colors">
                 {brand.origin}
               </span>
             </Link>

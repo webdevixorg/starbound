@@ -76,7 +76,7 @@ function StaffDashboardContent() {
         <div>
           <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3">
             <div className="bg-orange-100 p-2 rounded-xl">
-              <Truck className="w-8 h-8 text-[#e05c0b]" />
+              <Truck className="w-8 h-8 text-[#C2002F]" />
             </div>
             Delivery Agent Runs
           </h1>
@@ -212,7 +212,7 @@ function StaffDashboardContent() {
                 className="bg-white rounded-3xl shadow-[0_2px_10px_-4px_rgba(0,0,0,0.1)] border border-gray-100/50 p-6 flex flex-col hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 relative overflow-hidden group"
               >
                 {/* Status Indicator Bar */}
-                <div className={`absolute top-0 left-0 w-1.5 h-full ${run.assigned_staff ? 'bg-[#e05c0b]' : 'bg-emerald-500'}`} />
+                <div className={`absolute top-0 left-0 w-1.5 h-full ${run.assigned_staff ? 'bg-[#ff003eeb]' : 'bg-emerald-500'}`} />
 
                 <div className="flex justify-between items-start mb-6">
                   <div>
@@ -224,7 +224,7 @@ function StaffDashboardContent() {
                     </div>
                   </div>
                   {run.assigned_staff ? (
-                    <span className="bg-orange-50 text-[#e05c0b] text-xs font-bold px-3 py-1.5 rounded-full border border-orange-100 whitespace-nowrap">
+                    <span className="bg-orange-50 text-[#C2002F] text-xs font-bold px-3 py-1.5 rounded-full border border-orange-100 whitespace-nowrap">
                       ASSIGNED
                     </span>
                   ) : (
@@ -249,7 +249,7 @@ function StaffDashboardContent() {
                   </div>
                   
                   <div className="flex items-start gap-4 z-10 pt-2">
-                    <div className="bg-[#e05c0b] rounded-full p-2 ring-4 ring-white">
+                    <div className="bg-[#ff003eeb] rounded-full p-2 ring-4 ring-white">
                       <CheckCircle2 className="w-4 h-4 text-white" />
                     </div>
                     <div className="pt-1.5">
@@ -267,7 +267,7 @@ function StaffDashboardContent() {
                     <button 
                       onClick={() => handleAction(run.id, 'assign')}
                       disabled={actionLoading === run.id}
-                      className="w-full bg-[#e05c0b] hover:bg-[#c24e09] text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed group/btn"
+                      className="w-full bg-[#ff003eeb] hover:bg-[#c24e09] text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed group/btn"
                     >
                       {actionLoading === run.id ? (
                         <Clock className="w-5 h-5 animate-spin" />

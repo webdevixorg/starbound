@@ -254,7 +254,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-center min-h-[500px]">
             <div className="text-center">
               <div className="relative mb-6">
-                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#e05c0b] to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/25">
+                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-[#FF003E] to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/25">
                   <svg
                     className="w-8 h-8 text-white animate-pulse"
                     fill="none"
@@ -327,7 +327,7 @@ export default function SettingsPage() {
         {/* Header */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
           <div className="flex items-center gap-4 relative z-10">
-            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#e05c0b] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
+            <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
               <svg
                 className="w-5 h-5 text-white"
                 fill="none"
@@ -349,7 +349,7 @@ export default function SettingsPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#e05c0b] to-orange-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
                 Account Settings
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm text-gray-600">

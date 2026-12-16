@@ -188,11 +188,11 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                   </svg>
                 ))}
               </div>
-              <span className="text-sm text-[#475569] hover:text-[#0369A1] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
+              <span className="text-sm text-[#475569] hover:text-[#C2002F] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
                 Read reviews ({product.reviews_count || 0})
               </span>
               <span className="text-slate-300">|</span>
-              <span className="text-sm text-[#475569] hover:text-[#0369A1] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
+              <span className="text-sm text-[#475569] hover:text-[#C2002F] cursor-pointer transition-colors" onClick={() => setActiveTab('reviews')}>
                 Write a review
               </span>
             </div>
@@ -206,9 +206,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             )}
 
             {/* Pricing Section (Unified LKR) */}
-            <div className="flex flex-col mb-5 pb-4 border-b border-[#DCE4EE]">
+            <div className="flex flex-col mb-5 pb-4 border-b border-[#DCE3EC]">
               <div className="flex items-baseline gap-3">
-                <span className="font-heading text-[30px] font-bold text-[#0F172A]">
+                <span className="font-heading text-[30px] font-bold text-[#0B1320]">
                   {convertPrice(product.price).formatted}
                 </span>
                 {product.compare_price && product.compare_price > product.price && (
@@ -216,7 +216,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                     <span className="text-base text-slate-400 line-through">
                       {convertPrice(product.compare_price).formatted}
                     </span>
-                    <span className="bg-[#DC2626] text-white text-xs px-2 py-0.5 font-bold rounded-md">
+                    <span className="bg-[#ff003eeb] text-white text-xs px-2 py-0.5 font-bold rounded-md">
                       SAVE {discountPercent}%
                     </span>
                   </>
@@ -229,19 +229,19 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
             {/* Quantity Selector, Add to Cart & WhatsApp Fitment Concierge */}
             <div className="flex flex-wrap items-center gap-3 mb-5">
-              <div className="flex items-center border border-[#DCE4EE] w-24 h-12 bg-white rounded-xl overflow-hidden">
+              <div className="flex items-center border border-[#DCE3EC] w-24 h-12 bg-white rounded-xl overflow-hidden">
                 <input 
                   type="text" 
                   value={quantity} 
                   readOnly 
                   aria-label="Quantity"
-                  className="w-14 text-center text-sm font-bold text-[#0F172A] border-none outline-none h-full bg-transparent"
+                  className="w-14 text-center text-sm font-bold text-[#0B1320] border-none outline-none h-full bg-transparent"
                 />
-                <div className="flex flex-col border-l border-[#DCE4EE] h-full w-10">
+                <div className="flex flex-col border-l border-[#DCE3EC] h-full w-10">
                   <button
                     type="button"
                     onClick={handleIncrement}
-                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#0369A1] border-b border-[#DCE4EE] text-xs transition-colors"
+                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#ff003eeb] border-b border-[#DCE3EC] text-xs transition-colors"
                     aria-label="Increase quantity"
                   >
                     ▲
@@ -249,7 +249,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                   <button
                     type="button"
                     onClick={handleDecrement}
-                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#0369A1] text-xs transition-colors"
+                    className="flex-1 flex items-center justify-center text-[#475569] hover:text-white hover:bg-[#ff003eeb] text-xs transition-colors"
                     aria-label="Decrease quantity"
                   >
                     ▼
@@ -277,7 +277,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 className={`flex-1 min-w-[170px] h-12 rounded-xl font-heading font-bold uppercase text-sm tracking-wider flex items-center justify-center transition-all shadow-xs ${
                   isOutOfStock
                     ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                    : 'bg-[#0369A1] hover:bg-[#075985] text-white hover:shadow-md'
+                    : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white hover:shadow-md'
                 }`}
               >
                 {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
@@ -287,7 +287,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto h-12 px-4 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-xs"
+                className="w-full sm:w-auto h-12 px-4 rounded-xl bg-[#5CAA2E] hover:bg-[#4B8F24] text-white font-heading font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-xs"
                 title="Confirm chassis fitment directly on WhatsApp with our Sri Lanka fitment team"
               >
                 <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -306,25 +306,25 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             />
             
             {/* Trust & Fulfillment Guarantees */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 mt-3 border-t border-[#DCE4EE] text-xs">
-              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE4EE]">
-                <svg className="w-4 h-4 text-[#047857] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 mt-3 border-t border-[#DCE3EC] text-xs">
+              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE3EC]">
+                <svg className="w-4 h-4 text-[#5CAA2E] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"></path></svg>
                 <div>
-                  <span className="block font-bold text-[#0F172A]">100% Genuine</span>
+                  <span className="block font-bold text-[#0B1320]">100% Genuine</span>
                   <span className="text-[11px] text-[#475569]">Direct Import OEM</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE4EE]">
-                <svg className="w-4 h-4 text-[#0284C7] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE3EC]">
+                <svg className="w-4 h-4 text-[#ff003eeb] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <div>
-                  <span className="block font-bold text-[#0F172A]">1–2 Day Courier</span>
+                  <span className="block font-bold text-[#0B1320]">1–2 Day Courier</span>
                   <span className="text-[11px] text-[#475569]">Island-Wide Sri Lanka</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE4EE]">
-                <svg className="w-4 h-4 text-[#0F172A] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+              <div className="flex items-center gap-2 rounded-xl bg-[#F4F7FB] px-3 py-2.5 border border-[#DCE3EC]">
+                <svg className="w-4 h-4 text-[#0B1320] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
                 <div>
-                  <span className="block font-bold text-[#0F172A]">Fitment Support</span>
+                  <span className="block font-bold text-[#0B1320]">Fitment Support</span>
                   <span className="font-mono text-[11px] text-[#475569]">{LOGIVIS_BRAND.phoneDisplay}</span>
                 </div>
               </div>
@@ -334,14 +334,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         </div>
 
         {/* Tabbed Info section: Description, Product Details, Reviews */}
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-200/90 overflow-hidden mb-12 min-h-[540px] flex flex-col">
+        <div className="bg-white rounded-3xl shadow-sm border border-[#DCE3EC] overflow-hidden mb-12 min-h-[540px] flex flex-col">
           {/* Enhanced Tab Navigation Header */}
-          <div className="flex border-b border-gray-200 bg-gray-50/80 px-2 sm:px-6 pt-2 overflow-x-auto gap-2">
+          <div className="flex border-b border-[#DCE3EC] bg-gray-50/80 px-2 sm:px-6 pt-2 overflow-x-auto gap-2">
             <button
               onClick={() => setActiveTab('description')}
               className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'description'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
@@ -355,7 +355,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               onClick={() => setActiveTab('specifications')}
               className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'specifications'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
@@ -369,7 +369,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               onClick={() => setActiveTab('reviews')}
               className={`flex items-center gap-3 px-6 sm:px-9 py-5 text-sm sm:text-base font-bold uppercase tracking-wider transition-all rounded-t-2xl border-b-2 shrink-0 ${
                 activeTab === 'reviews'
-                  ? 'border-[#e05c0b] text-[#e05c0b] bg-white shadow-sm font-extrabold'
+                  ? 'border-[#ff003eeb] text-[#C2002F] bg-white shadow-sm font-extrabold'
                   : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/60'
               }`}
             >
@@ -379,7 +379,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               <span>Reviews</span>
               <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold transition-colors ${
                 activeTab === 'reviews'
-                  ? 'bg-[#e05c0b] text-white'
+                  ? 'bg-[#ff003eeb] text-white'
                   : 'bg-gray-200 text-gray-700'
               }`}>
                 {product.reviews_count || 0}
@@ -423,8 +423,8 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                       };
 
                       return (
-                        <div key={hIdx} className="p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80 hover:border-orange-500/30 hover:bg-orange-50/20 transition-all duration-300 group shadow-sm">
-                          <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#e05c0b] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <div key={hIdx} className="p-5 rounded-2xl bg-slate-50/90 border border-[#DCE3EC] hover:border-[#FF003E]/35 hover:bg-[#FFF0F3]/40 transition-all duration-300 group shadow-sm">
+                          <div className="w-10 h-10 rounded-xl bg-[#FFF0F3] text-[#C2002F] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               {getHighlightSvg(highlight.icon)}
                             </svg>
@@ -438,7 +438,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 )}
 
                 {/* Main Prose Section */}
-                <div className="relative pl-6 border-l-2 border-[#e05c0b]/40">
+                <div className="relative pl-6 border-l-2 border-[#FF003E]/45">
                   <div className="product-description-content max-w-none">
                     {product.description ? (
                       <div dangerouslySetInnerHTML={{ __html: product.description }} />
@@ -456,13 +456,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                     <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-[#059669]/10 text-[#059669] flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-[#5CAA2E]/15 text-[#2E6B12] flex items-center justify-center shrink-0">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
                           <div>
-                            <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0F172A]">
+                            <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0B1320]">
                               Compatible Chassis Breakdown
                             </h4>
                             <p className="text-xs text-[#475569]">
@@ -474,7 +474,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                           href={whatsappUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-bold text-[#059669] hover:underline shrink-0"
+                          className="text-xs font-bold text-[#2E6B12] hover:underline shrink-0"
                         >
                           Unsure of chassis? Ask on WhatsApp →
                         </a>
@@ -482,7 +482,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
                       <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl bg-white">
                         <table className="min-w-full text-sm">
-                          <thead className="bg-[#0F172A] text-white">
+                          <thead className="bg-[#0B192C] text-white">
                             <tr>
                               <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Make</th>
                               <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider w-1/4">Model</th>
@@ -515,16 +515,16 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                                     <tr
                                       key={`${makeIdx}-${modelIdx}`}
                                       className={`transition-colors border-b border-slate-100 last:border-b-0 ${
-                                        isSelectedRow ? 'bg-emerald-50/50' : 'hover:bg-[#F8FAFC]'
+                                        isSelectedRow ? 'bg-[#EFF8E9]' : 'hover:bg-[#F8FAFC]'
                                       }`}
                                     >
                                       {modelIdx === 0 && (
                                         <td className="px-4 py-3.5 align-top whitespace-nowrap bg-white border-r border-slate-100" rowSpan={models.length}>
-                                          <span className="font-heading text-[#0F172A] font-bold">{make}</span>
+                                          <span className="font-heading text-[#0B1320] font-bold">{make}</span>
                                         </td>
                                       )}
                                       <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                        <span className="text-[#0F172A] font-semibold">{model}</span>
+                                        <span className="text-[#0B1320] font-semibold">{model}</span>
                                       </td>
                                       <td className="px-4 py-3.5">
                                         <div className="flex flex-wrap gap-1.5">
@@ -533,8 +533,8 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                                               key={v.id}
                                               className={`inline-flex items-center px-2 py-0.5 rounded font-mono text-[11px] font-medium border ${
                                                 isSelectedRow
-                                                  ? 'bg-[#059669] text-white border-[#059669]'
-                                                  : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]'
+                                                  ? 'bg-[#5CAA2E] text-white border-[#5CAA2E]'
+                                                  : 'bg-[#F8FAFC] text-[#0B1320] border-[#E2E8F0]'
                                               }`}
                                             >
                                               {v.name}
@@ -559,13 +559,13 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                   <div className="pt-8 border-t border-[#E2E8F0]">
                     <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8 shadow-sm">
                       <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E2E8F0]">
-                        <div className="w-9 h-9 rounded-xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#FF003E]/10 text-[#C2002F] flex items-center justify-center shrink-0">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                         </div>
                         <div>
-                          <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0F172A]">
+                          <h4 className="font-heading text-base font-bold uppercase tracking-wider text-[#0B1320]">
                             Installation &amp; Maintenance Guidelines
                           </h4>
                           <p className="text-xs text-[#475569]">Important manufacturer instructions and recommended service intervals</p>
@@ -580,9 +580,9 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
 
             {activeTab === 'specifications' && (
               <div className="space-y-6 w-full">
-                <div className="overflow-x-auto rounded-xl border border-[#DCE4EE] shadow-glass bg-white">
-                  <table className="w-full text-left text-sm md:text-base divide-y divide-[#DCE4EE]">
-                    <thead className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] text-[#0F172A] text-xs uppercase tracking-wider border-b border-[#DCE4EE]">
+                <div className="overflow-x-auto rounded-xl border border-[#DCE3EC] shadow-glass bg-white">
+                  <table className="w-full text-left text-sm md:text-base divide-y divide-[#DCE3EC]">
+                    <thead className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] text-[#0B1320] text-xs uppercase tracking-wider border-b border-[#DCE3EC]">
                       <tr>
                         <th className="py-4 px-6 font-bold w-1/3 sm:w-2/5">Technical Specification Field</th>
                         <th className="py-4 px-6 font-bold">Standard Value / Parameter</th>
@@ -605,14 +605,14 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                         return specs.length > 0 ? specs.map((spec, idx) => {
                           const isTechnicalCode = /sku|part|oem|code|chassis|number/i.test(spec.name);
                           return (
-                            <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F4F7FB]'} hover:bg-sky-50/50 transition-colors`}>
-                              <td className="py-4 px-6 font-semibold text-[#0F172A] border-r border-slate-100 text-sm">
+                            <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F4F7FB]'} hover:bg-[#FFF0F3]/60 transition-colors`}>
+                              <td className="py-4 px-6 font-semibold text-[#0B1320] border-r border-slate-100 text-sm">
                                 <div className="flex items-center gap-2">
-                                  <span className="w-2 h-2 rounded-full bg-[#0284C7] shrink-0"></span>
+                                  <span className="w-2 h-2 rounded-full bg-[#ff003eeb] shrink-0"></span>
                                   <span>{spec.name}</span>
                                 </div>
                               </td>
-                              <td className={`py-4 px-6 text-[#0F172A] text-sm ${isTechnicalCode ? 'font-mono font-semibold' : 'font-medium'}`}>
+                              <td className={`py-4 px-6 text-[#0B1320] text-sm ${isTechnicalCode ? 'font-mono font-semibold' : 'font-medium'}`}>
                                 {spec.value}
                               </td>
                             </tr>

@@ -44,7 +44,7 @@ const ProductGridSection: React.FC<{ filter: string; count: number; title?: stri
         </h2>
         <Link
           href="/shop"
-          className="text-[#555555] text-[13px] font-medium hover:text-[#e05c0b] transition-colors underline underline-offset-4"
+          className="text-[#555555] text-[13px] font-medium hover:text-[#C2002F] transition-colors underline underline-offset-4"
         >
           Browse all products
         </Link>
