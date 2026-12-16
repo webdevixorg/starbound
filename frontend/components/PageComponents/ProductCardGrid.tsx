@@ -29,22 +29,46 @@ export const ProductCardGridSkeleton: React.FC<{
           key={`skeleton-${index}`}
           className={`product-card product-card-grid ${itemClassName}`.trim()}
         >
-          <div className="product-card h-full flex flex-col bg-white border border-[#E2E8F0] rounded-lg relative overflow-hidden">
-            {/* Skeleton Image */}
-            <div className="relative w-full aspect-square overflow-hidden bg-white">
-              <Skeleton height="100%" borderRadius={0} />
+          <div className="h-full flex flex-col bg-white/90 border border-[#DCE3EC] rounded-2xl relative overflow-hidden shadow-glass">
+            {/* Full-Bleed Edge-to-Edge Skeleton Image */}
+            <div className="relative w-full aspect-square overflow-hidden bg-white leading-none">
+              <Skeleton
+                height="100%"
+                width="100%"
+                borderRadius={0}
+                containerClassName="block w-full h-full leading-none"
+              />
             </div>
 
-            {/* Skeleton Product Details */}
-            <div className="product-inner p-4 space-y-3 flex-1 flex flex-col justify-between">
-              <div className="space-y-2">
-                <Skeleton height={16} />
-                <Skeleton height={16} width="75%" />
+            {/* Skeleton Product Content Block matching ProductCardGrid */}
+            <div className="product-inner px-4 pb-4 pt-3.5 flex flex-col flex-grow bg-white border-t border-[#E8EEF5]">
+              <div className="flex-grow">
+                {/* Brand Tag & SKU */}
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <Skeleton width={68} height={16} borderRadius="0.375rem" />
+                  <Skeleton width={76} height={12} />
+                </div>
+
+                {/* Fixed 2-line Title */}
+                <div className="space-y-1.5 mb-2.5">
+                  <Skeleton height={15} width="95%" />
+                  <Skeleton height={15} width="72%" />
+                </div>
+
+                {/* Rating & Stock */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <Skeleton width={88} height={13} />
+                  <Skeleton width={46} height={12} />
+                </div>
+
+                {/* LKR Price */}
+                <div className="mb-3.5">
+                  <Skeleton width={96} height={22} />
+                </div>
               </div>
-              <div className="flex justify-between items-center pt-2">
-                <Skeleton width={80} height={24} />
-                <Skeleton width={90} height={32} borderRadius="0.5rem" />
-              </div>
+
+              {/* Full-width Add to Cart CTA */}
+              <Skeleton height={38} borderRadius="0.5rem" />
             </div>
           </div>
         </div>
