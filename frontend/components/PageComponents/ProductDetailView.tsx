@@ -188,7 +188,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 mb-10 lg:mb-12">
           
           {/* Left Column: Product Gallery */}
-          <div className="lg:col-span-6 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col justify-between">
             <ProductGallery product={product} />
           </div>
 
