@@ -42,7 +42,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
       <div>
         {loading ? (
           viewType === 'list' ? (
-            <ul className="space-y-4">
+            <ul className="space-y-3.5">
               <ProductCardListSkeleton count={pageSize} />
             </ul>
           ) : (
@@ -59,7 +59,7 @@ const ProductsGrid: React.FC<ProductsGridProps> = ({
             {...(onClearFilters ? { onAction: onClearFilters } : { actionHref: '/shop' })}
           />
         ) : viewType === 'list' ? (
-          <ul className="space-y-4">
+          <ul className="space-y-3.5">
             {products.map((product: Product) => (
               <ProductCardList key={product.id} product={product} />
             ))}
