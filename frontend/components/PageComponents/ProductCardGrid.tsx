@@ -66,7 +66,7 @@ export const ProductCardGridSkeleton: React.FC<{
               <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
                 <Skeleton width={82} height={22} />
                 <div className="product-card-inline-cta">
-                  <Skeleton width={92} height={34} borderRadius="0.5rem" />
+                  <Skeleton circle width={40} height={40} />
                 </div>
               </div>
             </div>
@@ -454,13 +454,19 @@ const ProductCardGrid: React.FC<{
               type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              className={`product-card-inline-cta shrink-0 transition-all duration-200 font-heading font-bold uppercase text-[11px] tracking-wider px-3 py-2 rounded-lg items-center justify-center whitespace-nowrap ${
+              aria-label={isOutOfStock ? 'Out of stock' : `Add ${product.title} to cart`}
+              title={isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+              className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 ${
                 isOutOfStock
-                  ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                   : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
               }`}
             >
-              {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+              <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="18" cy="20" r="1.5" />
+                <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
+              </svg>
             </button>
           </div>
         </div>
