@@ -522,7 +522,15 @@ export default function HomePage() {
       {homepageView.showTriplePromoBanners && (
         <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {homepageView.tripleBanners &&
+            {loading
+              ? [0, 1, 2].map((i) => (
+                  <div
+                    key={`promo-skeleton-${i}`}
+                    aria-hidden="true"
+                    className="rounded-2xl border border-[#DCE3EC] bg-slate-200/70 animate-pulse aspect-[2/1] sm:aspect-[16/9] lg:aspect-[1.8/1]"
+                  />
+                ))
+              : homepageView.tripleBanners &&
             homepageView.tripleBanners.some((b) => b.title || b.image)
               ? homepageView.tripleBanners.map((banner, index) => {
                   if (!banner || (!banner.title && !banner.image)) {
@@ -538,12 +546,22 @@ export default function HomePage() {
                           : 'bg-white/90 backdrop-blur-md border-[#DCE3EC]'
                       }`}
                     >
-                      <div className="absolute inset-0 w-full h-full z-0">
+                      <div className="absolute inset-0 w-full h-full z-0 bg-slate-200/70 animate-pulse">
                         <img
                           loading="lazy"
                           src={banner.image}
                           alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          className="w-full h-full object-cover opacity-0 transition-[opacity,transform] duration-700 group-hover:scale-105"
+                          ref={(el) => {
+                            if (el && el.complete && el.naturalWidth > 0) {
+                              el.classList.remove('opacity-0');
+                              el.parentElement?.classList.remove('animate-pulse', 'bg-slate-200/70');
+                            }
+                          }}
+                          onLoad={(e) => {
+                            e.currentTarget.classList.remove("opacity-0");
+                            e.currentTarget.parentElement?.classList.remove("animate-pulse", "bg-slate-200/70");
+                          }}
                         />
                       </div>
                       <div className="w-[62%] p-5 md:p-6 z-10 flex flex-col justify-center h-full relative">
@@ -589,12 +607,22 @@ export default function HomePage() {
                       }`}
                     >
                       {imgUrl && (
-                        <div className="absolute inset-0 w-full h-full z-0">
+                        <div className="absolute inset-0 w-full h-full z-0 bg-slate-200/70 animate-pulse">
                           <img
                             loading="lazy"
                             src={imgUrl}
                             alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            className="w-full h-full object-cover opacity-0 transition-[opacity,transform] duration-700 group-hover:scale-105"
+                          ref={(el) => {
+                            if (el && el.complete && el.naturalWidth > 0) {
+                              el.classList.remove('opacity-0');
+                              el.parentElement?.classList.remove('animate-pulse', 'bg-slate-200/70');
+                            }
+                          }}
+                          onLoad={(e) => {
+                            e.currentTarget.classList.remove("opacity-0");
+                            e.currentTarget.parentElement?.classList.remove("animate-pulse", "bg-slate-200/70");
+                          }}
                           />
                         </div>
                       )}
