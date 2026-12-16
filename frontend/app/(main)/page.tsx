@@ -538,12 +538,12 @@ export default function HomePage() {
                           : 'bg-white/90 backdrop-blur-md border-[#DCE3EC]'
                       }`}
                     >
-                      <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-end z-0">
+                      <div className="absolute inset-0 w-full h-full z-0">
                         <img
                           loading="lazy"
                           src={banner.image}
                           alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
-                          className="w-full h-full object-contain object-right transition-transform duration-700 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                       </div>
                       <div className="w-[62%] p-5 md:p-6 z-10 flex flex-col justify-center h-full relative">
@@ -589,12 +589,12 @@ export default function HomePage() {
                       }`}
                     >
                       {imgUrl && (
-                        <div className="absolute right-0 top-0 bottom-0 w-[55%] flex items-center justify-end z-0">
+                        <div className="absolute inset-0 w-full h-full z-0">
                           <img
                             loading="lazy"
                             src={imgUrl}
                             alt={banner.title ? banner.title.replace(/<[^>]*>?/gm, ' ') : 'Promo Banner'}
-                            className="w-full h-full object-contain object-right transition-transform duration-700 group-hover:scale-105"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                           />
                         </div>
                       )}
