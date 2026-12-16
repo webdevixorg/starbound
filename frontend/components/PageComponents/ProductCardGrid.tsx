@@ -142,6 +142,19 @@ const ProductCardGrid: React.FC<{
   const hasSecondImage = product.images && product.images.length > 1;
   const fitment = evaluateProductFitment(product, selectedVehicle);
 
+  const mainSubCategory = (() => {
+    const valid = (product.categories || []).filter(
+      (cat) => cat?.name && !cat.name.toLowerCase().replace(/\s+/g, '').includes('autopart')
+    );
+    if (valid.length === 0) return null;
+    const subCategories = valid.filter((cat) => Boolean(cat.parent));
+    if (subCategories.length > 0) {
+      const cleanSub = subCategories.find((cat) => !cat.name.includes(':'));
+      return cleanSub || subCategories[0];
+    }
+    return valid[0];
+  })();
+
   const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
   const isLowStock = !isOutOfStock && typeof product.stock_quantity === 'number' && product.stock_quantity > 0 && product.stock_quantity <= 5;
 
@@ -347,16 +360,22 @@ const ProductCardGrid: React.FC<{
       {/* Product Content Block */}
       <div className="product-inner px-4 pb-4 pt-3.5 flex flex-col flex-grow bg-white/95 z-10 relative border-t border-[#E8EEF5]">
         <div className="flex-grow">
-          {/* Brand Tag & OEM / SKU Code in JetBrains Mono */}
+          {/* Brand / Main Subcategory & SKU Code */}
           <div className="flex items-center justify-between gap-2 mb-1.5 min-h-[18px]">
             {product.brand_name ? (
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] px-2 py-0.5 rounded-md truncate max-w-[55%]">
                 {product.brand_name}
               </span>
+            ) : mainSubCategory ? (
+              <Link
+                href={`/shop?category=${encodeURIComponent((mainSubCategory.slug || '').trim())}`}
+                title={mainSubCategory.name}
+                className="text-[10px] font-bold uppercase tracking-wider text-[#334155] bg-[#E8EEF5] hover:bg-[#ff003eeb] hover:text-white px-2 py-0.5 rounded-md truncate max-w-[60%] transition-colors"
+              >
+                {mainSubCategory.name}
+              </Link>
             ) : (
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E6B12] bg-[#EFF8E9] px-2 py-0.5 rounded-md">
-                OEM Genuine
-              </span>
+              <span />
             )}
             {product.sku && (
               <span
