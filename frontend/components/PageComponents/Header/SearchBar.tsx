@@ -623,7 +623,7 @@ function SearchBarContent({
           {/* Search Button */}
           <button
             type="submit"
-            className="flex items-center justify-center px-[22px] h-full bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-[0.96] focus-visible:ring-inset focus-visible:ring-offset-0 focus-visible:ring-white/70 disabled:bg-[#ff003eeb] disabled:text-white disabled:opacity-80 disabled:cursor-not-allowed text-white font-heading font-bold text-[13px] uppercase tracking-[0.6px] transition-all duration-150"
+            className="flex items-center justify-center px-[22px] h-full bg-[#ff003eeb] hover:bg-[#ff003eeb] hover:brightness-95 active:bg-[#ff003eeb] active:brightness-90 active:scale-[0.96] focus-visible:ring-inset focus-visible:ring-offset-0 focus-visible:ring-white/70 disabled:bg-[#ff003eeb] disabled:text-white disabled:opacity-80 disabled:cursor-not-allowed text-white font-heading font-bold text-[13px] uppercase tracking-[0.6px] transition-all duration-150"
             aria-label="Search"
             disabled={!query.trim()}
           >

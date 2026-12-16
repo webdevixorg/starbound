@@ -458,17 +458,18 @@ const ProductCardGrid: React.FC<{
               disabled={isOutOfStock}
               aria-label={isOutOfStock ? 'Out of stock' : `Add ${product.title} to cart`}
               title={isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-              className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 ${
+              className={`shrink-0 w-10 h-10 md:w-auto md:h-auto md:px-3 md:py-2 rounded-full md:rounded-lg flex items-center justify-center whitespace-nowrap font-heading font-bold uppercase text-[11px] tracking-wider transition-all duration-200 active:scale-95 ${
                 isOutOfStock
                   ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                   : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
               }`}
             >
-              <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg className="w-[18px] h-[18px] md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5" />
                 <circle cx="18" cy="20" r="1.5" />
                 <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
               </svg>
+              <span className="hidden md:inline">{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
             </button>
           </div>
         </div>
