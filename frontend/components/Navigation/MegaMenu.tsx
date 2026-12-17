@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import SafeImage from '@/components/UI/SafeImage';
@@ -12,6 +12,23 @@ import MegaMenuProductCard from '@/components/UI/Cards/MegaMenuProductCard';
 import HorizontalProductCard from '@/components/UI/Cards/HorizontalProductCard';
 
 import { MegaMenuImage } from './Navigation';
+
+const HorizontalProductCardSkeleton: React.FC = () => (
+  <div
+    aria-hidden="true"
+    data-testid="horizontal-product-card-skeleton"
+    className="flex items-stretch bg-white rounded-[4px] overflow-hidden animate-pulse"
+  >
+    <div className="w-24 min-h-24 flex-shrink-0 bg-gray-200/80" />
+    <div className="flex-1 flex flex-col justify-center overflow-hidden p-3 md:p-4">
+      <div className="space-y-1.5 mb-2">
+        <div className="h-3.5 bg-gray-200/80 rounded w-11/12" />
+        <div className="h-3.5 bg-gray-200/80 rounded w-2/3" />
+      </div>
+      <div className="h-4 bg-gray-200/80 rounded w-1/3" />
+    </div>
+  </div>
+);
 
 interface SubItem {
   label: string;
@@ -59,6 +76,15 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
   const [status] = useState<string>('Published');
   const [filter] = useState<string>('featured');
 
+  const selectedProductSlugs = useMemo(
+    () => (products ?? []).filter((slug): slug is string => typeof slug === 'string' && slug.trim().length > 0),
+    [products]
+  );
+
+  const topRatedSkeletonCount = selectedProductSlugs.length > 0 ? selectedProductSlugs.length : 6;
+  const showcaseSkeletonCount = selectedProductSlugs.length > 0 ? selectedProductSlugs.length : 4;
+  const bestSellingSkeletonCount = selectedProductSlugs.length > 0 ? Math.min(selectedProductSlugs.length, 4) : 2;
+
   useEffect(() => {
     const loadFeaturedPosts = async () => {
       try {
@@ -80,8 +106,8 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
     const loadFeaturedProducts = async () => {
       try {
         setLoadingProducts(true);
-        if (products && products.length > 0) {
-          const productPromises = products.map(slug => 
+        if (selectedProductSlugs.length > 0) {
+          const productPromises = selectedProductSlugs.map(slug => 
             fetchProductBySlug(slug, false, { skipGlobalToast: true }).catch(() => {
               console.warn(`Failed to fetch featured product for MegaMenu (slug: ${slug})`);
               return null;
@@ -143,7 +169,7 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
       loadFeaturedProducts();
       loadCategories();
     }
-  }, [page, pageSize, status, filter, isOpen, products, layout]);
+  }, [page, pageSize, status, filter, isOpen, selectedProductSlugs, layout, label]);
 
   return (
     <div
@@ -197,12 +223,14 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                 </div>
               </div>
 
-              {/* Right: Top Rated (6 products) */}
+              {/* Right: Top Rated */}
               <div className="w-full lg:w-1/2 bg-[#fafafa] p-6 rounded-md">
                 <h3 className="text-[18px] font-bold text-gray-900 mb-6 text-center">Top Rated</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {loadingProducts ? (
-                    [1, 2, 3, 4, 5, 6].map(i => <div key={i} className="animate-pulse bg-white border border-gray-100 h-28 rounded-[4px]" />)
+                    Array.from({ length: topRatedSkeletonCount }).map((_, idx) => (
+                      <HorizontalProductCardSkeleton key={idx} />
+                    ))
                   ) : (
                     featuredProducts.map((product, idx) => (
                       <HorizontalProductCard 
@@ -232,8 +260,8 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
               <div className="w-full lg:w-4/5">
                 {loadingProducts ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 h-full">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="animate-pulse bg-gray-50 border border-gray-100 h-[380px]"></div>
+                    {Array.from({ length: showcaseSkeletonCount }).map((_, idx) => (
+                      <div key={idx} aria-hidden="true" className="animate-pulse bg-gray-50 border border-gray-100 h-[380px]"></div>
                     ))}
                   </div>
                 ) : (
@@ -287,8 +315,8 @@ const MegaMenu: React.FC<MegaMenuProps> = ({
                 <h3 className="text-center font-bold text-[16px] text-gray-900 mb-8">Best Selling</h3>
                 {loadingProducts ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[1, 2, 3, 4].map(i => (
-                      <div key={i} className="animate-pulse bg-white h-28 rounded-lg"></div>
+                    {Array.from({ length: bestSellingSkeletonCount }).map((_, idx) => (
+                      <HorizontalProductCardSkeleton key={idx} />
                     ))}
                   </div>
                 ) : (
