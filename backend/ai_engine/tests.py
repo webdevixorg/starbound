@@ -258,3 +258,61 @@ class AIEngineSecurityAndFlowTests(TestCase):
         pitch = res.data["personalized_pitch"]
         self.assertIn("Suzuki Wagon R", pitch["headline"])
         self.assertEqual(pitch["exit_voucher"]["promo_code"], "EXPRESS5")
+
+    def test_social_marketing_requires_admin_or_staff_and_generates_kit(self):
+        # Anonymous & normal customer rejected
+        anon_res = self.client.post("/api/admin/social-marketing/generate/", {}, format="json")
+        self.assertIn(anon_res.status_code, (401, 403))
+
+        self.client.force_authenticate(user=self.normal_user)
+        user_res = self.client.post("/api/admin/social-marketing/generate/", {}, format="json")
+        self.assertEqual(user_res.status_code, 403)
+
+        # Superadmin / staff allowed — falls back cleanly to Logivis catalog template when no active key
+        self.client.force_authenticate(user=self.superuser)
+        gen_res = self.client.post(
+            "/api/admin/social-marketing/generate/",
+            {
+                "campaign_goal": "FLASH_SALE",
+                "tone": "HIGH_ENERGY",
+                "target_vehicle": "Toyota Aqua NHP10",
+                "promo_code": "CREW5",
+                "custom_brief": "Monsoon wiper blade & cabin filter service offer",
+                "language": "en",
+            },
+            format="json",
+        )
+        self.assertEqual(gen_res.status_code, 200)
+        self.assertIn("facebook", gen_res.data["generated_copy"])
+        self.assertIn("instagram", gen_res.data["generated_copy"])
+        self.assertIn("tiktok", gen_res.data["generated_copy"])
+        self.assertIn("whatsapp", gen_res.data["generated_copy"])
+        self.assertIn("promo=CREW5", gen_res.data["utm_url"])
+
+        # Save, duplicate, and mark published
+        create_res = self.client.post(
+            "/api/admin/social-campaigns/",
+            {
+                "title": gen_res.data["campaign_title"],
+                "campaign_goal": "FLASH_SALE",
+                "tone": "HIGH_ENERGY",
+                "target_vehicle": "Toyota Aqua NHP10",
+                "promo_code": "CREW5",
+                "utm_url": gen_res.data["utm_url"],
+                "platforms": ["facebook", "instagram", "tiktok", "whatsapp"],
+                "generated_copy": gen_res.data["generated_copy"],
+                "status": "DRAFT",
+            },
+            format="json",
+        )
+        self.assertEqual(create_res.status_code, 201)
+        campaign_id = create_res.data["id"]
+
+        dup_res = self.client.post(f"/api/admin/social-campaigns/{campaign_id}/duplicate/", format="json")
+        self.assertEqual(dup_res.status_code, 201)
+        self.assertIn("(Copy)", dup_res.data["title"])
+
+        pub_res = self.client.post(f"/api/admin/social-campaigns/{campaign_id}/mark-published/", format="json")
+        self.assertEqual(pub_res.status_code, 200)
+        self.assertEqual(pub_res.data["status"], "PUBLISHED")
+        self.assertIsNotNone(pub_res.data["published_at"])

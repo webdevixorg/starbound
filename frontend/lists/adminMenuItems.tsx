@@ -9,6 +9,7 @@ import ProductIcon from '@/components/UI/Icons/Product';
 import User from '@/components/UI/Icons/User';
 import CogWheelIcon from '@/components/UI/Icons/CogWheel';
 import ImageIcon from '@/components/UI/Icons/Image';
+import { Megaphone } from 'lucide-react';
 const adminMenuItems: MenuItem[] = [
   {
     href: '/admin',
@@ -94,6 +95,13 @@ const adminMenuItems: MenuItem[] = [
     ],
     alert: false,
     type: ['admin'],
+  },
+  {
+    href: '/admin/social-marketing',
+    icon: <Megaphone size={20} />,
+    text: 'Social Marketing',
+    alert: false,
+    type: ['admin', 'staff'],
   },
   {
     href: '/admin/media',

@@ -8,6 +8,7 @@ from ai_engine.models import (
     ProductBundle,
     PromotionRule,
     SUPPORTED_GEMINI_MODELS,
+    SocialCampaign,
 )
 from ai_engine.services.gemini_service import resolve_gemini_model
 from app.product.models import Product
@@ -231,3 +232,64 @@ class PromoValidationRequestSerializer(serializers.Serializer):
         default=list,
     )
     subtotal_lkr = serializers.FloatField(required=False, min_value=0.0)
+
+
+class SocialMarketingGenerateSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(required=False, allow_null=True)
+    product_slug = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    product_sku = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    campaign_goal = serializers.ChoiceField(
+        choices=[c[0] for c in SocialCampaign.CAMPAIGN_GOALS],
+        default="PRODUCT_SPOTLIGHT",
+    )
+    tone = serializers.ChoiceField(
+        choices=[c[0] for c in SocialCampaign.TONE_CHOICES],
+        default="TECHNICAL_TRUSTED",
+    )
+    platforms = serializers.ListField(
+        child=serializers.ChoiceField(choices=("facebook", "instagram", "tiktok", "whatsapp")),
+        required=False,
+        default=lambda: ["facebook", "instagram", "tiktok", "whatsapp"],
+    )
+    target_vehicle = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    promo_code = serializers.CharField(required=False, allow_blank=True, max_length=50)
+    custom_brief = serializers.CharField(required=False, allow_blank=True, max_length=1200)
+    language = serializers.ChoiceField(choices=("en", "en_si"), default="en")
+
+
+class SocialCampaignSerializer(serializers.ModelSerializer):
+    product_detail = ProductSummarySerializer(source="product", read_only=True)
+    created_by_username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SocialCampaign
+        fields = [
+            "id",
+            "title",
+            "product",
+            "product_detail",
+            "campaign_goal",
+            "tone",
+            "target_vehicle",
+            "promo_code",
+            "utm_url",
+            "image_url",
+            "platforms",
+            "generated_copy",
+            "status",
+            "scheduled_for",
+            "published_at",
+            "model_used",
+            "notes",
+            "created_by",
+            "created_by_username",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_by", "created_by_username", "created_at", "updated_at"]
+
+    def get_created_by_username(self, obj) -> str:
+        user = obj.created_by
+        if not user:
+            return "Admin"
+        return getattr(user, "username", None) or getattr(user, "email", None) or str(user.pk)

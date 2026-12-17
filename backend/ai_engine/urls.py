@@ -7,6 +7,8 @@ from ai_engine.views import (
     AIPromotionsAPIView,
     ProductBundleViewSet,
     PromotionRuleViewSet,
+    SocialCampaignViewSet,
+    SocialMarketingGenerateAPIView,
     ValidatePromoCodeAPIView,
 )
 
@@ -14,9 +16,15 @@ router = DefaultRouter()
 router.register(r"admin/ai-config", AIConfigurationViewSet, basename="admin-ai-config")
 router.register(r"admin/ai-bundles", ProductBundleViewSet, basename="admin-ai-bundles")
 router.register(r"admin/ai-promotions", PromotionRuleViewSet, basename="admin-ai-promotions")
+router.register(r"admin/social-campaigns", SocialCampaignViewSet, basename="admin-social-campaigns")
 
 urlpatterns = [
     path("", include(router.urls)),
+    path(
+        "admin/social-marketing/generate/",
+        SocialMarketingGenerateAPIView.as_view(),
+        name="admin-social-marketing-generate",
+    ),
     path("ai/chat/", AIChatAPIView.as_view(), name="ai-sales-chat"),
     path("ai/promotions/", AIPromotionsAPIView.as_view(), name="ai-promotions"),
     path("ai/promotions/validate/", ValidatePromoCodeAPIView.as_view(), name="ai-promotions-validate"),

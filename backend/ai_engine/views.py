@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Optional
 
 from django.db.models import Q
+from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
@@ -15,8 +16,9 @@ from ai_engine.models import (
     ProductBundle,
     PromotionRule,
     SUPPORTED_GEMINI_MODELS,
+    SocialCampaign,
 )
-from ai_engine.permissions import IsSuperAdmin
+from ai_engine.permissions import IsAdminOrStaff, IsSuperAdmin
 from ai_engine.serializers import (
     AIAuditLogSerializer,
     AIChatRequestSerializer,
@@ -25,6 +27,8 @@ from ai_engine.serializers import (
     ProductBundleSerializer,
     PromoValidationRequestSerializer,
     PromotionRuleSerializer,
+    SocialCampaignSerializer,
+    SocialMarketingGenerateSerializer,
 )
 from ai_engine.services.gemini_service import (
     GeminiService,
@@ -35,6 +39,7 @@ from ai_engine.services.gemini_service import (
     evaluate_tiered_status,
 )
 from ai_engine.services.key_manager import KeyManager
+from ai_engine.services.social_marketing_service import SocialMarketingService
 from ai_engine.throttling import AISalesAnonThrottle, AISalesUserThrottle
 from app.product.models import Product
 
@@ -464,3 +469,103 @@ class ValidatePromoCodeAPIView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class SocialMarketingGenerateAPIView(APIView):
+    """
+    Admin Social Media Marketing AI Generator.
+    POST /api/admin/social-marketing/generate/
+    """
+
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request):
+        serializer = SocialMarketingGenerateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        product = _resolve_product(
+            product_id=data.get("product_id"),
+            product_slug=data.get("product_slug", ""),
+            product_sku=data.get("product_sku", ""),
+        )
+        payload = SocialMarketingService.generate_campaign_kit(
+            product=product,
+            campaign_goal=data.get("campaign_goal", "PRODUCT_SPOTLIGHT"),
+            tone=data.get("tone", "TECHNICAL_TRUSTED"),
+            platforms=data.get("platforms"),
+            target_vehicle=data.get("target_vehicle", ""),
+            promo_code=data.get("promo_code", ""),
+            custom_brief=data.get("custom_brief", ""),
+            language=data.get("language", "en"),
+        )
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class SocialCampaignViewSet(viewsets.ModelViewSet):
+    """
+    Admin CRUD, scheduling, duplication, and publication tracking for social media campaigns.
+    /api/admin/social-campaigns/
+    """
+
+    queryset = SocialCampaign.objects.select_related("product", "created_by").all()
+    serializer_class = SocialCampaignSerializer
+    permission_classes = [IsAdminOrStaff]
+    pagination_class = None
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        status_filter = (self.request.query_params.get("status") or "").strip().upper()
+        if status_filter and status_filter != "ALL":
+            qs = qs.filter(status=status_filter)
+        search = (self.request.query_params.get("search") or "").strip()
+        if search:
+            qs = qs.filter(
+                Q(title__icontains=search)
+                | Q(promo_code__icontains=search)
+                | Q(target_vehicle__icontains=search)
+            )
+        return qs
+
+    def perform_create(self, serializer):
+        scheduled_for = serializer.validated_data.get("scheduled_for")
+        status_val = serializer.validated_data.get("status", "DRAFT")
+        published_at = timezone.now() if status_val == "PUBLISHED" else None
+        if scheduled_for and status_val == "DRAFT":
+            status_val = "SCHEDULED"
+        serializer.save(
+            created_by=self.request.user,
+            status=status_val,
+            published_at=published_at,
+        )
+
+    @action(detail=True, methods=["post"], url_path="mark-published")
+    def mark_published(self, request, pk=None):
+        campaign = self.get_object()
+        campaign.status = "PUBLISHED"
+        campaign.published_at = timezone.now()
+        campaign.save(update_fields=["status", "published_at", "updated_at"])
+        return Response(self.get_serializer(campaign).data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="duplicate")
+    def duplicate(self, request, pk=None):
+        original = self.get_object()
+        clone = SocialCampaign.objects.create(
+            title=f"{original.title} (Copy)"[:200],
+            product=original.product,
+            campaign_goal=original.campaign_goal,
+            tone=original.tone,
+            target_vehicle=original.target_vehicle,
+            promo_code=original.promo_code,
+            utm_url=original.utm_url,
+            image_url=original.image_url,
+            platforms=list(original.platforms or []),
+            generated_copy=dict(original.generated_copy or {}),
+            status="DRAFT",
+            scheduled_for=None,
+            published_at=None,
+            model_used=original.model_used,
+            notes=original.notes,
+            created_by=request.user,
+        )
+        return Response(self.get_serializer(clone).data, status=status.HTTP_201_CREATED)

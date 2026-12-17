@@ -160,3 +160,72 @@ class PromotionRule(models.Model):
 
     def __str__(self):
         return f"{self.rule_name} ({self.rule_type})"
+
+
+class SocialCampaign(models.Model):
+    CAMPAIGN_GOALS = (
+        ("PRODUCT_SPOTLIGHT", "Product Spotlight"),
+        ("FLASH_SALE", "Flash Sale / Discount"),
+        ("MAINTENANCE_TIP", "Maintenance Tip"),
+        ("BUNDLE_DEAL", "Service Bundle Deal"),
+        ("NEW_ARRIVAL", "New Arrival / Restock"),
+        ("TRUST_PROOF", "Customer Trust & Fitment"),
+    )
+    TONE_CHOICES = (
+        ("TECHNICAL_TRUSTED", "Technical & Trusted"),
+        ("HIGH_ENERGY", "High-Energy Promo"),
+        ("EDUCATIONAL", "Educational / Mechanic Tip"),
+        ("URGENT", "Urgent / Limited Stock"),
+    )
+    STATUS_CHOICES = (
+        ("DRAFT", "Draft"),
+        ("SCHEDULED", "Scheduled"),
+        ("PUBLISHED", "Published"),
+        ("ARCHIVED", "Archived"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    product = models.ForeignKey(
+        "app.Product",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="social_campaigns",
+    )
+    campaign_goal = models.CharField(
+        max_length=32, choices=CAMPAIGN_GOALS, default="PRODUCT_SPOTLIGHT"
+    )
+    tone = models.CharField(
+        max_length=32, choices=TONE_CHOICES, default="TECHNICAL_TRUSTED"
+    )
+    target_vehicle = models.CharField(max_length=150, blank=True, default="")
+    promo_code = models.CharField(max_length=50, blank=True, default="")
+    utm_url = models.URLField(max_length=500, blank=True, default="")
+    image_url = models.CharField(max_length=500, blank=True, default="")
+    platforms = models.JSONField(default=list, blank=True)
+    generated_copy = models.JSONField(default=dict, blank=True)
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default="DRAFT", db_index=True
+    )
+    scheduled_for = models.DateTimeField(null=True, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    model_used = models.CharField(max_length=64, blank=True, default="")
+    notes = models.TextField(blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="social_campaigns",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Social Media Campaign"
+        verbose_name_plural = "Social Media Campaigns"
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.status})"

@@ -245,6 +245,29 @@ export default function AdminDashboard() {
               </div>
             </div>
           </Link>
+
+          {/* Social Media Marketing Studio */}
+          <Link
+            href="/admin/social-marketing"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-[#FF003E]/30 hover:shadow-lg hover:shadow-[#FF003E]/5"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-[#C2002F]">
+              <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 3a1 1 0 00-1.447-.894L8.763 6H5a3 3 0 000 6h.28l1.771 5.316A1 1 0 008 18h1a1 1 0 001-1v-4.382l6.553 3.276A1 1 0 0018 15V3z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-xl bg-[#FFF0F3] text-[#C2002F] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Social Marketing</h3>
+                <p className="text-xs text-gray-500 mt-1">AI posts, promo cards &amp; UTM</p>
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </div>

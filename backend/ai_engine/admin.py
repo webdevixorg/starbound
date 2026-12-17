@@ -1,5 +1,11 @@
 from django.contrib import admin
-from ai_engine.models import AIConfiguration, AIAuditLog, ProductBundle, PromotionRule
+from ai_engine.models import (
+    AIConfiguration,
+    AIAuditLog,
+    ProductBundle,
+    PromotionRule,
+    SocialCampaign,
+)
 
 
 @admin.register(AIConfiguration)
@@ -52,3 +58,17 @@ class PromotionRuleAdmin(admin.ModelAdmin):
         "is_active",
     )
     list_filter = ("rule_type", "is_active")
+
+
+@admin.register(SocialCampaign)
+class SocialCampaignAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "campaign_goal",
+        "status",
+        "promo_code",
+        "scheduled_for",
+        "updated_at",
+    )
+    list_filter = ("status", "campaign_goal", "tone")
+    search_fields = ("title", "target_vehicle", "promo_code")
