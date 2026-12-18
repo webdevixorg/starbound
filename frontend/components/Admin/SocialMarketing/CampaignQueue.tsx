@@ -18,6 +18,7 @@ import {
   SocialCampaignRecord,
   SocialPlatform,
 } from '@/services/apiSocialMarketing';
+import SafeImage from '@/components/UI/SafeImage';
 
 interface CampaignQueueProps {
   campaigns: SocialCampaignRecord[];
@@ -145,29 +146,43 @@ export default function CampaignQueue({
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                          STATUS_BADGE[campaign.status] || STATUS_BADGE.DRAFT
-                        }`}
-                      >
-                        {campaign.status}
-                      </span>
-                      {campaign.promo_code && (
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FFF0F3] text-[#C2002F] border border-[#FF003E]/25">
-                          {campaign.promo_code}
+                  <div className="flex items-start gap-3 min-w-0">
+                    {campaign.image_url && (
+                      <div className="relative w-12 h-12 rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden shrink-0">
+                        <SafeImage
+                          images={[{ image_path: campaign.image_url }]}
+                          alt={campaign.title}
+                          fill
+                          sizes="48px"
+                          className="object-contain p-0.5"
+                          fallback="/images/placeholders/612x612.png"
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                            STATUS_BADGE[campaign.status] || STATUS_BADGE.DRAFT
+                          }`}
+                        >
+                          {campaign.status}
                         </span>
-                      )}
-                      {campaign.model_used && (
-                        <span className="text-[10px] text-slate-400 font-medium">
-                          {campaign.model_used}
-                        </span>
-                      )}
+                        {campaign.promo_code && (
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FFF0F3] text-[#C2002F] border border-[#FF003E]/25">
+                            {campaign.promo_code}
+                          </span>
+                        )}
+                        {campaign.model_used && (
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {campaign.model_used}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-sm font-bold text-slate-900 line-clamp-2">
+                        {campaign.title}
+                      </h4>
                     </div>
-                    <h4 className="text-sm font-bold text-slate-900 line-clamp-2">
-                      {campaign.title}
-                    </h4>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">

@@ -376,21 +376,47 @@ export default function SocialCardCanvas({
     }
 
     let cancelled = false;
-    const img = new window.Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      if (!cancelled) {
-        setImageLoadNote(null);
-        renderScene(img);
+
+    const candidates: string[] = [productImageUrl];
+    if (productImageUrl.endsWith('_full.webp')) {
+      candidates.push(productImageUrl.replace(/_full\.webp$/, '_medium.webp'));
+      candidates.push(productImageUrl.replace(/_full\.webp$/, '.webp'));
+    }
+
+    const loadCandidate = (index: number, withCors: boolean) => {
+      if (cancelled) return;
+      if (index >= candidates.length) {
+        if (withCors) {
+          // Retry once without crossOrigin so preview still displays even if third-party host lacks CORS headers
+          loadCandidate(0, false);
+        } else {
+          setImageLoadNote('Could not load product image; rendered clean branded card instead.');
+          renderScene(null);
+        }
+        return;
       }
-    };
-    img.onerror = () => {
-      if (!cancelled) {
-        setImageLoadNote('Remote image blocked CORS for canvas export; rendered clean branded card instead.');
-        renderScene(null);
+
+      const img = new window.Image();
+      if (withCors) {
+        img.crossOrigin = 'anonymous';
       }
+      img.onload = () => {
+        if (!cancelled) {
+          setImageLoadNote(
+            withCors
+              ? null
+              : 'Product image loaded in preview (external host restricts direct PNG export).'
+          );
+          renderScene(img);
+        }
+      };
+      img.onerror = () => {
+        loadCandidate(index + 1, withCors);
+      };
+      img.src = candidates[index];
     };
-    img.src = productImageUrl;
+
+    loadCandidate(0, true);
 
     return () => {
       cancelled = true;

@@ -47,6 +47,8 @@ import {
   updateSocialCampaign,
 } from '@/services/apiSocialMarketing';
 import { normalizeImageUrl } from '@/utils/imageUtils';
+import { getPublicImageUrl } from '@/helpers/media';
+import SafeImage from '@/components/UI/SafeImage';
 import { LOGIVIS_BRAND } from '@/config/brand';
 import type { Product } from '@/types/types';
 import SocialCardCanvas from '@/components/Admin/SocialMarketing/SocialCardCanvas';
@@ -76,13 +78,12 @@ const EMPTY_COPY: SocialCopyBundle = {
 
 function resolveProductImage(product: Product | null): string {
   if (!product) return '';
-  if (product.images && product.images.length > 0 && product.images[0]?.image_path) {
-    return normalizeImageUrl(product.images[0].image_path);
-  }
-  if (product.featured_image) {
-    return normalizeImageUrl(product.featured_image);
-  }
-  return '';
+  const rawPath =
+    (product.images && product.images.length > 0 && product.images[0]?.image_path) ||
+    product.featured_image ||
+    '';
+  if (!rawPath) return '';
+  return getPublicImageUrl('products', product.id, rawPath) || normalizeImageUrl(rawPath);
 }
 
 export default function AdminSocialMarketingPage() {
@@ -118,6 +119,7 @@ export default function AdminSocialMarketingPage() {
   // Generated kit state
   const [copyBundle, setCopyBundle] = useState<SocialCopyBundle>(EMPTY_COPY);
   const [utmUrl, setUtmUrl] = useState(`${LOGIVIS_BRAND.domain}/shop`);
+  const [campaignImageUrl, setCampaignImageUrl] = useState('');
   const [creativeHeadline, setCreativeHeadline] = useState('100% Genuine Auto Parts — Sri Lanka');
   const [creativeBadge, setCreativeBadge] = useState('100% GENUINE OEM');
   const [modelUsed, setModelUsed] = useState<string>('');
@@ -183,6 +185,7 @@ export default function AdminSocialMarketingPage() {
   const handleSelectProduct = (product: Product | null) => {
     setSelectedProduct(product);
     if (product) {
+      setCampaignImageUrl(resolveProductImage(product));
       setCreativeHeadline(product.title.slice(0, 70));
       if (!campaignTitle) {
         setCampaignTitle(`${product.title} — Social Promo`);
@@ -196,6 +199,8 @@ export default function AdminSocialMarketingPage() {
       } else if (product.full_model_name) {
         setTargetVehicle(product.full_model_name);
       }
+    } else {
+      setCampaignImageUrl('');
     }
   };
 
@@ -272,7 +277,7 @@ export default function AdminSocialMarketingPage() {
       target_vehicle: targetVehicle.trim(),
       promo_code: promoCode.trim().toUpperCase(),
       utm_url: utmUrl,
-      image_url: resolveProductImage(selectedProduct),
+      image_url: resolveProductImage(selectedProduct) || campaignImageUrl,
       platforms: selectedPlatforms,
       generated_copy: copyBundle,
       status,
@@ -411,6 +416,7 @@ export default function AdminSocialMarketingPage() {
     );
     setNotes(campaign.notes || '');
     setModelUsed(campaign.model_used || '');
+    setCampaignImageUrl(campaign.image_url || '');
     setCreativeHeadline(campaign.product_detail?.title || campaign.title);
     setHasGenerated(true);
     setActiveTab('studio');
@@ -462,6 +468,7 @@ export default function AdminSocialMarketingPage() {
     setCustomBrief('');
     setScheduledFor('');
     setNotes('');
+    setCampaignImageUrl('');
     setCopyBundle(EMPTY_COPY);
     setHasGenerated(false);
     setModelUsed('');
@@ -601,12 +608,15 @@ export default function AdminSocialMarketingPage() {
 
               {selectedProduct ? (
                 <div className="flex items-center gap-3 p-3 rounded-xl bg-[#FFF0F3]/60 border border-[#FF003E]/25">
-                  <div className="w-14 h-14 rounded-lg bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="relative w-14 h-14 rounded-lg bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                     {resolveProductImage(selectedProduct) ? (
-                      <img
-                        src={resolveProductImage(selectedProduct)}
+                      <SafeImage
+                        images={[{ image_path: resolveProductImage(selectedProduct) }]}
                         alt={selectedProduct.title}
-                        className="w-full h-full object-contain p-1"
+                        fill
+                        sizes="56px"
+                        className="object-contain p-1"
+                        fallback="/images/placeholders/612x612.png"
                       />
                     ) : (
                       <ImageIcon className="w-5 h-5 text-slate-300" />
@@ -675,12 +685,15 @@ export default function AdminSocialMarketingPage() {
                             onClick={() => handleSelectProduct(prod)}
                             className="w-full flex items-center gap-3 p-2 rounded-xl border border-slate-100 hover:border-[#FF003E]/40 hover:bg-[#FFF0F3]/40 text-left transition-all"
                           >
-                            <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center">
+                            <div className="relative w-10 h-10 rounded-lg bg-slate-50 border border-slate-200/70 overflow-hidden shrink-0 flex items-center justify-center">
                               {thumb ? (
-                                <img
-                                  src={thumb}
+                                <SafeImage
+                                  images={[{ image_path: thumb }]}
                                   alt={prod.title}
-                                  className="w-full h-full object-contain p-0.5"
+                                  fill
+                                  sizes="40px"
+                                  className="object-contain p-0.5"
+                                  fallback="/images/placeholders/612x612.png"
                                 />
                               ) : (
                                 <ImageIcon className="w-4 h-4 text-slate-300" />
@@ -1269,7 +1282,7 @@ export default function AdminSocialMarketingPage() {
           comparePriceLkr={displayComparePrice}
           vehicleLabel={targetVehicle}
           promoCode={promoCode}
-          productImageUrl={resolveProductImage(selectedProduct)}
+          productImageUrl={resolveProductImage(selectedProduct) || campaignImageUrl}
           onHeadlineChange={setCreativeHeadline}
           onBadgeChange={setCreativeBadge}
         />
