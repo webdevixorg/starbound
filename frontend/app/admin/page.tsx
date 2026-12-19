@@ -268,6 +268,30 @@ export default function AdminDashboard() {
               </div>
             </div>
           </Link>
+
+          {/* Accounting & Workflow Automation */}
+          <Link
+            href="/admin/accounting"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-indigo-500/30 hover:shadow-lg hover:shadow-indigo-500/5"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-indigo-600">
+              <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M12 3l9 5H3l9-5z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Accounting &amp; Workflows</h3>
+                <p className="text-xs text-gray-500 mt-1">LKAS ledger, COD &amp; Zoho</p>
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </div>

@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     'user_settings',
     'workflows',
     'ai_engine',
+    'accounting',
 ]
 
 MIDDLEWARE = [

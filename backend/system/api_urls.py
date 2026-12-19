@@ -32,4 +32,6 @@ urlpatterns = [
     path('', include('workflows.urls')),
     # AI Sales Assistant & Admin Key Management
     path('', include('ai_engine.urls')),
+    # Internal Double-Entry Accounting, Durable Workflows, Zoho & Courier Webhooks
+    path('', include('accounting.urls')),
 ]
