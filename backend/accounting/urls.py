@@ -1,5 +1,5 @@
 from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
 
 from accounting.views import (
     AccountViewSet,
@@ -16,7 +16,7 @@ from accounting.views import (
     ZohoSendTestEmailAPIView,
 )
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register(r"admin/accounting/accounts", AccountViewSet, basename="accounting-accounts")
 router.register(r"admin/accounting/journals", JournalEntryViewSet, basename="accounting-journals")
 router.register(r"admin/accounting/vendor-bills", VendorBillViewSet, basename="accounting-vendor-bills")
