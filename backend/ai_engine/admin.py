@@ -5,6 +5,7 @@ from ai_engine.models import (
     ProductBundle,
     PromotionRule,
     SocialCampaign,
+    SocialVideoJob,
 )
 
 
@@ -72,3 +73,19 @@ class SocialCampaignAdmin(admin.ModelAdmin):
     )
     list_filter = ("status", "campaign_goal", "tone")
     search_fields = ("title", "target_vehicle", "promo_code")
+
+
+@admin.register(SocialVideoJob)
+class SocialVideoJobAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "category_key",
+        "service_key",
+        "duration_seconds",
+        "resolution",
+        "status",
+        "progress_percent",
+        "created_at",
+    )
+    list_filter = ("status", "category_key", "resolution")
+    search_fields = ("title", "target_vehicle", "service_key")

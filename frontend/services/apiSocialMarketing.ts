@@ -541,3 +541,227 @@ export async function duplicateSocialCampaign(
   );
   return res.data;
 }
+
+// ============================================================================
+// Admin AI Short-Form Detailing Video Studio (9:16 Shorts / TikTok / Reels)
+// ============================================================================
+
+export type SocialVideoJobStatus =
+  | 'QUEUED'
+  | 'PREPARING'
+  | 'GENERATING_BASE'
+  | 'EXTENDING'
+  | 'UPLOADING'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export interface DetailingServicePreset {
+  key: string;
+  label: string;
+}
+
+export interface DetailingCategoryPreset {
+  key: string;
+  label: string;
+  short_desc: string;
+  services: DetailingServicePreset[];
+}
+
+export interface SocialVideoPresetsResponse {
+  model: string;
+  categories: DetailingCategoryPreset[];
+  settings: Array<{ key: string; label: string }>;
+  hand_styles: Array<{ key: string; label: string }>;
+  durations: number[];
+  resolutions: Array<{ key: '720p' | '1080p'; label: string }>;
+}
+
+export interface SocialVideoGenerateRequest {
+  product_id?: number | null;
+  product_slug?: string;
+  product_image_url?: string;
+  category_key: string;
+  service_key: string;
+  target_vehicle?: string;
+  sri_lanka_setting?: string;
+  hand_style?: string;
+  duration_seconds: number;
+  resolution: '720p' | '1080p';
+  include_text_overlay?: boolean;
+  custom_notes?: string;
+  segment_1_prompt_override?: string;
+  segment_2_prompt_override?: string;
+}
+
+export interface SocialVideoPromptPreviewResponse {
+  title: string;
+  product_image_url: string;
+  segment_1_prompt: string;
+  segment_2_prompt: string;
+  duration_seconds: number;
+  aspect_ratio: string;
+}
+
+export interface SocialVideoJobRecord {
+  id: string;
+  title: string;
+  product: number | null;
+  product_detail?: SocialCampaignProductDetail | null;
+  category_key: string;
+  service_key: string;
+  target_vehicle: string;
+  sri_lanka_setting: string;
+  hand_style: string;
+  duration_seconds: number;
+  resolution: '720p' | '1080p';
+  aspect_ratio: string;
+  include_text_overlay: boolean;
+  custom_notes: string;
+  product_image_url: string;
+  segment_1_prompt: string;
+  segment_2_prompt: string;
+  status: SocialVideoJobStatus;
+  progress_percent: number;
+  progress_stage: string;
+  model_used: string;
+  video_url: string;
+  file_size_bytes: number;
+  error_message: string;
+  created_by: number | null;
+  created_by_username?: string;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+}
+
+export const DEFAULT_DETAILING_VIDEO_PRESETS: SocialVideoPresetsResponse = {
+  model: 'gemini-omni-1.2-flash',
+  categories: [
+    {
+      key: 'exterior_detailing',
+      label: '1. Exterior Detailing',
+      short_desc: 'Wash, decontamination, clay bar & exterior shine',
+      services: [
+        { key: 'snow_foam_hand_wash', label: 'Snow foam wash & hand wash' },
+        { key: 'wheel_tyre_cleaning', label: 'Wheel & tyre cleaning' },
+        { key: 'tar_iron_removal', label: 'Tar & iron contamination removal' },
+        { key: 'clay_bar_treatment', label: 'Clay bar treatment' },
+        { key: 'paint_decontamination', label: 'Paint decontamination' },
+        { key: 'wax_sealant_application', label: 'Wax or sealant application' },
+      ],
+    },
+    {
+      key: 'paint_correction',
+      label: '2. Paint Correction',
+      short_desc: 'Swirl removal, light scratch reduction & gloss restoration',
+      services: [
+        { key: 'swirl_mark_removal', label: 'Removal of swirl marks' },
+        { key: 'light_scratch_reduction', label: 'Reduction of light scratches' },
+        { key: 'machine_polishing', label: 'Machine polishing' },
+        { key: 'paint_gloss_restoration', label: 'Restoration of paint gloss' },
+      ],
+    },
+    {
+      key: 'paint_protection',
+      label: '3. Paint Protection',
+      short_desc: 'Carnauba wax, synthetic sealant, ceramic coating & PPF',
+      services: [
+        { key: 'carnauba_wax', label: 'Carnauba wax' },
+        { key: 'synthetic_paint_sealant', label: 'Synthetic paint sealant' },
+        { key: 'ceramic_coating', label: 'Ceramic coating' },
+        { key: 'paint_protection_film', label: 'Paint Protection Film (PPF)' },
+      ],
+    },
+    {
+      key: 'interior_detailing',
+      label: '4. Interior Detailing',
+      short_desc: 'Right-hand-drive cabin cleaning, leather, dash & odour care',
+      services: [
+        { key: 'deep_vacuuming', label: 'Deep vacuuming' },
+        { key: 'seat_carpet_shampooing', label: 'Seat & carpet shampooing' },
+        { key: 'leather_cleaning_conditioning', label: 'Leather cleaning & conditioning' },
+        { key: 'dashboard_trim_restoration', label: 'Dashboard & trim restoration' },
+        { key: 'odour_removal', label: 'Odour removal' },
+      ],
+    },
+    {
+      key: 'engine_bay_detailing',
+      label: '5. Engine Bay Detailing',
+      short_desc: 'Safe cleaning, degreasing & factory satin dressing',
+      services: [
+        { key: 'safe_engine_bay_cleaning', label: 'Safe engine-bay cleaning' },
+        { key: 'engine_degreasing', label: 'Engine degreasing' },
+        { key: 'plastic_rubber_dressing', label: 'Plastic & rubber dressing' },
+      ],
+    },
+  ],
+  settings: [
+    { key: 'shaded_driveway', label: 'Sri Lankan Shaded Home Driveway' },
+    { key: 'colombo_detailing_bay', label: 'Sri Lankan Detailing Bay' },
+    { key: 'tropical_morning_courtyard', label: 'Morning Courtyard (Golden Light)' },
+  ],
+  hand_styles: [
+    { key: 'black_nitrile_gloves', label: 'Black Nitrile Gloves (Pro Detailer)' },
+    { key: 'natural_bare_hands', label: 'Natural Bare Hands (DIY Enthusiast)' },
+  ],
+  durations: [20, 22, 25],
+  resolutions: [
+    { key: '720p', label: '720p Vertical HD (720×1280 — Faster)' },
+    { key: '1080p', label: '1080p Vertical Full HD (1080×1920 — Sharpest)' },
+  ],
+};
+
+export async function fetchVideoPresets(): Promise<SocialVideoPresetsResponse> {
+  const res = await axiosInstance.get<SocialVideoPresetsResponse>(
+    '/admin/social-videos/presets/',
+    { skipGlobalToast: true } as any
+  );
+  return res.data;
+}
+
+export async function previewSocialVideoPrompt(
+  payload: SocialVideoGenerateRequest
+): Promise<SocialVideoPromptPreviewResponse> {
+  const res = await axiosInstance.post<SocialVideoPromptPreviewResponse>(
+    '/admin/social-videos/preview-prompt/',
+    payload,
+    { skipGlobalToast: true } as any
+  );
+  return res.data;
+}
+
+export async function fetchSocialVideoJobs(
+  status?: SocialVideoJobStatus | 'ALL'
+): Promise<SocialVideoJobRecord[]> {
+  const res = await axiosInstance.get<SocialVideoJobRecord[]>('/admin/social-videos/', {
+    params: status && status !== 'ALL' ? { status } : undefined,
+    skipGlobalToast: true,
+  } as any);
+  return Array.isArray(res.data) ? res.data : [];
+}
+
+export async function fetchSocialVideoJob(id: string): Promise<SocialVideoJobRecord> {
+  const res = await axiosInstance.get<SocialVideoJobRecord>(`/admin/social-videos/${id}/`, {
+    skipGlobalToast: true,
+  } as any);
+  return res.data;
+}
+
+export async function createSocialVideoJob(
+  payload: SocialVideoGenerateRequest
+): Promise<SocialVideoJobRecord> {
+  const res = await axiosInstance.post<SocialVideoJobRecord>('/admin/social-videos/', payload);
+  return res.data;
+}
+
+export async function retrySocialVideoJob(id: string): Promise<SocialVideoJobRecord> {
+  const res = await axiosInstance.post<SocialVideoJobRecord>(
+    `/admin/social-videos/${id}/retry/`,
+    {}
+  );
+  return res.data;
+}
+
+export async function deleteSocialVideoJob(id: string): Promise<void> {
+  await axiosInstance.delete(`/admin/social-videos/${id}/`);
+}

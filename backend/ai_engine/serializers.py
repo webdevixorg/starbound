@@ -9,6 +9,7 @@ from ai_engine.models import (
     PromotionRule,
     SUPPORTED_GEMINI_MODELS,
     SocialCampaign,
+    SocialVideoJob,
 )
 from ai_engine.services.gemini_service import resolve_gemini_model
 from app.product.models import Product
@@ -287,6 +288,79 @@ class SocialCampaignSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "created_by", "created_by_username", "created_at", "updated_at"]
+
+    def get_created_by_username(self, obj) -> str:
+        user = obj.created_by
+        if not user:
+            return "Admin"
+        return getattr(user, "username", None) or getattr(user, "email", None) or str(user.pk)
+
+
+class SocialVideoGenerateSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(required=False, allow_null=True)
+    product_slug = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    product_image_url = serializers.CharField(required=False, allow_blank=True, max_length=500)
+    category_key = serializers.CharField(max_length=64)
+    service_key = serializers.CharField(max_length=64)
+    target_vehicle = serializers.CharField(
+        required=False, allow_blank=True, max_length=150, default="Toyota Aqua NHP10"
+    )
+    sri_lanka_setting = serializers.CharField(
+        required=False, allow_blank=True, max_length=120, default="shaded_driveway"
+    )
+    hand_style = serializers.CharField(
+        required=False, allow_blank=True, max_length=40, default="black_nitrile_gloves"
+    )
+    duration_seconds = serializers.IntegerField(min_value=20, max_value=25, default=22)
+    resolution = serializers.ChoiceField(choices=("720p", "1080p"), default="720p")
+    include_text_overlay = serializers.BooleanField(default=False)
+    custom_notes = serializers.CharField(required=False, allow_blank=True, max_length=600)
+    segment_1_prompt_override = serializers.CharField(
+        required=False, allow_blank=True, max_length=3000
+    )
+    segment_2_prompt_override = serializers.CharField(
+        required=False, allow_blank=True, max_length=3000
+    )
+
+
+class SocialVideoJobSerializer(serializers.ModelSerializer):
+    product_detail = ProductSummarySerializer(source="product", read_only=True)
+    created_by_username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SocialVideoJob
+        fields = [
+            "id",
+            "title",
+            "product",
+            "product_detail",
+            "category_key",
+            "service_key",
+            "target_vehicle",
+            "sri_lanka_setting",
+            "hand_style",
+            "duration_seconds",
+            "resolution",
+            "aspect_ratio",
+            "include_text_overlay",
+            "custom_notes",
+            "product_image_url",
+            "segment_1_prompt",
+            "segment_2_prompt",
+            "status",
+            "progress_percent",
+            "progress_stage",
+            "model_used",
+            "video_url",
+            "file_size_bytes",
+            "error_message",
+            "created_by",
+            "created_by_username",
+            "created_at",
+            "updated_at",
+            "completed_at",
+        ]
+        read_only_fields = fields
 
     def get_created_by_username(self, obj) -> str:
         user = obj.created_by

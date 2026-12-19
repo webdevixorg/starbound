@@ -229,3 +229,79 @@ class SocialCampaign(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.status})"
+
+
+class SocialVideoJob(models.Model):
+    STATUS_CHOICES = (
+        ("QUEUED", "Queued"),
+        ("PREPARING", "Preparing Reference Image"),
+        ("GENERATING_BASE", "Generating Base Clip (0–15s)"),
+        ("EXTENDING", "Extending to 20–25s & Reveal"),
+        ("UPLOADING", "Saving Final MP4"),
+        ("COMPLETED", "Completed"),
+        ("FAILED", "Failed"),
+    )
+    RESOLUTION_CHOICES = (
+        ("720p", "720p Vertical HD (720×1280)"),
+        ("1080p", "1080p Vertical Full HD (1080×1920)"),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=200)
+    product = models.ForeignKey(
+        "app.Product",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="social_videos",
+    )
+    category_key = models.CharField(max_length=64, db_index=True)
+    service_key = models.CharField(max_length=64, db_index=True)
+    target_vehicle = models.CharField(max_length=150, blank=True, default="Toyota Aqua NHP10")
+    sri_lanka_setting = models.CharField(
+        max_length=120, blank=True, default="shaded_driveway"
+    )
+    hand_style = models.CharField(max_length=40, blank=True, default="black_nitrile_gloves")
+    duration_seconds = models.PositiveSmallIntegerField(default=22)
+    resolution = models.CharField(
+        max_length=16, choices=RESOLUTION_CHOICES, default="720p"
+    )
+    aspect_ratio = models.CharField(max_length=10, default="9:16")
+    include_text_overlay = models.BooleanField(default=False)
+    custom_notes = models.TextField(blank=True, default="")
+
+    product_image_url = models.CharField(max_length=500, blank=True, default="")
+    segment_1_prompt = models.TextField(blank=True, default="")
+    segment_2_prompt = models.TextField(blank=True, default="")
+
+    status = models.CharField(
+        max_length=24, choices=STATUS_CHOICES, default="QUEUED", db_index=True
+    )
+    progress_percent = models.PositiveSmallIntegerField(default=0)
+    progress_stage = models.CharField(max_length=200, blank=True, default="Queued")
+    model_used = models.CharField(max_length=64, blank=True, default="gemini-omni-1.2-flash")
+    base_interaction_id = models.CharField(max_length=160, blank=True, default="")
+    final_interaction_id = models.CharField(max_length=160, blank=True, default="")
+
+    video_url = models.CharField(max_length=600, blank=True, default="")
+    file_size_bytes = models.PositiveBigIntegerField(default=0)
+    error_message = models.TextField(blank=True, default="")
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="social_videos",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Social AI Video Job"
+        verbose_name_plural = "Social AI Video Jobs"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} [{self.status} - {self.duration_seconds}s]"

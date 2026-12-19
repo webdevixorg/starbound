@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Film,
   Hash,
   Image as ImageIcon,
   Layers,
@@ -54,8 +55,9 @@ import type { Product } from '@/types/types';
 import SocialCardCanvas from '@/components/Admin/SocialMarketing/SocialCardCanvas';
 import CampaignQueue from '@/components/Admin/SocialMarketing/CampaignQueue';
 import UtmAndHashtagTools from '@/components/Admin/SocialMarketing/UtmAndHashtagTools';
+import AiShortVideoStudio from '@/components/Admin/SocialMarketing/AiShortVideoStudio';
 
-type StudioTab = 'studio' | 'graphics' | 'queue' | 'tools';
+type StudioTab = 'studio' | 'video' | 'graphics' | 'queue' | 'tools';
 
 const PLATFORM_TABS: Array<{
   id: SocialPlatform;
@@ -553,6 +555,7 @@ export default function AdminSocialMarketingPage() {
         <div className="relative z-10 flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-slate-200/70">
           {[
             { id: 'studio' as StudioTab, label: 'AI Post Studio', icon: Sparkles },
+            { id: 'video' as StudioTab, label: 'AI Short Video (9:16)', icon: Film },
             { id: 'graphics' as StudioTab, label: 'Promo Card Graphic', icon: ImageIcon },
             {
               id: 'queue' as StudioTab,
@@ -1273,7 +1276,25 @@ export default function AdminSocialMarketingPage() {
         </div>
       )}
 
-      {/* TAB 2: BRANDED PROMO CARD GRAPHIC GENERATOR */}
+      {/* TAB 2: AI SHORT-FORM DETAILING VIDEO STUDIO (9:16) */}
+      {activeTab === 'video' && (
+        <AiShortVideoStudio
+          selectedProduct={selectedProduct}
+          onSelectProduct={handleSelectProduct}
+          onGenerateCaptionForVideo={({ product, serviceLabel, targetVehicle: vehicle }) => {
+            if (product) handleSelectProduct(product);
+            if (vehicle) setTargetVehicle(vehicle);
+            setCustomBrief(
+              `Short-form vertical reel showcasing ${serviceLabel}${product ? ` using ${product.title}` : ''} for Sri Lankan motorists.`
+            );
+            setActivePlatform('tiktok');
+            setActiveTab('studio');
+            toast.info('Switched to AI Post Studio — click Generate for matching Shorts/TikTok/Reels captions!');
+          }}
+        />
+      )}
+
+      {/* TAB 3: BRANDED PROMO CARD GRAPHIC GENERATOR */}
       {activeTab === 'graphics' && (
         <SocialCardCanvas
           headline={creativeHeadline}

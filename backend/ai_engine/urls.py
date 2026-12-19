@@ -9,6 +9,9 @@ from ai_engine.views import (
     PromotionRuleViewSet,
     SocialCampaignViewSet,
     SocialMarketingGenerateAPIView,
+    SocialVideoJobViewSet,
+    SocialVideoPresetsAPIView,
+    SocialVideoPromptPreviewAPIView,
     ValidatePromoCodeAPIView,
 )
 
@@ -17,8 +20,19 @@ router.register(r"admin/ai-config", AIConfigurationViewSet, basename="admin-ai-c
 router.register(r"admin/ai-bundles", ProductBundleViewSet, basename="admin-ai-bundles")
 router.register(r"admin/ai-promotions", PromotionRuleViewSet, basename="admin-ai-promotions")
 router.register(r"admin/social-campaigns", SocialCampaignViewSet, basename="admin-social-campaigns")
+router.register(r"admin/social-videos", SocialVideoJobViewSet, basename="admin-social-videos")
 
 urlpatterns = [
+    path(
+        "admin/social-videos/presets/",
+        SocialVideoPresetsAPIView.as_view(),
+        name="admin-social-videos-presets",
+    ),
+    path(
+        "admin/social-videos/preview-prompt/",
+        SocialVideoPromptPreviewAPIView.as_view(),
+        name="admin-social-videos-preview-prompt",
+    ),
     path("", include(router.urls)),
     path(
         "admin/social-marketing/generate/",

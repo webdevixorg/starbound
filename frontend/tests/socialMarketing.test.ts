@@ -1,4 +1,5 @@
 import {
+  DEFAULT_DETAILING_VIDEO_PRESETS,
   SRI_LANKA_HASHTAG_PACKS,
   SRI_LANKA_PEAK_POSTING_TIMES,
   buildTrackedUtmUrl,
@@ -78,5 +79,19 @@ describe('Admin Social Media Marketing Helpers', () => {
   it('provides curated Sri Lankan hashtag packs and IST peak posting windows', () => {
     expect(SRI_LANKA_HASHTAG_PACKS.length).toBeGreaterThanOrEqual(5);
     expect(SRI_LANKA_PEAK_POSTING_TIMES).toHaveLength(4);
+  });
+
+  it('defines all 5 detailing video categories, 22 sub-services, and 20-25s Shorts/TikTok/Reels durations', () => {
+    expect(DEFAULT_DETAILING_VIDEO_PRESETS.model).toBe('gemini-omni-1.2-flash');
+    expect(DEFAULT_DETAILING_VIDEO_PRESETS.categories).toHaveLength(5);
+
+    const totalServices = DEFAULT_DETAILING_VIDEO_PRESETS.categories.reduce(
+      (sum, cat) => sum + cat.services.length,
+      0
+    );
+    expect(totalServices).toBe(22);
+
+    expect(DEFAULT_DETAILING_VIDEO_PRESETS.durations.every((d) => d >= 20 && d <= 25)).toBe(true);
+    expect(DEFAULT_DETAILING_VIDEO_PRESETS.resolutions.map((r) => r.key)).toEqual(['720p', '1080p']);
   });
 });

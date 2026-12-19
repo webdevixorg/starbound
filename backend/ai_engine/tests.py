@@ -316,3 +316,54 @@ class AIEngineSecurityAndFlowTests(TestCase):
         self.assertEqual(pub_res.status_code, 200)
         self.assertEqual(pub_res.data["status"], "PUBLISHED")
         self.assertIsNotNone(pub_res.data["published_at"])
+
+    @patch("ai_engine.services.social_video_service.SocialVideoService.launch_background_job")
+    def test_social_video_presets_prompt_preview_and_job_creation(self, mock_launch):
+        # Customer rejected
+        self.client.force_authenticate(user=self.normal_user)
+        denied = self.client.get("/api/admin/social-videos/presets/")
+        self.assertEqual(denied.status_code, 403)
+
+        # Admin gets all 5 detailing categories and 22 sub-services
+        self.client.force_authenticate(user=self.superuser)
+        presets_res = self.client.get("/api/admin/social-videos/presets/")
+        self.assertEqual(presets_res.status_code, 200)
+        self.assertEqual(len(presets_res.data["categories"]), 5)
+        total_services = sum(len(c["services"]) for c in presets_res.data["categories"])
+        self.assertEqual(total_services, 22)
+
+        # Preview prompt enforces 9:16 vertical, hands-only, RHD for interior, and 20-25s bounds
+        preview_res = self.client.post(
+            "/api/admin/social-videos/preview-prompt/",
+            {
+                "category_key": "interior_detailing",
+                "service_key": "leather_cleaning_conditioning",
+                "target_vehicle": "Honda Vezel RU3",
+                "duration_seconds": 24,
+                "resolution": "1080p",
+                "include_text_overlay": False,
+            },
+            format="json",
+        )
+        self.assertEqual(preview_res.status_code, 200)
+        self.assertIn("9:16", preview_res.data["segment_1_prompt"])
+        self.assertIn("HANDS-ONLY", preview_res.data["segment_1_prompt"])
+        self.assertIn("Right-hand-drive", preview_res.data["segment_1_prompt"])
+        self.assertIn("Extend this vertical 9:16", preview_res.data["segment_2_prompt"])
+
+        # Create async video job -> 202 Accepted & background thread launched
+        create_res = self.client.post(
+            "/api/admin/social-videos/",
+            {
+                "category_key": "exterior_detailing",
+                "service_key": "snow_foam_hand_wash",
+                "target_vehicle": "Toyota Aqua NHP10",
+                "duration_seconds": 22,
+                "resolution": "720p",
+            },
+            format="json",
+        )
+        self.assertEqual(create_res.status_code, 202)
+        self.assertEqual(create_res.data["status"], "QUEUED")
+        self.assertEqual(create_res.data["aspect_ratio"], "9:16")
+        mock_launch.assert_called_once_with(create_res.data["id"])

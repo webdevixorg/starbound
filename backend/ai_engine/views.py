@@ -17,6 +17,7 @@ from ai_engine.models import (
     PromotionRule,
     SUPPORTED_GEMINI_MODELS,
     SocialCampaign,
+    SocialVideoJob,
 )
 from ai_engine.permissions import IsAdminOrStaff, IsSuperAdmin
 from ai_engine.serializers import (
@@ -29,6 +30,8 @@ from ai_engine.serializers import (
     PromotionRuleSerializer,
     SocialCampaignSerializer,
     SocialMarketingGenerateSerializer,
+    SocialVideoGenerateSerializer,
+    SocialVideoJobSerializer,
 )
 from ai_engine.services.gemini_service import (
     GeminiService,
@@ -40,6 +43,12 @@ from ai_engine.services.gemini_service import (
 )
 from ai_engine.services.key_manager import KeyManager
 from ai_engine.services.social_marketing_service import SocialMarketingService
+from ai_engine.services.social_video_service import (
+    SocialVideoService,
+    build_detailing_video_prompts,
+    get_video_presets_payload,
+    resolve_product_public_image_url,
+)
 from ai_engine.throttling import AISalesAnonThrottle, AISalesUserThrottle
 from app.product.models import Product
 
@@ -569,3 +578,162 @@ class SocialCampaignViewSet(viewsets.ModelViewSet):
             created_by=request.user,
         )
         return Response(self.get_serializer(clone).data, status=status.HTTP_201_CREATED)
+
+
+class SocialVideoPresetsAPIView(APIView):
+    """
+    Returns detailing categories, sub-services, Sri Lankan settings, hand styles,
+    and platform options for the AI Short Video Studio.
+    GET /api/admin/social-videos/presets/
+    """
+
+    permission_classes = [IsAdminOrStaff]
+
+    def get(self, request):
+        return Response(get_video_presets_payload(), status=status.HTTP_200_OK)
+
+
+class SocialVideoPromptPreviewAPIView(APIView):
+    """
+    Builds and previews the exact 15s + 5–10s vertical detailing prompts before generation.
+    POST /api/admin/social-videos/preview-prompt/
+    """
+
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request):
+        serializer = SocialVideoGenerateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        product = _resolve_product(
+            product_id=data.get("product_id"),
+            product_slug=data.get("product_slug", ""),
+        )
+        image_url = resolve_product_public_image_url(
+            product, override_url=data.get("product_image_url", "")
+        )
+        title, seg1, seg2 = build_detailing_video_prompts(
+            product=product,
+            category_key=data["category_key"],
+            service_key=data["service_key"],
+            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
+            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
+            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            duration_seconds=data.get("duration_seconds", 22),
+            include_text_overlay=data.get("include_text_overlay", False),
+            custom_notes=data.get("custom_notes", ""),
+            has_product_reference_image=bool(image_url),
+        )
+        return Response(
+            {
+                "title": title,
+                "product_image_url": image_url,
+                "segment_1_prompt": seg1,
+                "segment_2_prompt": seg2,
+                "duration_seconds": data.get("duration_seconds", 22),
+                "aspect_ratio": "9:16",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class SocialVideoJobViewSet(viewsets.ModelViewSet):
+    """
+    Lists, creates (launches async Gemini Omni 1.2 Flash generation), polls,
+    retries, and deletes 20–25s vertical detailing short video jobs.
+    /api/admin/social-videos/
+    """
+
+    queryset = SocialVideoJob.objects.select_related("product", "created_by").all()
+    serializer_class = SocialVideoJobSerializer
+    permission_classes = [IsAdminOrStaff]
+    pagination_class = None
+    http_method_names = ["get", "post", "delete", "head", "options"]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        status_filter = (self.request.query_params.get("status") or "").strip().upper()
+        if status_filter and status_filter != "ALL":
+            qs = qs.filter(status=status_filter)
+        return qs[:40]
+
+    def create(self, request, *args, **kwargs):
+        serializer = SocialVideoGenerateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        product = _resolve_product(
+            product_id=data.get("product_id"),
+            product_slug=data.get("product_slug", ""),
+        )
+        image_url = resolve_product_public_image_url(
+            product, override_url=data.get("product_image_url", "")
+        )
+
+        title, default_seg1, default_seg2 = build_detailing_video_prompts(
+            product=product,
+            category_key=data["category_key"],
+            service_key=data["service_key"],
+            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
+            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
+            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            duration_seconds=data.get("duration_seconds", 22),
+            include_text_overlay=data.get("include_text_overlay", False),
+            custom_notes=data.get("custom_notes", ""),
+            has_product_reference_image=bool(image_url),
+        )
+
+        seg1 = (data.get("segment_1_prompt_override") or "").strip() or default_seg1
+        seg2 = (data.get("segment_2_prompt_override") or "").strip() or default_seg2
+
+        job = SocialVideoJob.objects.create(
+            title=title,
+            product=product,
+            category_key=data["category_key"],
+            service_key=data["service_key"],
+            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
+            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
+            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            duration_seconds=data.get("duration_seconds", 22),
+            resolution=data.get("resolution", "720p"),
+            aspect_ratio="9:16",
+            include_text_overlay=data.get("include_text_overlay", False),
+            custom_notes=data.get("custom_notes", ""),
+            product_image_url=image_url,
+            segment_1_prompt=seg1,
+            segment_2_prompt=seg2,
+            status="QUEUED",
+            progress_percent=5,
+            progress_stage="Queued for Gemini Omni 1.2 Flash video generation...",
+            created_by=request.user,
+        )
+
+        SocialVideoService.launch_background_job(str(job.id))
+        return Response(
+            self.get_serializer(job).data,
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+    @action(detail=True, methods=["post"], url_path="retry")
+    def retry(self, request, pk=None):
+        job = self.get_object()
+        job.status = "QUEUED"
+        job.progress_percent = 5
+        job.progress_stage = "Re-queued for Gemini Omni 1.2 Flash video generation..."
+        job.error_message = ""
+        job.video_url = ""
+        job.completed_at = None
+        job.save(
+            update_fields=[
+                "status",
+                "progress_percent",
+                "progress_stage",
+                "error_message",
+                "video_url",
+                "completed_at",
+                "updated_at",
+            ]
+        )
+        SocialVideoService.launch_background_job(str(job.id))
+        return Response(self.get_serializer(job).data, status=status.HTTP_202_ACCEPTED)
