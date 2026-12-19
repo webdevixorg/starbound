@@ -239,8 +239,8 @@ export default function AiShortVideoStudio({
     try {
       const created = await createSocialVideoJob({
         product_id: selectedProduct.id,
-        product_slug: selectedProduct.slug,
-        product_image_url: resolveProdImg(selectedProduct),
+        product_slug: selectedProduct.slug || '',
+        product_image_url: resolveProdImg(selectedProduct) || '',
         category_key: categoryKey,
         service_key: selectedService.key,
         target_vehicle: targetVehicle.trim() || 'Toyota Aqua NHP10',
@@ -260,9 +260,26 @@ export default function AiShortVideoStudio({
         `Started ${durationSeconds}s 9:16 AI detailing video render! This takes ~2–4 minutes.`
       );
     } catch (err: any) {
+      const respData = err?.response?.data;
+      let errMsg = '';
+      if (typeof respData === 'string' && respData.trim() && !respData.includes('<html')) {
+        errMsg = respData.trim().slice(0, 220);
+      } else if (respData && typeof respData === 'object') {
+        if (respData.detail) {
+          errMsg = String(respData.detail);
+        } else if (respData.error) {
+          errMsg = String(respData.error);
+        } else {
+          const fieldErrors = Object.entries(respData)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`)
+            .join(' | ');
+          if (fieldErrors) errMsg = fieldErrors;
+        }
+      }
+      const statusCode = err?.response?.status;
       toast.error(
-        err?.response?.data?.detail ||
-          'Failed to start AI video generation. Verify your Gemini API key in AI Engine & Keys.'
+        errMsg ||
+          `Failed to start AI video generation${statusCode ? ` (HTTP ${statusCode})` : ''}. Please try again.`
       );
     } finally {
       setSubmitting(false);

@@ -611,7 +611,23 @@ class SocialVideoService:
                     if not content_type or not content_type.startswith("image/"):
                         guessed, _ = mimetypes.guess_type(url)
                         content_type = guessed or "image/webp"
-                    ext = mimetypes.guess_extension(content_type) or ".webp"
+
+                    # Convert WebP/exotic formats to standard PNG via Pillow for maximum Gemini Files compatibility
+                    if content_type not in ("image/png", "image/jpeg"):
+                        try:
+                            from io import BytesIO
+                            from PIL import Image as PILImage
+
+                            with PILImage.open(BytesIO(data)) as pil_img:
+                                converted = pil_img.convert("RGBA" if pil_img.mode in ("RGBA", "LA", "P") else "RGB")
+                                out_buf = BytesIO()
+                                converted.save(out_buf, format="PNG")
+                                data = out_buf.getvalue()
+                                content_type = "image/png"
+                        except Exception as conv_exc:
+                            logger.warning("Pillow PNG conversion skipped (%s); using original bytes.", conv_exc)
+
+                    ext = ".png" if content_type == "image/png" else (mimetypes.guess_extension(content_type) or ".jpg")
                     if ext == ".jpe":
                         ext = ".jpg"
                     fd, tmp_path = tempfile.mkstemp(prefix="logivis_prod_ref_", suffix=ext)

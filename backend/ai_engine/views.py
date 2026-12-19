@@ -608,21 +608,25 @@ class SocialVideoPromptPreviewAPIView(APIView):
 
         product = _resolve_product(
             product_id=data.get("product_id"),
-            product_slug=data.get("product_slug", ""),
+            product_slug=data.get("product_slug") or "",
         )
         image_url = resolve_product_public_image_url(
-            product, override_url=data.get("product_image_url", "")
+            product, override_url=data.get("product_image_url") or ""
         )
+        target_vehicle = (data.get("target_vehicle") or "Toyota Aqua NHP10").strip() or "Toyota Aqua NHP10"
+        sri_lanka_setting = (data.get("sri_lanka_setting") or "shaded_driveway").strip() or "shaded_driveway"
+        hand_style = (data.get("hand_style") or "black_nitrile_gloves").strip() or "black_nitrile_gloves"
+        custom_notes = data.get("custom_notes") or ""
         title, seg1, seg2 = build_detailing_video_prompts(
             product=product,
             category_key=data["category_key"],
             service_key=data["service_key"],
-            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
-            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
-            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            target_vehicle=target_vehicle,
+            sri_lanka_setting=sri_lanka_setting,
+            hand_style=hand_style,
             duration_seconds=data.get("duration_seconds", 22),
-            include_text_overlay=data.get("include_text_overlay", False),
-            custom_notes=data.get("custom_notes", ""),
+            include_text_overlay=bool(data.get("include_text_overlay", False)),
+            custom_notes=custom_notes,
             has_product_reference_image=bool(image_url),
         )
         return Response(
@@ -665,22 +669,26 @@ class SocialVideoJobViewSet(viewsets.ModelViewSet):
 
         product = _resolve_product(
             product_id=data.get("product_id"),
-            product_slug=data.get("product_slug", ""),
+            product_slug=data.get("product_slug") or "",
         )
         image_url = resolve_product_public_image_url(
-            product, override_url=data.get("product_image_url", "")
+            product, override_url=data.get("product_image_url") or ""
         )
+        target_vehicle = (data.get("target_vehicle") or "Toyota Aqua NHP10").strip() or "Toyota Aqua NHP10"
+        sri_lanka_setting = (data.get("sri_lanka_setting") or "shaded_driveway").strip() or "shaded_driveway"
+        hand_style = (data.get("hand_style") or "black_nitrile_gloves").strip() or "black_nitrile_gloves"
+        custom_notes = data.get("custom_notes") or ""
 
         title, default_seg1, default_seg2 = build_detailing_video_prompts(
             product=product,
             category_key=data["category_key"],
             service_key=data["service_key"],
-            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
-            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
-            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            target_vehicle=target_vehicle,
+            sri_lanka_setting=sri_lanka_setting,
+            hand_style=hand_style,
             duration_seconds=data.get("duration_seconds", 22),
-            include_text_overlay=data.get("include_text_overlay", False),
-            custom_notes=data.get("custom_notes", ""),
+            include_text_overlay=bool(data.get("include_text_overlay", False)),
+            custom_notes=custom_notes,
             has_product_reference_image=bool(image_url),
         )
 
@@ -692,15 +700,15 @@ class SocialVideoJobViewSet(viewsets.ModelViewSet):
             product=product,
             category_key=data["category_key"],
             service_key=data["service_key"],
-            target_vehicle=data.get("target_vehicle", "Toyota Aqua NHP10"),
-            sri_lanka_setting=data.get("sri_lanka_setting", "shaded_driveway"),
-            hand_style=data.get("hand_style", "black_nitrile_gloves"),
+            target_vehicle=target_vehicle[:150],
+            sri_lanka_setting=sri_lanka_setting[:120],
+            hand_style=hand_style[:40],
             duration_seconds=data.get("duration_seconds", 22),
             resolution=data.get("resolution", "720p"),
             aspect_ratio="9:16",
-            include_text_overlay=data.get("include_text_overlay", False),
-            custom_notes=data.get("custom_notes", ""),
-            product_image_url=image_url,
+            include_text_overlay=bool(data.get("include_text_overlay", False)),
+            custom_notes=custom_notes,
+            product_image_url=(image_url or "")[:500],
             segment_1_prompt=seg1,
             segment_2_prompt=seg2,
             status="QUEUED",

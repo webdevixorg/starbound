@@ -298,28 +298,34 @@ class SocialCampaignSerializer(serializers.ModelSerializer):
 
 class SocialVideoGenerateSerializer(serializers.Serializer):
     product_id = serializers.IntegerField(required=False, allow_null=True)
-    product_slug = serializers.CharField(required=False, allow_blank=True, max_length=255)
-    product_image_url = serializers.CharField(required=False, allow_blank=True, max_length=500)
+    product_slug = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, max_length=255
+    )
+    product_image_url = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, max_length=1000
+    )
     category_key = serializers.CharField(max_length=64)
     service_key = serializers.CharField(max_length=64)
     target_vehicle = serializers.CharField(
-        required=False, allow_blank=True, max_length=150, default="Toyota Aqua NHP10"
+        required=False, allow_blank=True, allow_null=True, max_length=150, default="Toyota Aqua NHP10"
     )
     sri_lanka_setting = serializers.CharField(
-        required=False, allow_blank=True, max_length=120, default="shaded_driveway"
+        required=False, allow_blank=True, allow_null=True, max_length=120, default="shaded_driveway"
     )
     hand_style = serializers.CharField(
-        required=False, allow_blank=True, max_length=40, default="black_nitrile_gloves"
+        required=False, allow_blank=True, allow_null=True, max_length=40, default="black_nitrile_gloves"
     )
     duration_seconds = serializers.IntegerField(min_value=20, max_value=25, default=22)
     resolution = serializers.ChoiceField(choices=("720p", "1080p"), default="720p")
     include_text_overlay = serializers.BooleanField(default=False)
-    custom_notes = serializers.CharField(required=False, allow_blank=True, max_length=600)
+    custom_notes = serializers.CharField(
+        required=False, allow_blank=True, allow_null=True, max_length=600
+    )
     segment_1_prompt_override = serializers.CharField(
-        required=False, allow_blank=True, max_length=3000
+        required=False, allow_blank=True, allow_null=True, max_length=3000
     )
     segment_2_prompt_override = serializers.CharField(
-        required=False, allow_blank=True, max_length=3000
+        required=False, allow_blank=True, allow_null=True, max_length=3000
     )
 
 
