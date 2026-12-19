@@ -604,3 +604,310 @@ export async function sendZohoTestEmail(payload: {
   const { data } = await axiosInstance.post('/admin/integrations/zoho/send-test/', payload);
   return data;
 }
+
+// --- Phase 2 & 3 HITL Automation Types & APIs ---
+
+export interface BackgroundJobRecord {
+  id: string;
+  job_type: string;
+  idempotency_key: string;
+  payload: Record<string, unknown>;
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'DEAD';
+  attempts: number;
+  max_attempts: number;
+  run_after: string;
+  locked_at: string | null;
+  worker_id: string;
+  last_error: string;
+  result: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaxInvoiceRecord {
+  id: string;
+  order: number;
+  invoice_number: string;
+  issue_date: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  billing_address: string;
+  subtotal_lkr: string;
+  tax_lkr: string;
+  total_lkr: string;
+  payment_status: 'PAID' | 'COD_PENDING' | 'REFUNDED';
+  pdf_url: string;
+  line_items: Array<Record<string, unknown>>;
+  journal_entry: string | null;
+  journal_reference: string;
+  created_at: string;
+}
+
+export type PurchaseOrderStatus =
+  | 'DRAFT'
+  | 'WAITING_APPROVAL'
+  | 'SENT'
+  | 'RECEIVED'
+  | 'CANCELLED';
+
+export interface PurchaseOrderItem {
+  product_id?: number;
+  sku: string;
+  title: string;
+  current_stock?: number;
+  qty: number;
+  unit_cost_lkr: string;
+  line_total_lkr: string;
+}
+
+export interface PurchaseOrderRecord {
+  id: string;
+  po_number: string;
+  supplier_name: string;
+  supplier_email: string;
+  status: PurchaseOrderStatus;
+  items: PurchaseOrderItem[];
+  total_amount: string;
+  notes: string;
+  zoho_message_id: string;
+  inventory_journal_reference: string;
+  approved_by_username: string;
+  approved_at: string | null;
+  sent_at: string | null;
+  received_at: string | null;
+  created_at: string;
+}
+
+export type RefundRequestStatus = 'WAITING_APPROVAL' | 'APPROVED' | 'PROCESSED' | 'REJECTED';
+
+export interface RefundRequestRecord {
+  id: string;
+  order: number;
+  refund_number: string;
+  amount_lkr: string;
+  reason: string;
+  is_auto_approved: boolean;
+  status: RefundRequestStatus;
+  reversal_journal_reference: string;
+  workflow_run: string | null;
+  requested_by_username: string;
+  approved_by_username: string;
+  approved_at: string | null;
+  created_at: string;
+}
+
+export interface ReplenishmentScheduleRecord {
+  id: string;
+  order: number;
+  customer_name: string;
+  customer_email: string;
+  product_summary: string[];
+  send_after: string;
+  status: 'SCHEDULED' | 'SENT' | 'SKIPPED' | 'FAILED';
+  zoho_message_id: string;
+  sent_at: string | null;
+  created_at: string;
+}
+
+export interface CodCsvReconcileResponse {
+  auto_settled_count: number;
+  already_settled_count: number;
+  discrepancies_count: number;
+  auto_settled: Array<{
+    row: number;
+    tracking_id: string;
+    order_id: number;
+    cod_amount: string;
+    courier_fee: string;
+    journal_reference: string;
+  }>;
+  discrepancies: Array<{
+    row: number;
+    tracking_id: string;
+    issue: string;
+    expected_cod?: string;
+    reported_cod?: string;
+  }>;
+  workflow_run_id: string | null;
+}
+
+export function buildSampleCodCsv(): string {
+  return 'tracking_id,cod_collected,courier_fee\nLGV-EXAMPLE1,12500.00,550.00';
+}
+
+export async function fetchBackgroundJobs(): Promise<BackgroundJobRecord[]> {
+  const { data } = await axiosInstance.get<
+    BackgroundJobRecord[] | { results: BackgroundJobRecord[] }
+  >('/admin/workflows/jobs/');
+  return unwrapList(data);
+}
+
+export async function drainBackgroundJobs(): Promise<{
+  reclaimed_background_jobs: number;
+  recovered_stale_videos: number;
+  processed_count: number;
+}> {
+  const { data } = await axiosInstance.post('/admin/workflows/jobs/drain/');
+  return data;
+}
+
+export async function requeueBackgroundJob(jobId: string): Promise<BackgroundJobRecord> {
+  const { data } = await axiosInstance.post<BackgroundJobRecord>(
+    `/admin/workflows/jobs/${jobId}/requeue/`,
+  );
+  return data;
+}
+
+export async function fetchTaxInvoices(): Promise<TaxInvoiceRecord[]> {
+  const { data } = await axiosInstance.get<TaxInvoiceRecord[] | { results: TaxInvoiceRecord[] }>(
+    '/admin/accounting/invoices/',
+  );
+  return unwrapList(data);
+}
+
+export async function generateTaxInvoice(orderId: number): Promise<TaxInvoiceRecord> {
+  const { data } = await axiosInstance.post<TaxInvoiceRecord>(
+    '/admin/accounting/invoices/generate/',
+    { order_id: orderId },
+  );
+  return data;
+}
+
+export async function downloadTaxInvoicePdf(invoiceId: string, invoiceNumber: string): Promise<void> {
+  const response = await axiosInstance.get(`/admin/accounting/invoices/${invoiceId}/download/`, {
+    responseType: 'blob',
+  });
+  const blob = new Blob([response.data], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${invoiceNumber}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export async function fetchPurchaseOrders(): Promise<PurchaseOrderRecord[]> {
+  const { data } = await axiosInstance.get<
+    PurchaseOrderRecord[] | { results: PurchaseOrderRecord[] }
+  >('/admin/accounting/purchase-orders/');
+  return unwrapList(data);
+}
+
+export async function createPurchaseOrder(payload: {
+  po_number: string;
+  supplier_name: string;
+  supplier_email?: string;
+  items: PurchaseOrderItem[];
+  total_amount: string;
+  notes?: string;
+}): Promise<PurchaseOrderRecord> {
+  const { data } = await axiosInstance.post<PurchaseOrderRecord>(
+    '/admin/accounting/purchase-orders/',
+    payload,
+  );
+  return data;
+}
+
+export async function approveSendPurchaseOrder(poId: string): Promise<PurchaseOrderRecord> {
+  const { data } = await axiosInstance.post<PurchaseOrderRecord>(
+    `/admin/accounting/purchase-orders/${poId}/approve-send/`,
+  );
+  return data;
+}
+
+export async function receivePurchaseOrder(poId: string): Promise<PurchaseOrderRecord> {
+  const { data } = await axiosInstance.post<PurchaseOrderRecord>(
+    `/admin/accounting/purchase-orders/${poId}/receive/`,
+  );
+  return data;
+}
+
+export async function cancelPurchaseOrder(poId: string): Promise<PurchaseOrderRecord> {
+  const { data } = await axiosInstance.post<PurchaseOrderRecord>(
+    `/admin/accounting/purchase-orders/${poId}/cancel/`,
+  );
+  return data;
+}
+
+export async function fetchRefundRequests(): Promise<RefundRequestRecord[]> {
+  const { data } = await axiosInstance.get<
+    RefundRequestRecord[] | { results: RefundRequestRecord[] }
+  >('/admin/accounting/refunds/');
+  return unwrapList(data);
+}
+
+export async function requestOrderRefund(payload: {
+  order_id: number;
+  amount_lkr?: string;
+  reason?: string;
+}): Promise<RefundRequestRecord> {
+  const { data } = await axiosInstance.post<RefundRequestRecord>(
+    '/admin/accounting/refunds/request-refund/',
+    payload,
+  );
+  return data;
+}
+
+export async function approveRefundRequest(refundId: string): Promise<RefundRequestRecord> {
+  const { data } = await axiosInstance.post<RefundRequestRecord>(
+    `/admin/accounting/refunds/${refundId}/approve/`,
+  );
+  return data;
+}
+
+export async function rejectRefundRequest(
+  refundId: string,
+  reason?: string,
+): Promise<RefundRequestRecord> {
+  const { data } = await axiosInstance.post<RefundRequestRecord>(
+    `/admin/accounting/refunds/${refundId}/reject/`,
+    { reason: reason || '' },
+  );
+  return data;
+}
+
+export async function fetchReplenishmentSchedules(): Promise<ReplenishmentScheduleRecord[]> {
+  const { data } = await axiosInstance.get<
+    ReplenishmentScheduleRecord[] | { results: ReplenishmentScheduleRecord[] }
+  >('/admin/workflows/replenishments/');
+  return unwrapList(data);
+}
+
+export async function runDueReplenishments(): Promise<{
+  date: string;
+  sent_count: number;
+  skipped_count: number;
+  failed_count: number;
+}> {
+  const { data } = await axiosInstance.post('/admin/workflows/replenishments/run-due/');
+  return data;
+}
+
+export async function parseVendorBillDocument(payload: {
+  file?: File | null;
+  text?: string;
+}): Promise<{ extraction: Record<string, unknown>; bill: VendorBillRecord }> {
+  const formData = new FormData();
+  if (payload.file) {
+    formData.append('file', payload.file);
+  }
+  if (payload.text) {
+    formData.append('text', payload.text);
+  }
+  const { data } = await axiosInstance.post('/admin/accounting/vendor-bills/parse-document/', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return data;
+}
+
+export async function reconcileCodCsvStatement(
+  csvText: string,
+): Promise<CodCsvReconcileResponse> {
+  const { data } = await axiosInstance.post<CodCsvReconcileResponse>(
+    '/admin/accounting/shipments/reconcile-csv/',
+    { csv_text: csvText },
+  );
+  return data;
+}
+

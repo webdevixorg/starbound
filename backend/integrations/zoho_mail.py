@@ -106,6 +106,18 @@ class ZohoMailClient:
             return data.get("attachments", []) or []
         return data if isinstance(data, list) else []
 
+    def download_attachment(
+        self, folder_id: str, message_id: str, attachment_id: str
+    ) -> bytes:
+        url = (
+            f"{self.mail_base}/accounts/{self.account_id}"
+            f"/folders/{folder_id}/messages/{message_id}/attachments/{attachment_id}"
+        )
+        headers = {"Authorization": f"Zoho-oauthtoken {self._get_access_token()}"}
+        resp = requests.get(url, headers=headers, timeout=30)
+        resp.raise_for_status()
+        return resp.content
+
     def send_email(
         self,
         to_address: str,
@@ -160,3 +172,12 @@ class ZohoMailClient:
             "messageId": data.get("messageId") or data.get("mailId") or "",
             "raw": result,
         }
+
+    def send_admin_alert(self, subject: str, html_content: str) -> Dict[str, Any]:
+        alert_to = (os.environ.get("ADMIN_ALERT_EMAIL") or "info@logivis.com").strip()
+        return self.send_email(
+            to_address=alert_to,
+            subject=f"[Logivis HITL Alert] {subject}",
+            html_content=html_content,
+            allow_dry_run=True,
+        )

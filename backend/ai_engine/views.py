@@ -660,7 +660,25 @@ class SocialVideoJobViewSet(viewsets.ModelViewSet):
         status_filter = (self.request.query_params.get("status") or "").strip().upper()
         if status_filter and status_filter != "ALL":
             qs = qs.filter(status=status_filter)
-        return qs[:40]
+        return qs
+
+    def _recover_stale_video_jobs(self):
+        try:
+            from accounting.services.job_queue import recover_stale_jobs
+
+            recover_stale_jobs(stale_minutes=15)
+        except Exception:
+            pass
+
+    def list(self, request, *args, **kwargs):
+        self._recover_stale_video_jobs()
+        queryset = self.filter_queryset(self.get_queryset())[:40]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        self._recover_stale_video_jobs()
+        return super().retrieve(request, *args, **kwargs)
 
     def create(self, request, *args, **kwargs):
         serializer = SocialVideoGenerateSerializer(data=request.data)

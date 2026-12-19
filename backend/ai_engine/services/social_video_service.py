@@ -859,6 +859,19 @@ class SocialVideoService:
 
     @classmethod
     def launch_background_job(cls, job_id: str) -> None:
+        try:
+            from accounting.services.job_queue import enqueue_job
+
+            enqueue_job(
+                job_type="social_video_generation",
+                payload={"video_job_id": str(job_id)},
+                idempotency_key=f"social_video:{job_id}:{int(timezone.now().timestamp())}",
+                max_attempts=2,
+            )
+            return
+        except Exception as exc:
+            logger.warning("Durable BackgroundJob enqueue unavailable (%s); falling back to thread.", exc)
+
         thread = threading.Thread(
             target=cls.execute_job,
             args=(str(job_id),),

@@ -3,11 +3,17 @@ from rest_framework.routers import SimpleRouter
 
 from accounting.views import (
     AccountViewSet,
+    BackgroundJobViewSet,
     CourierShipmentViewSet,
     CourierStatusWebhookAPIView,
+    DailyOpsCronWebhookAPIView,
     FinancialReportsAPIView,
     JournalEntryViewSet,
+    PurchaseOrderViewSet,
+    RefundRequestViewSet,
+    ReplenishmentScheduleViewSet,
     RunDailyOpsAPIView,
+    TaxInvoiceViewSet,
     TriggerOrderFulfillmentAPIView,
     VendorBillViewSet,
     WorkflowRunViewSet,
@@ -21,7 +27,12 @@ router.register(r"admin/accounting/accounts", AccountViewSet, basename="accounti
 router.register(r"admin/accounting/journals", JournalEntryViewSet, basename="accounting-journals")
 router.register(r"admin/accounting/vendor-bills", VendorBillViewSet, basename="accounting-vendor-bills")
 router.register(r"admin/accounting/shipments", CourierShipmentViewSet, basename="accounting-shipments")
+router.register(r"admin/accounting/invoices", TaxInvoiceViewSet, basename="accounting-invoices")
+router.register(r"admin/accounting/purchase-orders", PurchaseOrderViewSet, basename="accounting-purchase-orders")
+router.register(r"admin/accounting/refunds", RefundRequestViewSet, basename="accounting-refunds")
 router.register(r"admin/workflows/runs", WorkflowRunViewSet, basename="workflow-runs")
+router.register(r"admin/workflows/jobs", BackgroundJobViewSet, basename="workflow-jobs")
+router.register(r"admin/workflows/replenishments", ReplenishmentScheduleViewSet, basename="workflow-replenishments")
 
 urlpatterns = [
     path("", include(router.urls)),
@@ -46,7 +57,7 @@ urlpatterns = [
         ZohoSendTestEmailAPIView.as_view(),
         name="zoho-send-test",
     ),
-    # External inbound webhooks
+    # External inbound webhooks & scheduled cron trigger
     path(
         "webhooks/zoho-inbound/",
         ZohoInboundWebhookAPIView.as_view(),
@@ -56,5 +67,10 @@ urlpatterns = [
         "webhooks/courier-status/",
         CourierStatusWebhookAPIView.as_view(),
         name="webhook-courier-status",
+    ),
+    path(
+        "webhooks/daily-ops-cron/",
+        DailyOpsCronWebhookAPIView.as_view(),
+        name="webhook-daily-ops-cron",
     ),
 ]

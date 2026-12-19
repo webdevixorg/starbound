@@ -1,9 +1,8 @@
 import html
 import logging
 import re
-import threading
 import traceback
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any, Dict, Optional
 
@@ -14,9 +13,20 @@ from accounting.models import (
     Account,
     CourierShipment,
     InboundEmailLog,
+    JournalEntry,
+    ReplenishmentSchedule,
+    TaxInvoice,
     VendorBill,
     WorkflowRun,
 )
+from accounting.services.ai_bill_parser import extract_vendor_bill_with_ai
+from accounting.services.automation_extensions import (
+    draft_low_stock_purchase_orders,
+    process_due_replenishment_reminders,
+    send_hitl_escalation_alert,
+)
+from accounting.services.invoice_service import generate_order_tax_invoice
+from accounting.services.job_queue import enqueue_job, recover_stale_jobs
 from accounting.services.ledger_service import (
     ZERO,
     compute_balance_sheet,
@@ -55,16 +65,26 @@ def _fail_run(run: WorkflowRun, exc: Exception):
     run.retry_count = (run.retry_count or 0) + 1
     run.context = ctx
     run.save(update_fields=["status", "last_error", "retry_count", "context", "updated_at"])
+    send_hitl_escalation_alert(
+        title=f"Workflow Failed: {run.workflow_name}",
+        summary=(
+            f"Workflow <b>{html.escape(run.event_key)}</b> failed on attempt #{run.retry_count}.<br/>"
+            f"Error: <code>{html.escape(run.last_error[:300])}</code>"
+        ),
+        department=run.department,
+        event_key=run.event_key,
+    )
 
 
 def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
     """
-    Durable, step-checkpointed Order-to-Ledger-to-Courier-to-Email workflow.
+    Durable, step-checkpointed Order-to-Ledger-to-Invoice-to-Courier-to-Email workflow.
     Steps:
       1. reserve_inventory — deducts product stock_quantity idempotently
       2. post_ledger       — posts balanced Sale & COGS double-entry journals
-      3. book_courier      — validates weight & books courier waybill (saves CourierShipment)
-      4. send_receipt      — sends HTML invoice & tracking email via Zoho Mail REST API
+      3. generate_invoice  — generates & persists branded LKAS PDF Tax Invoice
+      4. book_courier      — validates weight & books courier waybill (saves CourierShipment)
+      5. send_receipt      — sends HTML invoice & tracking email via Zoho Mail REST API
     """
     from app.product.models import Product
     from orders.models import Order
@@ -122,13 +142,15 @@ def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
             )
 
         # Step 2: Post balanced double-entry Sale + COGS journals
+        sale_entry = JournalEntry.objects.filter(reference=f"ORD-{order.id}-SALE").first()
         if "post_ledger" not in (run.completed_steps or []):
             ledger_res = post_sale_journal(order, created_by=actor)
+            sale_entry = ledger_res["sale_entry"]
             _mark_step_complete(
                 run,
                 "post_ledger",
                 {
-                    "sale_journal_ref": ledger_res["sale_entry"].reference,
+                    "sale_journal_ref": sale_entry.reference,
                     "cogs_journal_ref": (
                         ledger_res["cogs_entry"].reference if ledger_res["cogs_entry"] else None
                     ),
@@ -137,7 +159,21 @@ def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
                 },
             )
 
-        # Step 3: Book courier waybill & persist CourierShipment
+        # Step 3: Generate Branded LKAS PDF Tax Invoice
+        invoice = TaxInvoice.objects.filter(order=order).first()
+        if "generate_invoice" not in (run.completed_steps or []):
+            invoice = generate_order_tax_invoice(order, journal_entry=sale_entry)
+            _mark_step_complete(
+                run,
+                "generate_invoice",
+                {
+                    "invoice_id": str(invoice.id),
+                    "invoice_number": invoice.invoice_number,
+                    "invoice_pdf_url": invoice.pdf_url,
+                },
+            )
+
+        # Step 4: Book courier waybill & persist CourierShipment
         shipment = CourierShipment.objects.filter(order=order).first()
         if "book_courier" not in (run.completed_steps or []):
             if shipment is None:
@@ -174,10 +210,20 @@ def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
                 },
             )
 
-        # Step 4: Send branded HTML invoice & tracking update via Zoho Mail REST API
+        # Step 5: Send branded HTML invoice & tracking update via Zoho Mail REST API
         if "send_receipt" not in (run.completed_steps or []):
             recipient_email = fin["recipient_email"]
             tracking_id = shipment.tracking_id if shipment else (run.context or {}).get("tracking_id", "Pending")
+            invoice_link_html = (
+                f"<p>Tax Invoice (<b>{html.escape(invoice.invoice_number)}</b>): "
+                f"<a href='{html.escape(invoice.pdf_url)}'>Download PDF Invoice</a></p>"
+                if invoice and invoice.pdf_url and invoice.pdf_url.startswith("http")
+                else (
+                    f"<p>Tax Invoice #: <b>{html.escape(invoice.invoice_number)}</b></p>"
+                    if invoice
+                    else ""
+                )
+            )
             if recipient_email:
                 items_html = "".join(
                     f"<li>{html.escape(str(i['title']))} &times; {i['qty']} — Rs. {i['line_total']}</li>"
@@ -189,6 +235,7 @@ def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
                     html_content=(
                         f"<h2>Thank you for ordering from Logivis Automotive!</h2>"
                         f"<p>Order Reference: <b>{html.escape(fin['order_number'])}</b></p>"
+                        f"{invoice_link_html}"
                         f"<p>Courier Tracking ID: <b>{html.escape(str(tracking_id))}</b></p>"
                         f"<p>Payment Method: {html.escape(fin['payment_method'])} "
                         f"({'Cash on Delivery' if fin['is_cod'] else 'Prepaid'})</p>"
@@ -216,7 +263,7 @@ def run_lifecycle_marketing_workflow(order_id: int) -> WorkflowRun:
     """
     Post-delivery lifecycle automation:
       1. send_care_and_review_email — sends product care/installation tips & review invite
-      2. schedule_replenishment     — computes 6-month replenishment schedule for wipers/filters/detailing
+      2. schedule_replenishment     — persists a 6-month ReplenishmentSchedule record
     """
     from orders.models import Order
 
@@ -246,7 +293,7 @@ def run_lifecycle_marketing_workflow(order_id: int) -> WorkflowRun:
                         f"<h3>Your Logivis order {html.escape(fin['order_number'])} has been delivered!</h3>"
                         f"<p>Tip for Sri Lankan weather: inspect wiper blades, cabin filters, and exterior sealant "
                         f"every 6 months to beat tropical sun and monsoon rain.</p>"
-                        f"<p>Loved our service? Leave a quick review on <a href='https://logivis.com'>logivis.com</a>.</p>"
+                        f"<p>Loved our service? Leave a quick review on <a href='https://www.logivis.com'>logivis.com</a>.</p>"
                     ),
                     allow_dry_run=True,
                 )
@@ -255,13 +302,25 @@ def run_lifecycle_marketing_workflow(order_id: int) -> WorkflowRun:
             _mark_step_complete(run, "send_care_and_review_email", {"email_result": email_res})
 
         if "schedule_replenishment" not in (run.completed_steps or []):
-            remind_on = (timezone.localdate() + timedelta(days=180)).isoformat()
+            remind_date = timezone.localdate() + timedelta(days=180)
+            tracked_items = [str(i.get("title") or i.get("sku") or "Automotive Part") for i in fin["items"]]
+            sched, _ = ReplenishmentSchedule.objects.get_or_create(
+                order=order,
+                defaults={
+                    "customer_name": fin["recipient_name"][:160],
+                    "customer_email": fin["recipient_email"][:254],
+                    "product_summary": tracked_items,
+                    "send_after": remind_date,
+                    "status": ReplenishmentSchedule.Status.SCHEDULED,
+                },
+            )
             _mark_step_complete(
                 run,
                 "schedule_replenishment",
                 {
-                    "replenishment_due_date": remind_on,
-                    "tracked_skus": [i.get("sku") or i.get("title") for i in fin["items"]],
+                    "replenishment_schedule_id": str(sched.id),
+                    "replenishment_due_date": remind_date.isoformat(),
+                    "tracked_skus": tracked_items,
                 },
             )
 
@@ -347,29 +406,12 @@ def handle_courier_status_webhook(
     }
 
 
-def _parse_amount_from_text(text: str) -> Decimal:
-    """Extract LKR invoice total from supplier email subject/body text."""
-    patterns = [
-        r"(?:LKR|Rs\.?)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)",
-        r"(?:total|amount|payable|invoice)\s*[:=-]?\s*(?:LKR|Rs\.?)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, text or "", flags=re.IGNORECASE)
-        if match:
-            try:
-                val = Decimal(match.group(1).replace(",", "")).quantize(Decimal("0.01"))
-                if val > ZERO:
-                    return val
-            except Exception:
-                continue
-    return Decimal("0.00")
-
-
 def process_zoho_inbound_email(log_id: str) -> InboundEmailLog:
     """
     Push-and-Fetch worker for Zoho Mail Filter Deluge webhooks.
-    Fetches full email body & attachment metadata via Zoho Mail REST API (if configured),
-    parses incoming supplier bills, and creates a WAITING_APPROVAL VendorBill + WorkflowRun.
+    Fetches full email body & PDF/image attachments via Zoho Mail REST API, extracts structured
+    supplier invoice details via Gemini AI (with regex fallback), creates a WAITING_APPROVAL
+    VendorBill + WorkflowRun, and notifies the admin via HITL escalation alert.
     """
     close_old_connections()
     log_entry = InboundEmailLog.objects.get(pk=log_id)
@@ -391,12 +433,33 @@ def process_zoho_inbound_email(log_id: str) -> InboundEmailLog:
         zoho = ZohoMailClient()
         content_text = ""
         attachments = []
+        attachment_bytes = None
+        attachment_mime = "application/pdf"
+        attachment_name = ""
 
         if "fetch_zoho_message" not in (run.completed_steps or []):
             if zoho.is_configured and log_entry.folder_id:
                 msg_data = zoho.get_message_content(log_entry.folder_id, log_entry.message_id)
                 content_text = str(msg_data.get("content") or msg_data.get("summary") or "")
                 attachments = zoho.get_attachment_info(log_entry.folder_id, log_entry.message_id)
+                for att in attachments:
+                    att_id = att.get("attachmentId")
+                    att_name = str(att.get("attachmentName") or "")
+                    lower = att_name.lower()
+                    if att_id and (lower.endswith(".pdf") or lower.endswith(".png") or lower.endswith(".jpg") or lower.endswith(".jpeg")):
+                        try:
+                            attachment_bytes = zoho.download_attachment(
+                                log_entry.folder_id, log_entry.message_id, str(att_id)
+                            )
+                            attachment_name = att_name
+                            attachment_mime = (
+                                "application/pdf"
+                                if lower.endswith(".pdf")
+                                else ("image/png" if lower.endswith(".png") else "image/jpeg")
+                            )
+                            break
+                        except Exception:
+                            logger.warning("Could not download Zoho attachment %s", att_id)
             else:
                 raw = log_entry.raw_payload or {}
                 content_text = str(raw.get("content") or raw.get("body") or raw.get("subject") or "")
@@ -408,33 +471,64 @@ def process_zoho_inbound_email(log_id: str) -> InboundEmailLog:
             _mark_step_complete(
                 run,
                 "fetch_zoho_message",
-                {"attachment_count": len(attachments), "zoho_live_fetch": bool(zoho.is_configured and log_entry.folder_id)},
+                {
+                    "attachment_count": len(attachments),
+                    "zoho_live_fetch": bool(zoho.is_configured and log_entry.folder_id),
+                    "downloaded_attachment": attachment_name,
+                },
             )
 
         if "create_draft_vendor_bill" not in (run.completed_steps or []):
-            combined_text = f"{log_entry.subject}\n{log_entry.fetched_content_preview}"
-            parsed_amount = _parse_amount_from_text(combined_text)
-            seed_default_chart_of_accounts()
-            default_expense = Account.objects.filter(code="5200").first()
+            combined_text = f"From: {log_entry.sender}\nSubject: {log_entry.subject}\n\n{log_entry.fetched_content_preview}"
+            extracted = extract_vendor_bill_with_ai(
+                text_content=combined_text,
+                file_bytes=attachment_bytes,
+                mime_type=attachment_mime,
+                filename=attachment_name,
+            )
 
-            bill_num = f"ZOHO-{log_entry.message_id[-12:]}"[:80]
-            sender_name = (log_entry.sender or "Zoho Supplier").split("<")[0].strip() or "Zoho Supplier"
+            seed_default_chart_of_accounts()
+            suggested_code = extracted.get("suggested_account_code") or "5200"
+            expense_acc = Account.objects.filter(code=suggested_code).first() or Account.objects.filter(code="5200").first()
+
+            bill_num = (extracted.get("bill_number") or f"ZOHO-{log_entry.message_id[-12:]}")[:80]
+            if VendorBill.objects.filter(bill_number=bill_num).exists():
+                bill_num = f"{bill_num[:65]}-{log_entry.message_id[-8:]}"[:80]
+
+            sender_fallback = (log_entry.sender or "Zoho Supplier").split("<")[0].strip() or "Zoho Supplier"
+            vendor_name = (extracted.get("vendor_name") or sender_fallback)[:160]
             email_match = re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", log_entry.sender or "")
             vendor_email = email_match.group(0) if email_match else ""
+
+            try:
+                parsed_bill_date = date.fromisoformat(extracted["bill_date"])
+            except Exception:
+                parsed_bill_date = timezone.localdate()
+            try:
+                parsed_due_date = date.fromisoformat(extracted["due_date"])
+            except Exception:
+                parsed_due_date = parsed_bill_date + timedelta(days=30)
+
+            parsed_amount = Decimal(str(extracted.get("total_amount") or "0.00")).quantize(Decimal("0.01"))
 
             bill, _ = VendorBill.objects.get_or_create(
                 bill_number=bill_num,
                 defaults={
-                    "vendor_name": sender_name[:160],
+                    "vendor_name": vendor_name,
                     "vendor_email": vendor_email,
-                    "bill_date": timezone.localdate(),
-                    "due_date": timezone.localdate() + timedelta(days=30),
-                    "total_amount": parsed_amount if parsed_amount > ZERO else Decimal("0.00"),
-                    "expense_account": default_expense,
+                    "bill_date": parsed_bill_date,
+                    "due_date": parsed_due_date,
+                    "total_amount": parsed_amount,
+                    "currency": str(extracted.get("currency") or "LKR")[:10],
+                    "expense_account": expense_acc,
                     "status": VendorBill.Status.WAITING_APPROVAL,
                     "source_email_message_id": log_entry.message_id,
                     "attachment_metadata": log_entry.attachments,
-                    "notes": f"Ingested from Zoho Mail subject: {log_entry.subject}\n\n{log_entry.fetched_content_preview[:800]}",
+                    "notes": (
+                        f"AI Extraction ({extracted.get('extraction_method')}, confidence {extracted.get('confidence')}): "
+                        f"{extracted.get('summary_notes') or log_entry.subject}\n\n"
+                        f"{log_entry.fetched_content_preview[:600]}"
+                    ),
                 },
             )
             log_entry.vendor_bill = bill
@@ -444,10 +538,26 @@ def process_zoho_inbound_email(log_id: str) -> InboundEmailLog:
             _mark_step_complete(
                 run,
                 "create_draft_vendor_bill",
-                {"vendor_bill_id": str(bill.id), "bill_number": bill.bill_number, "parsed_amount_lkr": str(bill.total_amount)},
+                {
+                    "vendor_bill_id": str(bill.id),
+                    "bill_number": bill.bill_number,
+                    "parsed_amount_lkr": str(bill.total_amount),
+                    "extraction_method": extracted.get("extraction_method"),
+                    "confidence": extracted.get("confidence"),
+                },
             )
 
-        # Pause at WAITING_APPROVAL for human-in-the-loop admin verification before AP ledger posting
+            send_hitl_escalation_alert(
+                title=f"Supplier Bill Ready for HITL Approval: {bill.bill_number}",
+                summary=(
+                    f"Vendor: <b>{html.escape(bill.vendor_name)}</b><br/>"
+                    f"Extracted Amount: <b>Rs. {bill.total_amount}</b> ({extracted.get('extraction_method')})<br/>"
+                    f"Suggested Account: {expense_acc.code if expense_acc else '5200'}"
+                ),
+                department="EMAIL",
+                event_key=run.event_key,
+            )
+
         run.status = WorkflowRun.Status.WAITING_APPROVAL
         run.save(update_fields=["status", "updated_at"])
         return log_entry
@@ -461,22 +571,25 @@ def process_zoho_inbound_email(log_id: str) -> InboundEmailLog:
 
 
 def dispatch_zoho_inbound_email_async(log_id: str):
-    """Run inbound Zoho REST fetch in a daemon worker thread so webhook responds 200 OK immediately."""
-    worker = threading.Thread(
-        target=process_zoho_inbound_email,
-        args=(str(log_id),),
-        daemon=True,
+    """Enqueue inbound Zoho REST fetch into the durable PostgreSQL BackgroundJob queue."""
+    enqueue_job(
+        job_type="zoho_inbound_email",
+        payload={"log_id": str(log_id)},
+        idempotency_key=f"zoho_inbound_email:{log_id}",
+        max_attempts=4,
     )
-    worker.start()
 
 
 def run_daily_ops_cron(*, actor=None, low_stock_threshold: int = 5, overdue_cod_days: int = 5) -> WorkflowRun:
     """
     Company Admin & Operations daily/month-end scheduled workflow:
-      1. scan_low_stock           — flags products at or below reorder threshold
-      2. flag_overdue_cod         — detects delivered COD shipments unsettled beyond SLA
-      3. flag_unpaid_vendor_bills — lists pending & overdue supplier bills
-      4. generate_finance_snapshot — captures Trial Balance, P&L, and Balance Sheet summary
+      1. recover_stale_jobs        — reclaims interrupted BackgroundJobs & stale AI video jobs
+      2. scan_low_stock            — flags products at or below reorder threshold
+      3. draft_low_stock_pos       — auto-drafts WAITING_APPROVAL Supplier POs for HITL review
+      4. flag_overdue_cod          — detects delivered COD shipments unsettled beyond SLA
+      5. flag_unpaid_vendor_bills  — lists pending & overdue supplier bills
+      6. run_replenishment_emails  — dispatches due 6-month customer replenishment reminders
+      7. generate_finance_snapshot — captures Trial Balance, P&L, and Balance Sheet summary
     """
     from app.product.models import Product
 
@@ -492,13 +605,15 @@ def run_daily_ops_cron(*, actor=None, low_stock_threshold: int = 5, overdue_cod_
         },
     )
     if not created:
-        # Allow re-running today's audit cleanly with fresh numbers
         run.status = WorkflowRun.Status.RUNNING
         run.completed_steps = []
         run.save(update_fields=["status", "completed_steps", "updated_at"])
 
     try:
         seed_default_chart_of_accounts()
+
+        recovery = recover_stale_jobs()
+        _mark_step_complete(run, "recover_stale_jobs", {"recovery": recovery})
 
         low_stock_qs = Product.objects.filter(stock_quantity__lte=low_stock_threshold).order_by("stock_quantity")[:50]
         low_stock_items = [
@@ -517,6 +632,16 @@ def run_daily_ops_cron(*, actor=None, low_stock_threshold: int = 5, overdue_cod_
                 "low_stock_threshold": low_stock_threshold,
                 "low_stock_count": len(low_stock_items),
                 "low_stock_items": low_stock_items[:20],
+            },
+        )
+
+        drafted_pos = draft_low_stock_purchase_orders(low_stock_items, run_date=today)
+        _mark_step_complete(
+            run,
+            "draft_low_stock_pos",
+            {
+                "drafted_po_count": len(drafted_pos),
+                "drafted_po_numbers": [po.po_number for po in drafted_pos],
             },
         )
 
@@ -575,6 +700,9 @@ def run_daily_ops_cron(*, actor=None, low_stock_threshold: int = 5, overdue_cod_
             },
         )
 
+        replenish_res = process_due_replenishment_reminders()
+        _mark_step_complete(run, "run_replenishment_emails", {"replenishment": replenish_res})
+
         tb = compute_trial_balance()
         pnl = compute_profit_and_loss()
         bs = compute_balance_sheet()
@@ -614,6 +742,15 @@ def approve_workflow_run(run: WorkflowRun, *, actor=None) -> WorkflowRun:
                 post_vendor_bill_approval_journal(bill, created_by=actor)
                 _mark_step_complete(run, "post_vendor_bill_ap", {"ap_posted": True})
 
+    if run.workflow_name == "order_refund_hitl":
+        from accounting.models import RefundRequest
+        from accounting.services.automation_extensions import approve_refund_request
+
+        refund = RefundRequest.objects.filter(workflow_run=run).first()
+        if refund:
+            approve_refund_request(refund, actor=actor)
+            _mark_step_complete(run, "post_refund_journal", {"refund_number": refund.refund_number})
+
     run.status = WorkflowRun.Status.COMPLETED
     run.approved_by = actor
     run.approved_at = timezone.now()
@@ -629,6 +766,13 @@ def reject_workflow_run(run: WorkflowRun, *, actor=None, reason: str = "") -> Wo
         bill_id = ctx.get("vendor_bill_id")
         if bill_id:
             VendorBill.objects.filter(pk=bill_id).update(status=VendorBill.Status.REJECTED)
+    if run.workflow_name == "order_refund_hitl":
+        from accounting.models import RefundRequest
+        from accounting.services.automation_extensions import reject_refund_request
+
+        refund = RefundRequest.objects.filter(workflow_run=run).first()
+        if refund:
+            reject_refund_request(refund, actor=actor, reason=reason)
 
     run.status = WorkflowRun.Status.REJECTED
     run.approved_by = actor

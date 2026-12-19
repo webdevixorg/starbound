@@ -11,13 +11,20 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronUp,
+  Layers,
+  Mail,
 } from 'lucide-react';
 import {
   approveWorkflowRun,
+  BackgroundJobRecord,
+  drainBackgroundJobs,
   extractApiError,
   rejectWorkflowRun,
+  ReplenishmentScheduleRecord,
+  requeueBackgroundJob,
   retryWorkflowRun,
   runDailyOpsAudit,
+  runDueReplenishments,
   triggerOrderFulfillment,
   WorkflowRunRecord,
   WorkflowStatus,
@@ -25,6 +32,8 @@ import {
 
 interface Props {
   runs: WorkflowRunRecord[];
+  backgroundJobs?: BackgroundJobRecord[];
+  replenishments?: ReplenishmentScheduleRecord[];
   onDataChanged: () => Promise<void>;
   onNotify: (msg: string, type?: 'success' | 'error') => void;
 }
@@ -37,16 +46,67 @@ const STATUS_BADGE: Record<WorkflowStatus, string> = {
   REJECTED: 'bg-gray-100 text-gray-600 border-gray-200',
 };
 
-export default function WorkflowRunsTab({ runs, onDataChanged, onNotify }: Props) {
+export default function WorkflowRunsTab({
+  runs,
+  backgroundJobs = [],
+  replenishments = [],
+  onDataChanged,
+  onNotify,
+}: Props) {
   const [orderIdInput, setOrderIdInput] = useState('');
   const [triggeringOrder, setTriggeringOrder] = useState(false);
   const [runningDailyOps, setRunningDailyOps] = useState(false);
+  const [drainingQueue, setDrainingQueue] = useState(false);
+  const [runningReplenish, setRunningReplenish] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
   const filteredRuns =
     statusFilter === 'ALL' ? runs : runs.filter((r) => r.status === statusFilter);
+
+  const handleDrainQueue = async () => {
+    try {
+      setDrainingQueue(true);
+      const res = await drainBackgroundJobs();
+      onNotify(
+        `Durable queue drained: ${res.processed_count} job(s) processed, ${res.reclaimed_background_jobs} stale job(s) reclaimed, ${res.recovered_stale_videos} stale video(s) recovered.`,
+      );
+      await onDataChanged();
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to drain background job queue.'), 'error');
+    } finally {
+      setDrainingQueue(false);
+    }
+  };
+
+  const handleRunReplenishments = async () => {
+    try {
+      setRunningReplenish(true);
+      const res = await runDueReplenishments();
+      onNotify(
+        `6-Month Replenishment Campaign: ${res.sent_count} sent, ${res.skipped_count} skipped, ${res.failed_count} failed.`,
+      );
+      await onDataChanged();
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to run replenishment reminders.'), 'error');
+    } finally {
+      setRunningReplenish(false);
+    }
+  };
+
+  const handleRequeueJob = async (job: BackgroundJobRecord) => {
+    try {
+      setBusyId(job.id);
+      await requeueBackgroundJob(job.id);
+      onNotify(`Re-queued durable job ${job.idempotency_key}.`);
+      await onDataChanged();
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to requeue background job.'), 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleTriggerOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +136,7 @@ export default function WorkflowRunsTab({ runs, onDataChanged, onNotify }: Props
       setRunningDailyOps(true);
       const run = await runDailyOpsAudit();
       onNotify(
-        `Daily Ops Audit ${run.status}: scanned stock, COD remittances, unpaid vendor bills, and financial snapshot.`,
+        `Daily Ops Audit ${run.status}: recovered stale jobs, drafted low-stock POs, flagged COD & unpaid bills, and captured finance snapshot.`,
       );
       await onDataChanged();
     } catch (err) {
@@ -117,14 +177,14 @@ export default function WorkflowRunsTab({ runs, onDataChanged, onNotify }: Props
   return (
     <div className="space-y-6">
       {/* Operational Runners */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <form
           onSubmit={handleTriggerOrder}
           className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3"
         >
           <h3 className="font-semibold text-gray-900">Run Order Fulfillment Pipeline</h3>
           <p className="text-xs text-gray-500">
-            Executes durable checkpoints: <span className="font-mono">reserve_inventory → post_ledger → book_courier → send_receipt</span>. Idempotent per Order ID.
+            Executes checkpoints: <span className="font-mono">reserve_inventory → post_ledger → generate_invoice → book_courier → send_receipt</span>.
           </p>
           <div className="flex gap-2">
             <input
@@ -148,9 +208,9 @@ export default function WorkflowRunsTab({ runs, onDataChanged, onNotify }: Props
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between space-y-3">
           <div>
-            <h3 className="font-semibold text-gray-900">Company Admin &amp; Daily Ops Cron</h3>
+            <h3 className="font-semibold text-gray-900">08:00 LKT Daily Ops Cron</h3>
             <p className="text-xs text-gray-500 mt-1">
-              Scans low-stock products (≤5), flags overdue unsettled COD remittances, unpaid vendor bills, and captures an LKAS financial snapshot.
+              Recovers stale jobs, scans low stock, auto-drafts supplier POs (HITL), flags overdue COD, sends due replenishments &amp; snapshots financials.
             </p>
           </div>
           <div>
@@ -160,11 +220,76 @@ export default function WorkflowRunsTab({ runs, onDataChanged, onNotify }: Props
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 disabled:opacity-50"
             >
               <CalendarClock className="w-4 h-4" />
-              {runningDailyOps ? 'Running Daily Audit...' : 'Run Daily Ops Audit Now'}
+              {runningDailyOps ? 'Running Daily Audit...' : 'Run Daily Ops Now'}
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-indigo-600" />
+              Postgres Job Queue &amp; Lifecycle
+            </h3>
+            <p className="text-xs text-gray-500 mt-1">
+              {backgroundJobs.length} queued/recent durable jobs · {replenishments.length} scheduled 6-month replenishment reminders.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={handleDrainQueue}
+              disabled={drainingQueue}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white text-gray-800 text-xs font-semibold hover:bg-gray-50 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${drainingQueue ? 'animate-spin' : ''}`} />
+              Drain Queue
+            </button>
+            <button
+              onClick={handleRunReplenishments}
+              disabled={runningReplenish}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-800 text-xs font-semibold hover:bg-indigo-100 disabled:opacity-50"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Send Due Replenishments
             </button>
           </div>
         </div>
       </div>
+
+      {/* Failed / Dead Durable Jobs Alert Box */}
+      {backgroundJobs.some((j) => j.status === 'FAILED' || j.status === 'DEAD') && (
+        <div className="bg-white rounded-2xl border border-red-200 p-4 space-y-2">
+          <h4 className="text-xs font-bold uppercase text-red-700">
+            Durable Background Jobs Needing Attention
+          </h4>
+          {backgroundJobs
+            .filter((j) => j.status === 'FAILED' || j.status === 'DEAD')
+            .slice(0, 10)
+            .map((job) => (
+              <div
+                key={job.id}
+                className="flex flex-wrap items-center justify-between gap-2 text-xs p-2.5 rounded-lg bg-red-50/70"
+              >
+                <div>
+                  <span className="font-mono font-bold text-red-900">{job.idempotency_key}</span>
+                  <span className="ml-2 text-red-700">
+                    ({job.status} · {job.attempts}/{job.max_attempts})
+                  </span>
+                  {job.last_error && (
+                    <div className="text-red-700 font-mono truncate max-w-xl">{job.last_error}</div>
+                  )}
+                </div>
+                <button
+                  onClick={() => handleRequeueJob(job)}
+                  disabled={busyId === job.id}
+                  className="px-2.5 py-1 rounded-lg bg-gray-900 text-white font-semibold hover:bg-gray-800 disabled:opacity-50"
+                >
+                  Requeue
+                </button>
+              </div>
+            ))}
+        </div>
+      )}
 
       {/* Runs List */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">

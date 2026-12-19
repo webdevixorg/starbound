@@ -1,0 +1,26 @@
+name: Daily Logivis Ops & Replenishment Cron
+
+on:
+  schedule:
+    # 08:00 AM Sri Lanka Time (UTC+5:30) = 02:30 UTC daily
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-daily-ops:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Logivis Daily Ops Cron Webhook
+        env:
+          API_URL: ${{ secrets.LOGIVIS_API_URL }}
+          CRON_SECRET: ${{ secrets.AUTOMATION_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "AUTOMATION_CRON_SECRET secret is not set in GitHub Actions; skipping live ping."
+            exit 0
+          fi
+          TARGET="${API_URL:-https://api.logivis.com}"
+          curl --fail-with-body -sS -X POST \
+            -H "X-Cron-Secret: ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            "${TARGET%/}/api/webhooks/daily-ops-cron/"

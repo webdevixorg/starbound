@@ -1,12 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Truck, CheckCircle2, Banknote } from 'lucide-react';
+import { Truck, CheckCircle2, Banknote, FileSpreadsheet, AlertTriangle } from 'lucide-react';
 import {
+  buildSampleCodCsv,
+  CodCsvReconcileResponse,
   CourierShipmentRecord,
   CourierShipmentStatus,
   extractApiError,
   formatLkr,
+  reconcileCodCsvStatement,
   settleShipmentCod,
   updateShipmentStatus,
 } from '@/services/apiAccounting';
@@ -29,12 +32,34 @@ const STATUS_OPTIONS: CourierShipmentStatus[] = [
 export default function CourierCodTab({ shipments, onDataChanged, onNotify }: Props) {
   const [filterMode, setFilterMode] = useState<'ALL' | 'COD' | 'UNSETTLED'>('ALL');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [showCsvPanel, setShowCsvPanel] = useState(false);
+  const [csvText, setCsvText] = useState(buildSampleCodCsv());
+  const [reconcilingCsv, setReconcilingCsv] = useState(false);
+  const [csvResult, setCsvResult] = useState<CodCsvReconcileResponse | null>(null);
 
   const visible = shipments.filter((s) => {
     if (filterMode === 'COD') return s.is_cod;
     if (filterMode === 'UNSETTLED') return s.is_cod && !s.cod_settled && s.status !== 'CANCELLED';
     return true;
   });
+
+  const handleBatchCsvReconcile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setReconcilingCsv(true);
+      const res = await reconcileCodCsvStatement(csvText);
+      setCsvResult(res);
+      onNotify(
+        `Batch COD CSV: ${res.auto_settled_count} exact match(es) auto-settled, ${res.discrepancies_count} discrepancy row(s) flagged for HITL.`,
+        res.discrepancies_count > 0 ? 'error' : 'success',
+      );
+      await onDataChanged();
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to reconcile COD CSV statement.'), 'error');
+    } finally {
+      setReconcilingCsv(false);
+    }
+  };
 
   const handleSettleCod = async (shipment: CourierShipmentRecord) => {
     const feeInput = window.prompt(
@@ -92,22 +117,78 @@ export default function CourierCodTab({ shipments, onDataChanged, onNotify }: Pr
           </p>
         </div>
 
-        <div className="flex gap-1.5">
-          {(['ALL', 'COD', 'UNSETTLED'] as const).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setFilterMode(mode)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
-                filterMode === mode
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              {mode === 'ALL' ? 'All Shipments' : mode === 'COD' ? 'COD Only' : 'Unsettled COD'}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setShowCsvPanel((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            Batch COD CSV Reconcile
+          </button>
+          <div className="flex gap-1.5">
+            {(['ALL', 'COD', 'UNSETTLED'] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setFilterMode(mode)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
+                  filterMode === mode
+                    ? 'bg-gray-900 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {mode === 'ALL' ? 'All Shipments' : mode === 'COD' ? 'COD Only' : 'Unsettled COD'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+
+      {showCsvPanel && (
+        <form
+          onSubmit={handleBatchCsvReconcile}
+          className="p-4 rounded-xl bg-slate-50 border border-gray-200 space-y-3"
+        >
+          <div className="text-xs text-gray-600">
+            Paste courier settlement CSV (<span className="font-mono">tracking_id,cod_collected,courier_fee</span>). Exact COD matches with fee variance ≤ Rs. 150 auto-settle into{' '}
+            <span className="font-mono">1010 Bank + 5100 Fees</span>; mismatches pause for HITL review.
+          </div>
+          <textarea
+            rows={4}
+            value={csvText}
+            onChange={(e) => setCsvText(e.target.value)}
+            className="w-full p-3 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="submit"
+              disabled={reconcilingCsv}
+              className="px-4 py-2 rounded-xl bg-[#FF003E] text-white text-xs font-semibold hover:bg-[#d90035] disabled:opacity-50"
+            >
+              {reconcilingCsv ? 'Reconciling...' : 'Run Batch Reconciliation'}
+            </button>
+            {csvResult && (
+              <span className="text-xs font-medium text-gray-700">
+                Settled: <b>{csvResult.auto_settled_count}</b> · Discrepancies:{' '}
+                <b className={csvResult.discrepancies_count > 0 ? 'text-red-600' : 'text-emerald-700'}>
+                  {csvResult.discrepancies_count}
+                </b>
+              </span>
+            )}
+          </div>
+          {csvResult && csvResult.discrepancies.length > 0 && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs space-y-1">
+              <div className="font-semibold text-amber-900 flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5" /> Flagged Discrepancies (HITL Required)
+              </div>
+              {csvResult.discrepancies.map((d, i) => (
+                <div key={i} className="text-amber-800 font-mono">
+                  Row {d.row} ({d.tracking_id}): {d.issue}
+                </div>
+              ))}
+            </div>
+          )}
+        </form>
+      )}
 
       {visible.length === 0 ? (
         <div className="p-8 text-center text-sm text-gray-500 border border-dashed border-gray-200 rounded-xl">

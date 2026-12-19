@@ -4,10 +4,15 @@ from rest_framework import serializers
 
 from accounting.models import (
     Account,
+    BackgroundJob,
     CourierShipment,
     InboundEmailLog,
     JournalEntry,
     JournalLine,
+    PurchaseOrder,
+    RefundRequest,
+    ReplenishmentSchedule,
+    TaxInvoice,
     VendorBill,
     WorkflowRun,
 )
@@ -273,3 +278,163 @@ class InboundEmailLogSerializer(serializers.ModelSerializer):
 
     def get_workflow_status(self, obj: InboundEmailLog) -> str:
         return obj.workflow_run.status if obj.workflow_run_id and obj.workflow_run else ""
+
+
+class BackgroundJobSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BackgroundJob
+        fields = [
+            "id",
+            "job_type",
+            "idempotency_key",
+            "payload",
+            "status",
+            "attempts",
+            "max_attempts",
+            "run_after",
+            "locked_at",
+            "worker_id",
+            "last_error",
+            "result",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class TaxInvoiceSerializer(serializers.ModelSerializer):
+    journal_reference = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TaxInvoice
+        fields = [
+            "id",
+            "order",
+            "invoice_number",
+            "issue_date",
+            "customer_name",
+            "customer_email",
+            "customer_phone",
+            "billing_address",
+            "subtotal_lkr",
+            "tax_lkr",
+            "total_lkr",
+            "payment_status",
+            "pdf_url",
+            "line_items",
+            "journal_entry",
+            "journal_reference",
+            "created_at",
+            "updated_at",
+        ]
+
+    def get_journal_reference(self, obj: TaxInvoice) -> str:
+        return obj.journal_entry.reference if obj.journal_entry_id and obj.journal_entry else ""
+
+
+class PurchaseOrderSerializer(serializers.ModelSerializer):
+    inventory_journal_reference = serializers.SerializerMethodField()
+    approved_by_username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = PurchaseOrder
+        fields = [
+            "id",
+            "po_number",
+            "supplier_name",
+            "supplier_email",
+            "supplier_profile",
+            "status",
+            "items",
+            "total_amount",
+            "notes",
+            "zoho_message_id",
+            "inventory_journal_entry",
+            "inventory_journal_reference",
+            "approved_by",
+            "approved_by_username",
+            "approved_at",
+            "sent_at",
+            "received_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "zoho_message_id",
+            "inventory_journal_entry",
+            "approved_by",
+            "approved_at",
+            "sent_at",
+            "received_at",
+            "created_at",
+            "updated_at",
+        ]
+
+    def get_inventory_journal_reference(self, obj: PurchaseOrder) -> str:
+        return (
+            obj.inventory_journal_entry.reference
+            if obj.inventory_journal_entry_id and obj.inventory_journal_entry
+            else ""
+        )
+
+    def get_approved_by_username(self, obj: PurchaseOrder) -> str:
+        return obj.approved_by.username if obj.approved_by_id and obj.approved_by else ""
+
+
+class RefundRequestSerializer(serializers.ModelSerializer):
+    reversal_journal_reference = serializers.SerializerMethodField()
+    requested_by_username = serializers.SerializerMethodField()
+    approved_by_username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RefundRequest
+        fields = [
+            "id",
+            "order",
+            "refund_number",
+            "amount_lkr",
+            "reason",
+            "is_auto_approved",
+            "status",
+            "reversal_journal_entry",
+            "reversal_journal_reference",
+            "workflow_run",
+            "requested_by",
+            "requested_by_username",
+            "approved_by",
+            "approved_by_username",
+            "approved_at",
+            "created_at",
+            "updated_at",
+        ]
+
+    def get_reversal_journal_reference(self, obj: RefundRequest) -> str:
+        return (
+            obj.reversal_journal_entry.reference
+            if obj.reversal_journal_entry_id and obj.reversal_journal_entry
+            else ""
+        )
+
+    def get_requested_by_username(self, obj: RefundRequest) -> str:
+        return obj.requested_by.username if obj.requested_by_id and obj.requested_by else ""
+
+    def get_approved_by_username(self, obj: RefundRequest) -> str:
+        return obj.approved_by.username if obj.approved_by_id and obj.approved_by else ""
+
+
+class ReplenishmentScheduleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReplenishmentSchedule
+        fields = [
+            "id",
+            "order",
+            "customer_name",
+            "customer_email",
+            "product_summary",
+            "send_after",
+            "status",
+            "zoho_message_id",
+            "sent_at",
+            "created_at",
+            "updated_at",
+        ]

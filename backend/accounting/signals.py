@@ -1,7 +1,6 @@
 import logging
-import threading
 
-from django.db import close_old_connections, transaction
+from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
@@ -10,37 +9,51 @@ from orders.models import Order
 logger = logging.getLogger(__name__)
 
 
-def _run_fulfillment_background(order_id: int):
-    close_old_connections()
-    try:
-        from accounting.services.workflow_engine import run_order_fulfillment_workflow
-
-        run_order_fulfillment_workflow(order_id)
-    except Exception:
-        logger.exception("Background fulfillment workflow failed for Order #%s", order_id)
-
-
 @receiver(post_save, sender=Order)
-def trigger_accounting_on_order_confirmed(sender, instance: Order, created: bool, **kwargs):
+def trigger_accounting_on_order_lifecycle(sender, instance: Order, created: bool, **kwargs):
     """
-    When an Order reaches `confirmed`, atomically post the double-entry journal and
-    kick off the durable courier/email fulfillment workflow after transaction commit.
-    Never raises into checkout/order save flows.
+    Order lifecycle automation hook:
+      - `confirmed`: enqueues durable `order_fulfillment` BackgroundJob (stock, ledger, PDF invoice, courier, Zoho email)
+      - `cancelled`: if a sale journal was already posted, automatically creates a RefundRequest
+        (auto-reversing under threshold or pausing at WAITING_APPROVAL for HITL sign-off)
+    Never raises into checkout or order update requests.
     """
-    if instance.fulfillment != "confirmed":
-        return
-
     order_id = instance.id
+    fulfillment = (instance.fulfillment or "").strip().lower()
 
-    def _on_commit():
-        worker = threading.Thread(
-            target=_run_fulfillment_background,
-            args=(order_id,),
-            daemon=True,
-        )
-        worker.start()
+    if fulfillment == "confirmed":
+        def _enqueue_fulfillment():
+            try:
+                from accounting.services.job_queue import enqueue_job
 
-    try:
-        transaction.on_commit(_on_commit)
-    except Exception:
-        logger.exception("Could not schedule fulfillment workflow for Order #%s", order_id)
+                enqueue_job(
+                    job_type="order_fulfillment",
+                    payload={"order_id": order_id},
+                    idempotency_key=f"order_fulfillment:{order_id}",
+                    max_attempts=4,
+                )
+            except Exception:
+                logger.exception("Could not enqueue order_fulfillment job for Order #%s", order_id)
+
+        try:
+            transaction.on_commit(_enqueue_fulfillment)
+        except Exception:
+            logger.exception("Could not register on_commit hook for Order #%s", order_id)
+
+    elif fulfillment == "cancelled":
+        def _maybe_queue_refund():
+            try:
+                from accounting.models import JournalEntry
+                from accounting.services.automation_extensions import create_refund_request
+
+                if JournalEntry.objects.filter(reference=f"ORD-{order_id}-SALE", is_posted=True).exists():
+                    order_obj = Order.objects.select_related("user").filter(pk=order_id).first()
+                    if order_obj:
+                        create_refund_request(order_obj, reason="Order cancelled after confirmation")
+            except Exception:
+                logger.exception("Could not create automatic refund request for Order #%s", order_id)
+
+        try:
+            transaction.on_commit(_maybe_queue_refund)
+        except Exception:
+            logger.exception("Could not register refund on_commit hook for Order #%s", order_id)

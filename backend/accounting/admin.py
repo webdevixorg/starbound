@@ -2,10 +2,15 @@ from django.contrib import admin
 
 from .models import (
     Account,
+    BackgroundJob,
     CourierShipment,
     InboundEmailLog,
     JournalEntry,
     JournalLine,
+    PurchaseOrder,
+    RefundRequest,
+    ReplenishmentSchedule,
+    TaxInvoice,
     VendorBill,
     WorkflowRun,
 )
@@ -60,3 +65,39 @@ class InboundEmailLogAdmin(admin.ModelAdmin):
     list_display = ("message_id", "sender", "subject", "status", "created_at")
     list_filter = ("status",)
     search_fields = ("message_id", "sender", "subject")
+
+
+@admin.register(BackgroundJob)
+class BackgroundJobAdmin(admin.ModelAdmin):
+    list_display = ("job_type", "idempotency_key", "status", "attempts", "max_attempts", "run_after", "updated_at")
+    list_filter = ("status", "job_type")
+    search_fields = ("idempotency_key", "job_type", "last_error")
+
+
+@admin.register(TaxInvoice)
+class TaxInvoiceAdmin(admin.ModelAdmin):
+    list_display = ("invoice_number", "order", "customer_name", "total_lkr", "payment_status", "issue_date")
+    list_filter = ("payment_status", "issue_date")
+    search_fields = ("invoice_number", "customer_name", "customer_email")
+
+
+@admin.register(PurchaseOrder)
+class PurchaseOrderAdmin(admin.ModelAdmin):
+    list_display = ("po_number", "supplier_name", "total_amount", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("po_number", "supplier_name", "supplier_email")
+
+
+@admin.register(RefundRequest)
+class RefundRequestAdmin(admin.ModelAdmin):
+    list_display = ("refund_number", "order", "amount_lkr", "status", "is_auto_approved", "created_at")
+    list_filter = ("status", "is_auto_approved")
+    search_fields = ("refund_number", "reason")
+
+
+@admin.register(ReplenishmentSchedule)
+class ReplenishmentScheduleAdmin(admin.ModelAdmin):
+    list_display = ("order", "customer_name", "customer_email", "send_after", "status", "sent_at")
+    list_filter = ("status", "send_after")
+    search_fields = ("customer_name", "customer_email")
+

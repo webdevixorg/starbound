@@ -1,35 +1,63 @@
 import hmac
 import logging
 import os
-from datetime import date
+import uuid
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Optional
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounting.models import (
     Account,
+    BackgroundJob,
     CourierShipment,
     InboundEmailLog,
     JournalEntry,
+    PurchaseOrder,
+    RefundRequest,
+    ReplenishmentSchedule,
+    TaxInvoice,
     VendorBill,
     WorkflowRun,
 )
 from accounting.serializers import (
     AccountSerializer,
+    BackgroundJobSerializer,
     CourierShipmentSerializer,
     InboundEmailLogSerializer,
     JournalEntryCreateSerializer,
     JournalEntrySerializer,
+    PurchaseOrderSerializer,
+    RefundRequestSerializer,
+    ReplenishmentScheduleSerializer,
+    TaxInvoiceSerializer,
     VendorBillSerializer,
     WorkflowRunSerializer,
 )
+from accounting.services.ai_bill_parser import extract_vendor_bill_with_ai
+from accounting.services.automation_extensions import (
+    approve_and_send_purchase_order,
+    approve_refund_request,
+    create_refund_request,
+    process_due_replenishment_reminders,
+    receive_purchase_order,
+    reconcile_cod_csv_statement,
+    reject_refund_request,
+)
+from accounting.services.invoice_service import (
+    generate_order_tax_invoice,
+    render_tax_invoice_pdf_bytes,
+)
+from accounting.services.job_queue import drain_due_jobs, recover_stale_jobs
 from accounting.services.ledger_service import (
     compute_balance_sheet,
     compute_profit_and_loss,
@@ -65,6 +93,12 @@ def _parse_iso_date(value: Optional[str]) -> Optional[date]:
         return None
 
 
+def _err_msg(exc: Exception) -> str:
+    if hasattr(exc, "messages") and exc.messages:
+        return str(exc.messages[0])
+    return str(exc)
+
+
 class AccountViewSet(viewsets.ModelViewSet):
     queryset = Account.objects.all().order_by("code")
     serializer_class = AccountSerializer
@@ -84,12 +118,6 @@ class AccountViewSet(viewsets.ModelViewSet):
 
 
 class JournalEntryViewSet(viewsets.ReadOnlyModelViewSet):
-    """
-    Immutable double-entry ledger endpoint.
-    Supports listing, creating balanced manual entries, and posting reversing entries.
-    Direct PUT/PATCH/DELETE are intentionally disallowed to preserve LKAS audit integrity.
-    """
-
     queryset = JournalEntry.objects.prefetch_related("lines__account").select_related("created_by", "reversed_by")
     serializer_class = JournalEntrySerializer
     permission_classes = [IsAdminOrStaff]
@@ -106,8 +134,7 @@ class JournalEntryViewSet(viewsets.ReadOnlyModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())[:200]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(self.get_serializer(queryset, many=True).data)
 
     def create(self, request):
         serializer = JournalEntryCreateSerializer(data=request.data)
@@ -124,15 +151,11 @@ class JournalEntryViewSet(viewsets.ReadOnlyModelViewSet):
                 created_by=request.user,
             )
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         entry = JournalEntry.objects.prefetch_related("lines__account").get(pk=entry.pk)
         return Response(
-            {
-                "created": created,
-                "entry": JournalEntrySerializer(entry).data,
-            },
+            {"created": created, "entry": JournalEntrySerializer(entry).data},
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
@@ -143,16 +166,13 @@ class JournalEntryViewSet(viewsets.ReadOnlyModelViewSet):
         try:
             rev = reverse_journal_entry(entry, reason=reason, created_by=request.user)
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
         rev = JournalEntry.objects.prefetch_related("lines__account").get(pk=rev.pk)
         return Response(JournalEntrySerializer(rev).data, status=status.HTTP_201_CREATED)
 
 
 class FinancialReportsAPIView(APIView):
-    """Returns Trial Balance, Profit & Loss, Balance Sheet, and live operational KPIs."""
-
     permission_classes = [IsAdminOrStaff]
 
     def get(self, request):
@@ -171,19 +191,27 @@ class FinancialReportsAPIView(APIView):
             (s.cod_amount for s in unsettled_cod_qs), Decimal("0.00")
         ).quantize(Decimal("0.01"))
 
+        pending_pos = PurchaseOrder.objects.filter(status=PurchaseOrder.Status.WAITING_APPROVAL).count()
+        pending_refunds = RefundRequest.objects.filter(status=RefundRequest.Status.WAITING_APPROVAL).count()
+        pending_bills = VendorBill.objects.filter(status=VendorBill.Status.WAITING_APPROVAL).count()
+        waiting_wfs = WorkflowRun.objects.filter(status=WorkflowRun.Status.WAITING_APPROVAL).count()
+
         summary = {
             "accounts_count": Account.objects.filter(is_active=True).count(),
             "journal_entries_count": JournalEntry.objects.filter(is_posted=True).count(),
-            "waiting_approvals_count": (
-                WorkflowRun.objects.filter(status=WorkflowRun.Status.WAITING_APPROVAL).count()
-                + VendorBill.objects.filter(status=VendorBill.Status.WAITING_APPROVAL).count()
-            ),
+            "waiting_approvals_count": waiting_wfs + pending_bills + pending_pos + pending_refunds,
             "failed_workflows_count": WorkflowRun.objects.filter(status=WorkflowRun.Status.FAILED).count(),
             "unsettled_cod_count": unsettled_cod_qs.count(),
             "unsettled_cod_total_lkr": str(unsettled_cod_total),
             "pending_vendor_bills_count": VendorBill.objects.filter(
                 status__in=[VendorBill.Status.DRAFT, VendorBill.Status.WAITING_APPROVAL, VendorBill.Status.APPROVED]
             ).count(),
+            "pending_purchase_orders_count": pending_pos,
+            "pending_refunds_count": pending_refunds,
+            "pending_background_jobs_count": BackgroundJob.objects.filter(
+                status__in=[BackgroundJob.Status.PENDING, BackgroundJob.Status.FAILED, BackgroundJob.Status.RUNNING]
+            ).count(),
+            "invoices_count": TaxInvoice.objects.count(),
         }
 
         return Response(
@@ -215,8 +243,7 @@ class WorkflowRunViewSet(viewsets.ReadOnlyModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())[:200]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(self.get_serializer(queryset, many=True).data)
 
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
@@ -224,8 +251,7 @@ class WorkflowRunViewSet(viewsets.ReadOnlyModelViewSet):
         try:
             updated = approve_workflow_run(run, actor=request.user)
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(WorkflowRunSerializer(updated).data)
 
     @action(detail=True, methods=["post"], url_path="reject")
@@ -240,6 +266,32 @@ class WorkflowRunViewSet(viewsets.ReadOnlyModelViewSet):
         run = self.get_object()
         updated = retry_workflow_run(run, actor=request.user)
         return Response(WorkflowRunSerializer(updated).data)
+
+
+class BackgroundJobViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = BackgroundJob.objects.all()
+    serializer_class = BackgroundJobSerializer
+    permission_classes = [IsAdminOrStaff]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:100]
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="drain")
+    def drain(self, request):
+        res = drain_due_jobs(max_jobs=20, worker_id=f"admin-{request.user.username}"[:80])
+        return Response(res, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="requeue")
+    def requeue(self, request, pk=None):
+        job = self.get_object()
+        job.status = BackgroundJob.Status.PENDING
+        job.attempts = 0
+        job.run_after = timezone.now()
+        job.locked_at = None
+        job.last_error = ""
+        job.save(update_fields=["status", "attempts", "run_after", "locked_at", "last_error", "updated_at"])
+        return Response(BackgroundJobSerializer(job).data)
 
 
 class TriggerOrderFulfillmentAPIView(APIView):
@@ -278,6 +330,7 @@ class VendorBillViewSet(viewsets.ModelViewSet):
     ).all()
     serializer_class = VendorBillSerializer
     permission_classes = [IsAdminOrStaff]
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -288,8 +341,66 @@ class VendorBillViewSet(viewsets.ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())[:200]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="parse-document")
+    def parse_document(self, request):
+        """Upload a supplier PDF/image invoice or raw text -> Gemini extracts -> queues WAITING_APPROVAL VendorBill."""
+        uploaded = request.FILES.get("file")
+        raw_text = str(request.data.get("text") or "").strip()
+        if not uploaded and not raw_text:
+            return Response(
+                {"detail": "Upload a supplier PDF/image file or provide invoice text."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        file_bytes = uploaded.read() if uploaded else None
+        mime_type = getattr(uploaded, "content_type", "application/pdf") if uploaded else "text/plain"
+        filename = getattr(uploaded, "name", "") if uploaded else ""
+
+        extracted = extract_vendor_bill_with_ai(
+            text_content=raw_text,
+            file_bytes=file_bytes,
+            mime_type=mime_type,
+            filename=filename,
+        )
+
+        seed_default_chart_of_accounts()
+        code = extracted.get("suggested_account_code") or "5200"
+        expense_acc = Account.objects.filter(code=code).first() or Account.objects.filter(code="5200").first()
+
+        bill_num = (extracted.get("bill_number") or f"AI-{uuid.uuid4().hex[:8].upper()}")[:80]
+        if VendorBill.objects.filter(bill_number=bill_num).exists():
+            bill_num = f"{bill_num[:68]}-{uuid.uuid4().hex[:6].upper()}"[:80]
+
+        try:
+            bill_date = date.fromisoformat(extracted["bill_date"])
+        except Exception:
+            bill_date = timezone.localdate()
+        try:
+            due_date = date.fromisoformat(extracted["due_date"])
+        except Exception:
+            due_date = bill_date + timedelta(days=30)
+
+        bill = VendorBill.objects.create(
+            bill_number=bill_num,
+            vendor_name=(extracted.get("vendor_name") or "AI-Parsed Supplier")[:160],
+            bill_date=bill_date,
+            due_date=due_date,
+            total_amount=Decimal(str(extracted.get("total_amount") or "0.00")).quantize(Decimal("0.01")),
+            currency=str(extracted.get("currency") or "LKR")[:10],
+            expense_account=expense_acc,
+            status=VendorBill.Status.WAITING_APPROVAL,
+            attachment_metadata=[{"filename": filename, "mime_type": mime_type}] if filename else [],
+            notes=(
+                f"AI Extraction ({extracted.get('extraction_method')}, confidence {extracted.get('confidence')}): "
+                f"{extracted.get('summary_notes') or 'Review extracted figures before approval.'}"
+            ),
+        )
+        return Response(
+            {"extraction": extracted, "bill": VendorBillSerializer(bill).data},
+            status=status.HTTP_201_CREATED,
+        )
 
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
@@ -297,8 +408,7 @@ class VendorBillViewSet(viewsets.ModelViewSet):
         try:
             post_vendor_bill_approval_journal(bill, created_by=request.user)
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
         bill.refresh_from_db()
         return Response(VendorBillSerializer(bill).data)
 
@@ -308,8 +418,7 @@ class VendorBillViewSet(viewsets.ModelViewSet):
         try:
             post_vendor_bill_payment_journal(bill, created_by=request.user)
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
         bill.refresh_from_db()
         return Response(VendorBillSerializer(bill).data)
 
@@ -343,8 +452,23 @@ class CourierShipmentViewSet(viewsets.ReadOnlyModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())[:200]
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="reconcile-csv")
+    def reconcile_csv(self, request):
+        csv_text = str(request.data.get("csv_text") or "").strip()
+        if not csv_text and request.FILES.get("file"):
+            csv_text = request.FILES["file"].read().decode("utf-8", errors="ignore")
+        if not csv_text:
+            return Response(
+                {"detail": "Provide csv_text or upload a CSV statement (tracking_id,cod_collected,courier_fee)."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            result = reconcile_cod_csv_statement(csv_text, actor=request.user)
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(result, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=["post"], url_path="settle-cod")
     def settle_cod(self, request, pk=None):
@@ -352,20 +476,12 @@ class CourierShipmentViewSet(viewsets.ReadOnlyModelViewSet):
         raw_fee = request.data.get("courier_fee_lkr")
         fee = Decimal(str(raw_fee)) if raw_fee not in (None, "") else None
         try:
-            entry = post_cod_settlement_journal(
-                shipment,
-                courier_fee_lkr=fee,
-                created_by=request.user,
-            )
+            entry = post_cod_settlement_journal(shipment, courier_fee_lkr=fee, created_by=request.user)
         except (DjangoValidationError, ValueError) as exc:
-            msg = exc.messages[0] if hasattr(exc, "messages") and exc.messages else str(exc)
-            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
         shipment.refresh_from_db()
         return Response(
-            {
-                "shipment": CourierShipmentSerializer(shipment).data,
-                "journal_reference": entry.reference,
-            }
+            {"shipment": CourierShipmentSerializer(shipment).data, "journal_reference": entry.reference}
         )
 
     @action(detail=True, methods=["post"], url_path="update-status")
@@ -383,12 +499,154 @@ class CourierShipmentViewSet(viewsets.ReadOnlyModelViewSet):
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         shipment.refresh_from_db()
-        return Response(
-            {
-                "result": result,
-                "shipment": CourierShipmentSerializer(shipment).data,
-            }
-        )
+        return Response({"result": result, "shipment": CourierShipmentSerializer(shipment).data})
+
+
+class TaxInvoiceViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = TaxInvoice.objects.select_related("order", "journal_entry").all()
+    serializer_class = TaxInvoiceSerializer
+    permission_classes = [IsAdminOrStaff]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="generate")
+    def generate(self, request):
+        from orders.models import Order
+
+        order_id = request.data.get("order_id")
+        if not order_id:
+            return Response({"detail": "order_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            order = Order.objects.select_related("user").get(pk=int(order_id))
+        except Exception:
+            return Response({"detail": f"Order #{order_id} was not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        sale_entry = JournalEntry.objects.filter(reference=f"ORD-{order.id}-SALE").first()
+        invoice = generate_order_tax_invoice(order, journal_entry=sale_entry)
+        return Response(TaxInvoiceSerializer(invoice).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["get"], url_path="download")
+    def download(self, request, pk=None):
+        invoice = self.get_object()
+        pdf_bytes = render_tax_invoice_pdf_bytes(invoice)
+        response = HttpResponse(pdf_bytes, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{invoice.invoice_number}.pdf"'
+        return response
+
+
+class PurchaseOrderViewSet(viewsets.ModelViewSet):
+    queryset = PurchaseOrder.objects.select_related(
+        "supplier_profile", "inventory_journal_entry", "approved_by"
+    ).all()
+    serializer_class = PurchaseOrderSerializer
+    permission_classes = [IsAdminOrStaff]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=True, methods=["post"], url_path="approve-send")
+    def approve_send(self, request, pk=None):
+        po = self.get_object()
+        try:
+            updated = approve_and_send_purchase_order(po, actor=request.user)
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(PurchaseOrderSerializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="receive")
+    def receive(self, request, pk=None):
+        po = self.get_object()
+        try:
+            updated = receive_purchase_order(po, actor=request.user)
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(PurchaseOrderSerializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="cancel")
+    def cancel(self, request, pk=None):
+        po = self.get_object()
+        if po.status == PurchaseOrder.Status.RECEIVED:
+            return Response(
+                {"detail": "Received purchase orders cannot be cancelled."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        po.status = PurchaseOrder.Status.CANCELLED
+        po.save(update_fields=["status", "updated_at"])
+        return Response(PurchaseOrderSerializer(po).data)
+
+
+class RefundRequestViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = RefundRequest.objects.select_related(
+        "order", "reversal_journal_entry", "workflow_run", "requested_by", "approved_by"
+    ).all()
+    serializer_class = RefundRequestSerializer
+    permission_classes = [IsAdminOrStaff]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="request-refund")
+    def request_refund(self, request):
+        from orders.models import Order
+
+        order_id = request.data.get("order_id")
+        if not order_id:
+            return Response({"detail": "order_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            order = Order.objects.select_related("user").get(pk=int(order_id))
+        except Exception:
+            return Response({"detail": f"Order #{order_id} was not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        raw_amount = request.data.get("amount_lkr")
+        reason = str(request.data.get("reason") or "").strip()
+        try:
+            refund = create_refund_request(
+                order,
+                amount_lkr=Decimal(str(raw_amount)) if raw_amount not in (None, "") else None,
+                reason=reason,
+                requested_by=request.user,
+            )
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(RefundRequestSerializer(refund).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="approve")
+    def approve(self, request, pk=None):
+        refund = self.get_object()
+        try:
+            updated = approve_refund_request(refund, actor=request.user)
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(RefundRequestSerializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="reject")
+    def reject(self, request, pk=None):
+        refund = self.get_object()
+        reason = str(request.data.get("reason") or "").strip()
+        try:
+            updated = reject_refund_request(refund, actor=request.user, reason=reason)
+        except (DjangoValidationError, ValueError) as exc:
+            return Response({"detail": _err_msg(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(RefundRequestSerializer(updated).data)
+
+
+class ReplenishmentScheduleViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = ReplenishmentSchedule.objects.select_related("order").all()
+    serializer_class = ReplenishmentScheduleSerializer
+    permission_classes = [IsAdminOrStaff]
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="run-due")
+    def run_due(self, request):
+        res = process_due_replenishment_reminders()
+        return Response(res, status=status.HTTP_200_OK)
 
 
 class ZohoIntegrationStatusAPIView(APIView):
@@ -402,6 +660,7 @@ class ZohoIntegrationStatusAPIView(APIView):
                 "zoho": client.config_summary(),
                 "webhook_endpoint": "/api/webhooks/zoho-inbound/",
                 "courier_webhook_endpoint": "/api/webhooks/courier-status/",
+                "daily_cron_endpoint": "/api/webhooks/daily-ops-cron/",
                 "inbound_logs": InboundEmailLogSerializer(logs, many=True).data,
             }
         )
@@ -435,12 +694,6 @@ class ZohoSendTestEmailAPIView(APIView):
 
 
 class ZohoInboundWebhookAPIView(APIView):
-    """
-    Forever-Free Zoho Mail Filter Deluge `invokeUrl` receiver.
-    Validates X-Webhook-Secret, logs the raw request for diagnostics, returns immediate 200 OK
-    (well inside Zoho's 40-second HTTP timeout), and enqueues asynchronous REST fetch.
-    """
-
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -467,21 +720,14 @@ class ZohoInboundWebhookAPIView(APIView):
             status=InboundEmailLog.Status.RECEIVED,
         )
 
-        # Dispatch asynchronous Push-and-Fetch worker and respond 200 OK immediately
         dispatch_zoho_inbound_email_async(str(log_entry.id))
         return Response(
-            {
-                "accepted": True,
-                "log_id": str(log_entry.id),
-                "message_id": log_entry.message_id,
-            },
+            {"accepted": True, "log_id": str(log_entry.id), "message_id": log_entry.message_id},
             status=status.HTTP_200_OK,
         )
 
 
 class CourierStatusWebhookAPIView(APIView):
-    """Inbound status webhook listener for Sri Lankan courier partners."""
-
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -512,3 +758,34 @@ class CourierStatusWebhookAPIView(APIView):
             return Response(result, status=status.HTTP_200_OK)
         except ValueError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_404_NOT_FOUND)
+
+
+class DailyOpsCronWebhookAPIView(APIView):
+    """Secret-protected webhook for external schedulers (Railway Cron / GitHub Actions at 08:00 LKT)."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        expected_secret = (os.environ.get("AUTOMATION_CRON_SECRET") or "").strip()
+        provided_secret = (request.headers.get("X-Cron-Secret") or "").strip()
+        if not expected_secret:
+            return Response(
+                {"detail": "AUTOMATION_CRON_SECRET is not configured on the backend."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
+            return Response({"detail": "Invalid cron secret."}, status=status.HTTP_403_FORBIDDEN)
+
+        recovery = recover_stale_jobs()
+        drained = drain_due_jobs(max_jobs=25, worker_id="cron-webhook")
+        run = run_daily_ops_cron()
+        return Response(
+            {
+                "recovery": recovery,
+                "drained_jobs": drained["processed_count"],
+                "daily_ops_status": run.status,
+                "daily_ops_steps": run.completed_steps,
+            },
+            status=status.HTTP_200_OK,
+        )

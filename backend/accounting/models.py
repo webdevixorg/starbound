@@ -349,3 +349,253 @@ class InboundEmailLog(models.Model):
 
     def __str__(self):
         return f"ZohoMsg {self.message_id} ({self.status})"
+
+
+class BackgroundJob(models.Model):
+    """
+    Durable PostgreSQL-backed task queue using SELECT FOR UPDATE SKIP LOCKED.
+    Survives container restarts and retries transient failures with exponential backoff.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        RUNNING = "RUNNING", "Running"
+        COMPLETED = "COMPLETED", "Completed"
+        FAILED = "FAILED", "Failed (Retrying)"
+        DEAD = "DEAD", "Dead Letter"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    job_type = models.CharField(max_length=80, db_index=True)
+    idempotency_key = models.CharField(max_length=140, unique=True, db_index=True)
+    payload = models.JSONField(default=dict)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    attempts = models.PositiveIntegerField(default=0)
+    max_attempts = models.PositiveIntegerField(default=3)
+    run_after = models.DateTimeField(db_index=True)
+    locked_at = models.DateTimeField(null=True, blank=True)
+    worker_id = models.CharField(max_length=80, blank=True, default="")
+    last_error = models.TextField(blank=True, default="")
+    result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.job_type} [{self.idempotency_key}] ({self.status})"
+
+
+class TaxInvoice(models.Model):
+    """Branded LKAS Tax Invoice PDF record linked 1:1 with a customer Order."""
+
+    class PaymentStatus(models.TextChoices):
+        PAID = "PAID", "Paid"
+        COD_PENDING = "COD_PENDING", "COD Pending"
+        REFUNDED = "REFUNDED", "Refunded"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.OneToOneField(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        related_name="tax_invoice",
+    )
+    invoice_number = models.CharField(max_length=40, unique=True, db_index=True)
+    issue_date = models.DateField(db_index=True)
+    customer_name = models.CharField(max_length=160)
+    customer_email = models.EmailField(blank=True, default="")
+    customer_phone = models.CharField(max_length=40, blank=True, default="")
+    billing_address = models.TextField(blank=True, default="")
+    subtotal_lkr = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    tax_lkr = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    total_lkr = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.PAID,
+    )
+    pdf_url = models.CharField(max_length=500, blank=True, default="")
+    line_items = models.JSONField(default=list)
+    journal_entry = models.ForeignKey(
+        JournalEntry,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="tax_invoices",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.invoice_number} (Order #{self.order_id})"
+
+
+class PurchaseOrder(models.Model):
+    """Auto-drafted low-stock or manual supplier Purchase Order with HITL approval gate."""
+
+    class Status(models.TextChoices):
+        DRAFT = "DRAFT", "Draft"
+        WAITING_APPROVAL = "WAITING_APPROVAL", "Waiting Approval"
+        SENT = "SENT", "Approved & Sent to Supplier"
+        RECEIVED = "RECEIVED", "Received into Inventory"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    po_number = models.CharField(max_length=60, unique=True, db_index=True)
+    supplier_name = models.CharField(max_length=160)
+    supplier_email = models.EmailField(blank=True, default="")
+    supplier_profile = models.ForeignKey(
+        "workflows.SupplierProfile",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="purchase_orders",
+    )
+    status = models.CharField(
+        max_length=24,
+        choices=Status.choices,
+        default=Status.WAITING_APPROVAL,
+        db_index=True,
+    )
+    items = models.JSONField(default=list)
+    total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    notes = models.TextField(blank=True, default="")
+    zoho_message_id = models.CharField(max_length=140, blank=True, default="")
+    inventory_journal_entry = models.ForeignKey(
+        JournalEntry,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="purchase_orders",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_purchase_orders",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    received_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.po_number} - {self.supplier_name} ({self.status})"
+
+
+class RefundRequest(models.Model):
+    """
+    Order cancellation & refund controller with automatic HITL approval threshold.
+    Refunds above REFUND_HITL_THRESHOLD_LKR pause at WAITING_APPROVAL before reversing revenue.
+    """
+
+    class Status(models.TextChoices):
+        WAITING_APPROVAL = "WAITING_APPROVAL", "Waiting Approval"
+        APPROVED = "APPROVED", "Approved"
+        PROCESSED = "PROCESSED", "Processed (Ledger Reversed)"
+        REJECTED = "REJECTED", "Rejected"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        related_name="refund_requests",
+    )
+    refund_number = models.CharField(max_length=60, unique=True, db_index=True)
+    amount_lkr = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.TextField(blank=True, default="")
+    is_auto_approved = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=24,
+        choices=Status.choices,
+        default=Status.WAITING_APPROVAL,
+        db_index=True,
+    )
+    reversal_journal_entry = models.ForeignKey(
+        JournalEntry,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="refund_requests",
+    )
+    workflow_run = models.ForeignKey(
+        WorkflowRun,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="refund_requests",
+    )
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="requested_refunds",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_refunds",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.refund_number} (Order #{self.order_id} - Rs. {self.amount_lkr})"
+
+
+class ReplenishmentSchedule(models.Model):
+    """Scheduled 6-month post-delivery product replenishment email reminder."""
+
+    class Status(models.TextChoices):
+        SCHEDULED = "SCHEDULED", "Scheduled"
+        SENT = "SENT", "Sent"
+        SKIPPED = "SKIPPED", "Skipped"
+        FAILED = "FAILED", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.OneToOneField(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        related_name="replenishment_schedule",
+    )
+    customer_name = models.CharField(max_length=160)
+    customer_email = models.EmailField(blank=True, default="")
+    product_summary = models.JSONField(default=list)
+    send_after = models.DateField(db_index=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.SCHEDULED,
+        db_index=True,
+    )
+    zoho_message_id = models.CharField(max_length=140, blank=True, default="")
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["send_after", "-created_at"]
+
+    def __str__(self):
+        return f"Replenish Order #{self.order_id} on {self.send_after} ({self.status})"
+

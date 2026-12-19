@@ -1,4 +1,5 @@
 import {
+  buildSampleCodCsv,
   buildTrialBalanceCsv,
   buildZohoDelugeScript,
   extractApiError,
@@ -73,6 +74,11 @@ describe('Accounting & Workflow Automation Utilities', () => {
     expect(script).toContain('https://api.logivis.com/api/webhooks/zoho-inbound/');
     expect(script).toContain('headerMap.put("X-Webhook-Secret", "my_secret");');
     expect(script).toContain('invokeUrl');
+  });
+
+  test('buildSampleCodCsv contains required COD reconciliation headers', () => {
+    const sample = buildSampleCodCsv();
+    expect(sample.split('\n')[0]).toBe('tracking_id,cod_collected,courier_fee');
   });
 
   test('formatLkr formats Sri Lankan Rupee amounts properly', () => {

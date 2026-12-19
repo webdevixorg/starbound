@@ -9,20 +9,32 @@ import {
   Truck,
   Mail,
   RefreshCw,
+  FileText,
+  ShoppingBag,
 } from 'lucide-react';
 import {
   AccountRecord,
+  BackgroundJobRecord,
   CourierShipmentRecord,
   extractApiError,
   fetchAccounts,
+  fetchBackgroundJobs,
   fetchCourierShipments,
   fetchFinancialReports,
   fetchJournalEntries,
+  fetchPurchaseOrders,
+  fetchRefundRequests,
+  fetchReplenishmentSchedules,
+  fetchTaxInvoices,
   fetchVendorBills,
   fetchWorkflowRuns,
   fetchZohoStatus,
   FinancialReportsResponse,
   JournalEntryRecord,
+  PurchaseOrderRecord,
+  RefundRequestRecord,
+  ReplenishmentScheduleRecord,
+  TaxInvoiceRecord,
   VendorBillRecord,
   WorkflowRunRecord,
   ZohoStatusResponse,
@@ -33,8 +45,18 @@ import WorkflowRunsTab from '@/components/Admin/Accounting/WorkflowRunsTab';
 import VendorBillsTab from '@/components/Admin/Accounting/VendorBillsTab';
 import CourierCodTab from '@/components/Admin/Accounting/CourierCodTab';
 import ZohoWebhooksTab from '@/components/Admin/Accounting/ZohoWebhooksTab';
+import InvoicesAndRefundsTab from '@/components/Admin/Accounting/InvoicesAndRefundsTab';
+import PurchaseOrdersTab from '@/components/Admin/Accounting/PurchaseOrdersTab';
 
-type TabKey = 'reports' | 'ledger' | 'workflows' | 'bills' | 'courier' | 'zoho';
+type TabKey =
+  | 'reports'
+  | 'ledger'
+  | 'workflows'
+  | 'invoices'
+  | 'pos'
+  | 'bills'
+  | 'courier'
+  | 'zoho';
 
 export default function AdminAccountingPage() {
   const [activeTab, setActiveTab] = useState<TabKey>('reports');
@@ -45,6 +67,11 @@ export default function AdminAccountingPage() {
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
   const [journals, setJournals] = useState<JournalEntryRecord[]>([]);
   const [runs, setRuns] = useState<WorkflowRunRecord[]>([]);
+  const [backgroundJobs, setBackgroundJobs] = useState<BackgroundJobRecord[]>([]);
+  const [replenishments, setReplenishments] = useState<ReplenishmentScheduleRecord[]>([]);
+  const [invoices, setInvoices] = useState<TaxInvoiceRecord[]>([]);
+  const [refunds, setRefunds] = useState<RefundRequestRecord[]>([]);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderRecord[]>([]);
   const [bills, setBills] = useState<VendorBillRecord[]>([]);
   const [shipments, setShipments] = useState<CourierShipmentRecord[]>([]);
   const [zohoStatus, setZohoStatus] = useState<ZohoStatusResponse | null>(null);
@@ -55,7 +82,7 @@ export default function AdminAccountingPage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 5000);
+    const timer = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -63,30 +90,49 @@ export default function AdminAccountingPage() {
     async (reportParams?: { date_from?: string; date_to?: string }) => {
       try {
         setLoading(true);
-        const [repRes, accRes, jourRes, runsRes, billsRes, shipRes, zohoRes] =
-          await Promise.allSettled([
-            fetchFinancialReports(reportParams),
-            fetchAccounts(),
-            fetchJournalEntries(),
-            fetchWorkflowRuns(),
-            fetchVendorBills(),
-            fetchCourierShipments(),
-            fetchZohoStatus(),
-          ]);
+        const [
+          repRes,
+          accRes,
+          jourRes,
+          runsRes,
+          jobsRes,
+          repSchedRes,
+          invRes,
+          refRes,
+          poRes,
+          billsRes,
+          shipRes,
+          zohoRes,
+        ] = await Promise.allSettled([
+          fetchFinancialReports(reportParams),
+          fetchAccounts(),
+          fetchJournalEntries(),
+          fetchWorkflowRuns(),
+          fetchBackgroundJobs(),
+          fetchReplenishmentSchedules(),
+          fetchTaxInvoices(),
+          fetchRefundRequests(),
+          fetchPurchaseOrders(),
+          fetchVendorBills(),
+          fetchCourierShipments(),
+          fetchZohoStatus(),
+        ]);
 
         if (repRes.status === 'fulfilled') setReports(repRes.value);
         if (accRes.status === 'fulfilled') setAccounts(accRes.value);
         if (jourRes.status === 'fulfilled') setJournals(jourRes.value);
         if (runsRes.status === 'fulfilled') setRuns(runsRes.value);
+        if (jobsRes.status === 'fulfilled') setBackgroundJobs(jobsRes.value);
+        if (repSchedRes.status === 'fulfilled') setReplenishments(repSchedRes.value);
+        if (invRes.status === 'fulfilled') setInvoices(invRes.value);
+        if (refRes.status === 'fulfilled') setRefunds(refRes.value);
+        if (poRes.status === 'fulfilled') setPurchaseOrders(poRes.value);
         if (billsRes.status === 'fulfilled') setBills(billsRes.value);
         if (shipRes.status === 'fulfilled') setShipments(shipRes.value);
         if (zohoRes.status === 'fulfilled') setZohoStatus(zohoRes.value);
 
-        const firstFailure = [repRes, accRes, jourRes, runsRes, billsRes, shipRes, zohoRes].find(
-          (r) => r.status === 'rejected',
-        ) as PromiseRejectedResult | undefined;
-        if (firstFailure && repRes.status === 'rejected') {
-          notify(extractApiError(firstFailure.reason, 'Failed to load accounting data.'), 'error');
+        if (repRes.status === 'rejected') {
+          notify(extractApiError(repRes.reason, 'Failed to load accounting data.'), 'error');
         }
       } finally {
         setLoading(false);
@@ -103,13 +149,25 @@ export default function AdminAccountingPage() {
   const unsettledCod = reports?.summary.unsettled_cod_count ?? 0;
 
   const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: number }> = [
-    { key: 'reports', label: 'Financial Statements', icon: <FileSpreadsheet className="w-4 h-4" /> },
+    { key: 'reports', label: 'Financials', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { key: 'ledger', label: 'COA & Ledger', icon: <BookOpenCheck className="w-4 h-4" /> },
     {
       key: 'workflows',
-      label: 'Workflow Runs',
+      label: 'Workflows & Queue',
       icon: <Workflow className="w-4 h-4" />,
       badge: runs.filter((r) => r.status === 'WAITING_APPROVAL' || r.status === 'FAILED').length,
+    },
+    {
+      key: 'invoices',
+      label: 'Invoices & Refunds',
+      icon: <FileText className="w-4 h-4" />,
+      badge: refunds.filter((r) => r.status === 'WAITING_APPROVAL').length,
+    },
+    {
+      key: 'pos',
+      label: 'Purchase Orders',
+      icon: <ShoppingBag className="w-4 h-4" />,
+      badge: purchaseOrders.filter((p) => p.status === 'WAITING_APPROVAL').length,
     },
     {
       key: 'bills',
@@ -139,10 +197,10 @@ export default function AdminAccountingPage() {
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
-                  Accounting &amp; Workflow Automation
+                  Accounting &amp; HITL Automation Hub
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
-                  LKAS double-entry bookkeeping, durable step-checkpointed pipelines, COD clearing, and Zoho Mail automation.
+                  LKAS double-entry bookkeeping, durable Postgres job queue, PDF invoices, AI bill extraction, low-stock POs, and COD reconciliation.
                 </p>
               </div>
             </div>
@@ -150,10 +208,10 @@ export default function AdminAccountingPage() {
             <div className="flex items-center gap-2">
               {waitingApprovals > 0 && (
                 <button
-                  onClick={() => setActiveTab('bills')}
+                  onClick={() => setActiveTab('workflows')}
                   className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold"
                 >
-                  {waitingApprovals} Awaiting Approval
+                  {waitingApprovals} Awaiting HITL Approval
                 </button>
               )}
               <button
@@ -185,14 +243,14 @@ export default function AdminAccountingPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
+        <div className="flex flex-wrap gap-1.5 bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   active
                     ? 'bg-gray-900 text-white shadow-sm'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
@@ -214,7 +272,6 @@ export default function AdminAccountingPage() {
           })}
         </div>
 
-        {/* Active Tab View */}
         {activeTab === 'reports' && (
           <FinancialReportsTab
             reports={reports}
@@ -235,6 +292,25 @@ export default function AdminAccountingPage() {
         {activeTab === 'workflows' && (
           <WorkflowRunsTab
             runs={runs}
+            backgroundJobs={backgroundJobs}
+            replenishments={replenishments}
+            onDataChanged={() => loadAllData()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'invoices' && (
+          <InvoicesAndRefundsTab
+            invoices={invoices}
+            refunds={refunds}
+            onDataChanged={() => loadAllData()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'pos' && (
+          <PurchaseOrdersTab
+            purchaseOrders={purchaseOrders}
             onDataChanged={() => loadAllData()}
             onNotify={notify}
           />
