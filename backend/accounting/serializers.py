@@ -70,8 +70,8 @@ class JournalEntrySerializer(serializers.ModelSerializer):
     lines = JournalLineSerializer(many=True, read_only=True)
     total_debit = serializers.SerializerMethodField()
     total_credit = serializers.SerializerMethodField()
-    created_by_username = serializers.CharField(source="created_by.username", read_only=True, default="")
-    reversed_by_reference = serializers.CharField(source="reversed_by.reference", read_only=True, default="")
+    created_by_username = serializers.SerializerMethodField()
+    reversed_by_reference = serializers.SerializerMethodField()
 
     class Meta:
         model = JournalEntry
@@ -101,9 +101,15 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         total = sum((line.credit for line in obj.lines.all()), Decimal("0.00"))
         return str(total.quantize(Decimal("0.01")))
 
+    def get_created_by_username(self, obj: JournalEntry) -> str:
+        return obj.created_by.username if obj.created_by_id and obj.created_by else ""
+
+    def get_reversed_by_reference(self, obj: JournalEntry) -> str:
+        return obj.reversed_by.reference if obj.reversed_by_id and obj.reversed_by else ""
+
 
 class WorkflowRunSerializer(serializers.ModelSerializer):
-    approved_by_username = serializers.CharField(source="approved_by.username", read_only=True, default="")
+    approved_by_username = serializers.SerializerMethodField()
 
     class Meta:
         model = WorkflowRun
@@ -124,13 +130,16 @@ class WorkflowRunSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def get_approved_by_username(self, obj: WorkflowRun) -> str:
+        return obj.approved_by.username if obj.approved_by_id and obj.approved_by else ""
+
 
 class VendorBillSerializer(serializers.ModelSerializer):
-    expense_account_code = serializers.CharField(source="expense_account.code", read_only=True, default="")
-    expense_account_name = serializers.CharField(source="expense_account.name", read_only=True, default="")
-    ap_journal_reference = serializers.CharField(source="ap_journal_entry.reference", read_only=True, default="")
-    payment_journal_reference = serializers.CharField(source="payment_journal_entry.reference", read_only=True, default="")
-    approved_by_username = serializers.CharField(source="approved_by.username", read_only=True, default="")
+    expense_account_code = serializers.SerializerMethodField()
+    expense_account_name = serializers.SerializerMethodField()
+    ap_journal_reference = serializers.SerializerMethodField()
+    payment_journal_reference = serializers.SerializerMethodField()
+    approved_by_username = serializers.SerializerMethodField()
 
     class Meta:
         model = VendorBill
@@ -172,12 +181,29 @@ class VendorBillSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def get_expense_account_code(self, obj: VendorBill) -> str:
+        return obj.expense_account.code if obj.expense_account_id and obj.expense_account else ""
+
+    def get_expense_account_name(self, obj: VendorBill) -> str:
+        return obj.expense_account.name if obj.expense_account_id and obj.expense_account else ""
+
+    def get_ap_journal_reference(self, obj: VendorBill) -> str:
+        return obj.ap_journal_entry.reference if obj.ap_journal_entry_id and obj.ap_journal_entry else ""
+
+    def get_payment_journal_reference(self, obj: VendorBill) -> str:
+        return (
+            obj.payment_journal_entry.reference
+            if obj.payment_journal_entry_id and obj.payment_journal_entry
+            else ""
+        )
+
+    def get_approved_by_username(self, obj: VendorBill) -> str:
+        return obj.approved_by.username if obj.approved_by_id and obj.approved_by else ""
+
 
 class CourierShipmentSerializer(serializers.ModelSerializer):
-    order_fulfillment = serializers.CharField(source="order.fulfillment", read_only=True, default="")
-    settlement_journal_reference = serializers.CharField(
-        source="settlement_journal_entry.reference", read_only=True, default=""
-    )
+    order_fulfillment = serializers.SerializerMethodField()
+    settlement_journal_reference = serializers.SerializerMethodField()
 
     class Meta:
         model = CourierShipment
@@ -207,10 +233,20 @@ class CourierShipmentSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def get_order_fulfillment(self, obj: CourierShipment) -> str:
+        return obj.order.fulfillment if obj.order_id and obj.order else ""
+
+    def get_settlement_journal_reference(self, obj: CourierShipment) -> str:
+        return (
+            obj.settlement_journal_entry.reference
+            if obj.settlement_journal_entry_id and obj.settlement_journal_entry
+            else ""
+        )
+
 
 class InboundEmailLogSerializer(serializers.ModelSerializer):
-    vendor_bill_number = serializers.CharField(source="vendor_bill.bill_number", read_only=True, default="")
-    workflow_status = serializers.CharField(source="workflow_run.status", read_only=True, default="")
+    vendor_bill_number = serializers.SerializerMethodField()
+    workflow_status = serializers.SerializerMethodField()
 
     class Meta:
         model = InboundEmailLog
@@ -231,3 +267,9 @@ class InboundEmailLogSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def get_vendor_bill_number(self, obj: InboundEmailLog) -> str:
+        return obj.vendor_bill.bill_number if obj.vendor_bill_id and obj.vendor_bill else ""
+
+    def get_workflow_status(self, obj: InboundEmailLog) -> str:
+        return obj.workflow_run.status if obj.workflow_run_id and obj.workflow_run else ""

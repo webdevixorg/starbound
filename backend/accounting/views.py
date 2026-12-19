@@ -102,7 +102,12 @@ class JournalEntryViewSet(viewsets.ReadOnlyModelViewSet):
         search = (self.request.query_params.get("q") or "").strip()
         if search:
             qs = qs.filter(reference__icontains=search) | qs.filter(description__icontains=search)
-        return qs[:200]
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     def create(self, request):
         serializer = JournalEntryCreateSerializer(data=request.data)
@@ -206,7 +211,12 @@ class WorkflowRunViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(status=status_filter)
         if dept_filter:
             qs = qs.filter(department=dept_filter)
-        return qs[:200]
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
@@ -274,7 +284,12 @@ class VendorBillViewSet(viewsets.ModelViewSet):
         status_filter = self.request.query_params.get("status")
         if status_filter:
             qs = qs.filter(status=status_filter)
-        return qs[:200]
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @action(detail=True, methods=["post"], url_path="approve")
     def approve(self, request, pk=None):
@@ -324,7 +339,12 @@ class CourierShipmentViewSet(viewsets.ReadOnlyModelViewSet):
             qs = qs.filter(is_cod=True)
         if unsettled == "true":
             qs = qs.filter(is_cod=True, cod_settled=False)
-        return qs[:200]
+        return qs
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())[:200]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @action(detail=True, methods=["post"], url_path="settle-cod")
     def settle_cod(self, request, pk=None):
