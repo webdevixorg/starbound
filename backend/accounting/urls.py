@@ -1,6 +1,22 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
+from accounting.integrations_views import (
+    AdminMetaSocialPublishAPIView,
+    AdminMetaSocialTestAPIView,
+    AdminSMSSendTestAPIView,
+    AdminSentryTestAPIView,
+    AdminWhatsAppSendTestAPIView,
+    InitiatePaymentAPIView,
+    KokoNotifyWebhookAPIView,
+    MetaCAPIEventRelayAPIView,
+    MintpayNotifyWebhookAPIView,
+    PayHereNotifyWebhookAPIView,
+    PhoneOTPSendAPIView,
+    PhoneOTPVerifyAPIView,
+    PublicIntegrationConfigAPIView,
+    WhatsAppWebhookAPIView,
+)
 from accounting.mail_views import (
     AdminMailAttachmentDownloadAPIView,
     AdminMailFoldersAPIView,
@@ -83,6 +99,32 @@ urlpatterns = [
         ZohoSendTestEmailAPIView.as_view(),
         name="zoho-send-test",
     ),
+    # Admin test & publishing endpoints for WhatsApp, SMS, Meta Social, Sentry
+    path(
+        "admin/integrations/whatsapp/send-test/",
+        AdminWhatsAppSendTestAPIView.as_view(),
+        name="admin-whatsapp-send-test",
+    ),
+    path(
+        "admin/integrations/sms/send-test/",
+        AdminSMSSendTestAPIView.as_view(),
+        name="admin-sms-send-test",
+    ),
+    path(
+        "admin/integrations/meta-social/test/",
+        AdminMetaSocialTestAPIView.as_view(),
+        name="admin-meta-social-test",
+    ),
+    path(
+        "admin/integrations/meta-social/publish/",
+        AdminMetaSocialPublishAPIView.as_view(),
+        name="admin-meta-social-publish",
+    ),
+    path(
+        "admin/integrations/sentry/test/",
+        AdminSentryTestAPIView.as_view(),
+        name="admin-sentry-test",
+    ),
     # In-app Admin Mailbox (Zoho Mail REST API)
     path("admin/mail/folders/", AdminMailFoldersAPIView.as_view(), name="admin-mail-folders"),
     path("admin/mail/messages/", AdminMailMessagesAPIView.as_view(), name="admin-mail-messages"),
@@ -102,6 +144,16 @@ urlpatterns = [
         name="admin-mail-attachment-download",
     ),
     path("admin/mail/send/", AdminMailSendAPIView.as_view(), name="admin-mail-send"),
+    # Public browser-safe runtime config & Storefront Payments / OTP / CAPI
+    path(
+        "public/integrations/config/",
+        PublicIntegrationConfigAPIView.as_view(),
+        name="public-integrations-config",
+    ),
+    path("payments/initiate/", InitiatePaymentAPIView.as_view(), name="payments-initiate"),
+    path("messaging/otp/send/", PhoneOTPSendAPIView.as_view(), name="messaging-otp-send"),
+    path("messaging/otp/verify/", PhoneOTPVerifyAPIView.as_view(), name="messaging-otp-verify"),
+    path("analytics/meta-event/", MetaCAPIEventRelayAPIView.as_view(), name="analytics-meta-event"),
     # External inbound webhooks & scheduled cron trigger
     path(
         "webhooks/zoho-inbound/",
@@ -117,5 +169,25 @@ urlpatterns = [
         "webhooks/daily-ops-cron/",
         DailyOpsCronWebhookAPIView.as_view(),
         name="webhook-daily-ops-cron",
+    ),
+    path(
+        "webhooks/payhere-notify/",
+        PayHereNotifyWebhookAPIView.as_view(),
+        name="webhook-payhere-notify",
+    ),
+    path(
+        "webhooks/koko-notify/",
+        KokoNotifyWebhookAPIView.as_view(),
+        name="webhook-koko-notify",
+    ),
+    path(
+        "webhooks/mintpay-notify/",
+        MintpayNotifyWebhookAPIView.as_view(),
+        name="webhook-mintpay-notify",
+    ),
+    path(
+        "webhooks/whatsapp/",
+        WhatsAppWebhookAPIView.as_view(),
+        name="webhook-whatsapp",
     ),
 ]

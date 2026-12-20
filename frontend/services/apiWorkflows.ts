@@ -107,6 +107,76 @@ export interface IntegrationCredentialsResponse {
     has_cron_secret: boolean;
     cron_secret_hint: string;
   };
+  payments?: {
+    payhere: {
+      configured: boolean;
+      merchant_id: string;
+      sandbox: boolean;
+      has_merchant_secret: boolean;
+      merchant_secret_hint: string;
+    };
+    koko: {
+      configured: boolean;
+      merchant_id: string;
+      sandbox: boolean;
+      has_api_key: boolean;
+      api_key_hint: string;
+      has_private_key: boolean;
+      private_key_hint: string;
+    };
+    mintpay: {
+      configured: boolean;
+      merchant_id: string;
+      sandbox: boolean;
+      has_secret_key: boolean;
+      secret_key_hint: string;
+    };
+  };
+  messaging?: {
+    whatsapp: {
+      configured: boolean;
+      phone_number_id: string;
+      business_account_id: string;
+      has_access_token: boolean;
+      access_token_hint: string;
+      has_verify_token: boolean;
+      verify_token_hint: string;
+    };
+    sms: {
+      configured: boolean;
+      provider: 'notify_lk' | 'text_lk' | 'dialog_esms';
+      user_id: string;
+      sender_id: string;
+      has_api_key: boolean;
+      api_key_hint: string;
+    };
+  };
+  google_oauth?: {
+    configured: boolean;
+    client_id: string;
+    has_client_secret: boolean;
+    client_secret_hint: string;
+  };
+  analytics?: {
+    configured: boolean;
+    ga4_measurement_id: string;
+    meta_pixel_id: string;
+    has_meta_capi_token: boolean;
+    meta_capi_token_hint: string;
+  };
+  meta_social?: {
+    configured: boolean;
+    page_id: string;
+    instagram_account_id: string;
+    has_page_access_token: boolean;
+    page_access_token_hint: string;
+  };
+  sentry?: {
+    configured: boolean;
+    dsn_backend: string;
+    dsn_frontend: string;
+    environment: string;
+  };
 }
 
 export interface ZohoStatusResponse {

@@ -8,6 +8,9 @@ import {
   Sparkles,
   Mail,
   Truck,
+  CreditCard,
+  MessageSquare,
+  Globe,
   RefreshCw,
   Workflow,
   ShieldCheck,
@@ -28,11 +31,29 @@ import {
 import GeminiKeysTab from '@/components/Admin/Integrations/GeminiKeysTab';
 import ZohoWebhooksTab from '@/components/Admin/Integrations/ZohoWebhooksTab';
 import CourierAndAutomationKeysTab from '@/components/Admin/Integrations/CourierAndAutomationKeysTab';
+import PaymentsGatewaysTab from '@/components/Admin/Integrations/PaymentsGatewaysTab';
+import MessagingTab from '@/components/Admin/Integrations/MessagingTab';
+import GrowthAndMonitoringTab from '@/components/Admin/Integrations/GrowthAndMonitoringTab';
 import AiPromotionsAndAuditTab from '@/components/Admin/Integrations/AiPromotionsAndAuditTab';
 
-type IntegrationTabKey = 'ai' | 'zoho' | 'courier' | 'ai-audit';
+type IntegrationTabKey =
+  | 'ai'
+  | 'zoho'
+  | 'payments'
+  | 'messaging'
+  | 'growth'
+  | 'courier'
+  | 'ai-audit';
 
-const VALID_TABS: IntegrationTabKey[] = ['ai', 'zoho', 'courier', 'ai-audit'];
+const VALID_TABS: IntegrationTabKey[] = [
+  'ai',
+  'zoho',
+  'payments',
+  'messaging',
+  'growth',
+  'courier',
+  'ai-audit',
+];
 
 const DEFAULT_MODELS: SupportedGeminiModel[] = [
   { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Recommended - Fast & Balanced)' },
@@ -122,6 +143,23 @@ function AdminIntegrationsContent() {
   const courierConfigured = Boolean(zohoStatus?.credentials?.courier.configured);
   const cronConfigured = Boolean(zohoStatus?.credentials?.automation.has_cron_secret);
 
+  const payCreds = zohoStatus?.credentials?.payments;
+  const paymentCount = [
+    payCreds?.payhere.configured,
+    payCreds?.koko.configured,
+    payCreds?.mintpay.configured,
+  ].filter(Boolean).length;
+
+  const msgCreds = zohoStatus?.credentials?.messaging;
+  const messagingCount = [msgCreds?.whatsapp.configured, msgCreds?.sms.configured].filter(Boolean).length;
+
+  const growthCount = [
+    zohoStatus?.credentials?.google_oauth?.configured,
+    zohoStatus?.credentials?.analytics?.configured,
+    zohoStatus?.credentials?.meta_social?.configured,
+    zohoStatus?.credentials?.sentry?.configured,
+  ].filter(Boolean).length;
+
   const tabs: Array<{
     key: IntegrationTabKey;
     label: string;
@@ -142,6 +180,27 @@ function AdminIntegrationsContent() {
       icon: <Mail className="w-4 h-4" />,
       statusText: zohoConfigured ? 'Connected' : 'Dry-run',
       ok: zohoConfigured,
+    },
+    {
+      key: 'payments',
+      label: 'Payments (PayHere/BNPL)',
+      icon: <CreditCard className="w-4 h-4" />,
+      statusText: paymentCount > 0 ? `${paymentCount}/3 live` : 'Setup',
+      ok: paymentCount > 0,
+    },
+    {
+      key: 'messaging',
+      label: 'WhatsApp & SMS',
+      icon: <MessageSquare className="w-4 h-4" />,
+      statusText: messagingCount > 0 ? `${messagingCount}/2 live` : 'Setup',
+      ok: messagingCount > 0,
+    },
+    {
+      key: 'growth',
+      label: 'OAuth, Analytics & Sentry',
+      icon: <Globe className="w-4 h-4" />,
+      statusText: growthCount > 0 ? `${growthCount}/4 live` : 'Setup',
+      ok: growthCount > 0,
     },
     {
       key: 'courier',
@@ -175,13 +234,20 @@ function AdminIntegrationsContent() {
                   Integrations &amp; API Key Vault
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
-                  Manage Fernet-encrypted keys for Gemini AI, Zoho Mail OAuth, Courier APIs,
-                  webhooks, cron secrets, AI promotion rules, and credential audit logs.
+                  Manage Fernet-encrypted keys for Gemini AI, Zoho Mail, PayHere/Koko/Mintpay,
+                  WhatsApp/SMS, Google Sign-In, GA4/Meta Pixel, Meta Social, Courier, Cron &amp; Sentry.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin/mail"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#FF003E]" />
+                Mail
+              </Link>
               <Link
                 href="/admin/workflows"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50"
@@ -263,6 +329,30 @@ function AdminIntegrationsContent() {
 
         {activeTab === 'zoho' && (
           <ZohoWebhooksTab
+            zohoStatus={zohoStatus}
+            onRefresh={() => loadAllKeys()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'payments' && (
+          <PaymentsGatewaysTab
+            zohoStatus={zohoStatus}
+            onRefresh={() => loadAllKeys()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'messaging' && (
+          <MessagingTab
+            zohoStatus={zohoStatus}
+            onRefresh={() => loadAllKeys()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'growth' && (
+          <GrowthAndMonitoringTab
             zohoStatus={zohoStatus}
             onRefresh={() => loadAllKeys()}
             onNotify={notify}

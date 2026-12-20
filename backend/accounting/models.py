@@ -639,12 +639,63 @@ class IntegrationSettings(models.Model):
     courier_api_key = EncryptedCharField(blank=True, default="")
     courier_webhook_secret = EncryptedCharField(blank=True, default="")
 
+    class SmsProvider(models.TextChoices):
+        NOTIFY_LK = "notify_lk", "Notify.lk (Sri Lanka)"
+        TEXT_LK = "text_lk", "Text.lk (Sri Lanka)"
+        DIALOG_ESMS = "dialog_esms", "Dialog eSMS (Sri Lanka)"
+
     # HITL & Scheduled Cron Settings
     admin_alert_email = models.EmailField(blank=True, default="info@logivis.com")
     refund_hitl_threshold_lkr = models.DecimalField(
         max_digits=14, decimal_places=2, default=Decimal("10000.00")
     )
     automation_cron_secret = EncryptedCharField(blank=True, default="")
+
+    # Sri Lankan Payment Gateways — PayHere + Koko + Mintpay BNPL
+    payhere_merchant_id = models.CharField(max_length=80, blank=True, default="")
+    payhere_merchant_secret = EncryptedCharField(blank=True, default="")
+    payhere_sandbox = models.BooleanField(default=True)
+
+    koko_merchant_id = models.CharField(max_length=80, blank=True, default="")
+    koko_api_key = EncryptedCharField(blank=True, default="")
+    koko_private_key = EncryptedCharField(blank=True, default="")
+    koko_sandbox = models.BooleanField(default=True)
+
+    mintpay_merchant_id = models.CharField(max_length=80, blank=True, default="")
+    mintpay_secret_key = EncryptedCharField(blank=True, default="")
+    mintpay_sandbox = models.BooleanField(default=True)
+
+    # WhatsApp Business Cloud API & Sri Lankan SMS Gateway
+    whatsapp_phone_number_id = models.CharField(max_length=80, blank=True, default="")
+    whatsapp_business_account_id = models.CharField(max_length=80, blank=True, default="")
+    whatsapp_access_token = EncryptedCharField(blank=True, default="")
+    whatsapp_verify_token = EncryptedCharField(blank=True, default="")
+
+    sms_provider = models.CharField(
+        max_length=24, choices=SmsProvider.choices, default=SmsProvider.NOTIFY_LK
+    )
+    sms_user_id = models.CharField(max_length=80, blank=True, default="")
+    sms_api_key = EncryptedCharField(blank=True, default="")
+    sms_sender_id = models.CharField(max_length=32, blank=True, default="Logivis")
+
+    # Google Sign-In OAuth
+    google_oauth_client_id = models.CharField(max_length=255, blank=True, default="")
+    google_oauth_client_secret = EncryptedCharField(blank=True, default="")
+
+    # Analytics & Ad Attribution (GA4 + Meta Pixel & Conversions API)
+    ga4_measurement_id = models.CharField(max_length=64, blank=True, default="")
+    meta_pixel_id = models.CharField(max_length=64, blank=True, default="")
+    meta_capi_access_token = EncryptedCharField(blank=True, default="")
+
+    # Meta Graph API (Facebook Page & Instagram Auto-Publishing)
+    meta_page_id = models.CharField(max_length=80, blank=True, default="")
+    meta_instagram_account_id = models.CharField(max_length=80, blank=True, default="")
+    meta_page_access_token = EncryptedCharField(blank=True, default="")
+
+    # Sentry Error Monitoring
+    sentry_dsn_backend = models.CharField(max_length=255, blank=True, default="")
+    sentry_dsn_frontend = models.CharField(max_length=255, blank=True, default="")
+    sentry_environment = models.CharField(max_length=40, blank=True, default="production")
 
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

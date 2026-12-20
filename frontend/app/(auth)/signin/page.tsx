@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import UserIcon from '@/components/UI/Icons/User';
 import EyeIcon from '@/components/UI/Icons/Eye';
 import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
-import GoogleIcon from '@/components/UI/Icons/Google';
+import GoogleSignInButton from '@/components/Auth/GoogleSignInButton';
 import FaceBookIcon from '@/components/UI/Icons/FaceBook';
 import AppleIcon from '@/components/UI/Icons/Apple';
 import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
@@ -271,17 +271,8 @@ const SignInContent: React.FC = () => {
               </div>
 
               {/* Social login buttons */}
-              <div className="flex gap-4 flex-wrap">
-                <button
-                  type="button"
-                  aria-label="Sign in with Google"
-                  onClick={() => toast.info('Google login coming soon!')}
-                  className="flex-1 flex items-center justify-center px-4 h-12 bg-blue-100 hover:bg-blue-200 text-blue-500 rounded-md"
-                  disabled={isLoading}
-                >
-                  <GoogleIcon className="mr-2" />
-                  Sign in with Google
-                </button>
+              <div className="flex gap-4 flex-wrap items-center">
+                <GoogleSignInButton disabled={isLoading} />
 
                 <button
                   type="button"

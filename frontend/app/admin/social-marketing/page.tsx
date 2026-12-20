@@ -56,6 +56,7 @@ import SocialCardCanvas from '@/components/Admin/SocialMarketing/SocialCardCanva
 import CampaignQueue from '@/components/Admin/SocialMarketing/CampaignQueue';
 import UtmAndHashtagTools from '@/components/Admin/SocialMarketing/UtmAndHashtagTools';
 import AiShortVideoStudio from '@/components/Admin/SocialMarketing/AiShortVideoStudio';
+import { extractApiError, publishMetaSocialPost } from '@/services/apiIntegrations';
 
 type StudioTab = 'studio' | 'video' | 'graphics' | 'queue' | 'tools';
 
@@ -430,6 +431,36 @@ export default function AdminSocialMarketingPage() {
       (p) => `=== ${p.toUpperCase()} ===\n${formatFullPlatformPost(p, campaign.generated_copy, campaign.utm_url)}`
     );
     handleCopy(`pack-${campaign.id}`, sections.join('\n\n'), 'Copied full 4-platform campaign pack!');
+  };
+
+  const [publishingMeta, setPublishingMeta] = useState<'facebook' | 'instagram' | null>(null);
+
+  const handlePublishMeta = async (target: 'facebook' | 'instagram') => {
+    const message = formatFullPlatformPost(target, copyBundle, utmUrl);
+    if (!message.trim()) {
+      toast.error(`Generate or type a ${target} caption first.`);
+      return;
+    }
+    try {
+      setPublishingMeta(target);
+      const res = await publishMetaSocialPost({
+        target,
+        message,
+        image_url: campaignImageUrl || undefined,
+        link: utmUrl || undefined,
+        scheduled_for: target === 'facebook' && scheduledFor ? scheduledFor : undefined,
+        campaign_id: campaignId || undefined,
+      });
+      const postId = res.results?.[target]?.post_id || 'OK';
+      toast.success(
+        `Published to ${target === 'facebook' ? 'Facebook Page' : 'Instagram'}! Post ID: ${postId}`,
+      );
+      await loadCampaigns();
+    } catch (err) {
+      toast.error(extractApiError(err, `Failed to publish to ${target}. Check Meta Graph keys in Integrations & Keys.`));
+    } finally {
+      setPublishingMeta(null);
+    }
   };
 
   const handleMarkPublished = async (campaign: SocialCampaignRecord) => {
@@ -1192,6 +1223,26 @@ export default function AdminSocialMarketingPage() {
                       <ExternalLink className="w-3.5 h-3.5" />
                       Share Facebook
                     </a>
+
+                    <button
+                      type="button"
+                      disabled={publishingMeta !== null}
+                      onClick={() => handlePublishMeta('facebook')}
+                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      {publishingMeta === 'facebook' ? 'Publishing FB...' : 'Publish to Facebook'}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={publishingMeta !== null}
+                      onClick={() => handlePublishMeta('instagram')}
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      {publishingMeta === 'instagram' ? 'Publishing IG...' : 'Publish to Instagram'}
+                    </button>
 
                     <button
                       type="button"

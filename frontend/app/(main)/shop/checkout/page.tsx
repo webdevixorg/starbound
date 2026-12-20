@@ -7,6 +7,12 @@ import { formatCurrency } from '@/helpers/common';
 import { useCart } from '@/context/CartContext';
 import { createOrder } from '@/services/apiProducts';
 import { validateAIPromoCode } from '@/services/apiAiEngine';
+import {
+  extractApiError,
+  initiateGatewayPayment,
+  submitGatewayFormPost,
+} from '@/services/apiIntegrations';
+import { trackBeginCheckout, trackPurchase } from '@/utils/analytics';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { countries } from '@/modules/country';
 import SafeImage from '@/components/UI/SafeImage';
@@ -32,7 +38,7 @@ const CheckoutPage: React.FC = () => {
   const [shipToDifferentAddress, setShipToDifferentAddress] =
     useState<boolean>(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<string>('bank');
+    useState<string>('payhere');
   const [couponCode, setCouponCode] = useState('');
   const [appliedPromoLabel, setAppliedPromoLabel] = useState('');
   const [promoStatus, setPromoStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -316,21 +322,33 @@ const CheckoutPage: React.FC = () => {
 
   const paymentMethods = [
     {
+      id: 'payhere',
+      label: 'PayHere — Visa, Mastercard, LankaQR, Frimi & eZ Cash',
+      details:
+        'Pay securely in LKR via PayHere (Sri Lanka Central Bank approved). Supports Visa, Mastercard, Amex, LankaQR, Frimi, Genie, and eZ Cash.',
+    },
+    {
+      id: 'koko',
+      label: 'Koko — Pay in 3 Interest-Free Installments',
+      details:
+        'Split your auto parts order into 3 easy interest-free monthly installments with Koko BNPL.',
+    },
+    {
+      id: 'mintpay',
+      label: 'Mintpay — 3 Monthly Installments',
+      details:
+        'Buy now and pay in 3 interest-free installments via Mintpay Sri Lanka.',
+    },
+    {
+      id: 'cod',
+      label: 'Cash on delivery (Island-Wide)',
+      details: 'Pay in cash when your order arrives at your doorstep anywhere in Sri Lanka.',
+    },
+    {
       id: 'bank',
       label: 'Direct bank transfer',
       details:
         'Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account.',
-    },
-    {
-      id: 'cc',
-      label: 'Credit Card payments',
-      details:
-        'Please make a payment using your credit card. Enter your card details at checkout to complete the transaction securely.',
-    },
-    {
-      id: 'cod',
-      label: 'Cash on delivery',
-      details: 'Pay with cash upon delivery.',
     },
   ];
 
@@ -358,6 +376,18 @@ const CheckoutPage: React.FC = () => {
       quantity: item.quantity,
     }));
 
+    const analyticsItems = state.items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      price: Number(item.price || 0),
+      quantity: item.quantity,
+    }));
+    const estimatedTotal = analyticsItems.reduce(
+      (sum, item) => sum + item.price * (item.quantity || 1),
+      0
+    );
+    trackBeginCheckout(analyticsItems, estimatedTotal);
+
     const transactionData = {
       billing_data: billingData,
       ...(shipToDifferentAddress && { shippingData }),
@@ -369,7 +399,15 @@ const CheckoutPage: React.FC = () => {
 
     try {
       const result = await createOrder(transactionData);
-      console.log('Order placed successfully! Order ID: ' + result.order_id);
+      const createdOrderId = result.id ?? result.order_id;
+
+      trackPurchase({
+        orderId: createdOrderId,
+        items: analyticsItems,
+        totalValue: estimatedTotal,
+        email: billingData.email,
+        phone: billingData.phone,
+      });
 
       // Clear the cart from localStorage (client-side only)
       if (typeof window !== 'undefined') {
@@ -379,8 +417,31 @@ const CheckoutPage: React.FC = () => {
       // Clear cart from context
       dispatch({ type: 'CLEAR_CART', payload: {} });
 
+      // Redirect to live Sri Lankan payment gateway when selected
+      if (
+        selectedPaymentMethod === 'payhere' ||
+        selectedPaymentMethod === 'koko' ||
+        selectedPaymentMethod === 'mintpay'
+      ) {
+        try {
+          const gatewaySession = await initiateGatewayPayment(
+            createdOrderId,
+            selectedPaymentMethod
+          );
+          if (gatewaySession.action_url && gatewaySession.fields) {
+            submitGatewayFormPost(gatewaySession.action_url, gatewaySession.fields);
+            return;
+          }
+        } catch (gwErr) {
+          console.warn(
+            'Payment gateway not live yet; falling back to order-received page:',
+            extractApiError(gwErr, 'Gateway unavailable')
+          );
+        }
+      }
+
       // Navigate to the OrderReceived page using Next.js router
-      router.push(`/shop/checkout/order-received/${result.id}`);
+      router.push(`/shop/checkout/order-received/${createdOrderId}`);
     } catch (error) {
       console.error('Error:', error);
       if (error instanceof Error) {

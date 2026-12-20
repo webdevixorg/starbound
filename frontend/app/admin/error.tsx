@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import { captureFrontendException } from '@/utils/sentry';
 
 export default function Error({
   error,
@@ -11,8 +12,9 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
+    // Log the error to console and Sentry error monitoring
     console.error('Route segment error caught:', error);
+    captureFrontendException(error, { digest: error.digest, segment: 'admin' });
   }, [error]);
 
   return (

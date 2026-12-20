@@ -1,0 +1,399 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import {
+  MessageSquare,
+  Smartphone,
+  Save,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Copy,
+  Check,
+  Trash2,
+} from 'lucide-react';
+import {
+  extractApiError,
+  saveIntegrationCredentials,
+  ZohoStatusResponse,
+} from '@/services/apiWorkflows';
+import { sendSmsTest, sendWhatsAppTest } from '@/services/apiIntegrations';
+
+interface Props {
+  zohoStatus: ZohoStatusResponse | null;
+  onRefresh: () => Promise<void>;
+  onNotify: (msg: string, type?: 'success' | 'error') => void;
+}
+
+export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props) {
+  const msg = zohoStatus?.credentials?.messaging;
+
+  const [waPhoneId, setWaPhoneId] = useState('');
+  const [waBusinessId, setWaBusinessId] = useState('');
+  const [waToken, setWaToken] = useState('');
+  const [waVerifyToken, setWaVerifyToken] = useState('');
+
+  const [smsProvider, setSmsProvider] = useState<'notify_lk' | 'text_lk' | 'dialog_esms'>('notify_lk');
+  const [smsUserId, setSmsUserId] = useState('');
+  const [smsApiKey, setSmsApiKey] = useState('');
+  const [smsSenderId, setSmsSenderId] = useState('Logivis');
+
+  const [saving, setSaving] = useState(false);
+  const [copiedWebhook, setCopiedWebhook] = useState(false);
+
+  const [waTestPhone, setWaTestPhone] = useState('');
+  const [waTestBody, setWaTestBody] = useState('Hello from Logivis Automotive WhatsApp alerts!');
+  const [sendingWa, setSendingWa] = useState(false);
+
+  const [smsTestPhone, setSmsTestPhone] = useState('');
+  const [smsTestBody, setSmsTestBody] = useState('Logivis Automotive SMS gateway test message.');
+  const [sendingSms, setSendingSms] = useState(false);
+
+  useEffect(() => {
+    if (!msg) return;
+    setWaPhoneId(msg.whatsapp.phone_number_id || '');
+    setWaBusinessId(msg.whatsapp.business_account_id || '');
+    setSmsProvider(msg.sms.provider || 'notify_lk');
+    setSmsUserId(msg.sms.user_id || '');
+    setSmsSenderId(msg.sms.sender_id || 'Logivis');
+  }, [msg]);
+
+  const apiBase = (
+    process.env.NEXT_PUBLIC_API_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : 'https://api.logivis.com')
+  )
+    .replace(/\/+$/, '')
+    .replace(/\/api$/, '');
+  const waWebhookUrl = `${apiBase}/api/webhooks/whatsapp/`;
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSaving(true);
+      await saveIntegrationCredentials({
+        whatsapp_phone_number_id: waPhoneId.trim(),
+        whatsapp_business_account_id: waBusinessId.trim(),
+        whatsapp_access_token: waToken.trim() || undefined,
+        whatsapp_verify_token: waVerifyToken.trim() || undefined,
+        sms_provider: smsProvider,
+        sms_user_id: smsUserId.trim(),
+        sms_api_key: smsApiKey.trim() || undefined,
+        sms_sender_id: smsSenderId.trim() || 'Logivis',
+      });
+      setWaToken('');
+      setWaVerifyToken('');
+      setSmsApiKey('');
+      onNotify('WhatsApp Cloud API & Sri Lankan SMS credentials encrypted and saved.');
+      await onRefresh();
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to save messaging credentials.'), 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClear = async (field: string, label: string) => {
+    if (!window.confirm(`Clear ${label} from Neon DB?`)) return;
+    try {
+      await saveIntegrationCredentials({ [`clear_${field}`]: true });
+      onNotify(`Cleared ${label}.`);
+      await onRefresh();
+    } catch (err) {
+      onNotify(extractApiError(err, `Failed to clear ${label}.`), 'error');
+    }
+  };
+
+  const handleTestWa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSendingWa(true);
+      const res = await sendWhatsAppTest({ to_phone: waTestPhone.trim(), message: waTestBody.trim() });
+      onNotify(
+        res.dry_run
+          ? `WhatsApp dry-run simulated to ${res.to} (add credentials above to send live).`
+          : `WhatsApp message sent live to ${res.to}! ID: ${res.message_id}`,
+      );
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to send WhatsApp test.'), 'error');
+    } finally {
+      setSendingWa(false);
+    }
+  };
+
+  const handleTestSms = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSendingSms(true);
+      const res = await sendSmsTest({ to_phone: smsTestPhone.trim(), message: smsTestBody.trim() });
+      onNotify(
+        res.dry_run
+          ? `SMS (${res.provider}) dry-run simulated to ${res.to}.`
+          : `SMS sent live via ${res.provider} to ${res.to}!`,
+      );
+    } catch (err) {
+      onNotify(extractApiError(err, 'Failed to send test SMS.'), 'error');
+    } finally {
+      setSendingSms(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Status */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div
+          className={`p-3.5 rounded-xl border ${
+            msg?.whatsapp.configured
+              ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900'
+              : 'bg-gray-50 border-gray-200 text-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between font-semibold">
+            <span className="inline-flex items-center gap-1.5">
+              <MessageSquare className="w-4 h-4 text-emerald-600" /> WhatsApp Business Cloud API
+            </span>
+            {msg?.whatsapp.configured ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-gray-400" />
+            )}
+          </div>
+          <div className="mt-1 font-mono text-[11px] opacity-80">
+            {msg?.whatsapp.configured ? `Phone ID: ${msg.whatsapp.phone_number_id}` : 'Dry-run mode'}
+          </div>
+        </div>
+
+        <div
+          className={`p-3.5 rounded-xl border ${
+            msg?.sms.configured
+              ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900'
+              : 'bg-gray-50 border-gray-200 text-gray-600'
+          }`}
+        >
+          <div className="flex items-center justify-between font-semibold">
+            <span className="inline-flex items-center gap-1.5">
+              <Smartphone className="w-4 h-4 text-indigo-600" /> Sri Lankan SMS Gateway (COD OTP &amp; Alerts)
+            </span>
+            {msg?.sms.configured ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-gray-400" />
+            )}
+          </div>
+          <div className="mt-1 font-mono text-[11px] opacity-80">
+            {msg?.sms.configured
+              ? `${msg.sms.provider} · Sender: ${msg.sms.sender_id}`
+              : 'Dry-run mode'}
+          </div>
+        </div>
+      </div>
+
+      {/* Credentials Form */}
+      <form
+        onSubmit={handleSave}
+        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-5"
+      >
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h4 className="font-semibold text-gray-900 text-sm">WhatsApp &amp; SMS Credentials</h4>
+            <p className="text-xs text-gray-500">
+              Powers order confirmations, COD OTP verification (`/api/messaging/otp/send/`), and dispatch updates.
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800 disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" />
+            {saving ? 'Saving...' : 'Save Messaging Keys'}
+          </button>
+        </div>
+
+        {/* WhatsApp */}
+        <div className="p-4 rounded-xl bg-slate-50/70 border border-gray-100 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-gray-900">Meta WhatsApp Business Cloud API</span>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(waWebhookUrl);
+                setCopiedWebhook(true);
+                setTimeout(() => setCopiedWebhook(false), 2000);
+                onNotify('Copied WhatsApp webhook callback URL.');
+              }}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+            >
+              {copiedWebhook ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              Webhook: {waWebhookUrl}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Phone Number ID</label>
+              <input
+                placeholder="e.g. 1054298..."
+                value={waPhoneId}
+                onChange={(e) => setWaPhoneId(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">WABA ID (optional)</label>
+              <input
+                placeholder="Business Account ID"
+                value={waBusinessId}
+                onChange={(e) => setWaBusinessId(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="flex items-center justify-between text-xs font-medium text-gray-600 mb-1">
+                <span>Access Token {msg?.whatsapp.access_token_hint && `(${msg.whatsapp.access_token_hint})`}</span>
+                {msg?.whatsapp.has_access_token && (
+                  <button type="button" onClick={() => handleClear('whatsapp_access_token', 'WhatsApp Access Token')} className="text-gray-400 hover:text-red-600">
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+              </label>
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder="Permanent System User Token"
+                value={waToken}
+                onChange={(e) => setWaToken(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Webhook Verify Token {msg?.whatsapp.verify_token_hint && `(${msg.whatsapp.verify_token_hint})`}
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. logivis_wa_verify"
+                value={waVerifyToken}
+                onChange={(e) => setWaVerifyToken(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* SMS */}
+        <div className="p-4 rounded-xl bg-slate-50/70 border border-gray-100 space-y-3">
+          <div className="text-xs font-bold text-gray-900">Sri Lankan SMS Gateway</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Provider</label>
+              <select
+                value={smsProvider}
+                onChange={(e) => setSmsProvider(e.target.value as typeof smsProvider)}
+                className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl font-medium"
+              >
+                <option value="notify_lk">Notify.lk (Sri Lanka)</option>
+                <option value="text_lk">Text.lk (Sri Lanka)</option>
+                <option value="dialog_esms">Dialog eSMS (Sri Lanka)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                User ID (Notify.lk)
+              </label>
+              <input
+                placeholder="e.g. 24519"
+                value={smsUserId}
+                onChange={(e) => setSmsUserId(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="flex items-center justify-between text-xs font-medium text-gray-600 mb-1">
+                <span>API Key / Token {msg?.sms.api_key_hint && `(${msg.sms.api_key_hint})`}</span>
+                {msg?.sms.has_api_key && (
+                  <button type="button" onClick={() => handleClear('sms_api_key', 'SMS API Key')} className="text-gray-400 hover:text-red-600">
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+              </label>
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder="Gateway API Key"
+                value={smsApiKey}
+                onChange={(e) => setSmsApiKey(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Sender ID</label>
+              <input
+                placeholder="Logivis"
+                value={smsSenderId}
+                onChange={(e) => setSmsSenderId(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
+      </form>
+
+      {/* Live Test Senders */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onSubmit={handleTestWa} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+          <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
+            <MessageSquare className="w-4 h-4 text-emerald-600" /> Test WhatsApp Message
+          </h4>
+          <input
+            required
+            placeholder="Sri Lankan phone (e.g. 0773700121)"
+            value={waTestPhone}
+            onChange={(e) => setWaTestPhone(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+          />
+          <textarea
+            rows={2}
+            value={waTestBody}
+            onChange={(e) => setWaTestBody(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+          />
+          <button
+            type="submit"
+            disabled={sendingWa}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <Send className="w-3.5 h-3.5" />
+            {sendingWa ? 'Sending...' : 'Send Test WhatsApp'}
+          </button>
+        </form>
+
+        <form onSubmit={handleTestSms} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+          <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
+            <Smartphone className="w-4 h-4 text-indigo-600" /> Test Sri Lankan SMS
+          </h4>
+          <input
+            required
+            placeholder="Sri Lankan phone (e.g. 0773700121)"
+            value={smsTestPhone}
+            onChange={(e) => setSmsTestPhone(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+          />
+          <textarea
+            rows={2}
+            value={smsTestBody}
+            onChange={(e) => setSmsTestBody(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+          />
+          <button
+            type="submit"
+            disabled={sendingSms}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50"
+          >
+            <Send className="w-3.5 h-3.5" />
+            {sendingSms ? 'Sending...' : 'Send Test SMS'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

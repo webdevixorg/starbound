@@ -2,6 +2,7 @@ from django.urls import path
 from .views import (
     SignUpView, 
     SignInView,
+    GoogleSignInView,
     PasswordResetRequestView,
     PasswordResetConfirmView,
     PasswordResetValidateView,
@@ -16,6 +17,9 @@ urlpatterns = [
 
     # Route for user login
     path('signin/', SignInView.as_view(), name='signin'),
+
+    # Route for Google OAuth Sign-In (Google Identity Services ID token)
+    path('auth/google/', GoogleSignInView.as_view(), name='google_signin'),
     
     # Password reset endpoints
     path('auth/password/reset/request/', PasswordResetRequestView.as_view(), name='password_reset_request'),

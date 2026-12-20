@@ -714,9 +714,41 @@ class IntegrationCredentialsAPIView(APIView):
             "courier_partner_name",
             "courier_api_url",
             "admin_alert_email",
+            "payhere_merchant_id",
+            "koko_merchant_id",
+            "mintpay_merchant_id",
+            "whatsapp_phone_number_id",
+            "whatsapp_business_account_id",
+            "sms_provider",
+            "sms_user_id",
+            "sms_sender_id",
+            "google_oauth_client_id",
+            "ga4_measurement_id",
+            "meta_pixel_id",
+            "meta_page_id",
+            "meta_instagram_account_id",
+            "sentry_dsn_backend",
+            "sentry_dsn_frontend",
+            "sentry_environment",
         ):
             if plain_field in data and data[plain_field] is not None:
                 setattr(settings_obj, plain_field, str(data[plain_field]).strip())
+
+        for bool_field in (
+            "payhere_sandbox",
+            "koko_sandbox",
+            "mintpay_sandbox",
+        ):
+            if bool_field in data and data[bool_field] is not None:
+                raw_bool = data[bool_field]
+                if isinstance(raw_bool, bool):
+                    setattr(settings_obj, bool_field, raw_bool)
+                else:
+                    setattr(
+                        settings_obj,
+                        bool_field,
+                        str(raw_bool).strip().lower() in ("1", "true", "yes", "on"),
+                    )
 
         if "refund_hitl_threshold_lkr" in data and data["refund_hitl_threshold_lkr"] not in (None, ""):
             try:
@@ -737,6 +769,16 @@ class IntegrationCredentialsAPIView(APIView):
             "courier_api_key",
             "courier_webhook_secret",
             "automation_cron_secret",
+            "payhere_merchant_secret",
+            "koko_api_key",
+            "koko_private_key",
+            "mintpay_secret_key",
+            "whatsapp_access_token",
+            "whatsapp_verify_token",
+            "sms_api_key",
+            "google_oauth_client_secret",
+            "meta_capi_access_token",
+            "meta_page_access_token",
         ):
             if data.get(f"clear_{secret_field}") is True:
                 setattr(settings_obj, secret_field, "")
@@ -894,7 +936,11 @@ class CourierStatusWebhookAPIView(APIView):
 
     def post(self, request):
         expected_secret = get_courier_credentials()["webhook_secret"]
-        provided_secret = (request.headers.get("X-Courier-Webhook-Secret") or "").strip()
+        provided_secret = (
+            request.headers.get("X-Courier-Webhook-Secret")
+            or request.headers.get("X-Webhook-Secret")
+            or ""
+        ).strip()
 
         if expected_secret:
             if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):

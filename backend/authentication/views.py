@@ -145,6 +145,95 @@ class StarBoundTokenObtainPairView(TokenObtainPairView):
     throttle_classes = [LoginRateThrottle]
 
 
+class GoogleSignInView(generics.GenericAPIView):
+    """
+    Verify a Google Identity Services ID token (credential), create or match the local
+    Django User by verified email, assign Customer group if new, and issue standard JWTs.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [LoginRateThrottle]
+
+    def post(self, request, *args, **kwargs):
+        import re
+        import secrets
+        import requests as http_requests
+        from accounting.services.credentials_service import get_google_oauth_credentials
+
+        credential = str(request.data.get("credential") or "").strip()
+        if not credential:
+            return Response({"detail": "Google ID token (credential) is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        google_creds = get_google_oauth_credentials()
+        expected_client_id = google_creds["client_id"]
+        if not expected_client_id:
+            return Response(
+                {"detail": "Google Sign-In is not configured yet. Add Google OAuth Client ID in Admin → Integrations & Keys."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        try:
+            verify_resp = http_requests.get(
+                "https://oauth2.googleapis.com/tokeninfo",
+                params={"id_token": credential},
+                timeout=10,
+            )
+        except Exception as exc:
+            return Response({"detail": f"Unable to verify Google token: {exc}"}, status=status.HTTP_502_BAD_GATEWAY)
+
+        if not verify_resp.ok:
+            return Response({"detail": "Invalid or expired Google credential."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        info = verify_resp.json()
+        aud = str(info.get("aud") or "").strip()
+        iss = str(info.get("iss") or "").strip()
+        email = str(info.get("email") or "").strip().lower()
+        email_verified = str(info.get("email_verified") or "").strip().lower() == "true"
+
+        if aud != expected_client_id:
+            return Response({"detail": "Google token audience does not match configured Client ID."}, status=status.HTTP_401_UNAUTHORIZED)
+        if iss not in ("accounts.google.com", "https://accounts.google.com"):
+            return Response({"detail": "Invalid Google token issuer."}, status=status.HTTP_401_UNAUTHORIZED)
+        if not email or not email_verified:
+            return Response({"detail": "Google account email is not verified."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        user = User.objects.filter(email__iexact=email).first()
+        created = False
+        if user is None:
+            base_username = re.sub(r"[^a-zA-Z0-9._-]+", "", email.split("@")[0])[:24] or "user"
+            candidate = base_username
+            while User.objects.filter(username__iexact=candidate).exists():
+                candidate = f"{base_username[:18]}_{secrets.token_hex(3)}"
+
+            first_name = str(info.get("given_name") or "").strip()[:150]
+            last_name = str(info.get("family_name") or "").strip()[:150]
+            user = User.objects.create_user(
+                username=candidate,
+                email=email,
+                password=secrets.token_urlsafe(32),
+                first_name=first_name,
+                last_name=last_name,
+            )
+            customer_group, _ = Group.objects.get_or_create(name="Customer")
+            user.groups.add(customer_group)
+            created = True
+
+        if not user.is_active:
+            return Response({"detail": "Account is disabled."}, status=status.HTTP_403_FORBIDDEN)
+
+        refresh = CustomTokenObtainPairSerializer.get_token(user)
+        access_token = getattr(refresh, "access_token", refresh)
+        return Response(
+            {
+                "refresh": str(refresh),
+                "access": str(access_token),
+                "user": UserSerializer(user).data,
+                "created": created,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
 @method_decorator(csrf_exempt, name='dispatch')
 class PasswordResetRequestView(generics.CreateAPIView):
     """

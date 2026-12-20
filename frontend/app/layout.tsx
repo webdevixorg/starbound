@@ -8,6 +8,7 @@ import '@/styles/main.scss';
 import Providers from '@/components/Providers';
 import 'react-toastify/dist/ReactToastify.css';
 import ScrollToTopButton from '@/components/Common/ScrollToTopButton';
+import TrackingScripts from '@/components/Analytics/TrackingScripts';
 import { LOGIVIS_BRAND } from '@/config/brand';
 import {
   NEXT_PUBLIC_API_URL,
@@ -149,6 +150,7 @@ export default function RootLayout({
           <Providers>{children}</Providers>
           <ScrollToTopButton />
         </div>
+        <TrackingScripts />
         <SpeedInsights />
         <Analytics />
       </body>

@@ -72,7 +72,7 @@ export default function CourierAndAutomationKeysTab({
       id: 'courier',
       label: 'Courier Delivery Status Webhook',
       url: `${apiBase}${zohoStatus?.courier_webhook_endpoint || '/api/webhooks/courier-status/'}`,
-      header: 'X-Webhook-Secret',
+      header: 'X-Courier-Webhook-Secret',
     },
     {
       id: 'cron',

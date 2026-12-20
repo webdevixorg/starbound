@@ -220,3 +220,84 @@ class ZohoMailClientTests(TestCase):
             self.assertEqual(sent_body["ccAddress"], "sales@logivis.com")
             self.assertEqual(sent_body["bccAddress"], "archive@logivis.com")
 
+
+class IntegrationsSuiteTests(TestCase):
+    def test_payhere_checkout_hash_and_ipn_verification(self):
+        from accounting.models import IntegrationSettings
+        from integrations.payments import PayHereClient, _md5_upper
+
+        cfg = IntegrationSettings.get_solo()
+        cfg.payhere_merchant_id = "1220001"
+        cfg.payhere_merchant_secret = "SUPER_SECRET_KEY"
+        cfg.payhere_sandbox = True
+        cfg.save()
+
+        client = PayHereClient()
+        self.assertTrue(client.is_configured)
+        expected_sig = _md5_upper(
+            f"12200014215000.00LKR2{_md5_upper('SUPER_SECRET_KEY')}"
+        )
+        ok, reason = client.verify_notify_signature(
+            {
+                "merchant_id": "1220001",
+                "order_id": "42",
+                "payhere_amount": "15000.00",
+                "payhere_currency": "LKR",
+                "status_code": "2",
+                "md5sig": expected_sig,
+            }
+        )
+        self.assertTrue(ok, reason)
+
+        bad_ok, _ = client.verify_notify_signature(
+            {
+                "merchant_id": "1220001",
+                "order_id": "42",
+                "payhere_amount": "15000.00",
+                "payhere_currency": "LKR",
+                "status_code": "2",
+                "md5sig": "BADSIG",
+            }
+        )
+        self.assertFalse(bad_ok)
+
+    def test_sri_lanka_phone_normalization_and_otp_lifecycle(self):
+        from integrations.messaging import issue_phone_otp, normalize_sri_lanka_phone, verify_phone_otp
+        from django.core.cache import cache
+
+        self.assertEqual(normalize_sri_lanka_phone("077 370 0121"), "94773700121")
+        self.assertEqual(normalize_sri_lanka_phone("+94773700121"), "94773700121")
+        self.assertEqual(normalize_sri_lanka_phone("773700121"), "94773700121")
+
+        res = issue_phone_otp("0773700121", purpose="cod_test")
+        self.assertTrue(res["sent"])
+        code = cache.get("logivis_otp:cod_test:94773700121")
+        self.assertIsNotNone(code)
+        self.assertTrue(verify_phone_otp("077 370 0121", code, purpose="cod_test"))
+        # Single-use OTP should not verify twice
+        self.assertFalse(verify_phone_otp("0773700121", code, purpose="cod_test"))
+
+    def test_public_config_never_exposes_secrets(self):
+        from accounting.models import IntegrationSettings
+        from accounting.services.credentials_service import get_public_integration_config
+
+        cfg = IntegrationSettings.get_solo()
+        cfg.payhere_merchant_id = "1220001"
+        cfg.payhere_merchant_secret = "DO_NOT_LEAK"
+        cfg.google_oauth_client_id = "google-client-123.apps.googleusercontent.com"
+        cfg.google_oauth_client_secret = "SECRET_GOOGLE"
+        cfg.ga4_measurement_id = "G-LOGIVIS123"
+        cfg.meta_pixel_id = "9988776655"
+        cfg.meta_capi_access_token = "SECRET_CAPI"
+        cfg.save()
+
+        public_cfg = get_public_integration_config()
+        serialized = str(public_cfg)
+        self.assertNotIn("DO_NOT_LEAK", serialized)
+        self.assertNotIn("SECRET_GOOGLE", serialized)
+        self.assertNotIn("SECRET_CAPI", serialized)
+        self.assertTrue(public_cfg["payments"]["payhere"]["enabled"])
+        self.assertEqual(public_cfg["google_oauth"]["client_id"], "google-client-123.apps.googleusercontent.com")
+        self.assertEqual(public_cfg["analytics"]["ga4_measurement_id"], "G-LOGIVIS123")
+
+

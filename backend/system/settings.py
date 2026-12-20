@@ -451,3 +451,21 @@ TEMPLATES = [
     },
 ]
 
+# Sentry Error Monitoring (activated automatically when SENTRY_DSN is configured)
+SENTRY_DSN = os.getenv('SENTRY_DSN', '').strip()
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            integrations=[DjangoIntegration()],
+            environment=os.getenv('SENTRY_ENVIRONMENT', 'development' if DEBUG else 'production'),
+            traces_sample_rate=float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0.1')),
+            send_default_pii=False,
+        )
+    except ImportError:
+        pass
+
+
