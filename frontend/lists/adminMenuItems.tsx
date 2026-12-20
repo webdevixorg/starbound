@@ -9,7 +9,7 @@ import ProductIcon from '@/components/UI/Icons/Product';
 import User from '@/components/UI/Icons/User';
 import CogWheelIcon from '@/components/UI/Icons/CogWheel';
 import ImageIcon from '@/components/UI/Icons/Image';
-import { Megaphone, Landmark, KeyRound, Workflow } from 'lucide-react';
+import { Megaphone, Landmark, KeyRound, Workflow, Mail } from 'lucide-react';
 const adminMenuItems: MenuItem[] = [
   {
     href: '/admin',
@@ -23,6 +23,13 @@ const adminMenuItems: MenuItem[] = [
     icon: <Cart size={20} />,
     text: 'All Orders',
     alert: true,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '/admin/mail',
+    icon: <Mail size={20} />,
+    text: 'Mail',
+    alert: false,
     type: ['admin', 'staff'],
   },
   {

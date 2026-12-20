@@ -1,6 +1,14 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
+from accounting.mail_views import (
+    AdminMailAttachmentDownloadAPIView,
+    AdminMailFoldersAPIView,
+    AdminMailMessageActionAPIView,
+    AdminMailMessageDetailAPIView,
+    AdminMailMessagesAPIView,
+    AdminMailSendAPIView,
+)
 from accounting.views import (
     AccountViewSet,
     BackgroundJobViewSet,
@@ -75,6 +83,25 @@ urlpatterns = [
         ZohoSendTestEmailAPIView.as_view(),
         name="zoho-send-test",
     ),
+    # In-app Admin Mailbox (Zoho Mail REST API)
+    path("admin/mail/folders/", AdminMailFoldersAPIView.as_view(), name="admin-mail-folders"),
+    path("admin/mail/messages/", AdminMailMessagesAPIView.as_view(), name="admin-mail-messages"),
+    path(
+        "admin/mail/messages/action/",
+        AdminMailMessageActionAPIView.as_view(),
+        name="admin-mail-message-action",
+    ),
+    path(
+        "admin/mail/messages/<str:folder_id>/<str:message_id>/",
+        AdminMailMessageDetailAPIView.as_view(),
+        name="admin-mail-message-detail",
+    ),
+    path(
+        "admin/mail/messages/<str:folder_id>/<str:message_id>/attachments/<str:attachment_id>/",
+        AdminMailAttachmentDownloadAPIView.as_view(),
+        name="admin-mail-attachment-download",
+    ),
+    path("admin/mail/send/", AdminMailSendAPIView.as_view(), name="admin-mail-send"),
     # External inbound webhooks & scheduled cron trigger
     path(
         "webhooks/zoho-inbound/",

@@ -316,6 +316,30 @@ export default function AdminDashboard() {
             </div>
           </Link>
 
+          {/* Logivis Mail */}
+          <Link
+            href="/admin/mail"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-rose-500/30 hover:shadow-lg hover:shadow-rose-500/5"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-[#FF003E]">
+              <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+              </svg>
+            </div>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-xl bg-[#FFF0F3] text-[#FF003E] flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Mail</h3>
+                <p className="text-xs text-gray-500 mt-1">Inbox, Sent &amp; Compose via Zoho</p>
+              </div>
+            </div>
+          </Link>
+
           {/* Integrations & API Key Vault */}
           <Link
             href="/admin/integrations"

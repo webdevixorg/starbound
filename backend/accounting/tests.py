@@ -106,3 +106,111 @@ class AccountingLedgerTests(TestCase):
         self.assertEqual(pay_entry.reference, "VB-PAY-SUP-INV-2026-01")
         bill.refresh_from_db()
         self.assertEqual(bill.status, VendorBill.Status.PAID)
+
+
+class ZohoMailClientTests(TestCase):
+    def setUp(self):
+        from integrations.zoho_mail import _TOKEN_MEMORY_CACHE
+        from django.core.cache import cache
+
+        _TOKEN_MEMORY_CACHE.clear()
+        cache.clear()
+
+    def _configure_zoho(self):
+        from accounting.models import IntegrationSettings
+
+        obj = IntegrationSettings.get_solo()
+        obj.zoho_region = "com"
+        obj.zoho_client_id = "1000.TESTCLIENT"
+        obj.zoho_client_secret = "test-secret"
+        obj.zoho_refresh_token = "1000.test-refresh"
+        obj.zoho_account_id = "6944484000000008002"
+        obj.zoho_from_address = "info@logivis.com"
+        obj.save()
+
+    def test_token_is_cached_and_folders_sorted_inbox_sent_first(self):
+        from unittest.mock import MagicMock, patch
+        from integrations.zoho_mail import ZohoMailClient
+
+        self._configure_zoho()
+
+        token_resp = MagicMock(ok=True, status_code=200)
+        token_resp.json.return_value = {"access_token": "tok-123", "expires_in": 3600}
+
+        folders_resp = MagicMock(ok=True, status_code=200)
+        folders_resp.json.return_value = {
+            "data": [
+                {"folderId": "3", "folderName": "Trash", "folderType": "Trash", "unreadCount": 0, "messageCount": 2},
+                {"folderId": "2", "folderName": "Sent", "folderType": "Sent", "unreadCount": 0, "messageCount": 5},
+                {"folderId": "1", "folderName": "Inbox", "folderType": "Inbox", "unreadCount": 4, "messageCount": 12},
+            ]
+        }
+
+        with patch("integrations.zoho_mail.requests.post", return_value=token_resp) as mock_post, patch(
+            "integrations.zoho_mail.requests.request", return_value=folders_resp
+        ):
+            client = ZohoMailClient()
+            folders_first = client.list_folders()
+            folders_second = client.list_folders()
+
+            self.assertEqual([f["name"] for f in folders_first], ["Inbox", "Sent", "Trash"])
+            self.assertTrue(folders_first[0]["is_inbox"])
+            self.assertTrue(folders_first[1]["is_sent"])
+            self.assertEqual(len(folders_second), 3)
+            # Token should be fetched once and reused from cache
+            self.assertEqual(mock_post.call_count, 1)
+
+    def test_list_messages_and_send_email_with_cc_bcc(self):
+        from unittest.mock import MagicMock, patch
+        from integrations.zoho_mail import ZohoMailClient
+
+        self._configure_zoho()
+
+        token_resp = MagicMock(ok=True, status_code=200)
+        token_resp.json.return_value = {"access_token": "tok-456", "expires_in": 3600}
+
+        msgs_resp = MagicMock(ok=True, status_code=200)
+        msgs_resp.json.return_value = {
+            "data": [
+                {
+                    "messageId": "90001",
+                    "folderId": "1",
+                    "subject": "Brake Pads Quote",
+                    "fromAddress": "customer@example.com",
+                    "sender": "Kamal",
+                    "toAddress": "info@logivis.com",
+                    "summary": "Need Toyota Aqua pads",
+                    "receivedTime": "1766230000000",
+                    "status": "0",
+                    "hasAttachment": "1",
+                }
+            ]
+        }
+
+        send_resp = MagicMock(ok=True, status_code=200)
+        send_resp.json.return_value = {"data": {"messageId": "99999"}}
+
+        with patch("integrations.zoho_mail.requests.post", return_value=token_resp), patch(
+            "integrations.zoho_mail.requests.request", side_effect=[msgs_resp, send_resp]
+        ) as mock_req:
+            client = ZohoMailClient()
+            msgs = client.list_messages(folder_id="1", limit=25)
+            self.assertEqual(len(msgs), 1)
+            self.assertTrue(msgs[0]["is_unread"])
+            self.assertTrue(msgs[0]["has_attachment"])
+            self.assertEqual(msgs[0]["subject"], "Brake Pads Quote")
+
+            res = client.send_email(
+                to_address="customer@example.com",
+                cc_address="sales@logivis.com",
+                bcc_address="archive@logivis.com",
+                subject="Re: Brake Pads Quote",
+                html_content="<p>In stock!</p>",
+                allow_dry_run=False,
+            )
+            self.assertFalse(res["dry_run"])
+            self.assertEqual(res["messageId"], "99999")
+            sent_body = mock_req.call_args_list[1].kwargs["json"]
+            self.assertEqual(sent_body["ccAddress"], "sales@logivis.com")
+            self.assertEqual(sent_body["bccAddress"], "archive@logivis.com")
+
