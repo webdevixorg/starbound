@@ -1,4 +1,5 @@
 import hashlib
+import html
 import logging
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -59,21 +60,45 @@ def _to_zoho_id(value: Any) -> Any:
     return int(text) if text.isdigit() else text
 
 
+def _clean_zoho_text(value: Any) -> str:
+    if value is None:
+        return ""
+    return html.unescape(str(value)).strip()
+
+
+def _clean_zoho_address(value: Any) -> str:
+    cleaned = _clean_zoho_text(value)
+    if not cleaned or cleaned.lower() in ("not provided", "none", "null", "n/a"):
+        return ""
+    parts: List[str] = []
+    for raw_part in cleaned.split(","):
+        part = raw_part.strip()
+        if not part:
+            continue
+        if part.startswith("<") and part.endswith(">") and "<" not in part[1:-1]:
+            part = part[1:-1].strip()
+        if part:
+            parts.append(part)
+    return ", ".join(parts)
+
+
 def _normalize_message_summary(item: Dict[str, Any], fallback_folder_id: str = "") -> Dict[str, Any]:
     raw_status = str(item.get("status") if item.get("status") is not None else "")
     raw_attach = str(item.get("hasAttachment") if item.get("hasAttachment") is not None else "0")
-    from_addr = str(item.get("fromAddress") or "").strip()
-    sender = str(item.get("sender") or from_addr).strip()
+    from_addr = _clean_zoho_address(item.get("fromAddress"))
+    sender = _clean_zoho_text(item.get("sender")) or from_addr
+    if sender.startswith("<") and sender.endswith(">") and "<" not in sender[1:-1]:
+        sender = sender[1:-1].strip()
     return {
         "message_id": str(item.get("messageId") or ""),
         "folder_id": str(item.get("folderId") or fallback_folder_id or ""),
         "thread_id": str(item.get("threadId") or ""),
-        "subject": str(item.get("subject") or "(No subject)"),
+        "subject": _clean_zoho_text(item.get("subject")) or "(No subject)",
         "from_address": from_addr,
         "sender": sender,
-        "to_address": str(item.get("toAddress") or "").strip(),
-        "cc_address": str(item.get("ccAddress") or "").strip(),
-        "summary": str(item.get("summary") or "").strip(),
+        "to_address": _clean_zoho_address(item.get("toAddress")),
+        "cc_address": _clean_zoho_address(item.get("ccAddress")),
+        "summary": _clean_zoho_text(item.get("summary")),
         "received_time": str(item.get("receivedTime") or item.get("sentDateInGMT") or ""),
         "is_unread": raw_status == "0",
         "has_attachment": raw_attach in ("1", "true", "True"),
@@ -503,8 +528,8 @@ class ZohoMailClient:
             **summary,
             "message_id": str(message_id),
             "folder_id": str(folder_id),
-            "bcc_address": str(details.get("bccAddress") or "").strip(),
-            "reply_to_address": str(details.get("replyTo") or details.get("fromAddress") or "").strip(),
+            "bcc_address": _clean_zoho_address(details.get("bccAddress")),
+            "reply_to_address": _clean_zoho_address(details.get("replyTo")) or summary["from_address"],
             "content": str(content_obj.get("content") or ""),
             "attachments": attachments,
         }

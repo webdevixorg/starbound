@@ -175,11 +175,12 @@ class ZohoMailClientTests(TestCase):
                 {
                     "messageId": "90001",
                     "folderId": "1",
-                    "subject": "Brake Pads Quote",
-                    "fromAddress": "customer@example.com",
+                    "subject": "Brake Pads &amp; Quote",
+                    "fromAddress": "&lt;customer@example.com&gt;",
                     "sender": "Kamal",
-                    "toAddress": "info@logivis.com",
-                    "summary": "Need Toyota Aqua pads",
+                    "toAddress": "&lt;neranjansb@gmail.com&gt;",
+                    "ccAddress": "Not Provided",
+                    "summary": "Need Toyota Aqua pads &amp; rotors",
                     "receivedTime": "1766230000000",
                     "status": "0",
                     "hasAttachment": "1",
@@ -200,7 +201,10 @@ class ZohoMailClientTests(TestCase):
             self.assertEqual(len(msgs), 1)
             self.assertTrue(msgs[0]["is_unread"])
             self.assertTrue(msgs[0]["has_attachment"])
-            self.assertEqual(msgs[0]["subject"], "Brake Pads Quote")
+            self.assertEqual(msgs[0]["subject"], "Brake Pads & Quote")
+            self.assertEqual(msgs[0]["from_address"], "customer@example.com")
+            self.assertEqual(msgs[0]["to_address"], "neranjansb@gmail.com")
+            self.assertEqual(msgs[0]["cc_address"], "")
 
             res = client.send_email(
                 to_address="customer@example.com",
