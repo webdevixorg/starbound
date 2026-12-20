@@ -8,6 +8,7 @@ from accounting.views import (
     CourierStatusWebhookAPIView,
     DailyOpsCronWebhookAPIView,
     FinancialReportsAPIView,
+    IntegrationCredentialsAPIView,
     JournalEntryViewSet,
     PurchaseOrderViewSet,
     RefundRequestViewSet,
@@ -17,9 +18,11 @@ from accounting.views import (
     TriggerOrderFulfillmentAPIView,
     VendorBillViewSet,
     WorkflowRunViewSet,
+    ZohoExchangeCodeAPIView,
     ZohoInboundWebhookAPIView,
     ZohoIntegrationStatusAPIView,
     ZohoSendTestEmailAPIView,
+    ZohoTestConnectionAPIView,
 )
 
 router = SimpleRouter()
@@ -48,9 +51,24 @@ urlpatterns = [
         name="workflow-run-daily-ops",
     ),
     path(
+        "admin/integrations/credentials/",
+        IntegrationCredentialsAPIView.as_view(),
+        name="integration-credentials",
+    ),
+    path(
         "admin/integrations/zoho/status/",
         ZohoIntegrationStatusAPIView.as_view(),
         name="zoho-integration-status",
+    ),
+    path(
+        "admin/integrations/zoho/exchange-code/",
+        ZohoExchangeCodeAPIView.as_view(),
+        name="zoho-exchange-code",
+    ),
+    path(
+        "admin/integrations/zoho/test-connection/",
+        ZohoTestConnectionAPIView.as_view(),
+        name="zoho-test-connection",
     ),
     path(
         "admin/integrations/zoho/send-test/",

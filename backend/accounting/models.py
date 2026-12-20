@@ -5,6 +5,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from ai_engine.fields import EncryptedCharField
+
 
 class Account(models.Model):
     """LKAS-compliant Chart of Accounts entry."""
@@ -598,4 +600,72 @@ class ReplenishmentSchedule(models.Model):
 
     def __str__(self):
         return f"Replenish Order #{self.order_id} on {self.send_after} ({self.status})"
+
+
+class IntegrationSettings(models.Model):
+    """
+    Singleton Fernet-encrypted integration credentials stored in Neon PostgreSQL.
+    Managed via the Admin UI so Zoho Mail, Courier, and Cron secrets are never hardcoded.
+    """
+
+    class ZohoRegion(models.TextChoices):
+        COM = "com", "United States / Global (.com)"
+        IN = "in", "India (.in)"
+        EU = "eu", "Europe (.eu)"
+        AU = "com.au", "Australia (.com.au)"
+        JP = "jp", "Japan (.jp)"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    singleton_key = models.CharField(max_length=32, unique=True, default="default")
+
+    # Zoho Mail Forever-Free OAuth & Deluge Webhook
+    zoho_region = models.CharField(
+        max_length=12, choices=ZohoRegion.choices, default=ZohoRegion.COM
+    )
+    zoho_client_id = EncryptedCharField(blank=True, default="")
+    zoho_client_secret = EncryptedCharField(blank=True, default="")
+    zoho_refresh_token = EncryptedCharField(blank=True, default="")
+    zoho_account_id = models.CharField(max_length=80, blank=True, default="")
+    zoho_from_address = models.EmailField(blank=True, default="orders@logivis.com")
+    zoho_webhook_secret = EncryptedCharField(blank=True, default="")
+    zoho_token_url = models.CharField(max_length=255, blank=True, default="")
+    zoho_mail_base = models.CharField(max_length=255, blank=True, default="")
+
+    # Courier Partner Bridge
+    courier_partner_name = models.CharField(
+        max_length=120, blank=True, default="Logivis Island-Wide Courier"
+    )
+    courier_api_url = models.CharField(max_length=255, blank=True, default="")
+    courier_api_key = EncryptedCharField(blank=True, default="")
+    courier_webhook_secret = EncryptedCharField(blank=True, default="")
+
+    # HITL & Scheduled Cron Settings
+    admin_alert_email = models.EmailField(blank=True, default="info@logivis.com")
+    refund_hitl_threshold_lkr = models.DecimalField(
+        max_digits=14, decimal_places=2, default=Decimal("10000.00")
+    )
+    automation_cron_secret = EncryptedCharField(blank=True, default="")
+
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="updated_integration_settings",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Integration Settings"
+        verbose_name_plural = "Integration Settings"
+
+    @classmethod
+    def get_solo(cls) -> "IntegrationSettings":
+        obj, _ = cls.objects.get_or_create(singleton_key="default")
+        return obj
+
+    def __str__(self):
+        return f"Logivis Integration Settings ({self.zoho_region})"
+
 

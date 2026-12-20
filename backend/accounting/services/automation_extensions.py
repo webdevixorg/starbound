@@ -361,7 +361,9 @@ def create_refund_request(
     if existing:
         return existing
 
-    threshold = DEFAULT_REFUND_HITL_THRESHOLD_LKR
+    from accounting.services.credentials_service import get_automation_settings
+
+    threshold = get_automation_settings()["refund_hitl_threshold_lkr"]
     auto_approve = amount <= threshold
 
     wf_run, _ = WorkflowRun.objects.get_or_create(

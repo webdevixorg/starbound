@@ -200,20 +200,62 @@ export interface InboundEmailLogRecord {
   updated_at: string;
 }
 
+export interface IntegrationCredentialsResponse {
+  storage_backend: string;
+  updated_at: string | null;
+  updated_by: string;
+  zoho: {
+    region: 'com' | 'in' | 'eu' | 'com.au' | 'jp';
+    configured: boolean;
+    client_id_hint: string;
+    client_secret_hint: string;
+    refresh_token_hint: string;
+    webhook_secret_hint: string;
+    has_client_id: boolean;
+    has_client_secret: boolean;
+    has_refresh_token: boolean;
+    has_account_id: boolean;
+    has_webhook_secret: boolean;
+    account_id: string;
+    from_address: string;
+    token_url: string;
+    mail_base: string;
+  };
+  courier: {
+    configured: boolean;
+    partner_name: string;
+    api_url: string;
+    api_key_hint: string;
+    webhook_secret_hint: string;
+    has_api_key: boolean;
+    has_webhook_secret: boolean;
+  };
+  automation: {
+    admin_alert_email: string;
+    refund_hitl_threshold_lkr: string;
+    has_cron_secret: boolean;
+    cron_secret_hint: string;
+  };
+}
+
 export interface ZohoStatusResponse {
   zoho: {
+    region?: string;
     configured: boolean;
     has_client_id: boolean;
     has_client_secret: boolean;
     has_refresh_token: boolean;
     has_account_id: boolean;
     has_webhook_secret: boolean;
+    account_id?: string;
     from_address: string;
     mail_base: string;
     token_url: string;
   };
+  credentials?: IntegrationCredentialsResponse;
   webhook_endpoint: string;
   courier_webhook_endpoint: string;
+  daily_cron_endpoint?: string;
   inbound_logs: InboundEmailLogRecord[];
 }
 
@@ -910,4 +952,45 @@ export async function reconcileCodCsvStatement(
   );
   return data;
 }
+
+export async function fetchIntegrationCredentials(): Promise<IntegrationCredentialsResponse> {
+  const { data } = await axiosInstance.get<IntegrationCredentialsResponse>(
+    '/admin/integrations/credentials/',
+  );
+  return data;
+}
+
+export async function saveIntegrationCredentials(
+  payload: Record<string, string | boolean | undefined>,
+): Promise<{ saved: boolean; credentials: IntegrationCredentialsResponse }> {
+  const { data } = await axiosInstance.put('/admin/integrations/credentials/', payload);
+  return data;
+}
+
+export async function exchangeZohoGrantCode(payload: {
+  zoho_region: string;
+  zoho_client_id?: string;
+  zoho_client_secret?: string;
+  grant_code: string;
+}): Promise<{
+  exchanged: boolean;
+  account_id: string;
+  from_address: string;
+  accounts_found: number;
+  credentials: IntegrationCredentialsResponse;
+}> {
+  const { data } = await axiosInstance.post('/admin/integrations/zoho/exchange-code/', payload);
+  return data;
+}
+
+export async function testZohoConnection(): Promise<{
+  ok: boolean;
+  region: string;
+  mail_base: string;
+  accounts: Array<{ account_id: string; email: string; display_name: string }>;
+}> {
+  const { data } = await axiosInstance.post('/admin/integrations/zoho/test-connection/');
+  return data;
+}
+
 

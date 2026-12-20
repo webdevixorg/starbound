@@ -5,6 +5,7 @@ from .models import (
     BackgroundJob,
     CourierShipment,
     InboundEmailLog,
+    IntegrationSettings,
     JournalEntry,
     JournalLine,
     PurchaseOrder,
@@ -100,4 +101,11 @@ class ReplenishmentScheduleAdmin(admin.ModelAdmin):
     list_display = ("order", "customer_name", "customer_email", "send_after", "status", "sent_at")
     list_filter = ("status", "send_after")
     search_fields = ("customer_name", "customer_email")
+
+
+@admin.register(IntegrationSettings)
+class IntegrationSettingsAdmin(admin.ModelAdmin):
+    list_display = ("singleton_key", "zoho_region", "zoho_from_address", "courier_partner_name", "updated_at")
+    readonly_fields = ("created_at", "updated_at")
+
 

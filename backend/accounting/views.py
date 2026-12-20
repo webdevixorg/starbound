@@ -21,6 +21,7 @@ from accounting.models import (
     BackgroundJob,
     CourierShipment,
     InboundEmailLog,
+    IntegrationSettings,
     JournalEntry,
     PurchaseOrder,
     RefundRequest,
@@ -28,6 +29,13 @@ from accounting.models import (
     TaxInvoice,
     VendorBill,
     WorkflowRun,
+)
+from accounting.services.credentials_service import (
+    get_automation_settings,
+    get_courier_credentials,
+    get_masked_integration_settings,
+    get_zoho_credentials,
+    resolve_zoho_region_urls,
 )
 from accounting.serializers import (
     AccountSerializer,
@@ -658,12 +666,165 @@ class ZohoIntegrationStatusAPIView(APIView):
         return Response(
             {
                 "zoho": client.config_summary(),
+                "credentials": get_masked_integration_settings(),
                 "webhook_endpoint": "/api/webhooks/zoho-inbound/",
                 "courier_webhook_endpoint": "/api/webhooks/courier-status/",
                 "daily_cron_endpoint": "/api/webhooks/daily-ops-cron/",
                 "inbound_logs": InboundEmailLogSerializer(logs, many=True).data,
             }
         )
+
+
+class IntegrationCredentialsAPIView(APIView):
+    """
+    Admin UI endpoint for saving Fernet-encrypted Zoho Mail, Courier, and HITL keys
+    directly in Neon PostgreSQL. GET returns only masked hints (never raw secrets).
+    """
+
+    permission_classes = [IsAdminOrStaff]
+
+    def get(self, request):
+        return Response(get_masked_integration_settings(), status=status.HTTP_200_OK)
+
+    def put(self, request):
+        return self._save(request)
+
+    def patch(self, request):
+        return self._save(request)
+
+    def _save(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        settings_obj = IntegrationSettings.get_solo()
+
+        if "zoho_region" in data and str(data["zoho_region"]).strip():
+            region = str(data["zoho_region"]).strip().lower()
+            if region in ("com", "in", "eu", "com.au", "jp"):
+                settings_obj.zoho_region = region
+                token_url, mail_base = resolve_zoho_region_urls(region)
+                if not str(data.get("zoho_token_url") or "").strip():
+                    settings_obj.zoho_token_url = token_url
+                if not str(data.get("zoho_mail_base") or "").strip():
+                    settings_obj.zoho_mail_base = mail_base
+
+        for plain_field in (
+            "zoho_account_id",
+            "zoho_from_address",
+            "zoho_token_url",
+            "zoho_mail_base",
+            "courier_partner_name",
+            "courier_api_url",
+            "admin_alert_email",
+        ):
+            if plain_field in data and data[plain_field] is not None:
+                setattr(settings_obj, plain_field, str(data[plain_field]).strip())
+
+        if "refund_hitl_threshold_lkr" in data and data["refund_hitl_threshold_lkr"] not in (None, ""):
+            try:
+                val = Decimal(str(data["refund_hitl_threshold_lkr"])).quantize(Decimal("0.01"))
+                if val >= Decimal("0.00"):
+                    settings_obj.refund_hitl_threshold_lkr = val
+            except Exception:
+                return Response(
+                    {"detail": "refund_hitl_threshold_lkr must be a valid non-negative number."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        for secret_field in (
+            "zoho_client_id",
+            "zoho_client_secret",
+            "zoho_refresh_token",
+            "zoho_webhook_secret",
+            "courier_api_key",
+            "courier_webhook_secret",
+            "automation_cron_secret",
+        ):
+            if data.get(f"clear_{secret_field}") is True:
+                setattr(settings_obj, secret_field, "")
+                continue
+            incoming = data.get(secret_field)
+            if isinstance(incoming, str) and incoming.strip():
+                setattr(settings_obj, secret_field, incoming.strip())
+
+        settings_obj.updated_by = request.user
+        settings_obj.save()
+        return Response(
+            {
+                "saved": True,
+                "credentials": get_masked_integration_settings(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ZohoExchangeCodeAPIView(APIView):
+    """
+    1-Click Self-Client OAuth setup: exchanges a 10-minute Zoho authorization code
+    for a permanent refresh_token, auto-detects accountId & primary email, and saves
+    everything encrypted in Neon PostgreSQL.
+    """
+
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        settings_obj = IntegrationSettings.get_solo()
+        existing = get_zoho_credentials()
+
+        region = (str(data.get("zoho_region") or settings_obj.zoho_region or "com")).strip().lower()
+        client_id = (str(data.get("zoho_client_id") or "")).strip() or existing["client_id"]
+        client_secret = (str(data.get("zoho_client_secret") or "")).strip() or existing["client_secret"]
+        grant_code = (str(data.get("grant_code") or "")).strip()
+
+        if not client_id or not client_secret or not grant_code:
+            return Response(
+                {"detail": "zoho_client_id, zoho_client_secret, and grant_code are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            exchanged = ZohoMailClient.exchange_grant_code(
+                client_id=client_id,
+                client_secret=client_secret,
+                grant_code=grant_code,
+                region=region,
+            )
+        except Exception as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        settings_obj.zoho_region = region if region in ("com", "in", "eu", "com.au", "jp") else "com"
+        settings_obj.zoho_client_id = client_id
+        settings_obj.zoho_client_secret = client_secret
+        settings_obj.zoho_refresh_token = exchanged["refresh_token"]
+        settings_obj.zoho_token_url = exchanged["token_url"]
+        settings_obj.zoho_mail_base = exchanged["mail_base"]
+        if exchanged.get("account_id"):
+            settings_obj.zoho_account_id = exchanged["account_id"]
+        if exchanged.get("primary_email") and not str(data.get("keep_from_address") or "").strip():
+            settings_obj.zoho_from_address = exchanged["primary_email"]
+        settings_obj.updated_by = request.user
+        settings_obj.save()
+
+        return Response(
+            {
+                "exchanged": True,
+                "account_id": settings_obj.zoho_account_id,
+                "from_address": settings_obj.zoho_from_address,
+                "accounts_found": exchanged.get("accounts_found", 0),
+                "credentials": get_masked_integration_settings(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ZohoTestConnectionAPIView(APIView):
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request):
+        try:
+            result = ZohoMailClient().test_connection()
+            return Response(result, status=status.HTTP_200_OK)
+        except Exception as exc:
+            return Response({"ok": False, "detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
 
 
 class ZohoSendTestEmailAPIView(APIView):
@@ -698,7 +859,7 @@ class ZohoInboundWebhookAPIView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        expected_secret = (os.environ.get("ZOHO_WEBHOOK_SECRET") or "").strip()
+        expected_secret = get_zoho_credentials()["webhook_secret"]
         provided_secret = (request.headers.get("X-Webhook-Secret") or "").strip()
 
         if expected_secret:
@@ -732,7 +893,7 @@ class CourierStatusWebhookAPIView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        expected_secret = (os.environ.get("COURIER_WEBHOOK_SECRET") or "").strip()
+        expected_secret = get_courier_credentials()["webhook_secret"]
         provided_secret = (request.headers.get("X-Courier-Webhook-Secret") or "").strip()
 
         if expected_secret:
@@ -767,11 +928,11 @@ class DailyOpsCronWebhookAPIView(APIView):
     authentication_classes = []
 
     def post(self, request):
-        expected_secret = (os.environ.get("AUTOMATION_CRON_SECRET") or "").strip()
+        expected_secret = get_automation_settings()["automation_cron_secret"]
         provided_secret = (request.headers.get("X-Cron-Secret") or "").strip()
         if not expected_secret:
             return Response(
-                {"detail": "AUTOMATION_CRON_SECRET is not configured on the backend."},
+                {"detail": "Automation Cron Secret is not configured in Admin Integration Keys or env."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):

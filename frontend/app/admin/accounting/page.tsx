@@ -142,6 +142,23 @@ export default function AdminAccountingPage() {
   );
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab') as TabKey | null;
+      const validTabs: TabKey[] = [
+        'reports',
+        'ledger',
+        'workflows',
+        'invoices',
+        'pos',
+        'bills',
+        'courier',
+        'zoho',
+      ];
+      if (tabParam && validTabs.includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
     loadAllData();
   }, [loadAllData]);
 

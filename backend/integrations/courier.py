@@ -1,10 +1,11 @@
 import hashlib
 import logging
-import os
 from decimal import Decimal
 from typing import Any, Dict
 
 import requests
+
+from accounting.services.credentials_service import get_courier_credentials
 
 logger = logging.getLogger(__name__)
 
@@ -14,16 +15,15 @@ MAX_STANDARD_COURIER_WEIGHT_KG = Decimal("20.00")
 class CourierClient:
     """
     Bridge for Sri Lankan local courier partners (Domex, PromptXP, PickMe Flash, Pronto LK).
-    Uses COURIER_API_URL + COURIER_API_KEY when configured, and falls back to an idempotent
-    internal waybill generator so order fulfillment workflows stay testable and non-blocking.
+    Loads encrypted API credentials from Neon DB (IntegrationSettings) with env-var fallback,
+    and falls back to an idempotent internal waybill generator when live API is unconfigured.
     """
 
     def __init__(self):
-        self.api_url = (os.environ.get("COURIER_API_URL") or "").strip().rstrip("/")
-        self.api_key = (os.environ.get("COURIER_API_KEY") or "").strip()
-        self.partner_name = (
-            os.environ.get("COURIER_PARTNER_NAME") or "Logivis Island-Wide Courier"
-        ).strip()
+        creds = get_courier_credentials()
+        self.api_url = creds["api_url"]
+        self.api_key = creds["api_key"]
+        self.partner_name = creds["partner_name"]
 
     @property
     def is_live_configured(self) -> bool:
