@@ -282,8 +282,17 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
 
         {/* SMS */}
         <div className="p-4 rounded-xl bg-slate-50/70 border border-gray-100 space-y-3">
-          <div className="text-xs font-bold text-gray-900">Sri Lankan SMS Gateway</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-gray-900">Sri Lankan SMS Gateway</span>
+            <span className="text-[11px] text-gray-500">
+              {smsProvider === 'dialog_esms'
+                ? 'Dialog Axiata eSMS (esms.dialog.lk)'
+                : smsProvider === 'text_lk'
+                ? 'Text.lk REST v3 (app.text.lk)'
+                : 'Notify.lk REST v1 (app.notify.lk)'}
+            </span>
+          </div>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${smsProvider === 'text_lk' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3`}>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Provider</label>
               <select
@@ -296,20 +305,37 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
                 <option value="dialog_esms">Dialog eSMS (Sri Lanka)</option>
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                User ID (Notify.lk)
-              </label>
-              <input
-                placeholder="e.g. 24519"
-                value={smsUserId}
-                onChange={(e) => setSmsUserId(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
-              />
-            </div>
+            {smsProvider !== 'text_lk' && (
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  {smsProvider === 'dialog_esms'
+                    ? 'API Username (optional)'
+                    : 'User ID (Notify.lk)'}
+                </label>
+                <input
+                  placeholder={
+                    smsProvider === 'dialog_esms'
+                      ? 'Leave blank if using URL Key'
+                      : 'e.g. 24519'
+                  }
+                  value={smsUserId}
+                  onChange={(e) => setSmsUserId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
+                />
+              </div>
+            )}
             <div>
               <label className="flex items-center justify-between text-xs font-medium text-gray-600 mb-1">
-                <span>API Key / Token {msg?.sms.api_key_hint && `(${msg.sms.api_key_hint})`}</span>
+                <span>
+                  {smsProvider === 'dialog_esms'
+                    ? smsUserId.trim()
+                      ? 'API Password'
+                      : 'URL Message Key (esmsqk)'
+                    : smsProvider === 'text_lk'
+                    ? 'API Bearer Token'
+                    : 'API Key'}{' '}
+                  {msg?.sms.api_key_hint && `(${msg.sms.api_key_hint})`}
+                </span>
                 {msg?.sms.has_api_key && (
                   <button type="button" onClick={() => handleClear('sms_api_key', 'SMS API Key')} className="text-gray-400 hover:text-red-600">
                     <Trash2 className="w-3 h-3" />
@@ -319,22 +345,50 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
               <input
                 type="password"
                 autoComplete="new-password"
-                placeholder="Gateway API Key"
+                placeholder={
+                  smsProvider === 'dialog_esms'
+                    ? smsUserId.trim()
+                      ? 'Dialog eSMS API Password'
+                      : 'Dialog eSMS URL Message Key'
+                    : smsProvider === 'text_lk'
+                    ? 'Text.lk Bearer Token'
+                    : 'Notify.lk API Key'
+                }
                 value={smsApiKey}
                 onChange={(e) => setSmsApiKey(e.target.value)}
                 className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Sender ID</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                {smsProvider === 'dialog_esms' ? 'Mask / Sender ID (max 11 chars)' : 'Sender ID'}
+              </label>
               <input
-                placeholder="Logivis"
+                placeholder={
+                  smsProvider === 'dialog_esms'
+                    ? 'Registered Dialog Mask (e.g. Logivis)'
+                    : smsProvider === 'text_lk'
+                    ? 'e.g. TextLKDemo or Logivis'
+                    : 'e.g. NotifyDEMO or Logivis'
+                }
+                maxLength={smsProvider === 'dialog_esms' ? 11 : 20}
                 value={smsSenderId}
                 onChange={(e) => setSmsSenderId(e.target.value)}
                 className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
               />
             </div>
           </div>
+          {smsProvider === 'dialog_esms' && (
+            <p className="text-[11px] text-gray-600 bg-white border border-gray-200/80 rounded-xl px-3 py-2 leading-relaxed">
+              <strong>Dialog eSMS supports two modes:</strong>{' '}
+              (1) <strong>URL Message Key (simplest):</strong> Leave <em>API Username</em> blank and paste your{' '}
+              <code className="font-mono">esmsqk</code> URL Message Key from{' '}
+              <span className="font-mono">esms.dialog.lk</span>.{' '}
+              (2) <strong>API Login (v2 Token):</strong> Enter your Dialog eSMS <em>API Username</em> (without{' '}
+              <code className="font-mono">-web</code>) and <em>API Password</em>. Mask/Sender ID must be registered and
+              approved in your Dialog eSMS account (max 11 characters).
+            </p>
+          )}
         </div>
       </form>
 

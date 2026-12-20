@@ -148,26 +148,151 @@ class WhatsAppCloudClient:
         return {"dry_run": False, "to": msisdn, "message_id": msg_id, "raw": data}
 
 
+DIALOG_ESMS_STATUS_CODES: Dict[str, str] = {
+    "1": "Success",
+    "2001": "Error occurred during campaign creation",
+    "2002": "Bad request (invalid parameters)",
+    "2003": "Empty number list",
+    "2004": "Empty message body",
+    "2005": "Invalid number list format",
+    "2006": "Not eligible to send messages via GET URL requests (contact Dialog eSMS)",
+    "2007": "Invalid URL Message Key (esmsqk)",
+    "2008": "Insufficient Dialog eSMS balance or package quota",
+    "2009": "No valid numbers after mask-block removal",
+    "2010": "Not eligible to consume packaging",
+    "2011": "Dialog eSMS transactional error",
+}
+
+
 class SriLankaSMSClient:
     """
     Unified Sri Lankan SMS Gateway Client supporting:
-      - Notify.lk  (https://app.notify.lk/api/v1/send)
-      - Text.lk    (https://app.text.lk/api/v3/sms/send)
-      - Dialog eSMS (https://e-sms.dialog.lk/api/v2/message-via-url/create/url-campaign)
+      - Notify.lk   (https://app.notify.lk/api/v1/send)
+      - Text.lk     (https://app.text.lk/api/v3/sms/send)
+      - Dialog eSMS:
+          * URL Message Key mode (when user_id is blank):
+            GET https://e-sms.dialog.lk/api/v1/message-via-url/create/url-campaign
+          * API Username + Password Token mode (when user_id is provided):
+            POST https://e-sms.dialog.lk/api/v1/login -> POST https://e-sms.dialog.lk/api/v2/sms
     """
 
     def __init__(self):
         creds = get_messaging_credentials()["sms"]
         self.provider = creds["provider"] or "notify_lk"
-        self.user_id = creds["user_id"]
-        self.api_key = creds["api_key"]
-        self.sender_id = creds["sender_id"] or "Logivis"
+        self.user_id = (creds["user_id"] or "").strip()
+        self.api_key = (creds["api_key"] or "").strip()
+        self.sender_id = (creds["sender_id"] or "").strip() or "Logivis"
 
     @property
     def is_configured(self) -> bool:
         if self.provider == "notify_lk":
             return bool(self.user_id and self.api_key)
         return bool(self.api_key)
+
+    def _get_dialog_bearer_token(self, *, force_refresh: bool = False) -> str:
+        """Authenticate with Dialog eSMS v1 login using API username + password and cache JWT."""
+        cache_key = f"dialog_esms_token:{self.user_id}"
+        if not force_refresh:
+            cached = cache.get(cache_key)
+            if cached:
+                return str(cached)
+
+        resp = requests.post(
+            "https://e-sms.dialog.lk/api/v1/login",
+            json={"username": self.user_id, "password": self.api_key},
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            timeout=15,
+        )
+        if not resp.ok:
+            raise RuntimeError(
+                f"Dialog eSMS login failed (HTTP {resp.status_code}): {resp.text[:240]}"
+            )
+        try:
+            payload = resp.json()
+        except ValueError as exc:
+            raise RuntimeError(f"Dialog eSMS login returned non-JSON: {resp.text[:200]}") from exc
+
+        token = str(payload.get("token") or "").strip()
+        if not token or str(payload.get("status", "")).lower() not in ("success", ""):
+            err = payload.get("comment") or payload.get("message") or str(payload)[:200]
+            raise RuntimeError(f"Dialog eSMS login rejected: {err}")
+
+        ttl = max(300, min(int(payload.get("expiration") or 36000) - 300, 36000))
+        cache.set(cache_key, token, timeout=ttl)
+        return token
+
+    def _send_dialog_esms(self, msisdn: str, message: str) -> Dict[str, Any]:
+        """Dispatch SMS via Dialog eSMS (v2 Bearer Token API if username set, else v1 URL Key API)."""
+        if self.user_id:
+            # Mode B: Dialog eSMS v2 Token API (API Username + Password)
+            local_9 = msisdn[2:] if msisdn.startswith("94") and len(msisdn) == 11 else msisdn
+            tx_id = int(secrets.randbelow(899_999_999) + 100_000_000)
+            payload: Dict[str, Any] = {
+                "msisdn": [{"mobile": local_9}],
+                "message": message[:612],
+                "transaction_id": tx_id,
+                "payment_method": 0,
+            }
+            if self.sender_id:
+                payload["sourceAddress"] = self.sender_id[:11]
+
+            token = self._get_dialog_bearer_token()
+            resp = requests.post(
+                "https://e-sms.dialog.lk/api/v2/sms",
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                timeout=15,
+            )
+            if resp.status_code == 401:
+                token = self._get_dialog_bearer_token(force_refresh=True)
+                resp = requests.post(
+                    "https://e-sms.dialog.lk/api/v2/sms",
+                    json=payload,
+                    headers={
+                        "Authorization": f"Bearer {token}",
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                    },
+                    timeout=15,
+                )
+            if not resp.ok:
+                raise RuntimeError(f"Dialog eSMS v2 HTTP {resp.status_code}: {resp.text[:240]}")
+            try:
+                body = resp.json()
+            except ValueError:
+                body = {"raw_text": resp.text[:240]}
+            if isinstance(body, dict) and str(body.get("status", "")).lower() not in ("success", ""):
+                err = body.get("comment") or body.get("message") or str(body)[:240]
+                raise RuntimeError(f"Dialog eSMS v2 rejected: {err}")
+            return {"mode": "token_v2", "transaction_id": tx_id, "body": body}
+
+        # Mode A: Dialog eSMS v1 URL Message Key (esmsqk)
+        params: Dict[str, str] = {
+            "esmsqk": self.api_key,
+            "list": msisdn,
+            "message": message[:612],
+        }
+        if self.sender_id:
+            params["source_address"] = self.sender_id[:11]
+
+        resp = requests.get(
+            "https://e-sms.dialog.lk/api/v1/message-via-url/create/url-campaign",
+            params=params,
+            timeout=15,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"Dialog eSMS HTTP {resp.status_code}: {resp.text[:240]}")
+
+        raw_code = resp.text.strip()
+        if raw_code != "1":
+            meaning = DIALOG_ESMS_STATUS_CODES.get(raw_code, f"Unexpected response: {raw_code[:120]}")
+            raise RuntimeError(f"Dialog eSMS error ({raw_code}): {meaning}")
+
+        return {"mode": "url_key_v1", "code": raw_code, "message": "Success"}
 
     def send_sms(
         self,
@@ -197,6 +322,15 @@ class SriLankaSMSClient:
                 f"SMS gateway ({self.provider}) credentials are not configured in Admin → Integrations & Keys."
             )
 
+        if self.provider == "dialog_esms":
+            body = self._send_dialog_esms(msisdn, message)
+            return {
+                "dry_run": False,
+                "provider": self.provider,
+                "to": msisdn,
+                "response": body,
+            }
+
         if self.provider == "text_lk":
             resp = requests.post(
                 "https://app.text.lk/api/v3/sms/send",
@@ -210,17 +344,6 @@ class SriLankaSMSClient:
                     "Authorization": f"Bearer {self.api_key}",
                     "Accept": "application/json",
                     "Content-Type": "application/json",
-                },
-                timeout=15,
-            )
-        elif self.provider == "dialog_esms":
-            resp = requests.get(
-                "https://e-sms.dialog.lk/api/v2/message-via-url/create/url-campaign",
-                params={
-                    "esmsqk": self.api_key,
-                    "list": msisdn,
-                    "source_address": self.sender_id,
-                    "message": message[:612],
                 },
                 timeout=15,
             )
