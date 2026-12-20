@@ -86,7 +86,7 @@ const nextConfig: NextConfig = {
   // Performance optimizations
   experimental: {
     optimizeCss: false,
-    optimizePackageImports: ['lodash', '@mui/material', '@mui/icons-material', 'react-toastify'],
+    optimizePackageImports: ['lucide-react', '@heroicons/react', 'react-toastify'],
   },
 
   // Turbopack configuration (empty to enable default behavior and avoid webpack warning)

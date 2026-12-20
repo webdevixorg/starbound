@@ -1,6 +1,6 @@
 import React from 'react';
 import { Filter } from '@/types/types';
-import CloseIcon from '@mui/icons-material/Close';
+import { X } from 'lucide-react';
 
 interface ShopHeaderProps {
   query: string;
@@ -46,7 +46,7 @@ const ShopHeader: React.FC<ShopHeaderProps> = ({
               className="bg-white border border-gray-200 rounded-full text-[12px] font-medium text-gray-700 px-3 py-1 cursor-pointer inline-flex items-center gap-2 hover:border-[#ff003eeb] hover:text-[#C2002F] transition-colors shadow-sm"
             >
               <span>{filter.name}</span>
-              <CloseIcon style={{ width: '12px', height: '12px' }} />
+              <X className="w-3 h-3" aria-hidden="true" />
             </div>
           ))}
           <button
