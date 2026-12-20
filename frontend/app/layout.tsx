@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import '@/app/globals.css';
@@ -27,30 +27,34 @@ function getOrigin(url?: string): string | null {
 const apiOrigin = getOrigin(NEXT_PUBLIC_API_URL);
 const supabaseOrigin = getOrigin(NEXT_PUBLIC_SUPABASE_URL);
 
-const inter = Inter({
-  subsets: ['latin'],
+const inter = localFont({
+  src: './fonts/inter-latin.woff2',
+  weight: '100 900',
+  style: 'normal',
   display: 'swap',
   variable: '--font-inter',
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
+const plusJakartaSans = localFont({
+  src: './fonts/plus-jakarta-sans-latin.woff2',
+  weight: '600 800',
+  style: 'normal',
   display: 'swap',
   variable: '--font-plus-jakarta',
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const jetBrainsMono = localFont({
+  src: './fonts/jetbrains-mono-latin.woff2',
+  weight: '400 600',
+  style: 'normal',
   display: 'swap',
   variable: '--font-jetbrains-mono',
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
