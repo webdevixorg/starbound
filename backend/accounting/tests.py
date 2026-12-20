@@ -195,6 +195,8 @@ class ZohoMailClientTests(TestCase):
         ) as mock_req:
             client = ZohoMailClient()
             msgs = client.list_messages(folder_id="1", limit=25)
+            self.assertEqual(mock_req.call_args_list[0].kwargs["params"]["sortorder"], "false")
+            self.assertNotIn("sortOrder", mock_req.call_args_list[0].kwargs["params"])
             self.assertEqual(len(msgs), 1)
             self.assertTrue(msgs[0]["is_unread"])
             self.assertTrue(msgs[0]["has_attachment"])

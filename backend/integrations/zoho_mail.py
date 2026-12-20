@@ -417,7 +417,7 @@ class ZohoMailClient:
                 "limit": safe_limit,
                 "includeto": "true",
                 "sortBy": "date",
-                "sortOrder": "false",
+                "sortorder": "false",
             }
             if folder_id:
                 params["folderId"] = str(folder_id).strip()
