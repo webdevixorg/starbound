@@ -292,6 +292,29 @@ export default function AdminDashboard() {
               </div>
             </div>
           </Link>
+
+          {/* Zoho & Integration Keys Vault */}
+          <Link
+            href="/admin/accounting?tab=zoho"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-teal-500/30 hover:shadow-lg hover:shadow-teal-500/5"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-teal-600">
+              <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Zoho &amp; Integration Keys</h3>
+                <p className="text-xs text-gray-500 mt-1">Encrypted keys saved in DB</p>
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </div>

@@ -381,9 +381,46 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
         {/* Zoho Fields */}
         <div className="space-y-3">
           <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-            Zoho Mail Credentials
+            Zoho Mail Credentials (Saved Encrypted in Neon DB)
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">Zoho Region</label>
+              <select
+                value={zohoRegion}
+                onChange={(e) => setZohoRegion(e.target.value as typeof zohoRegion)}
+                className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl font-medium"
+              >
+                <option value="com">Zoho .com (Global)</option>
+                <option value="in">Zoho .in (India)</option>
+                <option value="eu">Zoho .eu (Europe)</option>
+                <option value="com.au">Zoho .com.au</option>
+                <option value="jp">Zoho .jp</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Zoho Client ID {creds?.zoho.client_id_hint && `(${creds.zoho.client_id_hint})`}
+              </label>
+              <input
+                placeholder="Paste Zoho Client ID (e.g. 1000.XXXX)"
+                value={zohoClientId}
+                onChange={(e) => setZohoClientId(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Zoho Client Secret {creds?.zoho.client_secret_hint && `(${creds.zoho.client_secret_hint})`}
+              </label>
+              <input
+                type="password"
+                placeholder="Paste Zoho Client Secret to save/rotate"
+                value={zohoClientSecret}
+                onChange={(e) => setZohoClientSecret(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+              />
+            </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
                 Zoho Refresh Token {creds?.zoho.refresh_token_hint && `(${creds.zoho.refresh_token_hint})`}

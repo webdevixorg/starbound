@@ -25,12 +25,12 @@ jest.mock('@/components/Auth/DevQuickLogin', () => ({
   default: () => null,
 }));
 
-const mockSigninApi = jest.fn(async () => ({
+const mockSigninApi = jest.fn(async (_payload?: unknown) => ({
   data: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
 }));
 
 jest.mock('@/services/api', () => ({
-  signin: (...args: unknown[]) => mockSigninApi(...args),
+  signin: (payload?: unknown) => mockSigninApi(payload),
   devQuickLogin: jest.fn(),
 }));
 
