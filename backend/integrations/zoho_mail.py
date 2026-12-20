@@ -61,7 +61,7 @@ class ZohoMailClient:
         if not (self.client_id and self.client_secret and self.refresh_token):
             raise RuntimeError(
                 "Zoho Mail OAuth credentials are not configured. "
-                "Add them in Admin → Accounting & Workflows → Zoho & Webhooks."
+                "Add them in Admin → Workflows → Zoho & Webhooks."
             )
         resp = requests.post(
             self.token_url,

@@ -1,4 +1,39 @@
 import axiosInstance from './AxiosInstance';
+import { extractApiError, unwrapList } from './apiUtils';
+
+export { extractApiError };
+
+// Re-export workflow & integration APIs for backward compatibility with existing callers/tests
+export type {
+  WorkflowDepartment,
+  WorkflowStatus,
+  WorkflowRunRecord,
+  BackgroundJobRecord,
+  ReplenishmentScheduleRecord,
+  InboundEmailLogRecord,
+  IntegrationCredentialsResponse,
+  ZohoStatusResponse,
+} from './apiWorkflows';
+export {
+  buildZohoDelugeScript,
+  fetchWorkflowRuns,
+  triggerOrderFulfillment,
+  runDailyOpsAudit,
+  approveWorkflowRun,
+  rejectWorkflowRun,
+  retryWorkflowRun,
+  fetchBackgroundJobs,
+  drainBackgroundJobs,
+  requeueBackgroundJob,
+  fetchReplenishmentSchedules,
+  runDueReplenishments,
+  fetchZohoStatus,
+  sendZohoTestEmail,
+  fetchIntegrationCredentials,
+  saveIntegrationCredentials,
+  exchangeZohoGrantCode,
+  testZohoConnection,
+} from './apiWorkflows';
 
 export type AccountType = 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
 
@@ -98,26 +133,6 @@ export interface FinancialReportsResponse {
   };
 }
 
-export type WorkflowDepartment = 'FINANCE' | 'COURIER' | 'EMAIL' | 'OPERATIONS' | 'MARKETING';
-export type WorkflowStatus = 'RUNNING' | 'WAITING_APPROVAL' | 'COMPLETED' | 'FAILED' | 'REJECTED';
-
-export interface WorkflowRunRecord {
-  id: string;
-  event_key: string;
-  workflow_name: string;
-  department: WorkflowDepartment;
-  status: WorkflowStatus;
-  completed_steps: string[];
-  context: Record<string, unknown>;
-  last_error: string;
-  retry_count: number;
-  approved_by: number | null;
-  approved_by_username: string;
-  approved_at: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
 export type VendorBillStatus = 'DRAFT' | 'WAITING_APPROVAL' | 'APPROVED' | 'PAID' | 'REJECTED';
 
 export interface VendorBillRecord {
@@ -182,81 +197,99 @@ export interface CourierShipmentRecord {
   updated_at: string;
 }
 
-export interface InboundEmailLogRecord {
+export interface TaxInvoiceRecord {
   id: string;
-  message_id: string;
-  folder_id: string;
-  sender: string;
-  subject: string;
-  fetched_content_preview: string;
-  attachments: Array<Record<string, unknown>>;
-  status: 'RECEIVED' | 'PROCESSING' | 'PROCESSED' | 'FAILED';
-  error_message: string;
-  vendor_bill: string | null;
-  vendor_bill_number: string;
-  workflow_run: string | null;
-  workflow_status: string;
+  order: number;
+  invoice_number: string;
+  issue_date: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  billing_address: string;
+  subtotal_lkr: string;
+  tax_lkr: string;
+  total_lkr: string;
+  payment_status: 'PAID' | 'COD_PENDING' | 'REFUNDED';
+  pdf_url: string;
+  line_items: Array<Record<string, unknown>>;
+  journal_entry: string | null;
+  journal_reference: string;
   created_at: string;
-  updated_at: string;
 }
 
-export interface IntegrationCredentialsResponse {
-  storage_backend: string;
-  updated_at: string | null;
-  updated_by: string;
-  zoho: {
-    region: 'com' | 'in' | 'eu' | 'com.au' | 'jp';
-    configured: boolean;
-    client_id_hint: string;
-    client_secret_hint: string;
-    refresh_token_hint: string;
-    webhook_secret_hint: string;
-    has_client_id: boolean;
-    has_client_secret: boolean;
-    has_refresh_token: boolean;
-    has_account_id: boolean;
-    has_webhook_secret: boolean;
-    account_id: string;
-    from_address: string;
-    token_url: string;
-    mail_base: string;
-  };
-  courier: {
-    configured: boolean;
-    partner_name: string;
-    api_url: string;
-    api_key_hint: string;
-    webhook_secret_hint: string;
-    has_api_key: boolean;
-    has_webhook_secret: boolean;
-  };
-  automation: {
-    admin_alert_email: string;
-    refund_hitl_threshold_lkr: string;
-    has_cron_secret: boolean;
-    cron_secret_hint: string;
-  };
+export type PurchaseOrderStatus =
+  | 'DRAFT'
+  | 'WAITING_APPROVAL'
+  | 'SENT'
+  | 'RECEIVED'
+  | 'CANCELLED';
+
+export interface PurchaseOrderItem {
+  product_id?: number;
+  sku: string;
+  title: string;
+  current_stock?: number;
+  qty: number;
+  unit_cost_lkr: string;
+  line_total_lkr: string;
 }
 
-export interface ZohoStatusResponse {
-  zoho: {
-    region?: string;
-    configured: boolean;
-    has_client_id: boolean;
-    has_client_secret: boolean;
-    has_refresh_token: boolean;
-    has_account_id: boolean;
-    has_webhook_secret: boolean;
-    account_id?: string;
-    from_address: string;
-    mail_base: string;
-    token_url: string;
-  };
-  credentials?: IntegrationCredentialsResponse;
-  webhook_endpoint: string;
-  courier_webhook_endpoint: string;
-  daily_cron_endpoint?: string;
-  inbound_logs: InboundEmailLogRecord[];
+export interface PurchaseOrderRecord {
+  id: string;
+  po_number: string;
+  supplier_name: string;
+  supplier_email: string;
+  status: PurchaseOrderStatus;
+  items: PurchaseOrderItem[];
+  total_amount: string;
+  notes: string;
+  zoho_message_id: string;
+  inventory_journal_reference: string;
+  approved_by_username: string;
+  approved_at: string | null;
+  sent_at: string | null;
+  received_at: string | null;
+  created_at: string;
+}
+
+export type RefundRequestStatus = 'WAITING_APPROVAL' | 'APPROVED' | 'PROCESSED' | 'REJECTED';
+
+export interface RefundRequestRecord {
+  id: string;
+  order: number;
+  refund_number: string;
+  amount_lkr: string;
+  reason: string;
+  is_auto_approved: boolean;
+  status: RefundRequestStatus;
+  reversal_journal_reference: string;
+  workflow_run: string | null;
+  requested_by_username: string;
+  approved_by_username: string;
+  approved_at: string | null;
+  created_at: string;
+}
+
+export interface CodCsvReconcileResponse {
+  auto_settled_count: number;
+  already_settled_count: number;
+  discrepancies_count: number;
+  auto_settled: Array<{
+    row: number;
+    tracking_id: string;
+    order_id: number;
+    cod_amount: string;
+    courier_fee: string;
+    journal_reference: string;
+  }>;
+  discrepancies: Array<{
+    row: number;
+    tracking_id: string;
+    issue: string;
+    expected_cod?: string;
+    reported_cod?: string;
+  }>;
+  workflow_run_id: string | null;
 }
 
 export function formatLkr(value: string | number | null | undefined): string {
@@ -266,33 +299,6 @@ export function formatLkr(value: string | number | null | undefined): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-}
-
-export function extractApiError(err: unknown, fallback = 'Request failed. Please try again.'): string {
-  const e = err as {
-    response?: { data?: { detail?: string; error?: string; message?: string } | Record<string, unknown> };
-    message?: string;
-  };
-  const data = e?.response?.data;
-  if (data && typeof data === 'object') {
-    if (typeof (data as { detail?: unknown }).detail === 'string') {
-      return (data as { detail: string }).detail;
-    }
-    if (typeof (data as { error?: unknown }).error === 'string') {
-      return (data as { error: string }).error;
-    }
-    const entries = Object.entries(data);
-    if (entries.length > 0) {
-      const [key, val] = entries[0];
-      if (Array.isArray(val) && val.length > 0) {
-        return `${key}: ${String(val[0])}`;
-      }
-      if (typeof val === 'string') {
-        return `${key}: ${val}`;
-      }
-    }
-  }
-  return e?.message || fallback;
 }
 
 export function validateBalancedJournalLines(lines: JournalLineDraft[]): {
@@ -398,39 +404,11 @@ export function buildTrialBalanceCsv(
   return lines.join('\n');
 }
 
-export function buildZohoDelugeScript(
-  backendApiBase: string,
-  webhookSecretPlaceholder = 'your_shared_secret',
-): string {
-  const cleanBase = (backendApiBase || 'https://your-backend-domain.com')
-    .replace(/\/+$/, '')
-    .replace(/\/api$/, '');
-  return `headerMap = Map();
-headerMap.put("X-Webhook-Secret", "${webhookSecretPlaceholder}");
-headerMap.put("Content-Type", "application/json");
-
-bodyMap = Map();
-bodyMap.put("message_id", mail_messageId);
-bodyMap.put("folder_id", mail_folderId);
-bodyMap.put("sender", mail_fromAddress);
-bodyMap.put("subject", mail_subject);
-
-resp = invokeUrl
-[
-    url: "${cleanBase}/api/webhooks/zoho-inbound/"
-    type: POST
-    parameters: bodyMap.toString()
-    headers: headerMap
-];`;
+export function buildSampleCodCsv(): string {
+  return 'tracking_id,cod_collected,courier_fee\nLGV-EXAMPLE1,12500.00,550.00';
 }
 
-// --- API Calls ---
-
-function unwrapList<T>(data: T[] | { results?: T[] }): T[] {
-  if (Array.isArray(data)) return data;
-  if (data && Array.isArray(data.results)) return data.results;
-  return [];
-}
+// --- Accounting API Calls ---
 
 export async function fetchFinancialReports(params?: {
   date_from?: string;
@@ -498,58 +476,6 @@ export async function reverseJournalEntry(
   const { data } = await axiosInstance.post<JournalEntryRecord>(
     `/admin/accounting/journals/${entryId}/reverse/`,
     { reason: reason || '' },
-  );
-  return data;
-}
-
-export async function fetchWorkflowRuns(params?: {
-  status?: string;
-  department?: string;
-}): Promise<WorkflowRunRecord[]> {
-  const { data } = await axiosInstance.get<WorkflowRunRecord[] | { results: WorkflowRunRecord[] }>(
-    '/admin/workflows/runs/',
-    { params },
-  );
-  return unwrapList(data);
-}
-
-export async function triggerOrderFulfillment(orderId: number): Promise<WorkflowRunRecord> {
-  const { data } = await axiosInstance.post<WorkflowRunRecord>(
-    '/admin/workflows/trigger-order-fulfillment/',
-    { order_id: orderId },
-  );
-  return data;
-}
-
-export async function runDailyOpsAudit(params?: {
-  low_stock_threshold?: number;
-  overdue_cod_days?: number;
-}): Promise<WorkflowRunRecord> {
-  const { data } = await axiosInstance.post<WorkflowRunRecord>(
-    '/admin/workflows/run-daily-ops/',
-    params || {},
-  );
-  return data;
-}
-
-export async function approveWorkflowRun(runId: string): Promise<WorkflowRunRecord> {
-  const { data } = await axiosInstance.post<WorkflowRunRecord>(
-    `/admin/workflows/runs/${runId}/approve/`,
-  );
-  return data;
-}
-
-export async function rejectWorkflowRun(runId: string, reason?: string): Promise<WorkflowRunRecord> {
-  const { data } = await axiosInstance.post<WorkflowRunRecord>(
-    `/admin/workflows/runs/${runId}/reject/`,
-    { reason: reason || '' },
-  );
-  return data;
-}
-
-export async function retryWorkflowRun(runId: string): Promise<WorkflowRunRecord> {
-  const { data } = await axiosInstance.post<WorkflowRunRecord>(
-    `/admin/workflows/runs/${runId}/retry/`,
   );
   return data;
 }
@@ -632,175 +558,6 @@ export async function updateShipmentStatus(
   return data;
 }
 
-export async function fetchZohoStatus(): Promise<ZohoStatusResponse> {
-  const { data } = await axiosInstance.get<ZohoStatusResponse>('/admin/integrations/zoho/status/');
-  return data;
-}
-
-export async function sendZohoTestEmail(payload: {
-  to_address: string;
-  subject: string;
-  html_content: string;
-  reply_to_message_id?: string;
-}): Promise<{ dry_run: boolean; messageId: string }> {
-  const { data } = await axiosInstance.post('/admin/integrations/zoho/send-test/', payload);
-  return data;
-}
-
-// --- Phase 2 & 3 HITL Automation Types & APIs ---
-
-export interface BackgroundJobRecord {
-  id: string;
-  job_type: string;
-  idempotency_key: string;
-  payload: Record<string, unknown>;
-  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'DEAD';
-  attempts: number;
-  max_attempts: number;
-  run_after: string;
-  locked_at: string | null;
-  worker_id: string;
-  last_error: string;
-  result: Record<string, unknown>;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface TaxInvoiceRecord {
-  id: string;
-  order: number;
-  invoice_number: string;
-  issue_date: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  billing_address: string;
-  subtotal_lkr: string;
-  tax_lkr: string;
-  total_lkr: string;
-  payment_status: 'PAID' | 'COD_PENDING' | 'REFUNDED';
-  pdf_url: string;
-  line_items: Array<Record<string, unknown>>;
-  journal_entry: string | null;
-  journal_reference: string;
-  created_at: string;
-}
-
-export type PurchaseOrderStatus =
-  | 'DRAFT'
-  | 'WAITING_APPROVAL'
-  | 'SENT'
-  | 'RECEIVED'
-  | 'CANCELLED';
-
-export interface PurchaseOrderItem {
-  product_id?: number;
-  sku: string;
-  title: string;
-  current_stock?: number;
-  qty: number;
-  unit_cost_lkr: string;
-  line_total_lkr: string;
-}
-
-export interface PurchaseOrderRecord {
-  id: string;
-  po_number: string;
-  supplier_name: string;
-  supplier_email: string;
-  status: PurchaseOrderStatus;
-  items: PurchaseOrderItem[];
-  total_amount: string;
-  notes: string;
-  zoho_message_id: string;
-  inventory_journal_reference: string;
-  approved_by_username: string;
-  approved_at: string | null;
-  sent_at: string | null;
-  received_at: string | null;
-  created_at: string;
-}
-
-export type RefundRequestStatus = 'WAITING_APPROVAL' | 'APPROVED' | 'PROCESSED' | 'REJECTED';
-
-export interface RefundRequestRecord {
-  id: string;
-  order: number;
-  refund_number: string;
-  amount_lkr: string;
-  reason: string;
-  is_auto_approved: boolean;
-  status: RefundRequestStatus;
-  reversal_journal_reference: string;
-  workflow_run: string | null;
-  requested_by_username: string;
-  approved_by_username: string;
-  approved_at: string | null;
-  created_at: string;
-}
-
-export interface ReplenishmentScheduleRecord {
-  id: string;
-  order: number;
-  customer_name: string;
-  customer_email: string;
-  product_summary: string[];
-  send_after: string;
-  status: 'SCHEDULED' | 'SENT' | 'SKIPPED' | 'FAILED';
-  zoho_message_id: string;
-  sent_at: string | null;
-  created_at: string;
-}
-
-export interface CodCsvReconcileResponse {
-  auto_settled_count: number;
-  already_settled_count: number;
-  discrepancies_count: number;
-  auto_settled: Array<{
-    row: number;
-    tracking_id: string;
-    order_id: number;
-    cod_amount: string;
-    courier_fee: string;
-    journal_reference: string;
-  }>;
-  discrepancies: Array<{
-    row: number;
-    tracking_id: string;
-    issue: string;
-    expected_cod?: string;
-    reported_cod?: string;
-  }>;
-  workflow_run_id: string | null;
-}
-
-export function buildSampleCodCsv(): string {
-  return 'tracking_id,cod_collected,courier_fee\nLGV-EXAMPLE1,12500.00,550.00';
-}
-
-export async function fetchBackgroundJobs(): Promise<BackgroundJobRecord[]> {
-  const { data } = await axiosInstance.get<
-    BackgroundJobRecord[] | { results: BackgroundJobRecord[] }
-  >('/admin/workflows/jobs/');
-  return unwrapList(data);
-}
-
-export async function drainBackgroundJobs(): Promise<{
-  reclaimed_background_jobs: number;
-  recovered_stale_videos: number;
-  processed_count: number;
-}> {
-  const { data } = await axiosInstance.post('/admin/workflows/jobs/drain/');
-  return data;
-}
-
-export async function requeueBackgroundJob(jobId: string): Promise<BackgroundJobRecord> {
-  const { data } = await axiosInstance.post<BackgroundJobRecord>(
-    `/admin/workflows/jobs/${jobId}/requeue/`,
-  );
-  return data;
-}
-
 export async function fetchTaxInvoices(): Promise<TaxInvoiceRecord[]> {
   const { data } = await axiosInstance.get<TaxInvoiceRecord[] | { results: TaxInvoiceRecord[] }>(
     '/admin/accounting/invoices/',
@@ -816,7 +573,10 @@ export async function generateTaxInvoice(orderId: number): Promise<TaxInvoiceRec
   return data;
 }
 
-export async function downloadTaxInvoicePdf(invoiceId: string, invoiceNumber: string): Promise<void> {
+export async function downloadTaxInvoicePdf(
+  invoiceId: string,
+  invoiceNumber: string,
+): Promise<void> {
   const response = await axiosInstance.get(`/admin/accounting/invoices/${invoiceId}/download/`, {
     responseType: 'blob',
   });
@@ -909,23 +669,6 @@ export async function rejectRefundRequest(
   return data;
 }
 
-export async function fetchReplenishmentSchedules(): Promise<ReplenishmentScheduleRecord[]> {
-  const { data } = await axiosInstance.get<
-    ReplenishmentScheduleRecord[] | { results: ReplenishmentScheduleRecord[] }
-  >('/admin/workflows/replenishments/');
-  return unwrapList(data);
-}
-
-export async function runDueReplenishments(): Promise<{
-  date: string;
-  sent_count: number;
-  skipped_count: number;
-  failed_count: number;
-}> {
-  const { data } = await axiosInstance.post('/admin/workflows/replenishments/run-due/');
-  return data;
-}
-
 export async function parseVendorBillDocument(payload: {
   file?: File | null;
   text?: string;
@@ -937,9 +680,13 @@ export async function parseVendorBillDocument(payload: {
   if (payload.text) {
     formData.append('text', payload.text);
   }
-  const { data } = await axiosInstance.post('/admin/accounting/vendor-bills/parse-document/', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  const { data } = await axiosInstance.post(
+    '/admin/accounting/vendor-bills/parse-document/',
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    },
+  );
   return data;
 }
 
@@ -952,45 +699,3 @@ export async function reconcileCodCsvStatement(
   );
   return data;
 }
-
-export async function fetchIntegrationCredentials(): Promise<IntegrationCredentialsResponse> {
-  const { data } = await axiosInstance.get<IntegrationCredentialsResponse>(
-    '/admin/integrations/credentials/',
-  );
-  return data;
-}
-
-export async function saveIntegrationCredentials(
-  payload: Record<string, string | boolean | undefined>,
-): Promise<{ saved: boolean; credentials: IntegrationCredentialsResponse }> {
-  const { data } = await axiosInstance.put('/admin/integrations/credentials/', payload);
-  return data;
-}
-
-export async function exchangeZohoGrantCode(payload: {
-  zoho_region: string;
-  zoho_client_id?: string;
-  zoho_client_secret?: string;
-  grant_code: string;
-}): Promise<{
-  exchanged: boolean;
-  account_id: string;
-  from_address: string;
-  accounts_found: number;
-  credentials: IntegrationCredentialsResponse;
-}> {
-  const { data } = await axiosInstance.post('/admin/integrations/zoho/exchange-code/', payload);
-  return data;
-}
-
-export async function testZohoConnection(): Promise<{
-  ok: boolean;
-  region: string;
-  mail_base: string;
-  accounts: Array<{ account_id: string; email: string; display_name: string }>;
-}> {
-  const { data } = await axiosInstance.post('/admin/integrations/zoho/test-connection/');
-  return data;
-}
-
-

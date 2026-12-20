@@ -269,7 +269,7 @@ export default function AdminDashboard() {
             </div>
           </Link>
 
-          {/* Accounting & Workflow Automation */}
+          {/* Accounting */}
           <Link
             href="/admin/accounting"
             className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-indigo-500/30 hover:shadow-lg hover:shadow-indigo-500/5"
@@ -287,15 +287,38 @@ export default function AdminDashboard() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Accounting &amp; Workflows</h3>
-                <p className="text-xs text-gray-500 mt-1">LKAS ledger, COD &amp; Zoho</p>
+                <h3 className="font-semibold text-gray-900">Accounting</h3>
+                <p className="text-xs text-gray-500 mt-1">LKAS ledger, bills, POs &amp; COD</p>
+              </div>
+            </div>
+          </Link>
+
+          {/* Workflows & HITL Automation */}
+          <Link
+            href="/admin/workflows"
+            className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/5"
+          >
+            <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-purple-600">
+              <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="relative z-10 flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900">Workflows</h3>
+                <p className="text-xs text-gray-500 mt-1">Fulfillment, daily ops &amp; job queue</p>
               </div>
             </div>
           </Link>
 
           {/* Zoho & Integration Keys Vault */}
           <Link
-            href="/admin/accounting?tab=zoho"
+            href="/admin/workflows?tab=zoho"
             className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-teal-500/30 hover:shadow-lg hover:shadow-teal-500/5"
           >
             <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-teal-600">

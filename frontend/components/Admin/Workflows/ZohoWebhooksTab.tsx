@@ -23,7 +23,7 @@ import {
   sendZohoTestEmail,
   testZohoConnection,
   ZohoStatusResponse,
-} from '@/services/apiAccounting';
+} from '@/services/apiWorkflows';
 
 interface Props {
   zohoStatus: ZohoStatusResponse | null;
@@ -218,7 +218,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               Encrypted Integration Keys (Saved in Neon DB)
             </h3>
             <p className="text-xs text-gray-500">
-              All secrets are encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256) in Neon PostgreSQL — zero keys hardcoded in Python.
+              All secrets are encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256) in Neon
+              PostgreSQL — zero keys hardcoded in Python.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -269,7 +270,11 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             >
               <div className="flex items-center justify-between font-semibold">
                 <span>{label}</span>
-                {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <AlertCircle className="w-3.5 h-3.5 text-gray-400" />}
+                {ok ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <AlertCircle className="w-3.5 h-3.5 text-gray-400" />
+                )}
               </div>
               <div className="mt-1 font-mono text-[11px] truncate opacity-80">
                 {hint ? String(hint) : 'Not set'}
@@ -295,7 +300,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               <code className="font-mono bg-white px-1.5 py-0.5 rounded border">
                 ZohoMail.accounts.READ,ZohoMail.folders.READ,ZohoMail.messages.ALL
               </code>
-              , then paste the 10-minute code below. We auto-fetch your Refresh Token &amp; Account ID and save them encrypted in Neon DB.
+              , then paste the 10-minute code below. We auto-fetch your Refresh Token &amp; Account
+              ID and save them encrypted in Neon DB.
             </p>
           </div>
         </div>
@@ -313,7 +319,11 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             <option value="jp">Zoho .jp</option>
           </select>
           <input
-            placeholder={creds?.zoho.client_id_hint ? `Client ID (${creds.zoho.client_id_hint})` : 'Zoho Client ID'}
+            placeholder={
+              creds?.zoho.client_id_hint
+                ? `Client ID (${creds.zoho.client_id_hint})`
+                : 'Zoho Client ID'
+            }
             value={zohoClientId}
             onChange={(e) => setZohoClientId(e.target.value)}
             className="md:col-span-3 px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl font-mono"
@@ -411,7 +421,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Client Secret {creds?.zoho.client_secret_hint && `(${creds.zoho.client_secret_hint})`}
+                Zoho Client Secret{' '}
+                {creds?.zoho.client_secret_hint && `(${creds.zoho.client_secret_hint})`}
               </label>
               <input
                 type="password"
@@ -423,7 +434,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Refresh Token {creds?.zoho.refresh_token_hint && `(${creds.zoho.refresh_token_hint})`}
+                Zoho Refresh Token{' '}
+                {creds?.zoho.refresh_token_hint && `(${creds.zoho.refresh_token_hint})`}
               </label>
               <input
                 type="password"
@@ -434,7 +446,9 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Zoho Account ID</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Zoho Account ID
+              </label>
               <input
                 placeholder="e.g. 542189000000008002"
                 value={zohoAccountId}
@@ -443,7 +457,9 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">From Mailbox Address</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                From Mailbox Address
+              </label>
               <input
                 type="email"
                 placeholder="orders@logivis.com"
@@ -454,7 +470,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Inbound Webhook Secret {creds?.zoho.webhook_secret_hint && `(${creds.zoho.webhook_secret_hint})`}
+                Zoho Inbound Webhook Secret{' '}
+                {creds?.zoho.webhook_secret_hint && `(${creds.zoho.webhook_secret_hint})`}
               </label>
               <div className="flex gap-2">
                 <input
@@ -483,7 +500,9 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Courier Partner Name</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Courier Partner Name
+              </label>
               <input
                 value={courierPartner}
                 onChange={(e) => setCourierPartner(e.target.value)}
@@ -491,7 +510,9 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Courier API Base URL</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Courier API Base URL
+              </label>
               <input
                 placeholder="https://api.courierpartner.lk/v1 (optional)"
                 value={courierApiUrl}
@@ -537,7 +558,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                Daily Cron Secret {creds?.automation.cron_secret_hint && `(${creds.automation.cron_secret_hint})`}
+                Daily Cron Secret{' '}
+                {creds?.automation.cron_secret_hint && `(${creds.automation.cron_secret_hint})`}
               </label>
               <div className="flex gap-2">
                 <input
@@ -569,14 +591,19 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
                 Zoho Mail Filter Deluge Custom Function
               </h4>
               <p className="text-xs text-gray-500">
-                Paste in Zoho Mail → Settings → Filters → Custom Function (ensure no higher filter stops processing).
+                Paste in Zoho Mail → Settings → Filters → Custom Function (ensure no higher filter
+                stops processing).
               </p>
             </div>
             <button
               onClick={handleCopy}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
               {copied ? 'Copied' : 'Copy Script'}
             </button>
           </div>
@@ -595,7 +622,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
               Test Outbound Zoho Mail REST Send
             </h4>
             <p className="text-xs text-gray-500">
-              Sender: <span className="font-mono">{cfg?.from_address || 'orders@logivis.com'}</span> · Appears in Zoho Sent folder when connected.
+              Sender: <span className="font-mono">{cfg?.from_address || 'orders@logivis.com'}</span>{' '}
+              · Appears in Zoho Sent folder when connected.
             </p>
           </div>
 
@@ -638,7 +666,9 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
         </h4>
         {!zohoStatus || zohoStatus.inbound_logs.length === 0 ? (
           <div className="p-6 text-center text-xs text-gray-500 border border-dashed border-gray-200 rounded-xl">
-            No inbound Zoho webhook deliveries logged yet. Every incoming POST to <span className="font-mono">/api/webhooks/zoho-inbound/</span> is stored here immediately for auditability.
+            No inbound Zoho webhook deliveries logged yet. Every incoming POST to{' '}
+            <span className="font-mono">/api/webhooks/zoho-inbound/</span> is stored here
+            immediately for auditability.
           </div>
         ) : (
           <div className="overflow-x-auto">

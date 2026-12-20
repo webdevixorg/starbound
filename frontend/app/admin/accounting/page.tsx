@@ -1,80 +1,64 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Landmark,
   BookOpenCheck,
   Workflow,
   FileSpreadsheet,
   Truck,
-  Mail,
   RefreshCw,
   FileText,
   ShoppingBag,
 } from 'lucide-react';
 import {
   AccountRecord,
-  BackgroundJobRecord,
   CourierShipmentRecord,
   extractApiError,
   fetchAccounts,
-  fetchBackgroundJobs,
   fetchCourierShipments,
   fetchFinancialReports,
   fetchJournalEntries,
   fetchPurchaseOrders,
   fetchRefundRequests,
-  fetchReplenishmentSchedules,
   fetchTaxInvoices,
   fetchVendorBills,
-  fetchWorkflowRuns,
-  fetchZohoStatus,
   FinancialReportsResponse,
   JournalEntryRecord,
   PurchaseOrderRecord,
   RefundRequestRecord,
-  ReplenishmentScheduleRecord,
   TaxInvoiceRecord,
   VendorBillRecord,
-  WorkflowRunRecord,
-  ZohoStatusResponse,
 } from '@/services/apiAccounting';
 import FinancialReportsTab from '@/components/Admin/Accounting/FinancialReportsTab';
 import LedgerAndAccountsTab from '@/components/Admin/Accounting/LedgerAndAccountsTab';
-import WorkflowRunsTab from '@/components/Admin/Accounting/WorkflowRunsTab';
 import VendorBillsTab from '@/components/Admin/Accounting/VendorBillsTab';
 import CourierCodTab from '@/components/Admin/Accounting/CourierCodTab';
-import ZohoWebhooksTab from '@/components/Admin/Accounting/ZohoWebhooksTab';
 import InvoicesAndRefundsTab from '@/components/Admin/Accounting/InvoicesAndRefundsTab';
 import PurchaseOrdersTab from '@/components/Admin/Accounting/PurchaseOrdersTab';
 
-type TabKey =
-  | 'reports'
-  | 'ledger'
-  | 'workflows'
-  | 'invoices'
-  | 'pos'
-  | 'bills'
-  | 'courier'
-  | 'zoho';
+type AccountingTabKey = 'reports' | 'ledger' | 'invoices' | 'pos' | 'bills' | 'courier';
 
-export default function AdminAccountingPage() {
-  const [activeTab, setActiveTab] = useState<TabKey>('reports');
+const VALID_TABS: AccountingTabKey[] = ['reports', 'ledger', 'invoices', 'pos', 'bills', 'courier'];
+
+function AdminAccountingContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState<AccountingTabKey>('reports');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   const [reports, setReports] = useState<FinancialReportsResponse | null>(null);
   const [accounts, setAccounts] = useState<AccountRecord[]>([]);
   const [journals, setJournals] = useState<JournalEntryRecord[]>([]);
-  const [runs, setRuns] = useState<WorkflowRunRecord[]>([]);
-  const [backgroundJobs, setBackgroundJobs] = useState<BackgroundJobRecord[]>([]);
-  const [replenishments, setReplenishments] = useState<ReplenishmentScheduleRecord[]>([]);
   const [invoices, setInvoices] = useState<TaxInvoiceRecord[]>([]);
   const [refunds, setRefunds] = useState<RefundRequestRecord[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderRecord[]>([]);
   const [bills, setBills] = useState<VendorBillRecord[]>([]);
   const [shipments, setShipments] = useState<CourierShipmentRecord[]>([]);
-  const [zohoStatus, setZohoStatus] = useState<ZohoStatusResponse | null>(null);
 
   const notify = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
@@ -86,50 +70,52 @@ export default function AdminAccountingPage() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  // Redirect legacy ?tab=workflows and ?tab=zoho URLs to the dedicated /admin/workflows section
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'workflows') {
+      router.replace('/admin/workflows');
+      return;
+    }
+    if (tabParam === 'zoho') {
+      router.replace('/admin/workflows?tab=zoho');
+      return;
+    }
+    if (tabParam && VALID_TABS.includes(tabParam as AccountingTabKey)) {
+      setActiveTab(tabParam as AccountingTabKey);
+    }
+  }, [searchParams, router]);
+
+  const handleSelectTab = (tab: AccountingTabKey) => {
+    setActiveTab(tab);
+    const nextUrl = tab === 'reports' ? '/admin/accounting' : `/admin/accounting?tab=${tab}`;
+    router.replace(nextUrl, { scroll: false });
+  };
+
   const loadAllData = useCallback(
     async (reportParams?: { date_from?: string; date_to?: string }) => {
       try {
         setLoading(true);
-        const [
-          repRes,
-          accRes,
-          jourRes,
-          runsRes,
-          jobsRes,
-          repSchedRes,
-          invRes,
-          refRes,
-          poRes,
-          billsRes,
-          shipRes,
-          zohoRes,
-        ] = await Promise.allSettled([
-          fetchFinancialReports(reportParams),
-          fetchAccounts(),
-          fetchJournalEntries(),
-          fetchWorkflowRuns(),
-          fetchBackgroundJobs(),
-          fetchReplenishmentSchedules(),
-          fetchTaxInvoices(),
-          fetchRefundRequests(),
-          fetchPurchaseOrders(),
-          fetchVendorBills(),
-          fetchCourierShipments(),
-          fetchZohoStatus(),
-        ]);
+        const [repRes, accRes, jourRes, invRes, refRes, poRes, billsRes, shipRes] =
+          await Promise.allSettled([
+            fetchFinancialReports(reportParams),
+            fetchAccounts(),
+            fetchJournalEntries(),
+            fetchTaxInvoices(),
+            fetchRefundRequests(),
+            fetchPurchaseOrders(),
+            fetchVendorBills(),
+            fetchCourierShipments(),
+          ]);
 
         if (repRes.status === 'fulfilled') setReports(repRes.value);
         if (accRes.status === 'fulfilled') setAccounts(accRes.value);
         if (jourRes.status === 'fulfilled') setJournals(jourRes.value);
-        if (runsRes.status === 'fulfilled') setRuns(runsRes.value);
-        if (jobsRes.status === 'fulfilled') setBackgroundJobs(jobsRes.value);
-        if (repSchedRes.status === 'fulfilled') setReplenishments(repSchedRes.value);
         if (invRes.status === 'fulfilled') setInvoices(invRes.value);
         if (refRes.status === 'fulfilled') setRefunds(refRes.value);
         if (poRes.status === 'fulfilled') setPurchaseOrders(poRes.value);
         if (billsRes.status === 'fulfilled') setBills(billsRes.value);
         if (shipRes.status === 'fulfilled') setShipments(shipRes.value);
-        if (zohoRes.status === 'fulfilled') setZohoStatus(zohoRes.value);
 
         if (repRes.status === 'rejected') {
           notify(extractApiError(repRes.reason, 'Failed to load accounting data.'), 'error');
@@ -142,38 +128,20 @@ export default function AdminAccountingPage() {
   );
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get('tab') as TabKey | null;
-      const validTabs: TabKey[] = [
-        'reports',
-        'ledger',
-        'workflows',
-        'invoices',
-        'pos',
-        'bills',
-        'courier',
-        'zoho',
-      ];
-      if (tabParam && validTabs.includes(tabParam)) {
-        setActiveTab(tabParam);
-      }
-    }
     loadAllData();
   }, [loadAllData]);
 
   const waitingApprovals = reports?.summary.waiting_approvals_count ?? 0;
   const unsettledCod = reports?.summary.unsettled_cod_count ?? 0;
 
-  const tabs: Array<{ key: TabKey; label: string; icon: React.ReactNode; badge?: number }> = [
+  const tabs: Array<{
+    key: AccountingTabKey;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }> = [
     { key: 'reports', label: 'Financials', icon: <FileSpreadsheet className="w-4 h-4" /> },
     { key: 'ledger', label: 'COA & Ledger', icon: <BookOpenCheck className="w-4 h-4" /> },
-    {
-      key: 'workflows',
-      label: 'Workflows & Queue',
-      icon: <Workflow className="w-4 h-4" />,
-      badge: runs.filter((r) => r.status === 'WAITING_APPROVAL' || r.status === 'FAILED').length,
-    },
     {
       key: 'invoices',
       label: 'Invoices & Refunds',
@@ -198,7 +166,6 @@ export default function AdminAccountingPage() {
       icon: <Truck className="w-4 h-4" />,
       badge: unsettledCod,
     },
-    { key: 'zoho', label: 'Zoho & Webhooks', icon: <Mail className="w-4 h-4" /> },
   ];
 
   return (
@@ -214,23 +181,32 @@ export default function AdminAccountingPage() {
               </div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
-                  Accounting &amp; HITL Automation Hub
+                  Accounting &amp; Financial Ledger
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
-                  LKAS double-entry bookkeeping, durable Postgres job queue, PDF invoices, AI bill extraction, low-stock POs, and COD reconciliation.
+                  LKAS double-entry bookkeeping, financial statements, PDF invoices, purchase
+                  orders, AI vendor bills, and COD reconciliation.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {waitingApprovals > 0 && (
-                <button
-                  onClick={() => setActiveTab('workflows')}
-                  className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold"
+                <Link
+                  href="/admin/workflows"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100"
                 >
-                  {waitingApprovals} Awaiting HITL Approval
-                </button>
+                  <Workflow className="w-3.5 h-3.5" />
+                  {waitingApprovals} Workflow Approval{waitingApprovals === 1 ? '' : 's'}
+                </Link>
               )}
+              <Link
+                href="/admin/workflows"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50"
+              >
+                <Workflow className="w-3.5 h-3.5 text-gray-500" />
+                Workflows
+              </Link>
               <button
                 onClick={() => loadAllData()}
                 disabled={loading}
@@ -266,7 +242,7 @@ export default function AdminAccountingPage() {
             return (
               <button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => handleSelectTab(tab.key)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
                   active
                     ? 'bg-gray-900 text-white shadow-sm'
@@ -306,16 +282,6 @@ export default function AdminAccountingPage() {
           />
         )}
 
-        {activeTab === 'workflows' && (
-          <WorkflowRunsTab
-            runs={runs}
-            backgroundJobs={backgroundJobs}
-            replenishments={replenishments}
-            onDataChanged={() => loadAllData()}
-            onNotify={notify}
-          />
-        )}
-
         {activeTab === 'invoices' && (
           <InvoicesAndRefundsTab
             invoices={invoices}
@@ -349,15 +315,21 @@ export default function AdminAccountingPage() {
             onNotify={notify}
           />
         )}
-
-        {activeTab === 'zoho' && (
-          <ZohoWebhooksTab
-            zohoStatus={zohoStatus}
-            onRefresh={() => loadAllData()}
-            onNotify={notify}
-          />
-        )}
       </div>
     </div>
+  );
+}
+
+export default function AdminAccountingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50/50 p-6">
+          <div className="h-24 bg-gray-200/60 rounded-2xl animate-pulse" />
+        </div>
+      }
+    >
+      <AdminAccountingContent />
+    </Suspense>
   );
 }

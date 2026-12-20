@@ -9,7 +9,7 @@ import ProductIcon from '@/components/UI/Icons/Product';
 import User from '@/components/UI/Icons/User';
 import CogWheelIcon from '@/components/UI/Icons/CogWheel';
 import ImageIcon from '@/components/UI/Icons/Image';
-import { Megaphone, Landmark, KeyRound } from 'lucide-react';
+import { Megaphone, Landmark, KeyRound, Workflow } from 'lucide-react';
 const adminMenuItems: MenuItem[] = [
   {
     href: '/admin',
@@ -28,7 +28,14 @@ const adminMenuItems: MenuItem[] = [
   {
     href: '/admin/accounting',
     icon: <Landmark size={20} />,
-    text: 'Accounting & Workflows',
+    text: 'Accounting',
+    alert: false,
+    type: ['admin', 'staff'],
+  },
+  {
+    href: '/admin/workflows',
+    icon: <Workflow size={20} />,
+    text: 'Workflows',
     alert: false,
     type: ['admin', 'staff'],
   },
@@ -163,7 +170,7 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin'],
   },
   {
-    href: '/admin/accounting?tab=zoho',
+    href: '/admin/workflows?tab=zoho',
     icon: <KeyRound size={20} />,
     text: 'Integration Keys',
     alert: false,

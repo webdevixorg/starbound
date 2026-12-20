@@ -28,7 +28,7 @@ import {
   triggerOrderFulfillment,
   WorkflowRunRecord,
   WorkflowStatus,
-} from '@/services/apiAccounting';
+} from '@/services/apiWorkflows';
 
 interface Props {
   runs: WorkflowRunRecord[];
@@ -36,6 +36,7 @@ interface Props {
   replenishments?: ReplenishmentScheduleRecord[];
   onDataChanged: () => Promise<void>;
   onNotify: (msg: string, type?: 'success' | 'error') => void;
+  onOpenQueueTab?: () => void;
 }
 
 const STATUS_BADGE: Record<WorkflowStatus, string> = {
@@ -52,6 +53,7 @@ export default function WorkflowRunsTab({
   replenishments = [],
   onDataChanged,
   onNotify,
+  onOpenQueueTab,
 }: Props) {
   const [orderIdInput, setOrderIdInput] = useState('');
   const [triggeringOrder, setTriggeringOrder] = useState(false);
@@ -184,7 +186,11 @@ export default function WorkflowRunsTab({
         >
           <h3 className="font-semibold text-gray-900">Run Order Fulfillment Pipeline</h3>
           <p className="text-xs text-gray-500">
-            Executes checkpoints: <span className="font-mono">reserve_inventory → post_ledger → generate_invoice → book_courier → send_receipt</span>.
+            Executes checkpoints:{' '}
+            <span className="font-mono">
+              reserve_inventory → post_ledger → generate_invoice → book_courier → send_receipt
+            </span>
+            .
           </p>
           <div className="flex gap-2">
             <input
@@ -210,7 +216,8 @@ export default function WorkflowRunsTab({
           <div>
             <h3 className="font-semibold text-gray-900">08:00 LKT Daily Ops Cron</h3>
             <p className="text-xs text-gray-500 mt-1">
-              Recovers stale jobs, scans low stock, auto-drafts supplier POs (HITL), flags overdue COD, sends due replenishments &amp; snapshots financials.
+              Recovers stale jobs, scans low stock, auto-drafts supplier POs (HITL), flags overdue
+              COD, sends due replenishments &amp; snapshots financials.
             </p>
           </div>
           <div>
@@ -227,12 +234,24 @@ export default function WorkflowRunsTab({
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between space-y-3">
           <div>
-            <h3 className="font-semibold text-gray-900 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-indigo-600" />
-              Postgres Job Queue &amp; Lifecycle
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-indigo-600" />
+                Postgres Job Queue &amp; Lifecycle
+              </h3>
+              {onOpenQueueTab && (
+                <button
+                  type="button"
+                  onClick={onOpenQueueTab}
+                  className="text-xs font-semibold text-indigo-600 hover:underline"
+                >
+                  Inspect Queue →
+                </button>
+              )}
+            </div>
             <p className="text-xs text-gray-500 mt-1">
-              {backgroundJobs.length} queued/recent durable jobs · {replenishments.length} scheduled 6-month replenishment reminders.
+              {backgroundJobs.length} queued/recent durable jobs · {replenishments.length} scheduled
+              6-month replenishment reminders.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -298,7 +317,7 @@ export default function WorkflowRunsTab({
             Durable Workflow Execution Log ({filteredRuns.length})
           </h3>
           <div className="flex flex-wrap gap-1.5">
-            {['ALL', 'WAITING_APPROVAL', 'FAILED', 'COMPLETED', 'RUNNING'].map((st) => (
+            {['ALL', 'WAITING_APPROVAL', 'FAILED', 'COMPLETED', 'RUNNING', 'REJECTED'].map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
@@ -349,8 +368,8 @@ export default function WorkflowRunsTab({
                         </span>
                       </div>
                       <p className="text-xs text-gray-500">
-                        Workflow: <span className="font-medium text-gray-700">{run.workflow_name}</span> · Updated{' '}
-                        {new Date(run.updated_at).toLocaleString()}
+                        Workflow: <span className="font-medium text-gray-700">{run.workflow_name}</span>{' '}
+                        · Updated {new Date(run.updated_at).toLocaleString()}
                         {run.retry_count > 0 && ` · Retries: ${run.retry_count}`}
                       </p>
                     </div>
@@ -388,7 +407,12 @@ export default function WorkflowRunsTab({
                         onClick={() => setExpandedId(isExpanded ? null : run.id)}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50"
                       >
-                        Context {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        Context{' '}
+                        {isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -396,7 +420,9 @@ export default function WorkflowRunsTab({
                   {/* Step Checkpoint Pills */}
                   <div className="flex flex-wrap gap-1.5">
                     {(run.completed_steps || []).length === 0 ? (
-                      <span className="text-xs text-gray-400 italic">No checkpoints completed yet</span>
+                      <span className="text-xs text-gray-400 italic">
+                        No checkpoints completed yet
+                      </span>
                     ) : (
                       run.completed_steps.map((step) => (
                         <span

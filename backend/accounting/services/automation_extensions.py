@@ -47,13 +47,13 @@ def send_hitl_escalation_alert(
     """Dispatch an email alert to the Logivis admin whenever a workflow needs HITL sign-off or fails."""
     admin_url = (
         os.environ.get("FRONTEND_BASE_URL") or "https://www.logivis.com"
-    ).rstrip("/") + "/admin/accounting"
+    ).rstrip("/") + "/admin/workflows"
     body = (
         f"<h3>{html.escape(title)}</h3>"
         f"<p><b>Department:</b> {html.escape(department)}</p>"
         f"{f'<p><b>Event Key:</b> <code>{html.escape(event_key)}</code></p>' if event_key else ''}"
         f"<p>{summary}</p>"
-        f"<p><a href='{admin_url}'>Open Logivis Accounting &amp; Workflow Approval Queue</a></p>"
+        f"<p><a href='{admin_url}'>Open Logivis Workflow Approval Queue</a></p>"
     )
     try:
         return ZohoMailClient().send_admin_alert(subject=title, html_content=body)

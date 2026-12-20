@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { PackageCheck, Send, XCircle, ShoppingBag } from 'lucide-react';
 import {
   approveSendPurchaseOrder,
@@ -95,7 +96,11 @@ export default function PurchaseOrdersTab({
 
       {purchaseOrders.length === 0 ? (
         <div className="p-8 text-center text-sm text-gray-500 border border-dashed border-gray-200 rounded-xl">
-          No purchase orders drafted yet. Run Daily Ops Audit in the Workflow Runs tab to auto-draft POs for low-stock SKUs.
+          No purchase orders drafted yet. Run Daily Ops Audit in the{' '}
+          <Link href="/admin/workflows" className="font-semibold text-[#FF003E] hover:underline">
+            Workflows
+          </Link>{' '}
+          section to auto-draft POs for low-stock SKUs.
         </div>
       ) : (
         <div className="space-y-3">
