@@ -169,11 +169,12 @@ const SignInContent: React.FC = () => {
               <form className="space-y-4" onSubmit={handleSubmit}>
                 {/* Username */}
                 <div>
-                  <label className="text-gray-800 text-sm mb-2 block">
+                  <label htmlFor="signin-username" className="text-gray-800 text-sm mb-2 block">
                     User name
                   </label>
                   <div className="relative flex items-center">
                     <input
+                      id="signin-username"
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
@@ -188,7 +189,7 @@ const SignInContent: React.FC = () => {
 
                 {/* Password */}
                 <div>
-                  <label className="text-gray-800 text-sm mb-2 block">
+                  <label htmlFor="signin-password" className="text-gray-800 text-sm mb-2 block">
                     Password{' '}
                     {rememberMe && (
                       <span className="text-xs text-blue-600 ml-2">

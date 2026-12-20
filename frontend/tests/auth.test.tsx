@@ -14,6 +14,26 @@ jest.mock('next/navigation', () => ({
   }),
 }));
 
+jest.mock('@/context/SiteSettingsContext', () => ({
+  useSiteSettings: () => ({
+    companyName: 'Logivis Automotive',
+  }),
+}));
+
+jest.mock('@/components/Auth/DevQuickLogin', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+const mockSigninApi = jest.fn(async () => ({
+  data: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
+}));
+
+jest.mock('@/services/api', () => ({
+  signin: (...args: unknown[]) => mockSigninApi(...args),
+  devQuickLogin: jest.fn(),
+}));
+
 // Mock AuthContext
 const mockAuthContext = {
   isAuthenticated: false,
@@ -22,6 +42,7 @@ const mockAuthContext = {
   signout: jest.fn(),
   user: null,
   role: null,
+  staffType: null,
   profile: null,
 };
 
@@ -43,9 +64,9 @@ describe('Authentication Components', () => {
       </React.Suspense>
     );
 
-    expect(screen.getByText(/sign in/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^sign in$/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/user ?name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^password/i)).toBeInTheDocument();
   });
 
   test('handles form submission', async () => {
@@ -57,16 +78,23 @@ describe('Authentication Components', () => {
       </React.Suspense>
     );
 
-    const usernameInput = screen.getByLabelText(/username/i);
-    const passwordInput = screen.getByLabelText(/password/i);
-    const submitButton = screen.getByRole('button', { name: /sign in/i });
+    const usernameInput = screen.getByLabelText(/user ?name/i);
+    const passwordInput = screen.getByLabelText(/^password/i);
+    const submitButton = screen.getByRole('button', { name: /^sign in$/i });
 
     fireEvent.change(usernameInput, { target: { value: 'testuser' } });
     fireEvent.change(passwordInput, { target: { value: 'password123' } });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(mockAuthContext.signin).toHaveBeenCalled();
+      expect(mockSigninApi).toHaveBeenCalledWith({
+        username: 'testuser',
+        password: 'password123',
+      });
+      expect(mockAuthContext.signin).toHaveBeenCalledWith({
+        access: 'mock-access-token',
+        refresh: 'mock-refresh-token',
+      });
     });
   });
 });
