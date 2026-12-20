@@ -14,6 +14,7 @@ import {
   PlugZap,
   Save,
   RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import {
   buildZohoDelugeScript,
@@ -54,16 +55,8 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
   const [zohoWebhookSecret, setZohoWebhookSecret] = useState('');
   const [grantCode, setGrantCode] = useState('');
 
-  // Courier & HITL form state
-  const [courierPartner, setCourierPartner] = useState('Logivis Island-Wide Courier');
-  const [courierApiUrl, setCourierApiUrl] = useState('');
-  const [courierApiKey, setCourierApiKey] = useState('');
-  const [courierWebhookSecret, setCourierWebhookSecret] = useState('');
-  const [adminAlertEmail, setAdminAlertEmail] = useState('info@logivis.com');
-  const [refundThreshold, setRefundThreshold] = useState('10000.00');
-  const [cronSecret, setCronSecret] = useState('');
-
   const [savingKeys, setSavingKeys] = useState(false);
+  const [clearingField, setClearingField] = useState<string | null>(null);
   const [exchanging, setExchanging] = useState(false);
   const [testingConn, setTestingConn] = useState(false);
 
@@ -80,10 +73,6 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
     setZohoRegion(creds.zoho.region || 'com');
     setZohoAccountId(creds.zoho.account_id || '');
     setZohoFromAddress(creds.zoho.from_address || 'orders@logivis.com');
-    setCourierPartner(creds.courier.partner_name || 'Logivis Island-Wide Courier');
-    setCourierApiUrl(creds.courier.api_url || '');
-    setAdminAlertEmail(creds.automation.admin_alert_email || 'info@logivis.com');
-    setRefundThreshold(creds.automation.refund_hitl_threshold_lkr || '10000.00');
   }, [creds]);
 
   const apiBase =
@@ -136,28 +125,31 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
         zoho_account_id: zohoAccountId.trim(),
         zoho_from_address: zohoFromAddress.trim(),
         zoho_webhook_secret: zohoWebhookSecret.trim() || undefined,
-        courier_partner_name: courierPartner.trim(),
-        courier_api_url: courierApiUrl.trim(),
-        courier_api_key: courierApiKey.trim() || undefined,
-        courier_webhook_secret: courierWebhookSecret.trim() || undefined,
-        admin_alert_email: adminAlertEmail.trim(),
-        refund_hitl_threshold_lkr: refundThreshold.trim(),
-        automation_cron_secret: cronSecret.trim() || undefined,
       });
-      // Clear sensitive input boxes after persisting encrypted ciphertext
       setZohoClientId('');
       setZohoClientSecret('');
       setZohoRefreshToken('');
       setZohoWebhookSecret('');
-      setCourierApiKey('');
-      setCourierWebhookSecret('');
-      setCronSecret('');
-      onNotify('All integration keys encrypted (Fernet) and saved securely in Neon PostgreSQL.');
+      onNotify('Zoho Mail credentials encrypted (Fernet) and saved securely in Neon PostgreSQL.');
       await onRefresh();
     } catch (err) {
-      onNotify(extractApiError(err, 'Failed to save integration keys.'), 'error');
+      onNotify(extractApiError(err, 'Failed to save Zoho credentials.'), 'error');
     } finally {
       setSavingKeys(false);
+    }
+  };
+
+  const handleClearSecret = async (field: string, label: string) => {
+    if (!window.confirm(`Clear stored ${label} from Neon DB?`)) return;
+    try {
+      setClearingField(field);
+      await saveIntegrationCredentials({ [`clear_${field}`]: true });
+      onNotify(`Cleared ${label} from Neon DB.`);
+      await onRefresh();
+    } catch (err) {
+      onNotify(extractApiError(err, `Failed to clear ${label}.`), 'error');
+    } finally {
+      setClearingField(null);
     }
   };
 
@@ -215,11 +207,11 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
           <div>
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-[#FF003E]" />
-              Encrypted Integration Keys (Saved in Neon DB)
+              Zoho Mail OAuth &amp; Webhook Keys (Encrypted in Neon DB)
             </h3>
             <p className="text-xs text-gray-500">
-              All secrets are encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256) in Neon
-              PostgreSQL — zero keys hardcoded in Python.
+              All Zoho secrets are encrypted at rest with Fernet (AES-128-CBC + HMAC-SHA256) in Neon
+              PostgreSQL.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -253,15 +245,32 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
-          {[
-            ['Client ID', creds?.zoho.has_client_id, creds?.zoho.client_id_hint],
-            ['Client Secret', creds?.zoho.has_client_secret, creds?.zoho.client_secret_hint],
-            ['Refresh Token', creds?.zoho.has_refresh_token, creds?.zoho.refresh_token_hint],
-            ['Account ID', creds?.zoho.has_account_id, creds?.zoho.account_id],
-            ['Webhook Secret', creds?.zoho.has_webhook_secret, creds?.zoho.webhook_secret_hint],
-          ].map(([label, ok, hint]) => (
+          {(
+            [
+              ['Client ID', creds?.zoho.has_client_id, creds?.zoho.client_id_hint, 'zoho_client_id'],
+              [
+                'Client Secret',
+                creds?.zoho.has_client_secret,
+                creds?.zoho.client_secret_hint,
+                'zoho_client_secret',
+              ],
+              [
+                'Refresh Token',
+                creds?.zoho.has_refresh_token,
+                creds?.zoho.refresh_token_hint,
+                'zoho_refresh_token',
+              ],
+              ['Account ID', creds?.zoho.has_account_id, creds?.zoho.account_id, null],
+              [
+                'Webhook Secret',
+                creds?.zoho.has_webhook_secret,
+                creds?.zoho.webhook_secret_hint,
+                'zoho_webhook_secret',
+              ],
+            ] as Array<[string, boolean | undefined, string | undefined, string | null]>
+          ).map(([label, ok, hint, clearableField]) => (
             <div
-              key={String(label)}
+              key={label}
               className={`p-2.5 rounded-xl border ${
                 ok
                   ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900'
@@ -270,40 +279,51 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             >
               <div className="flex items-center justify-between font-semibold">
                 <span>{label}</span>
-                {ok ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                ) : (
-                  <AlertCircle className="w-3.5 h-3.5 text-gray-400" />
-                )}
+                <div className="flex items-center gap-1">
+                  {ok && clearableField && (
+                    <button
+                      type="button"
+                      disabled={clearingField === clearableField}
+                      onClick={() => handleClearSecret(clearableField, `Zoho ${label}`)}
+                      className="text-gray-400 hover:text-red-600 disabled:opacity-50"
+                      title={`Clear ${label}`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                  {ok ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 text-gray-400" />
+                  )}
+                </div>
               </div>
               <div className="mt-1 font-mono text-[11px] truncate opacity-80">
-                {hint ? String(hint) : 'Not set'}
+                {hint || 'Not set'}
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* 1-Click Self Client Code Exchange (Zero curl needed!) */}
+      {/* 1-Click Self Client Code Exchange */}
       <form
         onSubmit={handleExchangeCode}
         className="bg-gradient-to-r from-indigo-50/80 via-white to-rose-50/50 rounded-2xl border border-indigo-100 shadow-sm p-5 space-y-3"
       >
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#FF003E]" />
-              1-Click Zoho Self-Client Connect (No Terminal / curl Needed)
-            </h4>
-            <p className="text-xs text-gray-600 mt-0.5">
-              In Zoho API Console → Self Client → Generate Code with scope{' '}
-              <code className="font-mono bg-white px-1.5 py-0.5 rounded border">
-                ZohoMail.accounts.READ,ZohoMail.folders.READ,ZohoMail.messages.ALL
-              </code>
-              , then paste the 10-minute code below. We auto-fetch your Refresh Token &amp; Account
-              ID and save them encrypted in Neon DB.
-            </p>
-          </div>
+        <div>
+          <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#FF003E]" />
+            1-Click Zoho Self-Client Connect (No Terminal / curl Needed)
+          </h4>
+          <p className="text-xs text-gray-600 mt-0.5">
+            In Zoho API Console → Self Client → Generate Code with scope{' '}
+            <code className="font-mono bg-white px-1.5 py-0.5 rounded border">
+              ZohoMail.accounts.READ,ZohoMail.folders.READ,ZohoMail.messages.ALL
+            </code>
+            , then paste the 10-minute code below. We auto-fetch your Refresh Token &amp; Account ID
+            and save them encrypted in Neon DB.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
@@ -356,16 +376,16 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
         </div>
       </form>
 
-      {/* Manual Key Management Form (Saved Encrypted in Neon DB) */}
+      {/* Manual Zoho Key Management Form */}
       <form
         onSubmit={handleSaveCredentials}
-        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-5"
+        className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Direct Key Vault (Zoho Mail, Courier &amp; HITL Automation)
+              Zoho Mail Key Vault
             </h4>
             <p className="text-xs text-gray-500">
               Leave any secret box blank to keep its existing encrypted value in Neon DB.
@@ -384,199 +404,103 @@ export default function ZohoWebhooksTab({ zohoStatus, onRefresh, onNotify }: Pro
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800 disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
-            {savingKeys ? 'Encrypting & Saving...' : 'Save Encrypted to Neon DB'}
+            {savingKeys ? 'Encrypting & Saving...' : 'Save Zoho Keys'}
           </button>
         </div>
 
-        {/* Zoho Fields */}
-        <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-            Zoho Mail Credentials (Saved Encrypted in Neon DB)
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Zoho Region</label>
-              <select
-                value={zohoRegion}
-                onChange={(e) => setZohoRegion(e.target.value as typeof zohoRegion)}
-                className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl font-medium"
-              >
-                <option value="com">Zoho .com (Global)</option>
-                <option value="in">Zoho .in (India)</option>
-                <option value="eu">Zoho .eu (Europe)</option>
-                <option value="com.au">Zoho .com.au</option>
-                <option value="jp">Zoho .jp</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Client ID {creds?.zoho.client_id_hint && `(${creds.zoho.client_id_hint})`}
-              </label>
-              <input
-                placeholder="Paste Zoho Client ID (e.g. 1000.XXXX)"
-                value={zohoClientId}
-                onChange={(e) => setZohoClientId(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Client Secret{' '}
-                {creds?.zoho.client_secret_hint && `(${creds.zoho.client_secret_hint})`}
-              </label>
-              <input
-                type="password"
-                placeholder="Paste Zoho Client Secret to save/rotate"
-                value={zohoClientSecret}
-                onChange={(e) => setZohoClientSecret(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Refresh Token{' '}
-                {creds?.zoho.refresh_token_hint && `(${creds.zoho.refresh_token_hint})`}
-              </label>
-              <input
-                type="password"
-                placeholder="Paste permanent refresh_token to update"
-                value={zohoRefreshToken}
-                onChange={(e) => setZohoRefreshToken(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Account ID
-              </label>
-              <input
-                placeholder="e.g. 542189000000008002"
-                value={zohoAccountId}
-                onChange={(e) => setZohoAccountId(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                From Mailbox Address
-              </label>
-              <input
-                type="email"
-                placeholder="orders@logivis.com"
-                value={zohoFromAddress}
-                onChange={(e) => setZohoFromAddress(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Zoho Inbound Webhook Secret{' '}
-                {creds?.zoho.webhook_secret_hint && `(${creds.zoho.webhook_secret_hint})`}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Shared secret for X-Webhook-Secret header"
-                  value={zohoWebhookSecret}
-                  onChange={(e) => setZohoWebhookSecret(e.target.value)}
-                  className="flex-1 px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-                />
-                <button
-                  type="button"
-                  onClick={() => setZohoWebhookSecret(generateStrongSecret())}
-                  className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  Generate
-                </button>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Zoho Region</label>
+            <select
+              value={zohoRegion}
+              onChange={(e) => setZohoRegion(e.target.value as typeof zohoRegion)}
+              className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-xl font-medium"
+            >
+              <option value="com">Zoho .com (Global)</option>
+              <option value="in">Zoho .in (India)</option>
+              <option value="eu">Zoho .eu (Europe)</option>
+              <option value="com.au">Zoho .com.au</option>
+              <option value="jp">Zoho .jp</option>
+            </select>
           </div>
-        </div>
-
-        {/* Courier & HITL Automation Fields */}
-        <div className="pt-4 border-t border-gray-100 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-            Courier Partner &amp; HITL Guardrails
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Courier Partner Name
-              </label>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Zoho Client ID {creds?.zoho.client_id_hint && `(${creds.zoho.client_id_hint})`}
+            </label>
+            <input
+              placeholder="Paste Zoho Client ID (e.g. 1000.XXXX)"
+              value={zohoClientId}
+              onChange={(e) => setZohoClientId(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Zoho Client Secret{' '}
+              {creds?.zoho.client_secret_hint && `(${creds.zoho.client_secret_hint})`}
+            </label>
+            <input
+              type="password"
+              placeholder="Paste Zoho Client Secret to save/rotate"
+              value={zohoClientSecret}
+              onChange={(e) => setZohoClientSecret(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Zoho Refresh Token{' '}
+              {creds?.zoho.refresh_token_hint && `(${creds.zoho.refresh_token_hint})`}
+            </label>
+            <input
+              type="password"
+              placeholder="Paste permanent refresh_token to update"
+              value={zohoRefreshToken}
+              onChange={(e) => setZohoRefreshToken(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Zoho Account ID</label>
+            <input
+              placeholder="e.g. 542189000000008002"
+              value={zohoAccountId}
+              onChange={(e) => setZohoAccountId(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              From Mailbox Address
+            </label>
+            <input
+              type="email"
+              placeholder="orders@logivis.com"
+              value={zohoFromAddress}
+              onChange={(e) => setZohoFromAddress(e.target.value)}
+              className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Zoho Inbound Webhook Secret{' '}
+              {creds?.zoho.webhook_secret_hint && `(${creds.zoho.webhook_secret_hint})`}
+            </label>
+            <div className="flex gap-2">
               <input
-                value={courierPartner}
-                onChange={(e) => setCourierPartner(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+                type="text"
+                placeholder="Shared secret for X-Webhook-Secret header"
+                value={zohoWebhookSecret}
+                onChange={(e) => setZohoWebhookSecret(e.target.value)}
+                className="flex-1 px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Courier API Base URL
-              </label>
-              <input
-                placeholder="https://api.courierpartner.lk/v1 (optional)"
-                value={courierApiUrl}
-                onChange={(e) => setCourierApiUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Courier API Key {creds?.courier.api_key_hint && `(${creds.courier.api_key_hint})`}
-              </label>
-              <input
-                type="password"
-                placeholder="Leave blank to keep existing"
-                value={courierApiKey}
-                onChange={(e) => setCourierApiKey(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Admin Escalation Alert Email
-              </label>
-              <input
-                type="email"
-                value={adminAlertEmail}
-                onChange={(e) => setAdminAlertEmail(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Refund HITL Threshold (LKR)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={refundThreshold}
-                onChange={(e) => setRefundThreshold(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                Daily Cron Secret{' '}
-                {creds?.automation.cron_secret_hint && `(${creds.automation.cron_secret_hint})`}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="For X-Cron-Secret header"
-                  value={cronSecret}
-                  onChange={(e) => setCronSecret(e.target.value)}
-                  className="flex-1 px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-                />
-                <button
-                  type="button"
-                  onClick={() => setCronSecret(generateStrongSecret())}
-                  className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  Gen
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setZohoWebhookSecret(generateStrongSecret())}
+                className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Generate
+              </button>
             </div>
           </div>
         </div>

@@ -78,7 +78,7 @@ function AdminAccountingContent() {
       return;
     }
     if (tabParam === 'zoho') {
-      router.replace('/admin/workflows?tab=zoho');
+      router.replace('/admin/integrations?tab=zoho');
       return;
     }
     if (tabParam && VALID_TABS.includes(tabParam as AccountingTabKey)) {

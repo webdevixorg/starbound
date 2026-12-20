@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Workflow,
   Layers,
-  Mail,
+  KeyRound,
   RefreshCw,
   Landmark,
   Clock,
@@ -18,18 +18,15 @@ import {
   fetchBackgroundJobs,
   fetchReplenishmentSchedules,
   fetchWorkflowRuns,
-  fetchZohoStatus,
   ReplenishmentScheduleRecord,
   WorkflowRunRecord,
-  ZohoStatusResponse,
 } from '@/services/apiWorkflows';
 import WorkflowRunsTab from '@/components/Admin/Workflows/WorkflowRunsTab';
 import JobQueueAndLifecycleTab from '@/components/Admin/Workflows/JobQueueAndLifecycleTab';
-import ZohoWebhooksTab from '@/components/Admin/Workflows/ZohoWebhooksTab';
 
-type WorkflowTabKey = 'runs' | 'queue' | 'zoho';
+type WorkflowTabKey = 'runs' | 'queue';
 
-const VALID_TABS: WorkflowTabKey[] = ['runs', 'queue', 'zoho'];
+const VALID_TABS: WorkflowTabKey[] = ['runs', 'queue'];
 
 function AdminWorkflowsContent() {
   const searchParams = useSearchParams();
@@ -42,7 +39,6 @@ function AdminWorkflowsContent() {
   const [runs, setRuns] = useState<WorkflowRunRecord[]>([]);
   const [backgroundJobs, setBackgroundJobs] = useState<BackgroundJobRecord[]>([]);
   const [replenishments, setReplenishments] = useState<ReplenishmentScheduleRecord[]>([]);
-  const [zohoStatus, setZohoStatus] = useState<ZohoStatusResponse | null>(null);
 
   const notify = useCallback((msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
@@ -54,15 +50,19 @@ function AdminWorkflowsContent() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Keep active tab synced with ?tab=... query parameter (e.g. Integration Keys sidebar shortcut)
+  // Redirect legacy ?tab=zoho links to the dedicated /admin/integrations hub
   useEffect(() => {
-    const tabParam = searchParams.get('tab') as WorkflowTabKey | null;
-    if (tabParam && VALID_TABS.includes(tabParam)) {
-      setActiveTab(tabParam);
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'zoho') {
+      router.replace('/admin/integrations?tab=zoho');
+      return;
+    }
+    if (tabParam && VALID_TABS.includes(tabParam as WorkflowTabKey)) {
+      setActiveTab(tabParam as WorkflowTabKey);
     } else if (!tabParam) {
       setActiveTab('runs');
     }
-  }, [searchParams]);
+  }, [searchParams, router]);
 
   const handleSelectTab = (tab: WorkflowTabKey) => {
     setActiveTab(tab);
@@ -73,17 +73,15 @@ function AdminWorkflowsContent() {
   const loadWorkflowData = useCallback(async () => {
     try {
       setLoading(true);
-      const [runsRes, jobsRes, repSchedRes, zohoRes] = await Promise.allSettled([
+      const [runsRes, jobsRes, repSchedRes] = await Promise.allSettled([
         fetchWorkflowRuns(),
         fetchBackgroundJobs(),
         fetchReplenishmentSchedules(),
-        fetchZohoStatus(),
       ]);
 
       if (runsRes.status === 'fulfilled') setRuns(runsRes.value);
       if (jobsRes.status === 'fulfilled') setBackgroundJobs(jobsRes.value);
       if (repSchedRes.status === 'fulfilled') setReplenishments(repSchedRes.value);
-      if (zohoRes.status === 'fulfilled') setZohoStatus(zohoRes.value);
 
       if (runsRes.status === 'rejected') {
         notify(extractApiError(runsRes.reason, 'Failed to load workflow automation data.'), 'error');
@@ -120,11 +118,6 @@ function AdminWorkflowsContent() {
         icon: <Layers className="w-4 h-4" />,
         badge: attentionJobs > 0 ? attentionJobs : pendingJobs,
       },
-      {
-        key: 'zoho',
-        label: 'Zoho & Webhooks',
-        icon: <Mail className="w-4 h-4" />,
-      },
     ];
 
   return (
@@ -144,7 +137,7 @@ function AdminWorkflowsContent() {
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
                   Order fulfillment pipelines, 08:00 LKT daily ops cron, durable Postgres job queue,
-                  6-month replenishments, and Zoho/courier webhooks.
+                  and 6-month replenishment campaigns.
                 </p>
               </div>
             </div>
@@ -174,6 +167,13 @@ function AdminWorkflowsContent() {
               >
                 <Landmark className="w-3.5 h-3.5 text-gray-500" />
                 Accounting
+              </Link>
+              <Link
+                href="/admin/integrations"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-50"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-teal-600" />
+                Integrations &amp; Keys
               </Link>
               <button
                 onClick={() => loadWorkflowData()}
@@ -249,14 +249,6 @@ function AdminWorkflowsContent() {
             backgroundJobs={backgroundJobs}
             replenishments={replenishments}
             onDataChanged={() => loadWorkflowData()}
-            onNotify={notify}
-          />
-        )}
-
-        {activeTab === 'zoho' && (
-          <ZohoWebhooksTab
-            zohoStatus={zohoStatus}
-            onRefresh={() => loadWorkflowData()}
             onNotify={notify}
           />
         )}

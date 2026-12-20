@@ -316,9 +316,9 @@ export default function AdminDashboard() {
             </div>
           </Link>
 
-          {/* Zoho & Integration Keys Vault */}
+          {/* Integrations & API Key Vault */}
           <Link
-            href="/admin/workflows?tab=zoho"
+            href="/admin/integrations"
             className="group relative overflow-hidden rounded-2xl bg-white p-6 hover:bg-gray-50 transition-all duration-300 border border-gray-100 hover:border-teal-500/30 hover:shadow-lg hover:shadow-teal-500/5"
           >
             <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-150 transition-transform duration-500 text-teal-600">
@@ -333,8 +333,8 @@ export default function AdminDashboard() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Zoho &amp; Integration Keys</h3>
-                <p className="text-xs text-gray-500 mt-1">Encrypted keys saved in DB</p>
+                <h3 className="font-semibold text-gray-900">Integrations &amp; Keys</h3>
+                <p className="text-xs text-gray-500 mt-1">Gemini AI, Zoho, Courier &amp; Cron</p>
               </div>
             </div>
           </Link>

@@ -21,15 +21,16 @@ describe('Workflows & Integration Utilities', () => {
     ).toBe('Zoho OAuth token expired.');
   });
 
-  test('adminMenuItems exposes Accounting and Workflows as separate sections', () => {
+  test('adminMenuItems exposes Accounting, Workflows, and Integrations & Keys as separate sections', () => {
     const accountingItem = adminMenuItems.find((item) => item.href === '/admin/accounting');
     const workflowsItem = adminMenuItems.find((item) => item.href === '/admin/workflows');
-    const integrationKeysItem = adminMenuItems.find((item) => item.text === 'Integration Keys');
+    const integrationKeysItem = adminMenuItems.find((item) => item.href === '/admin/integrations');
 
     expect(accountingItem).toBeDefined();
     expect(accountingItem?.text).toBe('Accounting');
     expect(workflowsItem).toBeDefined();
     expect(workflowsItem?.text).toBe('Workflows');
-    expect(integrationKeysItem?.href).toBe('/admin/workflows?tab=zoho');
+    expect(integrationKeysItem).toBeDefined();
+    expect(integrationKeysItem?.text).toBe('Integrations & Keys');
   });
 });

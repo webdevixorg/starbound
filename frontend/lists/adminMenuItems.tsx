@@ -170,9 +170,9 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin'],
   },
   {
-    href: '/admin/workflows?tab=zoho',
+    href: '/admin/integrations',
     icon: <KeyRound size={20} />,
-    text: 'Integration Keys',
+    text: 'Integrations & Keys',
     alert: false,
     type: ['admin'],
   },

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   AIAuditLogRecord,
   AIConfigurationRecord,
@@ -254,7 +255,13 @@ export default function AdminAIConfigPage() {
               monitor daily token budgets, and audit every credential operation without redeploying.
             </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/admin/integrations"
+              className="rounded-xl bg-gray-900 hover:bg-gray-800 text-white px-3.5 py-2.5 text-xs font-semibold transition-colors"
+            >
+              All Integration Keys →
+            </Link>
             <div className="rounded-2xl bg-[#F4F7FB] border border-[#DCE4EE] px-4 py-2.5 text-center">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Active Keys</div>
               <div className="font-heading text-xl font-extrabold text-[#047857]">{activeCount}</div>
