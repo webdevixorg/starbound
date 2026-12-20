@@ -826,8 +826,8 @@ export default function AiShortVideoStudio({
             </button>
             <p className="text-[11px] text-slate-500 text-center">
               Uses your active Gemini API key from{' '}
-              <Link href="/admin/ai-config" className="text-[#C2002F] font-semibold hover:underline">
-                AI Engine &amp; Keys
+              <Link href="/admin/integrations" className="text-[#C2002F] font-semibold hover:underline">
+                Integrations &amp; Keys
               </Link>{' '}
               with <span className="font-mono">gemini-omni-1.2-flash</span>. Renders run in the
               background (~2–4 min).

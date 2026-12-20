@@ -12,11 +12,15 @@ import {
   Workflow,
   CheckCircle2,
   AlertCircle,
+  ShieldCheck,
 } from 'lucide-react';
 import {
+  AIAuditLogRecord,
   AIConfigurationRecord,
+  PromotionRuleRecord,
   SupportedGeminiModel,
   fetchAIConfigurations,
+  fetchPromotionRules,
 } from '@/services/apiAiEngine';
 import {
   extractApiError,
@@ -26,10 +30,11 @@ import {
 import GeminiKeysTab from '@/components/Admin/Integrations/GeminiKeysTab';
 import ZohoWebhooksTab from '@/components/Admin/Integrations/ZohoWebhooksTab';
 import CourierAndAutomationKeysTab from '@/components/Admin/Integrations/CourierAndAutomationKeysTab';
+import AiPromotionsAndAuditTab from '@/components/Admin/Integrations/AiPromotionsAndAuditTab';
 
-type IntegrationTabKey = 'ai' | 'zoho' | 'courier';
+type IntegrationTabKey = 'ai' | 'zoho' | 'courier' | 'ai-audit';
 
-const VALID_TABS: IntegrationTabKey[] = ['ai', 'zoho', 'courier'];
+const VALID_TABS: IntegrationTabKey[] = ['ai', 'zoho', 'courier', 'ai-audit'];
 
 const DEFAULT_MODELS: SupportedGeminiModel[] = [
   { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Recommended - Fast & Balanced)' },
@@ -48,6 +53,8 @@ function AdminIntegrationsContent() {
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   const [aiConfigs, setAiConfigs] = useState<AIConfigurationRecord[]>([]);
+  const [aiAuditLogs, setAiAuditLogs] = useState<AIAuditLogRecord[]>([]);
+  const [promoRules, setPromoRules] = useState<PromotionRuleRecord[]>([]);
   const [aiModels, setAiModels] = useState<SupportedGeminiModel[]>(DEFAULT_MODELS);
   const [zohoStatus, setZohoStatus] = useState<ZohoStatusResponse | null>(null);
 
@@ -79,16 +86,21 @@ function AdminIntegrationsContent() {
   const loadAllKeys = useCallback(async () => {
     try {
       setLoading(true);
-      const [aiRes, zohoRes] = await Promise.allSettled([
+      const [aiRes, rulesRes, zohoRes] = await Promise.allSettled([
         fetchAIConfigurations(),
+        fetchPromotionRules(),
         fetchZohoStatus(),
       ]);
 
       if (aiRes.status === 'fulfilled') {
         setAiConfigs(aiRes.value.results || []);
+        setAiAuditLogs(aiRes.value.audit_logs || []);
         if (aiRes.value.supported_models?.length) {
           setAiModels(aiRes.value.supported_models);
         }
+      }
+      if (rulesRes.status === 'fulfilled') {
+        setPromoRules(rulesRes.value || []);
       }
       if (zohoRes.status === 'fulfilled') {
         setZohoStatus(zohoRes.value);
@@ -107,6 +119,7 @@ function AdminIntegrationsContent() {
   }, [loadAllKeys]);
 
   const activeAiKeys = aiConfigs.filter((c) => c.is_active).length;
+  const activePromoRules = promoRules.filter((r) => r.is_active).length;
   const zohoConfigured = Boolean(zohoStatus?.zoho.configured);
   const courierConfigured = Boolean(zohoStatus?.credentials?.courier.configured);
   const cronConfigured = Boolean(zohoStatus?.credentials?.automation.has_cron_secret);
@@ -139,6 +152,13 @@ function AdminIntegrationsContent() {
       statusText: courierConfigured || cronConfigured ? 'Configured' : 'Setup',
       ok: courierConfigured && cronConfigured,
     },
+    {
+      key: 'ai-audit',
+      label: 'AI Rules & Audit Log',
+      icon: <ShieldCheck className="w-4 h-4" />,
+      statusText: `${activePromoRules} rules`,
+      ok: activePromoRules > 0,
+    },
   ];
 
   return (
@@ -157,8 +177,8 @@ function AdminIntegrationsContent() {
                   Integrations &amp; API Key Vault
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
-                  Add, rotate, test, and revoke Fernet-encrypted keys for Gemini AI, Zoho Mail
-                  OAuth, Courier APIs, inbound webhooks, and daily automation crons.
+                  Manage Fernet-encrypted keys for Gemini AI, Zoho Mail OAuth, Courier APIs,
+                  webhooks, cron secrets, AI promotion rules, and credential audit logs.
                 </p>
               </div>
             </div>
@@ -314,6 +334,15 @@ function AdminIntegrationsContent() {
         {activeTab === 'courier' && (
           <CourierAndAutomationKeysTab
             zohoStatus={zohoStatus}
+            onRefresh={() => loadAllKeys()}
+            onNotify={notify}
+          />
+        )}
+
+        {activeTab === 'ai-audit' && (
+          <AiPromotionsAndAuditTab
+            promoRules={promoRules}
+            auditLogs={aiAuditLogs}
             onRefresh={() => loadAllKeys()}
             onNotify={notify}
           />

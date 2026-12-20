@@ -583,7 +583,7 @@ class SocialVideoService:
         if env_key:
             return env_key, None
         raise RuntimeError(
-            "No active Gemini API key found. Add and activate a Gemini API key under Admin -> AI Engine & Keys."
+            "No active Gemini API key found. Add and activate a Gemini API key under Admin -> Integrations & Keys."
         )
 
     @classmethod

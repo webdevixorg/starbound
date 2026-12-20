@@ -32,5 +32,6 @@ describe('Workflows & Integration Utilities', () => {
     expect(workflowsItem?.text).toBe('Workflows');
     expect(integrationKeysItem).toBeDefined();
     expect(integrationKeysItem?.text).toBe('Integrations & Keys');
+    expect(adminMenuItems.find((item) => item.href === '/admin/ai-config')).toBeUndefined();
   });
 });
