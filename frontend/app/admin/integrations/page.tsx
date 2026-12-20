@@ -10,8 +10,6 @@ import {
   Truck,
   RefreshCw,
   Workflow,
-  CheckCircle2,
-  AlertCircle,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -200,66 +198,6 @@ function AdminIntegrationsContent() {
                 Refresh All
               </button>
             </div>
-          </div>
-
-          {/* Quick Status Strip */}
-          <div className="relative z-10 mt-5 pt-4 border-t border-gray-100 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            {[
-              {
-                label: 'Gemini AI Engine',
-                ok: activeAiKeys > 0,
-                detail:
-                  activeAiKeys > 0
-                    ? `${activeAiKeys} active key(s) of ${aiConfigs.length}`
-                    : 'No active Gemini key',
-                tab: 'ai' as IntegrationTabKey,
-              },
-              {
-                label: 'Zoho Mail OAuth',
-                ok: zohoConfigured,
-                detail: zohoConfigured
-                  ? zohoStatus?.zoho.from_address || 'Live OAuth active'
-                  : 'Dry-run mode',
-                tab: 'zoho' as IntegrationTabKey,
-              },
-              {
-                label: 'Courier Bridge API',
-                ok: courierConfigured,
-                detail: courierConfigured
-                  ? zohoStatus?.credentials?.courier.partner_name || 'Connected'
-                  : 'API key or URL missing',
-                tab: 'courier' as IntegrationTabKey,
-              },
-              {
-                label: 'Daily Cron Secret',
-                ok: cronConfigured,
-                detail: cronConfigured
-                  ? zohoStatus?.credentials?.automation.cron_secret_hint || 'Set'
-                  : 'Not configured',
-                tab: 'courier' as IntegrationTabKey,
-              },
-            ].map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => handleSelectTab(item.tab)}
-                className={`text-left p-3 rounded-xl border transition hover:shadow-sm ${
-                  item.ok
-                    ? 'bg-emerald-50/50 border-emerald-200/80 text-emerald-950'
-                    : 'bg-gray-50/80 border-gray-200/80 text-gray-700'
-                }`}
-              >
-                <div className="flex items-center justify-between font-semibold">
-                  <span>{item.label}</span>
-                  {item.ok ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
-                  )}
-                </div>
-                <div className="mt-1 text-[11px] opacity-80 truncate">{item.detail}</div>
-              </button>
-            ))}
           </div>
         </div>
 
