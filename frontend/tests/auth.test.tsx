@@ -97,4 +97,31 @@ describe('Authentication Components', () => {
       });
     });
   });
+
+  test('shows inline error banner on invalid credentials and clears when typing', async () => {
+    mockSigninApi.mockRejectedValueOnce({ response: { status: 401, data: { detail: 'Invalid credentials' } } });
+    const SignInPage = (await import('@/app/(auth)/signin/page')).default;
+
+    render(
+      <React.Suspense fallback={<div>Loading...</div>}>
+        <SignInPage />
+      </React.Suspense>
+    );
+
+    const usernameInput = screen.getByLabelText(/user ?name/i);
+    const passwordInput = screen.getByLabelText(/^password/i);
+    const submitButton = screen.getByRole('button', { name: /^sign in$/i });
+
+    fireEvent.change(usernameInput, { target: { value: 'wronguser' } });
+    fireEvent.change(passwordInput, { target: { value: 'wrongpass' } });
+    fireEvent.click(submitButton);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/incorrect username or password/i);
+    expect(usernameInput).toHaveAttribute('aria-invalid', 'true');
+    expect(passwordInput).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.change(passwordInput, { target: { value: 'newpass' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

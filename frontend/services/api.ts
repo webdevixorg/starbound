@@ -34,7 +34,9 @@ export const signin = (userData: {
   username: string;
   password: string;
 }): Promise<AxiosResponse<AuthResponse>> => {
-  return axiosInstanceNoAuth.post<AuthResponse>('/signin/', userData);
+  return axiosInstanceNoAuth.post<AuthResponse>('/signin/', userData, {
+    skipGlobalToast: true,
+  } as Record<string, unknown>);
 };
 
 export interface DemoUser {
@@ -52,7 +54,11 @@ export const fetchDemoUsers = async (): Promise<DemoUser[]> => {
 
 // DEV ONLY: obtain JWTs for a user by username (backend returns 404 unless DEBUG)
 export const devQuickLogin = (username: string): Promise<AxiosResponse<AuthResponse>> => {
-  return axiosInstanceNoAuth.post<AuthResponse>('/auth/debug/login/', { username });
+  return axiosInstanceNoAuth.post<AuthResponse>(
+    '/auth/debug/login/',
+    { username },
+    { skipGlobalToast: true } as Record<string, unknown>,
+  );
 };
 
 // Add these functions to your existing api.ts file

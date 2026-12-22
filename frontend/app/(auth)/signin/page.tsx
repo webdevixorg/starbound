@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import NextImage from 'next/image'; // Add this import
+import { AlertCircle } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -26,6 +27,7 @@ const SignInContent: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const navigate = useRouter();
   const searchParams = useSearchParams();
@@ -70,6 +72,7 @@ const SignInContent: React.FC = () => {
 
   const performSignin = async (user: string, pass: string | null) => {
     setIsLoading(true);
+    setFormError(null);
 
     try {
       const response =
@@ -90,20 +93,20 @@ const SignInContent: React.FC = () => {
           access: response.data.access,
           refresh: response.data.refresh,
         });
-
-        // Let the useEffect handle the redirect after authentication state updates
-        // navigate.push('/profile/dashboard');
       } else {
-        toast.error('Login failed: Missing token.');
+        setFormError('Unable to complete sign in. Please try again.');
       }
     } catch (error: unknown) {
-      const err = error as { response?: { status?: number } };
-      if (err.response?.status === 401) {
-        toast.error('Invalid username or password.');
-      } else if (err.response?.status && err.response.status >= 500) {
-        toast.error('Server error. Try again later.');
+      const err = error as { response?: { status?: number; data?: { detail?: string } } };
+      const status = err.response?.status;
+      if (status === 401 || status === 400) {
+        setFormError('Incorrect username or password. Please check your credentials and try again.');
+      } else if (status === 429) {
+        setFormError('Too many sign-in attempts. Please wait a moment and try again.');
+      } else if (status && status >= 500) {
+        setFormError('Something went wrong on our end. Please try again later.');
       } else {
-        toast.error('Unexpected error occurred.');
+        setFormError('Unable to reach the server. Please check your connection and try again.');
       }
     } finally {
       setIsLoading(false);
@@ -119,7 +122,7 @@ const SignInContent: React.FC = () => {
   const handleQuickSelect = (user: DemoUser) => {
     setUsername(user.username);
     setPassword('');
-    toast.info(`Signing in as ${user.username}…`, { autoClose: 1500 });
+    setFormError(null);
     performSignin(user.username, null);
   };
 
@@ -160,13 +163,26 @@ const SignInContent: React.FC = () => {
             </Link>
 
             <div className="p-8 rounded-2xl bg-white shadow">
-              <div className="mb-8">
+              <div className="mb-6">
                 <h3 className="text-3xl font-extrabold text-gray-800">
                   Sign in
                 </h3>
               </div>
 
               <form className="space-y-4" onSubmit={handleSubmit}>
+                {/* Inline Error Banner (standard modern auth UX, no popup alert) */}
+                {formError && (
+                  <div
+                    id="signin-error"
+                    role="alert"
+                    aria-live="assertive"
+                    className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
                 {/* Username */}
                 <div>
                   <label htmlFor="signin-username" className="text-gray-800 text-sm mb-2 block">
@@ -177,10 +193,19 @@ const SignInContent: React.FC = () => {
                       id="signin-username"
                       type="text"
                       value={username}
-                      onChange={(e) => setUsername(e.target.value)}
+                      onChange={(e) => {
+                        setUsername(e.target.value);
+                        if (formError) setFormError(null);
+                      }}
                       required
                       disabled={isLoading}
-                      className="w-full text-sm text-gray-800 border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      aria-invalid={Boolean(formError)}
+                      aria-describedby={formError ? 'signin-error' : undefined}
+                      className={`w-full text-sm text-gray-800 border px-4 py-2 rounded-md transition-colors ${
+                        formError
+                          ? 'border-red-400 bg-red-50/30 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100'
+                          : 'border-gray-300 outline-blue-600'
+                      }`}
                       placeholder="Enter user name"
                     />
                     <UserIcon className="w-4 h-4 absolute right-4 text-gray-400" />
@@ -202,10 +227,19 @@ const SignInContent: React.FC = () => {
                       id="signin-password"
                       type={passwordVisible ? 'text' : 'password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (formError) setFormError(null);
+                      }}
                       required
                       disabled={isLoading}
-                      className="w-full text-sm text-gray-800 border border-gray-300 px-4 py-2 rounded-md outline-blue-600"
+                      aria-invalid={Boolean(formError)}
+                      aria-describedby={formError ? 'signin-error' : undefined}
+                      className={`w-full text-sm text-gray-800 border px-4 py-2 rounded-md transition-colors ${
+                        formError
+                          ? 'border-red-400 bg-red-50/30 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100'
+                          : 'border-gray-300 outline-blue-600'
+                      }`}
                       placeholder="Enter password"
                     />
                     <button
