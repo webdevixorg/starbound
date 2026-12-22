@@ -42,12 +42,16 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
   const [copiedWebhook, setCopiedWebhook] = useState(false);
 
   const [waTestPhone, setWaTestPhone] = useState('');
+  const [waTestMode, setWaTestMode] = useState<'template' | 'text'>('template');
+  const [waTemplateName, setWaTemplateName] = useState('hello_world');
   const [waTestBody, setWaTestBody] = useState('Hello from Logivis Automotive WhatsApp alerts!');
   const [sendingWa, setSendingWa] = useState(false);
+  const [waResult, setWaResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [smsTestPhone, setSmsTestPhone] = useState('');
   const [smsTestBody, setSmsTestBody] = useState('Logivis Automotive SMS gateway test message.');
   const [sendingSms, setSendingSms] = useState(false);
+  const [smsResult, setSmsResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!msg) return;
@@ -105,16 +109,30 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
 
   const handleTestWa = async (e: React.FormEvent) => {
     e.preventDefault();
+    setWaResult(null);
     try {
       setSendingWa(true);
-      const res = await sendWhatsAppTest({ to_phone: waTestPhone.trim(), message: waTestBody.trim() });
-      onNotify(
-        res.dry_run
-          ? `WhatsApp dry-run simulated to ${res.to} (add credentials above to send live).`
-          : `WhatsApp message sent live to ${res.to}! ID: ${res.message_id}`,
+      const res = await sendWhatsAppTest(
+        waTestMode === 'template'
+          ? {
+              to_phone: waTestPhone.trim(),
+              template_name: waTemplateName.trim() || 'hello_world',
+              language_code: 'en_US',
+            }
+          : {
+              to_phone: waTestPhone.trim(),
+              message: waTestBody.trim(),
+            },
       );
+      const text = res.dry_run
+        ? `WhatsApp dry-run simulated to ${res.to} (save credentials above to send live).`
+        : `WhatsApp sent live to ${res.to}! Message ID: ${res.message_id || 'accepted'}`;
+      setWaResult({ ok: !res.dry_run, text });
+      onNotify(text, res.dry_run ? 'error' : 'success');
     } catch (err) {
-      onNotify(extractApiError(err, 'Failed to send WhatsApp test.'), 'error');
+      const errMsg = extractApiError(err, 'Failed to send WhatsApp test.');
+      setWaResult({ ok: false, text: errMsg });
+      onNotify(errMsg, 'error');
     } finally {
       setSendingWa(false);
     }
@@ -122,16 +140,19 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
 
   const handleTestSms = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSmsResult(null);
     try {
       setSendingSms(true);
       const res = await sendSmsTest({ to_phone: smsTestPhone.trim(), message: smsTestBody.trim() });
-      onNotify(
-        res.dry_run
-          ? `SMS (${res.provider}) dry-run simulated to ${res.to}.`
-          : `SMS sent live via ${res.provider} to ${res.to}!`,
-      );
+      const text = res.dry_run
+        ? `SMS (${res.provider}) dry-run simulated to ${res.to} (save credentials above to send live).`
+        : `SMS sent live via ${res.provider} to ${res.to}!`;
+      setSmsResult({ ok: !res.dry_run, text });
+      onNotify(text, res.dry_run ? 'error' : 'success');
     } catch (err) {
-      onNotify(extractApiError(err, 'Failed to send test SMS.'), 'error');
+      const errMsg = extractApiError(err, 'Failed to send test SMS.');
+      setSmsResult({ ok: false, text: errMsg });
+      onNotify(errMsg, 'error');
     } finally {
       setSendingSms(false);
     }
@@ -395,9 +416,36 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
       {/* Live Test Senders */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form onSubmit={handleTestWa} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-          <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
-            <MessageSquare className="w-4 h-4 text-emerald-600" /> Test WhatsApp Message
-          </h4>
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
+              <MessageSquare className="w-4 h-4 text-emerald-600" /> Test WhatsApp Message
+            </h4>
+            <div className="inline-flex rounded-lg bg-gray-100 p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setWaTestMode('template')}
+                className={`px-2 py-0.5 rounded-md transition ${
+                  waTestMode === 'template' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
+                }`}
+              >
+                Template (hello_world)
+              </button>
+              <button
+                type="button"
+                onClick={() => setWaTestMode('text')}
+                className={`px-2 py-0.5 rounded-md transition ${
+                  waTestMode === 'text' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
+                }`}
+              >
+                Free Text
+              </button>
+            </div>
+          </div>
+          {!msg?.whatsapp.configured && (
+            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              Enter Phone Number ID &amp; Access Token above and click <strong>Save Messaging Keys</strong> first.
+            </p>
+          )}
           <input
             required
             placeholder="Sri Lankan phone (e.g. 0773700121)"
@@ -405,12 +453,28 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
             onChange={(e) => setWaTestPhone(e.target.value)}
             className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
           />
-          <textarea
-            rows={2}
-            value={waTestBody}
-            onChange={(e) => setWaTestBody(e.target.value)}
-            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
-          />
+          {waTestMode === 'template' ? (
+            <div className="space-y-1">
+              <input
+                required
+                placeholder="Template name (default: hello_world)"
+                value={waTemplateName}
+                onChange={(e) => setWaTemplateName(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+              />
+              <p className="text-[11px] text-gray-500">
+                Use <code>hello_world</code> for first-time tests (Meta blocks free-form text unless the recipient
+                messaged your WhatsApp Business number in the last 24h).
+              </p>
+            </div>
+          ) : (
+            <textarea
+              rows={2}
+              value={waTestBody}
+              onChange={(e) => setWaTestBody(e.target.value)}
+              className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+            />
+          )}
           <button
             type="submit"
             disabled={sendingWa}
@@ -419,12 +483,28 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
             <Send className="w-3.5 h-3.5" />
             {sendingWa ? 'Sending...' : 'Send Test WhatsApp'}
           </button>
+          {waResult && (
+            <div
+              className={`text-xs rounded-xl px-3 py-2 border break-words ${
+                waResult.ok
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {waResult.text}
+            </div>
+          )}
         </form>
 
         <form onSubmit={handleTestSms} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
           <h4 className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
             <Smartphone className="w-4 h-4 text-indigo-600" /> Test Sri Lankan SMS
           </h4>
+          {!msg?.sms.configured && (
+            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              Enter your SMS credentials above and click <strong>Save Messaging Keys</strong> first.
+            </p>
+          )}
           <input
             required
             placeholder="Sri Lankan phone (e.g. 0773700121)"
@@ -446,6 +526,17 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
             <Send className="w-3.5 h-3.5" />
             {sendingSms ? 'Sending...' : 'Send Test SMS'}
           </button>
+          {smsResult && (
+            <div
+              className={`text-xs rounded-xl px-3 py-2 border break-words ${
+                smsResult.ok
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-800'
+              }`}
+            >
+              {smsResult.text}
+            </div>
+          )}
         </form>
       </div>
     </div>

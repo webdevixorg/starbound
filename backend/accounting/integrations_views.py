@@ -284,14 +284,30 @@ class AdminWhatsAppSendTestAPIView(APIView):
         to_phone = str(data.get("to_phone") or "").strip()
         message = str(data.get("message") or "Hello from Logivis Automotive WhatsApp Cloud API!").strip()
         template_name = str(data.get("template_name") or "").strip()
+        language_code = str(data.get("language_code") or "en_US").strip() or "en_US"
         if not to_phone:
             return Response({"detail": "to_phone is required."}, status=status.HTTP_400_BAD_REQUEST)
+        client = WhatsAppCloudClient()
+        if not client.is_configured:
+            return Response(
+                {
+                    "detail": (
+                        "WhatsApp Cloud API credentials are not saved yet. "
+                        "Enter Phone Number ID and Access Token above, click 'Save Messaging Keys', then retry."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
-            client = WhatsAppCloudClient()
             if template_name:
-                res = client.send_template(to_phone, template_name, allow_dry_run=True)
+                res = client.send_template(
+                    to_phone,
+                    template_name,
+                    language_code=language_code,
+                    allow_dry_run=False,
+                )
             else:
-                res = client.send_text(to_phone, message, allow_dry_run=True)
+                res = client.send_text(to_phone, message, allow_dry_run=False)
             return Response(res, status=status.HTTP_200_OK)
         except Exception as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
@@ -306,8 +322,19 @@ class AdminSMSSendTestAPIView(APIView):
         message = str(data.get("message") or "Logivis Automotive SMS gateway test message.").strip()
         if not to_phone:
             return Response({"detail": "to_phone is required."}, status=status.HTTP_400_BAD_REQUEST)
+        client = SriLankaSMSClient()
+        if not client.is_configured:
+            return Response(
+                {
+                    "detail": (
+                        f"SMS gateway ({client.provider}) credentials are not saved yet. "
+                        "Enter your credentials above, click 'Save Messaging Keys', then retry."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
-            res = SriLankaSMSClient().send_sms(to_phone, message, allow_dry_run=True)
+            res = client.send_sms(to_phone, message, allow_dry_run=False)
             return Response(res, status=status.HTTP_200_OK)
         except Exception as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)

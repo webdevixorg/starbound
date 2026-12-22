@@ -26,7 +26,10 @@ def _load_db_settings():
 
         return IntegrationSettings.objects.filter(singleton_key="default").first()
     except Exception:
-        logger.debug("IntegrationSettings table unavailable; falling back to env vars.", exc_info=True)
+        logger.warning(
+            "IntegrationSettings table query failed; falling back to env vars.",
+            exc_info=True,
+        )
         return None
 
 

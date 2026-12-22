@@ -106,6 +106,7 @@ export async function sendWhatsAppTest(payload: {
   to_phone: string;
   message?: string;
   template_name?: string;
+  language_code?: string;
 }): Promise<{ dry_run: boolean; to: string; message_id: string }> {
   const { data } = await axiosInstance.post('/admin/integrations/whatsapp/send-test/', payload);
   return data;
@@ -114,7 +115,7 @@ export async function sendWhatsAppTest(payload: {
 export async function sendSmsTest(payload: {
   to_phone: string;
   message: string;
-}): Promise<{ dry_run: boolean; provider: string; to: string }> {
+}): Promise<{ dry_run: boolean; provider: string; to: string; response?: unknown }> {
   const { data } = await axiosInstance.post('/admin/integrations/sms/send-test/', payload);
   return data;
 }
