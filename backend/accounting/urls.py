@@ -6,6 +6,7 @@ from accounting.integrations_views import (
     AdminMetaSocialTestAPIView,
     AdminSMSSendTestAPIView,
     AdminSentryTestAPIView,
+    AdminWhatsAppRegisterPhoneAPIView,
     AdminWhatsAppSendTestAPIView,
     InitiatePaymentAPIView,
     KokoNotifyWebhookAPIView,
@@ -104,6 +105,11 @@ urlpatterns = [
         "admin/integrations/whatsapp/send-test/",
         AdminWhatsAppSendTestAPIView.as_view(),
         name="admin-whatsapp-send-test",
+    ),
+    path(
+        "admin/integrations/whatsapp/register/",
+        AdminWhatsAppRegisterPhoneAPIView.as_view(),
+        name="admin-whatsapp-register",
     ),
     path(
         "admin/integrations/sms/send-test/",

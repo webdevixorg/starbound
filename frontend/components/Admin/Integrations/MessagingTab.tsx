@@ -11,13 +11,18 @@ import {
   Copy,
   Check,
   Trash2,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   extractApiError,
   saveIntegrationCredentials,
   ZohoStatusResponse,
 } from '@/services/apiWorkflows';
-import { sendSmsTest, sendWhatsAppTest } from '@/services/apiIntegrations';
+import {
+  registerWhatsAppPhone,
+  sendSmsTest,
+  sendWhatsAppTest,
+} from '@/services/apiIntegrations';
 
 interface Props {
   zohoStatus: ZohoStatusResponse | null;
@@ -40,6 +45,10 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
 
   const [saving, setSaving] = useState(false);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
+
+  const [waRegisterPin, setWaRegisterPin] = useState('');
+  const [registeringWa, setRegisteringWa] = useState(false);
+  const [waRegisterResult, setWaRegisterResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [waTestPhone, setWaTestPhone] = useState('');
   const [waTestMode, setWaTestMode] = useState<'template' | 'text'>('template');
@@ -104,6 +113,31 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
       await onRefresh();
     } catch (err) {
       onNotify(extractApiError(err, `Failed to clear ${label}.`), 'error');
+    }
+  };
+
+  const handleRegisterWa = async () => {
+    const cleaned = waRegisterPin.replace(/\D+/g, '');
+    if (cleaned.length !== 6) {
+      const errMsg = 'Enter a 6-digit numeric two-step verification PIN (e.g. 123456).';
+      setWaRegisterResult({ ok: false, text: errMsg });
+      onNotify(errMsg, 'error');
+      return;
+    }
+    setWaRegisterResult(null);
+    try {
+      setRegisteringWa(true);
+      const res = await registerWhatsAppPhone(cleaned);
+      const text = `Phone Number ID ${res.phone_number_id} registered with Meta Cloud API! You can now send test WhatsApp messages.`;
+      setWaRegisterResult({ ok: true, text });
+      setWaRegisterPin('');
+      onNotify(text, 'success');
+    } catch (err) {
+      const errMsg = extractApiError(err, 'Failed to register WhatsApp phone number.');
+      setWaRegisterResult({ ok: false, text: errMsg });
+      onNotify(errMsg, 'error');
+    } finally {
+      setRegisteringWa(false);
     }
   };
 
@@ -298,6 +332,48 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
                 className="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-200 rounded-xl"
               />
             </div>
+          </div>
+
+          {/* 1-Click Cloud API Registration (Fixes #133010 Pending Number) */}
+          <div className="pt-2 border-t border-gray-200/70 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] text-gray-600">
+                <strong className="text-gray-800">First-time activation (fixes #133010):</strong>{' '}
+                Save Phone Number ID &amp; Access Token above, then enter a 6-digit two-step PIN and register with Meta Cloud API.
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoComplete="off"
+                  placeholder="6-digit PIN"
+                  value={waRegisterPin}
+                  onChange={(e) => setWaRegisterPin(e.target.value.replace(/\D+/g, '').slice(0, 6))}
+                  className="w-28 px-2.5 py-1.5 text-xs font-mono bg-white border border-gray-200 rounded-lg"
+                />
+                <button
+                  type="button"
+                  onClick={handleRegisterWa}
+                  disabled={registeringWa || !msg?.whatsapp.configured}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {registeringWa ? 'Registering...' : 'Register Number'}
+                </button>
+              </div>
+            </div>
+            {waRegisterResult && (
+              <div
+                className={`text-xs rounded-xl px-3 py-2 border break-words ${
+                  waRegisterResult.ok
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-red-50 border-red-200 text-red-800'
+                }`}
+              >
+                {waRegisterResult.text}
+              </div>
+            )}
           </div>
         </div>
 

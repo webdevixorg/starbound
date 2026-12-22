@@ -147,6 +147,38 @@ class WhatsAppCloudClient:
         msg_id = msgs[0].get("id", "") if isinstance(msgs, list) and msgs else ""
         return {"dry_run": False, "to": msisdn, "message_id": msg_id, "raw": data}
 
+    def register_phone_number(self, pin: str) -> Dict[str, Any]:
+        """
+        Complete Meta Cloud API one-time phone number registration (POST /{phone_number_id}/register)
+        to move a verified phone number from Pending -> Connected and resolve error #133010.
+        """
+        cleaned_pin = re.sub(r"\D+", "", str(pin or "").strip())
+        if len(cleaned_pin) != 6:
+            raise ValueError("A 6-digit numeric two-step verification PIN is required.")
+        if not self.is_configured:
+            raise RuntimeError(
+                "WhatsApp Cloud API credentials are not saved yet. Save Phone Number ID and Access Token first."
+            )
+
+        url = f"https://graph.facebook.com/{GRAPH_API_VERSION}/{self.phone_number_id}/register"
+        resp = requests.post(
+            url,
+            json={"messaging_product": "whatsapp", "pin": cleaned_pin},
+            headers={
+                "Authorization": f"Bearer {self.access_token}",
+                "Content-Type": "application/json",
+            },
+            timeout=15,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"WhatsApp Register API HTTP {resp.status_code}: {resp.text[:300]}")
+        data = resp.json() if resp.content else {"success": True}
+        return {
+            "registered": bool(data.get("success", True)),
+            "phone_number_id": self.phone_number_id,
+            "raw": data,
+        }
+
 
 DIALOG_ESMS_STATUS_CODES: Dict[str, str] = {
     "1": "Success",

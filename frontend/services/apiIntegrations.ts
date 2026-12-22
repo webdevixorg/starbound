@@ -112,6 +112,14 @@ export async function sendWhatsAppTest(payload: {
   return data;
 }
 
+export async function registerWhatsAppPhone(pin: string): Promise<{
+  registered: boolean;
+  phone_number_id: string;
+}> {
+  const { data } = await axiosInstance.post('/admin/integrations/whatsapp/register/', { pin });
+  return data;
+}
+
 export async function sendSmsTest(payload: {
   to_phone: string;
   message: string;

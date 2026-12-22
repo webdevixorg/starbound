@@ -313,6 +313,34 @@ class AdminWhatsAppSendTestAPIView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
 
 
+class AdminWhatsAppRegisterPhoneAPIView(APIView):
+    """One-click Meta WhatsApp Cloud API phone registration (POST /{phone_number_id}/register) to resolve #133010."""
+
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        pin = str(data.get("pin") or "").strip()
+        client = WhatsAppCloudClient()
+        if not client.is_configured:
+            return Response(
+                {
+                    "detail": (
+                        "WhatsApp Cloud API credentials are not saved yet. "
+                        "Enter Phone Number ID and Access Token above and click 'Save Messaging Keys' first."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            res = client.register_phone_number(pin)
+            return Response(res, status=status.HTTP_200_OK)
+        except ValueError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+
+
 class AdminSMSSendTestAPIView(APIView):
     permission_classes = [IsAdminOrStaff]
 
