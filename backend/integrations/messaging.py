@@ -179,6 +179,107 @@ class WhatsAppCloudClient:
             "raw": data,
         }
 
+    def list_templates(self) -> List[Dict[str, Any]]:
+        """List WhatsApp message templates on the configured WABA (excludes sandbox-only hello_world)."""
+        if not self.business_account_id or not self.access_token:
+            raise RuntimeError(
+                "WABA ID (WhatsApp Business Account ID) and Access Token are required to manage templates."
+            )
+        url = f"https://graph.facebook.com/{GRAPH_API_VERSION}/{self.business_account_id}/message_templates"
+        resp = requests.get(
+            url,
+            params={"limit": 50, "fields": "name,status,category,language,components"},
+            headers={"Authorization": f"Bearer {self.access_token}"},
+            timeout=15,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"WhatsApp Templates API HTTP {resp.status_code}: {resp.text[:300]}")
+        data = resp.json() if resp.content else {}
+        items = data.get("data") if isinstance(data, dict) else []
+        out: List[Dict[str, Any]] = []
+        for item in items if isinstance(items, list) else []:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or "")
+            if not name:
+                continue
+            out.append(
+                {
+                    "name": name,
+                    "status": str(item.get("status") or ""),
+                    "category": str(item.get("category") or ""),
+                    "language": str(item.get("language") or "en_US"),
+                }
+            )
+        return out
+
+    def create_utility_template(
+        self,
+        name: str = "logivis_order_alert",
+        language: str = "en_US",
+        body_text: str = (
+            "Hello from Logivis Automotive! Your WhatsApp notification channel is now active "
+            "for order confirmations, dispatch updates, and service reminders."
+        ),
+    ) -> Dict[str, Any]:
+        """Create a production-ready Meta UTILITY template directly under the configured WABA."""
+        if not self.business_account_id or not self.access_token:
+            raise RuntimeError(
+                "WABA ID (WhatsApp Business Account ID) and Access Token are required to create templates."
+            )
+        safe_name = re.sub(r"[^a-z0-9_]+", "_", str(name or "logivis_order_alert").strip().lower()).strip("_")[:64]
+        if not safe_name:
+            safe_name = "logivis_order_alert"
+
+        # If this template already exists on the WABA, return its live status cleanly.
+        try:
+            existing = self.list_templates()
+            for tpl in existing:
+                if tpl["name"] == safe_name and tpl["language"] == language:
+                    return {
+                        "created": False,
+                        "already_exists": True,
+                        "name": tpl["name"],
+                        "language": tpl["language"],
+                        "status": tpl["status"],
+                        "category": tpl["category"],
+                    }
+        except Exception:
+            pass
+
+        url = f"https://graph.facebook.com/{GRAPH_API_VERSION}/{self.business_account_id}/message_templates"
+        resp = requests.post(
+            url,
+            json={
+                "name": safe_name,
+                "language": language,
+                "category": "UTILITY",
+                "components": [
+                    {
+                        "type": "BODY",
+                        "text": body_text[:1024],
+                    }
+                ],
+            },
+            headers={
+                "Authorization": f"Bearer {self.access_token}",
+                "Content-Type": "application/json",
+            },
+            timeout=15,
+        )
+        if not resp.ok:
+            raise RuntimeError(f"WhatsApp Create Template HTTP {resp.status_code}: {resp.text[:300]}")
+        data = resp.json() if resp.content else {}
+        return {
+            "created": True,
+            "already_exists": False,
+            "id": str(data.get("id") or ""),
+            "name": safe_name,
+            "language": language,
+            "status": str(data.get("status") or "PENDING"),
+            "category": str(data.get("category") or "UTILITY"),
+        }
+
 
 DIALOG_ESMS_STATUS_CODES: Dict[str, str] = {
     "1": "Success",

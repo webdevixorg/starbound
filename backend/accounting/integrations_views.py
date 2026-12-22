@@ -341,6 +341,56 @@ class AdminWhatsAppRegisterPhoneAPIView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
 
 
+class AdminWhatsAppTemplatesAPIView(APIView):
+    """List existing WABA templates (GET) or 1-click create a production UTILITY template (POST) to avoid #131058."""
+
+    permission_classes = [IsAdminOrStaff]
+
+    def get(self, request):
+        client = WhatsAppCloudClient()
+        if not client.business_account_id or not client.access_token:
+            return Response(
+                {
+                    "templates": [],
+                    "detail": "Save WABA ID and Access Token above to load your WhatsApp templates.",
+                },
+                status=status.HTTP_200_OK,
+            )
+        try:
+            templates = client.list_templates()
+            return Response({"templates": templates}, status=status.HTTP_200_OK)
+        except Exception as exc:
+            return Response({"detail": str(exc), "templates": []}, status=status.HTTP_502_BAD_GATEWAY)
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        name = str(data.get("name") or "logivis_order_alert").strip()
+        language = str(data.get("language") or "en_US").strip() or "en_US"
+        body_text = str(
+            data.get("body_text")
+            or (
+                "Hello from Logivis Automotive! Your WhatsApp notification channel is now active "
+                "for order confirmations, dispatch updates, and service reminders."
+            )
+        ).strip()
+        client = WhatsAppCloudClient()
+        if not client.business_account_id or not client.access_token:
+            return Response(
+                {
+                    "detail": (
+                        "WABA ID and Access Token are required to create a WhatsApp Utility template. "
+                        "Enter both above and click 'Save Messaging Keys' first."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            result = client.create_utility_template(name=name, language=language, body_text=body_text)
+            return Response(result, status=status.HTTP_200_OK)
+        except Exception as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+
+
 class AdminSMSSendTestAPIView(APIView):
     permission_classes = [IsAdminOrStaff]
 

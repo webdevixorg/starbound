@@ -12,6 +12,8 @@ import {
   Check,
   Trash2,
   ShieldCheck,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import {
   extractApiError,
@@ -19,9 +21,12 @@ import {
   ZohoStatusResponse,
 } from '@/services/apiWorkflows';
 import {
+  createWhatsAppUtilityTemplate,
+  fetchWhatsAppTemplates,
   registerWhatsAppPhone,
   sendSmsTest,
   sendWhatsAppTest,
+  WhatsAppTemplateItem,
 } from '@/services/apiIntegrations';
 
 interface Props {
@@ -51,8 +56,12 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
   const [waRegisterResult, setWaRegisterResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [waTestPhone, setWaTestPhone] = useState('');
-  const [waTestMode, setWaTestMode] = useState<'template' | 'text'>('template');
-  const [waTemplateName, setWaTemplateName] = useState('hello_world');
+  const [waTestMode, setWaTestMode] = useState<'template' | 'text'>('text');
+  const [waTemplateName, setWaTemplateName] = useState('logivis_order_alert');
+  const [waTemplateLang, setWaTemplateLang] = useState('en_US');
+  const [waTemplates, setWaTemplates] = useState<WhatsAppTemplateItem[]>([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+  const [creatingTemplate, setCreatingTemplate] = useState(false);
   const [waTestBody, setWaTestBody] = useState('Hello from Logivis Automotive WhatsApp alerts!');
   const [sendingWa, setSendingWa] = useState(false);
   const [waResult, setWaResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -70,6 +79,59 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
     setSmsUserId(msg.sms.user_id || '');
     setSmsSenderId(msg.sms.sender_id || 'Logivis');
   }, [msg]);
+
+  const loadWaTemplates = async () => {
+    if (!msg?.whatsapp.configured) return;
+    try {
+      setLoadingTemplates(true);
+      const res = await fetchWhatsAppTemplates();
+      const list = (res.templates || []).filter((t) => t.name !== 'hello_world');
+      setWaTemplates(list);
+      const approved = list.find((t) => t.status === 'APPROVED');
+      if (approved) {
+        setWaTemplateName(approved.name);
+        setWaTemplateLang(approved.language || 'en_US');
+      }
+    } catch {
+      // Non-blocking: user can still send Free Text or type a template name manually
+    } finally {
+      setLoadingTemplates(false);
+    }
+  };
+
+  useEffect(() => {
+    if (msg?.whatsapp.configured && msg.whatsapp.business_account_id) {
+      loadWaTemplates();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msg?.whatsapp.configured, msg?.whatsapp.business_account_id]);
+
+  const handleCreateDefaultTemplate = async () => {
+    setWaResult(null);
+    try {
+      setCreatingTemplate(true);
+      const res = await createWhatsAppUtilityTemplate({
+        name: waTemplateName.trim() || 'logivis_order_alert',
+        language: waTemplateLang.trim() || 'en_US',
+      });
+      setWaTemplateName(res.name);
+      setWaTemplateLang(res.language || 'en_US');
+      setWaTestMode('template');
+      const statusMsg =
+        res.status === 'APPROVED'
+          ? `Template "${res.name}" (${res.language}) is APPROVED and ready to send right now!`
+          : `Template "${res.name}" (${res.language}) submitted to Meta (status: ${res.status}). Meta usually approves Utility templates in 1–2 minutes—click Refresh to check.`;
+      setWaResult({ ok: true, text: statusMsg });
+      onNotify(statusMsg, 'success');
+      await loadWaTemplates();
+    } catch (err) {
+      const errMsg = extractApiError(err, 'Failed to create WhatsApp Utility template.');
+      setWaResult({ ok: false, text: errMsg });
+      onNotify(errMsg, 'error');
+    } finally {
+      setCreatingTemplate(false);
+    }
+  };
 
   const apiBase = (
     process.env.NEXT_PUBLIC_API_URL ||
@@ -150,8 +212,8 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
         waTestMode === 'template'
           ? {
               to_phone: waTestPhone.trim(),
-              template_name: waTemplateName.trim() || 'hello_world',
-              language_code: 'en_US',
+              template_name: waTemplateName.trim() || 'logivis_order_alert',
+              language_code: waTemplateLang.trim() || 'en_US',
             }
           : {
               to_phone: waTestPhone.trim(),
@@ -499,21 +561,24 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
             <div className="inline-flex rounded-lg bg-gray-100 p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
-                onClick={() => setWaTestMode('template')}
-                className={`px-2 py-0.5 rounded-md transition ${
-                  waTestMode === 'template' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
-                }`}
-              >
-                Template (hello_world)
-              </button>
-              <button
-                type="button"
                 onClick={() => setWaTestMode('text')}
                 className={`px-2 py-0.5 rounded-md transition ${
                   waTestMode === 'text' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
                 }`}
               >
                 Free Text
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setWaTestMode('template');
+                  if (!waTemplates.length) loadWaTemplates();
+                }}
+                className={`px-2 py-0.5 rounded-md transition ${
+                  waTestMode === 'template' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
+                }`}
+              >
+                Utility Template
               </button>
             </div>
           </div>
@@ -530,26 +595,84 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
             className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
           />
           {waTestMode === 'template' ? (
-            <div className="space-y-1">
-              <input
-                required
-                placeholder="Template name (default: hello_world)"
-                value={waTemplateName}
-                onChange={(e) => setWaTemplateName(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
-              />
-              <p className="text-[11px] text-gray-500">
-                Use <code>hello_world</code> for first-time tests (Meta blocks free-form text unless the recipient
-                messaged your WhatsApp Business number in the last 24h).
-              </p>
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  required
+                  placeholder="Template name (e.g. logivis_order_alert)"
+                  value={waTemplateName}
+                  onChange={(e) => setWaTemplateName(e.target.value)}
+                  className="col-span-2 px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+                />
+                <input
+                  required
+                  placeholder="en_US"
+                  value={waTemplateLang}
+                  onChange={(e) => setWaTemplateLang(e.target.value)}
+                  className="px-3 py-2 text-xs font-mono border border-gray-200 rounded-xl"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCreateDefaultTemplate}
+                  disabled={creatingTemplate || !msg?.whatsapp.configured}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  {creatingTemplate ? 'Creating...' : '1-Click Create Utility Template'}
+                </button>
+                <button
+                  type="button"
+                  onClick={loadWaTemplates}
+                  disabled={loadingTemplates || !msg?.whatsapp.configured}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-gray-700 text-[11px] font-semibold hover:bg-gray-50 disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingTemplates ? 'animate-spin' : ''}`} />
+                  Refresh Templates
+                </button>
+              </div>
+              {waTemplates.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {waTemplates.map((tpl) => (
+                    <button
+                      key={`${tpl.name}-${tpl.language}`}
+                      type="button"
+                      onClick={() => {
+                        setWaTemplateName(tpl.name);
+                        setWaTemplateLang(tpl.language || 'en_US');
+                      }}
+                      className={`text-[11px] px-2 py-0.5 rounded-full border font-mono transition ${
+                        waTemplateName === tpl.name
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold'
+                          : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {tpl.name} ({tpl.status})
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-gray-500">
+                  Production numbers cannot send Meta&apos;s sandbox <code>hello_world</code> template (#131058). Click{' '}
+                  <strong>1-Click Create Utility Template</strong> above (approves in ~1–2 min) or use{' '}
+                  <strong>Free Text</strong> right now.
+                </p>
+              )}
             </div>
           ) : (
-            <textarea
-              rows={2}
-              value={waTestBody}
-              onChange={(e) => setWaTestBody(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
-            />
+            <div className="space-y-1">
+              <textarea
+                rows={2}
+                value={waTestBody}
+                onChange={(e) => setWaTestBody(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl"
+              />
+              <p className="text-[11px] text-gray-500">
+                Tip: Send &ldquo;Hi&rdquo; from your mobile to your WhatsApp Business number first so Meta opens the 24h
+                reply window, then click <strong>Send Test WhatsApp</strong>.
+              </p>
+            </div>
           )}
           <button
             type="submit"

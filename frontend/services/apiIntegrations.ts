@@ -120,6 +120,37 @@ export async function registerWhatsAppPhone(pin: string): Promise<{
   return data;
 }
 
+export interface WhatsAppTemplateItem {
+  name: string;
+  status: string;
+  category: string;
+  language: string;
+}
+
+export async function fetchWhatsAppTemplates(): Promise<{
+  templates: WhatsAppTemplateItem[];
+  detail?: string;
+}> {
+  const { data } = await axiosInstance.get('/admin/integrations/whatsapp/templates/');
+  return data;
+}
+
+export async function createWhatsAppUtilityTemplate(payload?: {
+  name?: string;
+  language?: string;
+  body_text?: string;
+}): Promise<{
+  created: boolean;
+  already_exists?: boolean;
+  name: string;
+  language: string;
+  status: string;
+  category: string;
+}> {
+  const { data } = await axiosInstance.post('/admin/integrations/whatsapp/templates/', payload || {});
+  return data;
+}
+
 export async function sendSmsTest(payload: {
   to_phone: string;
   message: string;
