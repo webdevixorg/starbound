@@ -14,9 +14,14 @@ import { useAuth } from '@/context/AuthContext';
 import SideBarMobile from '@/components/PageComponents/SideBarMobile';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { getPublicImageUrl } from '@/helpers/media';
+import {
+  getDashboardPathForRole,
+  getNotificationsPathForRole,
+  getProfilePathForRole,
+} from '@/utils/roleRoutes';
 
 const DashboardHeader: React.FC = () => {
-  const { isAuthenticated, signout, role, user, profile } = useAuth();
+  const { isAuthenticated, signout, role, staffType, user, profile } = useAuth();
   const { companyName, logoUrl } = useSiteSettings();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -26,13 +31,16 @@ const DashboardHeader: React.FC = () => {
 
   const userDisplayName = profile?.first_name || user?.first_name || user?.username || '';
   const userInitial = userDisplayName ? userDisplayName.charAt(0).toUpperCase() : 'U';
+  const dashboardHref = getDashboardPathForRole(role, staffType);
+  const profileHref = getProfilePathForRole(role);
+  const notificationsHref = getNotificationsPathForRole(role, staffType);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/70 backdrop-blur-2xl border-b border-white/50 shadow-[0_4px_25px_rgba(0,0,0,0.03)] transition-all duration-300">
       <div className="flex items-center justify-between px-4 py-3 md:px-8 w-full relative z-10">
         {/* Logo */}
         <Link
-          href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/dashboard'}
+          href={dashboardHref}
           className="flex items-center gap-2.5 group"
         >
           <NextImage
@@ -61,9 +69,9 @@ const DashboardHeader: React.FC = () => {
 
               {/* Notification Button */}
               <Link
-                href="/profile/notifications"
+                href={notificationsHref}
                 className="relative p-2.5 rounded-xl text-gray-600 hover:text-[#C2002F] hover:bg-white/80 border border-transparent hover:border-gray-200/60 transition-all duration-300"
-                title="Notifications"
+                title={role === 'admin' ? 'Workflow Alerts' : 'Notifications'}
               >
                 <svg
                   className="w-5 h-5"
@@ -83,7 +91,14 @@ const DashboardHeader: React.FC = () => {
 
               {/* User Profile Badge */}
               <Link
-                href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/edit-profile'}
+                href={profileHref}
+                title={
+                  role === 'admin'
+                    ? 'Admin Profile'
+                    : role === 'staff'
+                    ? 'Staff Profile'
+                    : 'My Profile'
+                }
                 className="flex items-center gap-2.5 p-1.5 pr-3.5 rounded-2xl hover:bg-white/80 border border-transparent hover:border-gray-200/60 transition-all duration-300"
               >
                 <div className="w-8 h-8 rounded-xl overflow-hidden bg-gradient-to-tr from-[#FF003E] to-orange-400 flex items-center justify-center text-white font-bold text-xs shadow-sm shadow-orange-500/20 shrink-0">

@@ -9,7 +9,6 @@ import {
   User, 
   ChevronRight,
   Sparkles,
-  Settings,
   Truck,
   History,
   Briefcase,
@@ -38,7 +37,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
   const { user, signout, staffType, role } = useAuth();
 
   let navItems: StaffNavItem[] = [
-    { id: 'settings', label: 'Settings', icon: Settings, href: '/portal/staff/settings' }
+    { id: 'profile', label: 'My Profile', icon: User, href: '/staff/profile', exact: true },
   ];
 
   if (staffType === 'delivery_agent' || !staffType) {
@@ -118,7 +117,11 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* User Profile Card in Sidebar */}
-          <div className="p-4 mx-4 mt-4 rounded-xl bg-slate-900/90 border border-slate-800/90 flex items-center gap-3">
+          <Link
+            href="/staff/profile"
+            onClick={() => setIsSidebarOpen(false)}
+            className="p-4 mx-4 mt-4 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-orange-500/40 flex items-center gap-3 transition-colors"
+          >
             <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-bold shrink-0">
               {user?.username?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
             </div>
@@ -128,7 +131,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
                 {staffType ? staffType.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Staff'}
               </span>
             </div>
-          </div>
+          </Link>
           
           {/* Navigation Links */}
           <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">

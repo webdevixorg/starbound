@@ -139,11 +139,18 @@ const adminMenuItems: MenuItem[] = [
     type: ['admin'],
   },
   {
-    href: '/profile/edit-profile',
+    href: '/admin/profile',
     icon: <User size={20} />,
-    text: 'My Profile',
+    text: 'Admin Profile',
     alert: false,
-    type: ['all'],
+    type: ['admin'],
+  },
+  {
+    href: '/staff/profile',
+    icon: <User size={20} />,
+    text: 'Staff Profile',
+    alert: false,
+    type: ['staff'],
   },
   {
     href: '#',

@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { getProfilePathForRole } from '@/utils/roleRoutes';
 
 // Import MenuItem type
 import type { MenuItem } from '@/lists/sidebarMenuItems';
@@ -31,8 +32,11 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
 const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
   const { role, loading, isAuthenticated } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
   const [sidebarMenuItems, setSidebarMenuItems] = useState<MenuItem[]>([]);
+
+  const isSeparatedRole = role === 'admin' || role === 'staff';
 
   // Import sidebar menu items dynamically with error handling
   useEffect(() => {
@@ -47,17 +51,25 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
       });
   }, []);
 
-  // Check authentication status with error handling
+  // Check authentication status and keep admin/staff separated from customer /profile/*
   useEffect(() => {
     try {
-      if (!loading && !isAuthenticated) {
+      if (loading) return;
+      if (!isAuthenticated) {
         router.push('/signin');
+        return;
+      }
+      if (role === 'admin') {
+        const target = pathname === '/profile/dashboard' ? '/admin' : getProfilePathForRole('admin');
+        router.replace(target);
+      } else if (role === 'staff') {
+        router.replace(getProfilePathForRole('staff'));
       }
     } catch (err) {
       console.error('Navigation error:', err);
       setError('Navigation error occurred. Please try again.');
     }
-  }, [loading, isAuthenticated, router]);
+  }, [loading, isAuthenticated, role, pathname, router]);
 
   // Filter sidebar items based on user role and ensure valid hrefs
   const filteredMenuItems = React.useMemo(() => {
@@ -91,13 +103,17 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
     }
   }, [role, sidebarMenuItems]);
 
-  // Show loading while authentication is being checked
-  if (loading || sidebarMenuItems.length === 0) {
+  // Show loading while authentication or role-redirect is in progress
+  if (loading || sidebarMenuItems.length === 0 || (isAuthenticated && isSeparatedRole)) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your dashboard...</p>
+          <p className="text-gray-600">
+            {isSeparatedRole
+              ? `Redirecting to your ${role === 'admin' ? 'Admin' : 'Staff'} profile...`
+              : 'Loading your dashboard...'}
+          </p>
         </div>
       </div>
     );

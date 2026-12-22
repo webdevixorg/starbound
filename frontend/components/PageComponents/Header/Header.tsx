@@ -10,6 +10,7 @@ import CartIcon from '@/components/UI/Icons/Cart';
 import MenuIcon from '@/components/UI/Icons/Menu';
 import Navigation from '@/components/Navigation/Navigation';
 import { useAuth } from '@/context/AuthContext';
+import { getDashboardPathForRole } from '@/utils/roleRoutes';
 import ErrorBoundary from '@/components/UI/ErrorBoundary';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -64,7 +65,7 @@ const Header: React.FC<HeaderProps> = ({
 }) => {
   const pathname = usePathname();
   const { state: cartState } = useCart();
-  const { isAuthenticated, role } = useAuth();
+  const { isAuthenticated, role, staffType } = useAuth();
   const { wishlistCount } = useWishlist();
   const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
   const { convertPrice } = useSiteSettings();
@@ -259,9 +260,15 @@ const Header: React.FC<HeaderProps> = ({
                 <div className="hidden md:flex items-center">
                   {isAuthenticated ? (
                     <Link
-                      href={role === 'admin' || role === 'staff' ? '/admin' : '/profile/dashboard'}
+                      href={getDashboardPathForRole(role, staffType)}
                       className="p-1.5 relative group hover:bg-[#FFF0F3] rounded-full transition-colors flex items-center"
-                      title={role === 'admin' || role === 'staff' ? 'Admin Dashboard' : 'Profile Dashboard'}
+                      title={
+                        role === 'admin'
+                          ? 'Admin Dashboard'
+                          : role === 'staff'
+                          ? 'Staff Portal'
+                          : 'Profile Dashboard'
+                      }
                     >
                       <div className="relative p-1">
                         <UserIcon className="w-6 h-6 text-[#0B1320] group-hover:text-[#C2002F] transition-colors" />
