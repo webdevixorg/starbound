@@ -1,18 +1,69 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
-import NextImage from 'next/image'; // Add this import
-
 import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+
 import { resetPassword } from '@/services/api';
-import EyeIcon from '@/components/UI/Icons/Eye';
-import EyeClosedIcon from '@/components/UI/Icons/EyeClosed';
-import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import AuthShell from '@/components/Auth/AuthShell';
+import InlineLoaderIcon from '@/components/UI/Icons/InlineLoader';
+
+interface PasswordRule {
+  id: string;
+  label: string;
+  errorText: string;
+  test: (pw: string) => boolean;
+}
+
+const PASSWORD_RULES: PasswordRule[] = [
+  {
+    id: 'length',
+    label: 'At least 8 characters',
+    errorText: 'Password must be at least 8 characters long.',
+    test: (pw) => pw.length >= 8,
+  },
+  {
+    id: 'upper',
+    label: 'One uppercase letter (A–Z)',
+    errorText: 'Password must contain at least one uppercase letter.',
+    test: (pw) => /[A-Z]/.test(pw),
+  },
+  {
+    id: 'lower',
+    label: 'One lowercase letter (a–z)',
+    errorText: 'Password must contain at least one lowercase letter.',
+    test: (pw) => /[a-z]/.test(pw),
+  },
+  {
+    id: 'number',
+    label: 'One number (0–9)',
+    errorText: 'Password must contain at least one number.',
+    test: (pw) => /\d/.test(pw),
+  },
+  {
+    id: 'special',
+    label: 'One special character (@$!%*?&)',
+    errorText: 'Password must contain at least one special character (@$!%*?&).',
+    test: (pw) => /[@$!%*?&]/.test(pw),
+  },
+];
 
 const ResetPasswordForm: React.FC = () => {
   const { companyName } = useSiteSettings();
+  const brandName = companyName || 'Logivis Automotive';
   const searchParams = useSearchParams();
   const navigate = useRouter();
 
@@ -22,62 +73,51 @@ const ResetPasswordForm: React.FC = () => {
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isValidToken, setIsValidToken] = useState(true);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const token = searchParams?.get('token');
   const email = searchParams?.get('email');
 
   useEffect(() => {
-    // Check if token and email are present
     if (!token || !email) {
       setIsValidToken(false);
       setError('Invalid reset link. Please request a new password reset.');
+    } else {
+      setIsValidToken(true);
     }
   }, [token, email]);
 
-  const validatePassword = (password: string): string[] => {
-    const errors: string[] = [];
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
-    if (password.length < 8) {
-      errors.push('Password must be at least 8 characters long');
+  const handlePasswordKeyEvent = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (typeof e.getModifierState === 'function') {
+      setCapsLockOn(e.getModifierState('CapsLock'));
     }
-    if (!/(?=.*[a-z])/.test(password)) {
-      errors.push('Password must contain at least one lowercase letter');
-    }
-    if (!/(?=.*[A-Z])/.test(password)) {
-      errors.push('Password must contain at least one uppercase letter');
-    }
-    if (!/(?=.*\d)/.test(password)) {
-      errors.push('Password must contain at least one number');
-    }
-    if (!/(?=.*[@$!%*?&])/.test(password)) {
-      errors.push('Password must contain at least one special character');
-    }
-
-    return errors;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsLoading(true);
     setError('');
 
-    // Validate passwords match
+    const failedRule = PASSWORD_RULES.find((rule) => !rule.test(password));
+    if (failedRule) {
+      setError(failedRule.errorText);
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
-      setIsLoading(false);
       return;
     }
 
-    // Validate password strength
-    const passwordErrors = validatePassword(password);
-    if (passwordErrors.length > 0) {
-      setError(passwordErrors[0]); // Show first error
-      setIsLoading(false);
-      return;
-    }
-
+    setIsLoading(true);
     try {
       await resetPassword({
         token: token!,
@@ -88,17 +128,14 @@ const ResetPasswordForm: React.FC = () => {
 
       setIsSuccess(true);
 
-      // Redirect to sign in page after 3 seconds
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate.push('/signin');
       }, 3000);
-    } catch (error: unknown) {
-      const err = error as { response?: { status?: number } };
-      if (err.response?.status === 400) {
-        setError(
-          'Invalid or expired reset token. Please request a new password reset.'
-        );
-      } else if (err.response?.status && err.response.status >= 500) {
+    } catch (err: unknown) {
+      const apiErr = err as { response?: { status?: number } };
+      if (apiErr.response?.status === 400) {
+        setError('Invalid or expired reset token. Please request a new password reset.');
+      } else if (apiErr.response?.status && apiErr.response.status >= 500) {
         setError('Server error. Please try again later.');
       } else {
         setError('Failed to reset password. Please try again.');
@@ -108,288 +145,323 @@ const ResetPasswordForm: React.FC = () => {
     }
   };
 
-  if (!isValidToken) {
-    return (
-      <div className="font-[sans-serif]">
-        <div className="min-h-screen flex items-center justify-center py-6 px-4 bg-gray-50">
-          <div className="max-w-md w-full">
-            <div className="text-center mb-8">
-              <Link href="/" className="flex items-center justify-center mb-6">
-                <NextImage
-                  src="/logo.png"
-                  alt={companyName}
-                  width={160}
-                  height={64}
-                  priority
-                  className="h-10 sm:h-16 w-auto"
-                />
-              </Link>
-            </div>
-
-            <div className="bg-white p-8 rounded-2xl shadow text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
-                <svg
-                  className="h-6 w-6 text-red-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Invalid Reset Link
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                This password reset link is invalid or has expired. Please
-                request a new one.
-              </p>
-              <div className="space-y-3">
-                <Link
-                  href="/forgot-password"
-                  className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] transition duration-200 text-center"
-                >
-                  Request New Reset Link
-                </Link>
-                <Link
-                  href="/signin"
-                  className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-gray-700 bg-gray-50 hover:bg-gray-100 transition duration-200 text-center"
-                >
-                  Back to Sign In
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (isSuccess) {
-    return (
-      <div className="font-[sans-serif]">
-        <div className="min-h-screen flex items-center justify-center py-6 px-4 bg-gray-50">
-          <div className="max-w-md w-full">
-            <div className="text-center mb-8">
-              <Link href="/" className="flex items-center justify-center mb-6">
-                <NextImage
-                  src="/logo.png"
-                  alt={companyName}
-                  width={160}
-                  height={64}
-                  priority
-                  className="h-10 sm:h-16 w-auto"
-                />
-              </Link>
-            </div>
-
-            <div className="bg-white p-8 rounded-2xl shadow text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
-                <svg
-                  className="h-6 w-6 text-green-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Password Reset Successfully!
-              </h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Your password has been reset successfully. You will be
-                redirected to the sign in page in a few seconds.
-              </p>
-              <Link
-                href="/signin"
-                className="block w-full py-2 px-4 text-sm font-medium rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] transition duration-200 text-center"
-              >
-                Go to Sign In
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
 
   return (
-    <div className="font-[sans-serif]">
-      <div className="min-h-screen flex items-center justify-center py-6 px-4 bg-gray-50">
-        <div className="max-w-md w-full">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <Link href="/" className="flex items-center justify-center mb-6">
-              <NextImage
-                src="/logo.png"
-                alt={companyName}
-                className="h-10 sm:h-16 w-auto"
-                width={64}
-                height={40}
-              />
-            </Link>
-            <h2 className="text-3xl font-extrabold text-gray-900">
-              Set new password
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              Enter your new password below
+    <AuthShell
+      brandName={brandName}
+      heroTitle="Protect your garage & orders."
+      heroDescription="Choose a strong, unique password to keep your saved vehicles, invoices, and delivery addresses secure."
+      metrics={[
+        { title: 'Strong Hash', subtitle: 'Salted credentials' },
+        { title: 'Single Use', subtitle: 'Token invalidated' },
+        { title: 'Instant Sync', subtitle: 'Ready across devices' },
+      ]}
+      topRightPrompt="Remember your password?"
+      topRightLinkLabel="Sign in"
+      topRightLinkHref="/signin"
+      topRightLinkId="reset-top-signin-link"
+    >
+      <div className="auth-card-surface rounded-2xl p-6 sm:p-9">
+        {!isValidToken ? (
+          <div className="text-center py-2 auth-alert-in">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 border border-red-200/80 text-red-600 mb-5">
+              <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#0B1320]">
+              Invalid reset link
+            </h1>
+            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              This password reset link is invalid or has expired. Request a fresh link to continue.
             </p>
+            <div className="mt-7 space-y-3">
+              <Link
+                href="/forgot-password"
+                id="reset-request-new-link"
+                className="group w-full h-12 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(255,0,62,0.55)] flex items-center justify-center gap-2 transition-all duration-150"
+              >
+                <span>Request new reset link</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/signin"
+                id="reset-invalid-back-signin"
+                className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-sm font-medium text-[#0B1320] hover:bg-slate-50 hover:border-slate-300 flex items-center justify-center transition-colors"
+              >
+                Back to Sign in
+              </Link>
+            </div>
           </div>
+        ) : isSuccess ? (
+          <div className="text-center py-2 auth-alert-in">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#5CAA2E] mb-5">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="font-heading text-2xl font-bold tracking-[-0.025em] text-[#0B1320]">
+              Password updated
+            </h1>
+            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              Your password has been reset successfully. Redirecting you to sign in shortly.
+            </p>
+            <div className="mt-7">
+              <Link
+                href="/signin"
+                id="reset-success-signin-link"
+                className="group w-full h-12 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(255,0,62,0.55)] flex items-center justify-center gap-2 transition-all duration-150"
+              >
+                <span>Go to Sign in</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="mb-6">
+              <h1 className="font-heading text-[28px] sm:text-[30px] font-bold tracking-[-0.025em] leading-tight text-[#0B1320]">
+                Set new password
+              </h1>
+              <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
+                Create a new password for <span className="font-medium text-[#0B1320]">{email}</span>.
+              </p>
+            </div>
 
-          <div className="bg-white p-8 rounded-2xl shadow-xs">
             {error && (
-              <div className="mb-4 p-4 rounded-md bg-red-50 border border-red-200">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <svg
-                      className="h-5 w-5 text-red-400"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-red-800">{error}</p>
-                  </div>
-                </div>
+              <div
+                id="reset-error"
+                role="alert"
+                aria-live="assertive"
+                className="auth-alert-in mb-5 flex items-start gap-2.5 rounded-xl border border-red-200/90 bg-red-50/90 px-3.5 py-3 text-sm text-red-800"
+              >
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
+                <span className="flex-1 leading-snug">{error}</span>
+                <button
+                  type="button"
+                  onClick={() => setError('')}
+                  aria-label="Dismiss error"
+                  className="shrink-0 rounded-md p-0.5 text-red-500 hover:bg-red-100 hover:text-red-700 transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {/* New Password */}
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 mb-2"
+                  className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                 >
-                  New Password
+                  New password
                 </label>
                 <div className="relative">
+                  <Lock
+                    className={`pointer-events-none h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${
+                      error ? 'text-red-400' : 'text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
                   <input
                     id="password"
                     name="password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError('');
+                    }}
+                    onKeyUp={handlePasswordKeyEvent}
+                    onKeyDown={handlePasswordKeyEvent}
                     disabled={isLoading}
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'reset-error' : undefined}
+                    className="w-full h-11 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:border-slate-300 focus:bg-white focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] pl-10 pr-11 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60"
                     placeholder="Enter new password"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 focus:outline-none"
+                    id="reset-toggle-password"
+                    onClick={() => setShowPassword((prev) => !prev)}
                     disabled={isLoading}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50"
                   >
                     {showPassword ? (
-                      <EyeClosedIcon className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
                     ) : (
-                      <EyeIcon className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                      <Eye className="h-4 w-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
+
+                {capsLockOn && (
+                  <p className="mt-1.5 text-xs font-medium text-amber-700 flex items-center gap-1.5">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Caps Lock is on</span>
+                  </p>
+                )}
               </div>
 
               {/* Confirm Password */}
               <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Confirm New Password
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="confirmPassword"
+                    className="block text-[13px] font-medium text-[#0B1320]"
+                  >
+                    Confirm new password
+                  </label>
+                  {passwordsMatch && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5CAA2E]">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      Matches
+                    </span>
+                  )}
+                  {passwordsMismatch && (
+                    <span className="text-[11px] font-semibold text-red-600">
+                      Does not match
+                    </span>
+                  )}
+                </div>
                 <div className="relative">
+                  <Lock
+                    className={`pointer-events-none h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors ${
+                      passwordsMismatch ? 'text-red-400' : 'text-slate-400'
+                    }`}
+                    aria-hidden="true"
+                  />
                   <input
                     id="confirmPassword"
                     name="confirmPassword"
                     type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (error) setError('');
+                    }}
                     disabled={isLoading}
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Confirm new password"
+                    aria-invalid={Boolean(error || passwordsMismatch)}
+                    className={`w-full h-11 rounded-xl border pl-10 pr-11 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60 ${
+                      passwordsMismatch
+                        ? 'border-red-300 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
+                        : 'border-slate-200/90 bg-slate-50/50 hover:border-slate-300 focus:bg-white focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]'
+                    }`}
+                    placeholder="Re-enter new password"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 focus:outline-none"
+                    id="reset-toggle-confirm-password"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
                     disabled={isLoading}
-                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50"
                   >
                     {showConfirmPassword ? (
-                      <EyeClosedIcon className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
                     ) : (
-                      <EyeIcon className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                      <Eye className="h-4 w-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
               </div>
 
-              {/* Password Requirements */}
-              <div className="text-xs text-gray-600 bg-gray-50 p-3 rounded-md">
-                <p className="font-medium mb-1">Password must contain:</p>
-                <ul className="space-y-1">
-                  <li>• At least 8 characters</li>
-                  <li>• One uppercase letter</li>
-                  <li>• One lowercase letter</li>
-                  <li>• One number</li>
-                  <li>• One special character (@$!%*?&)</li>
+              {/* Live Password Requirements Checklist */}
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                  Password requirements
+                </p>
+                <ul className="space-y-1.5">
+                  {PASSWORD_RULES.map((rule) => {
+                    const passed = rule.test(password);
+                    return (
+                      <li
+                        key={rule.id}
+                        className={`flex items-center gap-2 text-xs transition-colors ${
+                          passed ? 'text-[#0B1320] font-medium' : 'text-slate-500'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            passed
+                              ? 'bg-[#5CAA2E]/15 text-[#5CAA2E]'
+                              : 'bg-slate-200/80 text-slate-400'
+                          }`}
+                        >
+                          <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                        </span>
+                        <span>{rule.label}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-2 px-4 text-sm font-semibold rounded-lg text-white bg-[#ff003eeb] hover:bg-[#C2002F] disabled:bg-blue-400 flex items-center justify-center transition duration-200 disabled:opacity-50"
-              >
-                {isLoading ? (
-                  <>
-                    <InlineLoaderIcon className="mr-2" />
-                    Resetting...
-                  </>
-                ) : (
-                  'Reset Password'
-                )}
-              </button>
+              <div className="pt-1">
+                <button
+                  id="reset-submit"
+                  type="submit"
+                  disabled={isLoading}
+                  className="group w-full h-12 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-[0.99] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(255,0,62,0.55)] hover:shadow-[0_12px_28px_-10px_rgba(194,0,47,0.65)] flex items-center justify-center gap-2 transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      <InlineLoaderIcon className="h-4 w-4" />
+                      <span>Updating password…</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Reset password</span>
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+                </button>
+              </div>
             </form>
 
             <div className="mt-6 text-center">
               <Link
                 href="/signin"
-                className="text-sm text-blue-600 hover:text-blue-500 font-medium"
+                id="reset-back-signin"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-[#0B1320] transition-colors"
               >
-                ← Back to Sign In
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Back to Sign in</span>
               </Link>
             </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
-    </div>
+    </AuthShell>
   );
 };
 
+const ResetPasswordLoading = () => (
+  <div className="min-h-screen w-full bg-[#F4F7FB] flex items-center justify-center">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-8 h-8 border-2 border-slate-200 border-t-[#ff003eeb] rounded-full animate-spin" />
+      <span className="text-xs font-medium text-slate-500">Verifying reset link…</span>
+    </div>
+  </div>
+);
+
 const ResetPassword: React.FC = () => {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<ResetPasswordLoading />}>
       <ResetPasswordForm />
     </Suspense>
   );

@@ -94,6 +94,69 @@
   .surface-metallic {
     background: linear-gradient(135deg, #f4f7fb 0%, #fff0f3 55%, #f4f7fb 100%);
   }
+
+  /* Precision Authentication Surfaces & Micro-Motion */
+  .auth-card-surface {
+    background: #ffffff;
+    border: 1px solid rgba(203, 213, 225, 0.72);
+    box-shadow:
+      0 1px 2px rgba(11, 25, 44, 0.04),
+      0 18px 44px -22px rgba(11, 25, 44, 0.14),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .auth-fade-up {
+    animation: authFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-alert-in {
+    animation: authAlertIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-hero-image {
+    animation: authHeroSettle 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes authFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authHeroSettle {
+  from {
+    opacity: 0.88;
+    transform: scale(1.035);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-fade-up,
+  .auth-alert-in,
+  .auth-hero-image {
+    animation: none;
+  }
 }
 
 html {

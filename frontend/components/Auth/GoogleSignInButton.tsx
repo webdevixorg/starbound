@@ -118,16 +118,16 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
 
   if (clientId) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-12">
+      <div className="flex-1 flex items-center justify-center min-h-11">
         <div ref={btnRef} className={busy || disabled ? 'opacity-50 pointer-events-none' : ''} />
         {!gsiReady && (
           <button
             type="button"
             disabled
-            className="flex-1 flex items-center justify-center px-4 h-12 bg-blue-50 text-blue-600 rounded-md text-sm font-medium"
+            className="flex-1 flex items-center justify-center gap-2.5 px-4 h-11 rounded-xl border border-slate-200/90 bg-slate-50 text-slate-500 text-sm font-medium"
           >
-            <GoogleIcon className="mr-2" />
-            Loading Google Sign-In...
+            <GoogleIcon className="w-4 h-4 shrink-0" />
+            <span>Loading Google…</span>
           </button>
         )}
       </div>
@@ -137,15 +137,16 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
   return (
     <button
       type="button"
+      id="signin-google"
       aria-label={label}
       onClick={() =>
         toast.info('Google Sign-In is ready — add your Google OAuth Client ID in Admin → Integrations & Keys.')
       }
-      className="flex-1 flex items-center justify-center px-4 h-12 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-md text-sm font-medium transition"
+      className="flex-1 flex items-center justify-center gap-2.5 px-4 h-11 rounded-xl border border-slate-200/90 bg-white text-[#0B1320] text-sm font-medium shadow-[0_1px_2px_rgba(11,25,44,0.04)] hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition-all duration-150 disabled:opacity-50"
       disabled={disabled || busy}
     >
-      <GoogleIcon className="mr-2" />
-      {label}
+      <GoogleIcon className="w-4 h-4 shrink-0" />
+      <span>{label}</span>
     </button>
   );
 }
