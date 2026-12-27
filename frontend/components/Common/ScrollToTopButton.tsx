@@ -42,7 +42,7 @@ const ScrollToTopButton: React.FC = () => {
     <button
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className={`fixed z-40 bg-[#ff003eeb] text-white rounded-full shadow-lg hover:bg-[#C2002F] hover:scale-110 transition-standard focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:ring-offset-2 ${
+      className={`fixed z-40 bg-[#ff003eeb] text-white rounded-full shadow-lg hover:bg-[#C2002F] hover:scale-110 transition-standard focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:ring-offset-2 print:hidden ${
         isProductPage
           ? 'bottom-[68px] right-3 sm:bottom-20 sm:right-5 p-2.5'
           : 'bottom-6 right-6 p-3'

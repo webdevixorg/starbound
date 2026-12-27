@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Printer } from 'lucide-react';
 
 const PrintButton: React.FC = () => {
   const handlePrint = () => {
@@ -11,10 +12,12 @@ const PrintButton: React.FC = () => {
 
   return (
     <button
+      type="button"
       onClick={handlePrint}
-      className="px-4 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-sm font-medium text-gray-700 transition-colors print:hidden focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B192C] text-white hover:bg-[#132945] text-sm font-semibold shadow-sm transition-colors print:hidden"
     >
-      🖨️ Print Order
+      <Printer className="w-4 h-4" />
+      Print / Save PDF
     </button>
   );
 };

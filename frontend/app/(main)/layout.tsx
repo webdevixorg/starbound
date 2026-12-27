@@ -5,9 +5,13 @@ import DynamicHeader from '@/components/PageComponents/Header/DynamicHeader';
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <DynamicHeader layout="default" />
-      <main className="mx-auto">{children}</main>
-      <Footer />
+      <div className="print:hidden">
+        <DynamicHeader layout="default" />
+      </div>
+      <main className="mx-auto print:m-0 print:p-0">{children}</main>
+      <div className="print:hidden">
+        <Footer />
+      </div>
     </>
   );
 }

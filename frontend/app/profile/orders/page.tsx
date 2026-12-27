@@ -14,6 +14,8 @@ import LoadingSpinner from '@/components/Common/Loading';
 import ModalAlert from '@/components/Modals/ModalAlert';
 import SafeImage from '@/components/UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { openBrandedInvoicePrintWindow } from '@/utils/printInvoice';
 
 interface OrderItem {
   id: number;
@@ -143,6 +145,7 @@ const FILTER_OPTIONS = [
 export default function OrdersPage() {
   const router = useRouter();
   const { user, role } = useAuth();
+  const { companyName, logoUrl, convertPrice } = useSiteSettings();
   const isClientRole = role === 'client';
   const contentRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
@@ -510,24 +513,25 @@ export default function OrdersPage() {
   const handlePrintInvoice = useCallback(
     async (orderId: number) => {
       try {
-        console.log(`🖨️ Generating invoice for order ${orderId}`);
-
         const order = state.orders.find((o) => o.id === orderId);
         if (!order) {
           console.error('Order not found');
           return;
         }
 
-        // Create printable invoice content
-        const invoiceContent = generateInvoiceHTML(order);
+        const opened = openBrandedInvoicePrintWindow(order, {
+          companyName,
+          logoUrl,
+          fulfillmentLabel: getFulfillmentStatus(order),
+          formatPrice: (amount) => convertPrice(amount).formatted,
+        });
 
-        // Open print dialog
-        const printWindow = window.open('', '_blank', 'width=800,height=600');
-        if (printWindow) {
-          printWindow.document.write(invoiceContent);
-          printWindow.document.close();
-          printWindow.focus();
-          printWindow.print();
+        if (!opened) {
+          setState((prev) => ({
+            ...prev,
+            error: 'Please allow pop-ups in your browser to print or save the invoice.',
+            showErrorModal: true,
+          }));
         }
       } catch (error) {
         console.error('❌ Error generating invoice:', error);
@@ -538,93 +542,8 @@ export default function OrdersPage() {
         }));
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.orders]
+    [state.orders, companyName, logoUrl, convertPrice]
   );
-
-  // Generate HTML content for invoice
-  const generateInvoiceHTML = useCallback((order: Order) => {
-    const total = calculateOrderTotal(order);
-    const date = new Date(order.created_at).toLocaleDateString();
-
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Invoice - Order #${order.id}</title>
-        <style>
-          body { font-family: Arial, sans-serif; margin: 20px; }
-          .header { text-align: center; margin-bottom: 30px; }
-          .order-info { margin-bottom: 20px; }
-          .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          .items-table th, .items-table td { padding: 10px; border: 1px solid #ddd; text-align: left; }
-          .items-table th { background-color: #f5f5f5; }
-          .total { text-align: right; font-weight: bold; font-size: 18px; }
-          .billing-info { margin-top: 30px; }
-          @media print { body { margin: 0; } }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>INVOICE</h1>
-          <h2>Order #${order.id}</h2>
-        </div>
-        
-        <div class="order-info">
-          <p><strong>Order Date:</strong> ${date}</p>
-          <p><strong>Payment Method:</strong> ${order.selected_payment_method}</p>
-          <p><strong>Status:</strong> ${getFulfillmentStatus(order)}</p>
-        </div>
-        
-        <table class="items-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Quantity</th>
-              <th>Price</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${order.order_data
-              .map(
-                (item) => `
-              <tr>
-                <td>${item.name}</td>
-                <td>${item.quantity}</td>
-                <td>$${item.price.toFixed(2)}</td>
-                <td>$${(item.price * item.quantity).toFixed(2)}</td>
-              </tr>
-            `
-              )
-              .join('')}
-          </tbody>
-        </table>
-        
-        <div class="total">
-          <p>Total: $${total.toFixed(2)}</p>
-        </div>
-        
-        <div class="billing-info">
-          <h3>Billing Information</h3>
-          <p>${order.billing_data.firstName} ${order.billing_data.lastName}</p>
-          <p>${order.billing_data.address1}</p>
-          ${order.billing_data.address2 ? `<p>${order.billing_data.address2}</p>` : ''}
-          <p>${order.billing_data.city}, ${order.billing_data.state} ${order.billing_data.postalCode}</p>
-          <p>${order.billing_data.country}</p>
-        </div>
-        
-        <script>
-          window.onload = function() {
-            setTimeout(function() {
-              window.print();
-            }, 1000);
-          }
-        </script>
-      </body>
-      </html>
-    `;
-  }, []);
 
   // Utility functions
   const formatCurrency = useCallback((amount: number) => {

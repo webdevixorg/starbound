@@ -498,5 +498,29 @@ html {
   opacity: 0.78;
 }
 
+/* Branded Print Layout Optimization */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b1320 !important;
+  }
+
+  .Toastify__toast-container,
+  .logivis-toast-container {
+    display: none !important;
+  }
+}
+
 
 

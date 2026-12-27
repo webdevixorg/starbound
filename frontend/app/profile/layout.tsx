@@ -30,7 +30,7 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
 
 // Separate client component
 const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
-  const { role, loading, isAuthenticated } = useAuth();
+  const { role, loading, isAuthenticated, signingOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +56,7 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
     try {
       if (loading) return;
       if (!isAuthenticated) {
-        router.push('/signin');
+        router.replace('/signin');
         return;
       }
       if (role === 'admin') {
@@ -103,54 +103,27 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
     }
   }, [role, sidebarMenuItems]);
 
-  // Show loading while authentication or role-redirect is in progress
-  if (loading || sidebarMenuItems.length === 0 || (isAuthenticated && isSeparatedRole)) {
+  // Show calm transition while loading, signing out, or redirecting
+  if (
+    loading ||
+    signingOut ||
+    !isAuthenticated ||
+    sidebarMenuItems.length === 0 ||
+    (isAuthenticated && isSeparatedRole)
+  ) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">
-            {isSeparatedRole
-              ? `Redirecting to your ${role === 'admin' ? 'Admin' : 'Staff'} profile...`
-              : 'Loading your dashboard...'}
+      <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="h-8 w-8 rounded-full border-2 border-slate-200 border-t-[#ff003eeb] animate-spin" />
+          <p className="text-sm font-medium text-slate-600">
+            {signingOut
+              ? 'Signing you out…'
+              : !isAuthenticated && !loading
+                ? 'Redirecting to sign in…'
+                : isSeparatedRole
+                  ? `Redirecting to your ${role === 'admin' ? 'Admin' : 'Staff'} profile…`
+                  : 'Loading your dashboard…'}
           </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Redirect if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="mb-4">
-            <svg
-              className="w-12 h-12 text-gray-400 mx-auto"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-          </div>
-          <h2 className="text-xl font-semibold text-gray-700 mb-2">
-            Access Denied
-          </h2>
-          <p className="text-gray-600 mb-4">
-            Please sign in to access your dashboard.
-          </p>
-          <Link
-            href="/signin"
-            className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Sign In
-          </Link>
         </div>
       </div>
     );
@@ -195,14 +168,16 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
       )}
 
       {/* Lazy load components */}
-      <LazyDashboardHeader onError={setError} />
-            {/* Elegant Background Elements */}
-      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#FF003E]/5 blur-[150px] rounded-full pointer-events-none z-0"></div>
-      <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-gray-400/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
+      <div className="print:hidden">
+        <LazyDashboardHeader onError={setError} />
+      </div>
+      {/* Elegant Background Elements */}
+      <div className="fixed top-[-20%] right-[-10%] w-[800px] h-[800px] bg-[#FF003E]/5 blur-[150px] rounded-full pointer-events-none z-0 print:hidden"></div>
+      <div className="fixed bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-gray-400/10 blur-[150px] rounded-full pointer-events-none z-0 print:hidden"></div>
       <div className="profile-content relative z-10">
-        <div className="flex min-h-[calc(100vh-64px)]">
+        <div className="flex min-h-[calc(100vh-64px)] print:block print:min-h-0">
           {/* Sidebar */}
-          <div className="hidden lg:block w-64 bg-white border-r border-gray-200">
+          <div className="hidden lg:block w-64 bg-white border-r border-gray-200 print:hidden">
             <LazySidebar
               filteredMenuItems={filteredMenuItems}
               onError={setError}
@@ -211,12 +186,14 @@ const ProfileLayoutClient: React.FC<ProfileLayoutProps> = ({ children }) => {
 
           {/* Main content */}
           <div className="flex-1 flex flex-col">
-            <main className="flex-1 bg-transparent mx-auto p-6 sm:p-8 relative z-10 w-full">{children}</main>
+            <main className="flex-1 bg-transparent mx-auto p-6 sm:p-8 print:p-0 relative z-10 w-full">{children}</main>
           </div>
         </div>
       </div>
-      <LazyFooter onError={setError} />
-      <MobileMenu filteredMenuItems={filteredMenuItems} />
+      <div className="print:hidden">
+        <LazyFooter onError={setError} />
+        <MobileMenu filteredMenuItems={filteredMenuItems} />
+      </div>
     </div>
   );
 };
