@@ -116,6 +116,14 @@
   .auth-hero-image {
     animation: authHeroSettle 0.45s ease-out both;
   }
+
+  .auth-modal-backdrop {
+    animation: authModalBackdrop 0.2s ease-out both;
+  }
+
+  .auth-modal-in {
+    animation: authModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @keyframes authFadeUp {
@@ -149,10 +157,32 @@
   }
 }
 
+@keyframes authModalBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes authModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-fade-up,
   .auth-alert-in,
-  .auth-hero-image {
+  .auth-hero-image,
+  .auth-modal-backdrop,
+  .auth-modal-in {
     animation: none;
   }
 }
@@ -360,5 +390,113 @@ html {
     display: inline-flex;
   }
 }
+
+/* Elegant Modern Toast Notification System (react-toastify v11) */
+:root {
+  --toastify-toast-width: min(400px, calc(100vw - 24px));
+  --toastify-toast-min-height: 52px;
+  --toastify-toast-bd-radius: 14px;
+  --toastify-font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --toastify-text-color-light: #0b1320;
+  --toastify-color-progress-success: #5caa2e;
+  --toastify-color-progress-error: #ff003eeb;
+  --toastify-color-progress-warning: #d97706;
+  --toastify-color-progress-info: #0b192c;
+  --toastify-color-progress-light: #0b192c;
+}
+
+.Toastify__toast-container.logivis-toast-container {
+  padding: 16px 12px;
+  z-index: 9999;
+}
+
+.Toastify__toast.logivis-toast,
+.Toastify__toast {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #0b1320 !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  margin-bottom: 10px;
+  box-shadow:
+    0 4px 12px -2px rgba(11, 25, 44, 0.08),
+    0 18px 36px -14px rgba(11, 25, 44, 0.16),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  align-items: center;
+  gap: 10px;
+}
+
+.Toastify__toast-icon {
+  width: auto !important;
+  margin-inline-end: 2px !important;
+  flex-shrink: 0;
+}
+
+.logivis-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.logivis-toast-icon--success {
+  background: #f0fdf4;
+  border: 1px solid rgba(92, 170, 46, 0.28);
+  color: #3f7d1e;
+}
+
+.logivis-toast-icon--error {
+  background: #fff0f3;
+  border: 1px solid rgba(255, 0, 62, 0.24);
+  color: #c2002f;
+}
+
+.logivis-toast-icon--warning {
+  background: #fffbeb;
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  color: #b45309;
+}
+
+.logivis-toast-icon--info {
+  background: #f1f5f9;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #0b192c;
+}
+
+.logivis-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 8px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.logivis-toast-close:hover {
+  background-color: #f1f5f9;
+  color: #0b1320;
+}
+
+.Toastify__progress-bar--wrp {
+  height: 2px !important;
+}
+
+.Toastify__progress-bar {
+  height: 2px !important;
+  opacity: 0.78;
+}
+
 
 

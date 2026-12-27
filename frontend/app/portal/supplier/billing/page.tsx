@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Receipt, DollarSign, Building2, CheckCircle2, ShieldCheck, Wallet, Clock } from 'lucide-react';
 import { formatCurrency } from '@/helpers/common';
 import axiosInstance from '@/services/AxiosInstance';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function SupplierBillingPage() {
@@ -67,7 +67,6 @@ export default function SupplierBillingPage() {
 
   return (
     <div className="space-y-6">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       {/* Financial Overview Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex items-center gap-4">

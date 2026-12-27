@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Package, Truck, CheckCircle, Clock, MapPin, AlertCircle, ShoppingBag, Box } from 'lucide-react';
 import axiosInstance from '@/services/AxiosInstance';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useParams } from 'next/navigation';
 import { formatCurrency } from '@/helpers/common';
@@ -75,7 +75,6 @@ export default function OrderTrackingPage() {
 
   return (
     <div className="bg-slate-50 min-h-screen pb-20 pt-8">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         

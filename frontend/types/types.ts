@@ -51,7 +51,10 @@ export interface ProfileFormData extends BaseProfileFields {}
 export interface AuthContextType {
   isAuthenticated: boolean;
   loading: boolean;
-  signin: (tokens: { access: string; refresh: string }) => void;
+  signin: (
+    tokens: { access: string; refresh: string },
+    options?: { noticeTitle?: string; noticeSubtitle?: string }
+  ) => void;
   signout: () => void;
   user: User | null;
   role: string | null;

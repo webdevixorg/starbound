@@ -74,8 +74,15 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
         setBusy(true);
         const data = await signInWithGoogleCredential(response.credential);
         if (data.access && data.refresh) {
-          signinRef.current({ access: data.access, refresh: data.refresh });
-          toast.success(data.created ? 'Welcome to Logivis Automotive!' : 'Signed in with Google!');
+          signinRef.current(
+            { access: data.access, refresh: data.refresh },
+            {
+              noticeTitle: data.created
+                ? 'Welcome to Logivis Automotive'
+                : 'Welcome back',
+              noticeSubtitle: 'You are signed in and ready to continue.',
+            }
+          );
         } else {
           toast.error('Google Sign-In failed: missing session token.');
         }

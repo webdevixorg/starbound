@@ -6,6 +6,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
   ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,6 +14,7 @@ import { jwtDecode } from 'jwt-decode';
 import { User, AuthContextType, Profile } from '@/types/types';
 import { biDirectionalSyncVisits, fetchProfile } from '@/services/api';
 import SignOutModal from '@/components/Modals/SignOutModal';
+import AuthStatusNotice from '@/components/Modals/AuthStatusNotice';
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
@@ -35,6 +37,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [role, setRole] = useState<string | null>(null);
   const [staffType, setStaffType] = useState<string | null>(null);
   const [showSignOutModal, setShowSignOutModal] = useState(false);
+  const [authNotice, setAuthNotice] = useState<{
+    title: string;
+    subtitle?: string;
+  } | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isInitialCheckDone, setIsInitialCheckDone] = useState(false);
 
   const isTokenExpired = (token: string) => {
@@ -147,11 +154,42 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     }
   }, [isAuthenticated, user]);
 
-  const signin = (tokens: { access: string; refresh: string }) => {
+  const dismissAuthNotice = useCallback(() => {
+    if (noticeTimerRef.current) {
+      clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = null;
+    }
+    setAuthNotice(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const signin = (
+    tokens: { access: string; refresh: string },
+    options?: { noticeTitle?: string; noticeSubtitle?: string }
+  ) => {
     localStorage.setItem('access_token', tokens.access);
     localStorage.setItem('refresh_token', tokens.refresh);
     setLoading(true);
     setIsAuthenticated(true);
+
+    if (options?.noticeTitle) {
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      setAuthNotice({
+        title: options.noticeTitle,
+        subtitle: options.noticeSubtitle,
+      });
+      noticeTimerRef.current = setTimeout(() => {
+        setAuthNotice(null);
+        noticeTimerRef.current = null;
+      }, 2200);
+    }
   };
 
   const signout = () => {
@@ -159,6 +197,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const confirmSignOut = () => {
+    dismissAuthNotice();
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setIsAuthenticated(false);
@@ -182,11 +221,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       }}
     >
       {children}
+      {authNotice && (
+        <AuthStatusNotice
+          title={authNotice.title}
+          subtitle={authNotice.subtitle}
+          onDismiss={dismissAuthNotice}
+        />
+      )}
       <SignOutModal
         showModal={showSignOutModal}
         setShowModal={setShowSignOutModal}
         onConfirm={confirmSignOut}
         onCancel={() => setShowSignOutModal(false)}
+        userName={
+          user
+            ? [user.first_name, user.last_name].filter(Boolean).join(' ').trim() ||
+              user.username
+            : null
+        }
+        userEmail={user?.email || null}
       />
     </AuthContext.Provider>
   );

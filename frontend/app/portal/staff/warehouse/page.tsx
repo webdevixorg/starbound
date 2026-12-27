@@ -12,7 +12,6 @@ import {
   Truck
 } from 'lucide-react';
 import Link from 'next/link';
-import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function WarehouseDashboardPage() {
@@ -38,7 +37,6 @@ export default function WarehouseDashboardPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
 
       {/* Header Banner */}
       <div className="bg-slate-900 rounded-3xl p-6 lg:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">

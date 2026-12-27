@@ -243,4 +243,53 @@ describe('Authentication Components', () => {
       expect(screen.getByRole('heading', { name: /password updated/i })).toBeInTheDocument();
     });
   });
+
+  test('renders elegant SignOutModal and handles cancel, Escape, and confirm', async () => {
+    const SignOutModal = (await import('@/components/Modals/SignOutModal')).default;
+    const setShowModal = jest.fn();
+    const onConfirm = jest.fn();
+    const onCancel = jest.fn();
+
+    render(
+      <SignOutModal
+        showModal={true}
+        setShowModal={setShowModal}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        userName="Nimal Perera"
+        userEmail="nimal@logivis.com"
+      />
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /confirm sign out/i })).toBeInTheDocument();
+    expect(screen.getByText('Nimal Perera')).toBeInTheDocument();
+    expect(screen.getByText('nimal@logivis.com')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(setShowModal).toHaveBeenCalledWith(false);
+
+    fireEvent.click(screen.getByRole('button', { name: /^sign out$/i }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  test('renders centered AuthStatusNotice and dismisses on click or Escape', async () => {
+    const AuthStatusNotice = (await import('@/components/Modals/AuthStatusNotice')).default;
+    const onDismiss = jest.fn();
+
+    render(
+      <AuthStatusNotice
+        title="Welcome back"
+        subtitle="You are signed in and ready to continue."
+        onDismiss={onDismiss}
+      />
+    );
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.getByText('Welcome back')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
 });

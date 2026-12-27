@@ -13,7 +13,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { formatCurrency } from '@/helpers/common';
 
@@ -67,7 +67,6 @@ export default function JobEstimationPage() {
 
   return (
     <div className="space-y-6 pb-20">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 lg:p-8 text-white shadow-xl border border-slate-800/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

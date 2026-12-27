@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Briefcase, UserPlus, X, Box, Filter, Truck, CheckCircle2 } from 'lucide-react';
 import axiosInstance from '@/services/AxiosInstance';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import Skeleton from 'react-loading-skeleton';
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -12,7 +12,6 @@ export default function DispatchControlPage() {
   return (
     <>
       <DispatchControlContent />
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
     </>
   );
 }

@@ -8,7 +8,7 @@ import { ModalProvider } from '@/context/ModalAlertContext';
 import { ContentProvider } from '@/context/ContentContext';
 import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
 import { VehicleProvider } from '@/context/VehicleContext';
-import { ToastContainer } from 'react-toastify';
+import AppToastContainer from '@/components/Common/AppToastContainer';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -26,7 +26,7 @@ function InnerProviders({ children }: ProvidersProps) {
             <CartProvider>
               <WishlistProvider isAuthenticated={isAuthenticated}>
                 {children}
-                <ToastContainer position="bottom-right" />
+                <AppToastContainer />
               </WishlistProvider>
             </CartProvider>
           </ContentProvider>

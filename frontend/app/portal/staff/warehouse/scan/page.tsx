@@ -11,7 +11,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import Link from 'next/link';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function PackageScanPage() {
@@ -72,7 +72,6 @@ export default function PackageScanPage() {
 
   return (
     <div className="space-y-6 pb-20 max-w-4xl mx-auto">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       {/* Header */}
       <div className="flex items-center justify-between">

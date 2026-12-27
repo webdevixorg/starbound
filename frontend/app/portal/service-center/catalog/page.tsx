@@ -9,7 +9,7 @@ import {
   Plus, 
   Tag
 } from 'lucide-react';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function ServiceCenterCatalogPage() {
@@ -88,7 +88,6 @@ export default function ServiceCenterCatalogPage() {
 
   return (
     <div className="space-y-6 relative">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-6 lg:p-8 text-white shadow-xl border border-slate-800/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">

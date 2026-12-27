@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { BarChart, Truck, ChevronRight, Activity, MapPin, Users } from 'lucide-react';
-import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function OpsDashboardPage() {
@@ -39,7 +38,6 @@ export default function OpsDashboardPage() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-10 px-4 sm:px-6 lg:px-8">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">

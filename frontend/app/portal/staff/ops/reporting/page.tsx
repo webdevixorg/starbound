@@ -14,7 +14,7 @@ import {
   Calendar
 } from 'lucide-react';
 import axiosInstance from '@/services/AxiosInstance';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import Skeleton from 'react-loading-skeleton';
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -65,7 +65,6 @@ export default function ReportingPage() {
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-10">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">

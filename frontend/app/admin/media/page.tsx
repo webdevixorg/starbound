@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 
 import { fetchMediaLibrary, MediaFile, uploadImage } from '@/services/images';
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const MediaLibraryPage = () => {
@@ -76,7 +76,6 @@ const MediaLibraryPage = () => {
   return (
     <div className="mx-auto">
         
-        <ToastContainer position="top-right" autoClose={3000} />
 
         {/* Premium Header */}
         <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">

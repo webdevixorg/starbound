@@ -107,7 +107,7 @@ const menuItems: MenuItem[] = [
   {
     href: '/profile/wallet',
     icon: <Wallet size={20} />,
-    text: 'Wallet & Payments',
+    text: 'Transactions',
     alert: false,
     type: ['all'],
   },

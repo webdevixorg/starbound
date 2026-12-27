@@ -11,7 +11,7 @@ import {
   ChevronRight,
   ShieldAlert
 } from 'lucide-react';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export default function MechanicWorkstationPage() {
@@ -55,7 +55,6 @@ export default function MechanicWorkstationPage() {
 
   return (
     <div className="space-y-6 pb-20">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar theme="colored" />
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">

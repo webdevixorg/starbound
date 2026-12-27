@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import axiosInstance from '@/services/AxiosInstance';
 import { User, UserCog, Briefcase, Truck, Shield, X, Plus, Edit, Trash2 } from 'lucide-react';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 interface Staff {
@@ -136,7 +136,6 @@ export default function StaffPage() {
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 relative">
-      <ToastContainer position="bottom-right" />
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Platform Staff</h1>
