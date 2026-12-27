@@ -1,1436 +1,938 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
-  fetchOrders,
-  updateOrderFulfillment,
-  bulkUpdateOrderStatus,
-} from '@/services/apiProducts';
-import LoadingSpinner from '@/components/Common/Loading';
-import ModalAlert from '@/components/Modals/ModalAlert';
-import SafeImage from '@/components/UI/SafeImage';
-import { getPublicImageUrl } from '@/helpers/media';
+  ShoppingBag,
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  Banknote,
+  Search,
+  RefreshCw,
+  Download,
+  Printer,
+  Package,
+  Truck,
+  Eye,
+  MessageCircle,
+  X,
+  ArrowUpDown,
+  FileSpreadsheet,
+  Tag,
+} from 'lucide-react';
+import { toast } from 'react-toastify';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
-import { openBrandedInvoicePrintWindow } from '@/utils/printInvoice';
+import {
+  AdminOrder,
+  FulfillmentStatus,
+  PaymentStatus,
+  OrderAnalyticsSummary,
+  FULFILLMENT_PIPELINE,
+  PAYMENT_STATUS_META,
+  getFulfillmentMeta,
+  getPaymentMeta,
+  getOrderCode,
+  getOrderTotalAmount,
+  getCustomerFullName,
+  formatPaymentMethodLabel,
+  buildCustomerWhatsAppUrl,
+  buildOrdersCsv,
+  computeLocalAnalytics,
+  extractOrderError,
+  fetchAdminOrders,
+  fetchOrderAnalytics,
+  updateAdminOrder,
+  bulkUpdateAdminOrders,
+} from '@/services/apiAdminOrders';
+import { fetchAdminStaff, type StaffMember } from '@/services/apiStaff';
+import {
+  openBrandedInvoicePrintWindow,
+  openBrandedPackingSlipPrintWindow,
+} from '@/utils/printInvoice';
+import OrderDetailDrawer from '@/components/Admin/Orders/OrderDetailDrawer';
+import OrderDispatchModal from '@/components/Admin/Orders/OrderDispatchModal';
 
-interface OrderItem {
-  id: number;
-  image_url?: string;
-  name: string;
-  price: number;
-  quantity: number;
-  destination?: string;
-  date?: string;
-  duration?: string;
-}
+type DateRangeFilter = 'all' | 'today' | '7d' | '30d';
+type SortOption = 'newest' | 'oldest' | 'total_desc' | 'total_asc';
 
-interface BillingData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address1: string;
-  address2?: string;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
-}
-
-interface ShippingData {
-  firstName: string;
-  lastName: string;
-  email?: string;
-  phone?: string;
-  address1: string;
-  address2?: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-}
-
-interface Order {
-  id: number;
-  customer?: string; // Make optional since it might not always be present
-  payment_status?: 'pending' | 'paid' | 'failed' | 'refunded' | 'cancelled';
-  selected_payment_method: string;
-  total?: number; // Make optional, can calculate from order_data if needed
-  delivery?: string;
-  items?: number; // Can calculate from order_data length
-  fulfillment?:
-    | 'pending'
-    | 'confirmed'
-    | 'processing'
-    | 'shipped'
-    | 'delivered'
-    | 'cancelled';
-  created_at: string;
-  updated_at?: string;
-  order_data: OrderItem[];
-  billing_data: BillingData;
-  shipping_data?: ShippingData;
-  ship_to_different_address: boolean;
-  order_number?: string;
-  tracking_number?: string;
-  estimated_delivery?: string;
-  notes?: string;
-  coupon_code?: string | null; // Added based on API response
-}
-
-interface OrdersState {
-  loading: boolean;
-  orders: Order[];
-  filteredOrders: Order[];
-  expandedOrderId: number | null;
-  error: string | null;
-  showErrorModal: boolean;
-  isClient: boolean;
-  sortBy: 'newest' | 'oldest' | 'total-high' | 'total-low' | 'status';
-  filterBy:
-    | 'all'
-    | 'pending'
-    | 'paid'
-    | 'processing'
-    | 'shipped'
-    | 'delivered'
-    | 'cancelled';
-  searchQuery: string;
-  cancellingOrder: number | null;
-  selectedOrders: number[];
-  showBulkActions: boolean;
-  bulkProcessing: boolean;
-}
-
-const STATUS_CONFIG = {
-  payment: {
-    pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
-    paid: { label: 'Paid', color: 'bg-green-100 text-green-800' },
-    failed: { label: 'Failed', color: 'bg-red-100 text-red-800' },
-    refunded: { label: 'Refunded', color: 'bg-gray-100 text-gray-800' },
-    cancelled: { label: 'Cancelled', color: 'bg-gray-100 text-gray-800' },
-  },
-  fulfillment: {
-    pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
-    confirmed: { label: 'Confirmed', color: 'bg-blue-100 text-blue-800' },
-    processing: { label: 'Processing', color: 'bg-purple-100 text-purple-800' },
-    shipped: { label: 'Shipped', color: 'bg-indigo-100 text-indigo-800' },
-    delivered: { label: 'Delivered', color: 'bg-green-100 text-green-800' },
-    cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-800' },
-  },
-} as const;
-
-const SORT_OPTIONS = [
-  { value: 'newest', label: 'Newest First' },
-  { value: 'oldest', label: 'Oldest First' },
-  { value: 'total-high', label: 'Highest Total' },
-  { value: 'total-low', label: 'Lowest Total' },
-  { value: 'status', label: 'Status' },
-] as const;
-
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'All Orders' },
-  { value: 'pending', label: 'Pending Payment' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'processing', label: 'Processing' },
-  { value: 'shipped', label: 'Shipped' },
-  { value: 'delivered', label: 'Delivered' },
-  { value: 'cancelled', label: 'Cancelled' },
-] as const;
-
-export default function OrdersPage() {
-  const router = useRouter();
-  const { user, role } = useAuth();
-  const { companyName, logoUrl, convertPrice } = useSiteSettings();
-  const isClientRole = role === 'client';
-  const contentRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
-
-  const [state, setState] = useState<OrdersState>({
-    loading: true,
-    orders: [],
-    filteredOrders: [],
-    expandedOrderId: null,
-    error: null,
-    showErrorModal: false,
-    isClient: false,
-    sortBy: 'newest',
-    filterBy: 'all',
-    searchQuery: '',
-    cancellingOrder: null,
-    selectedOrders: [],
-    showBulkActions: false,
-    bulkProcessing: false,
+function formatShortDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
   });
+}
 
-  // Ensure client-side rendering
-  useEffect(() => {
-    setState((prev) => ({ ...prev, isClient: true }));
+function formatShortTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export default function AdminOrdersManagementPage() {
+  const { companyName, logoUrl, convertPrice } = useSiteSettings();
+  const formatPrice = useCallback(
+    (amount: number) => convertPrice(amount).formatted,
+    [convertPrice]
+  );
+
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [analytics, setAnalytics] = useState<OrderAnalyticsSummary | null>(null);
+  const [staffAgents, setStaffAgents] = useState<StaffMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filters & sorting
+  const [statusTab, setStatusTab] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>('all');
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<DateRangeFilter>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
+
+  // Selection & bulk actions
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkFulfillment, setBulkFulfillment] = useState<FulfillmentStatus>('processing');
+  const [bulkPayment, setBulkPayment] = useState<PaymentStatus>('paid');
+  const [bulkSaving, setBulkSaving] = useState(false);
+
+  // Inline update state & overlays
+  const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
+  const [activeDrawerOrder, setActiveDrawerOrder] = useState<AdminOrder | null>(null);
+  const [dispatchModalOrder, setDispatchModalOrder] = useState<AdminOrder | null>(null);
+
+  const loadOrders = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
+    try {
+      const [ordersList, analyticsRes] = await Promise.all([
+        fetchAdminOrders(),
+        fetchOrderAnalytics().catch(() => null),
+      ]);
+      setOrders(ordersList);
+      setAnalytics(analyticsRes || computeLocalAnalytics(ordersList));
+    } catch (err) {
+      const msg = extractOrderError(err, 'Failed to load orders.');
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  // Redirect if not authenticated
   useEffect(() => {
-    if (state.isClient && !user) {
-      router.push('/signin');
-    }
-  }, [user, router, state.isClient]);
+    loadOrders();
+    fetchAdminStaff()
+      .then((res) => setStaffAgents(res.results || []))
+      .catch(() => setStaffAgents([]));
+  }, [loadOrders]);
 
-  // Redirect if not authorized (only admin and staff can access)
-  useEffect(() => {
-    if (
-      state.isClient &&
-      user &&
-      role &&
-      role !== 'admin' &&
-      role !== 'staff'
-    ) {
-      router.push(
-        '/signin?message=Access denied. Admin or staff access required.'
+  const effectiveAnalytics = useMemo(
+    () => analytics || computeLocalAnalytics(orders),
+    [analytics, orders]
+  );
+
+  const paymentMethodsAvailable = useMemo(() => {
+    const set = new Set<string>();
+    for (const o of orders) {
+      if (o.selected_payment_method) set.add(o.selected_payment_method.toLowerCase());
+    }
+    return Array.from(set).sort();
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const now = Date.now();
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const list = orders.filter((order) => {
+      if (statusTab !== 'all' && order.fulfillment !== statusTab) return false;
+      if (paymentStatusFilter !== 'all' && order.payment_status !== paymentStatusFilter) return false;
+      if (
+        paymentMethodFilter !== 'all' &&
+        (order.selected_payment_method || '').toLowerCase() !== paymentMethodFilter
+      ) {
+        return false;
+      }
+
+      if (dateRange !== 'all') {
+        const ts = new Date(order.created_at).getTime();
+        if (dateRange === 'today' && ts < todayStart.getTime()) return false;
+        if (dateRange === '7d' && ts < now - 7 * 24 * 60 * 60 * 1000) return false;
+        if (dateRange === '30d' && ts < now - 30 * 24 * 60 * 60 * 1000) return false;
+      }
+
+      if (!q) return true;
+      const code = getOrderCode(order).toLowerCase();
+      const customer = getCustomerFullName(order).toLowerCase();
+      const email = (order.billing_data?.email || order.user_info?.email || '').toLowerCase();
+      const phone = (order.billing_data?.phone || '').toLowerCase();
+      const city = (order.billing_data?.city || '').toLowerCase();
+      const tracking = (order.tracking_number || '').toLowerCase();
+      const promo = (order.coupon_code || '').toLowerCase();
+      const itemMatch = (order.order_data || []).some((it) =>
+        (it.name || '').toLowerCase().includes(q)
       );
-    }
-  }, [user, role, router, state.isClient]);
 
-  // Load orders
-  const loadOrders = useCallback(async () => {
-    if (!state.isClient || !user) return;
-
-    setState((prev) => ({ ...prev, loading: true, error: null }));
-
-    try {
-      // ✅ Using real API to fetch orders
-      console.log('🔄 Fetching orders from API...');
-      const response = await fetchOrders();
-
-      // Handle paginated response structure
-      const orders = response.results || response || [];
-
-      console.log('✅ Orders fetched successfully:', {
-        total: response.count || orders.length,
-        ordersReceived: orders.length,
-        response: response,
-        userRole: role,
-        isClientRole: isClientRole,
-        userId: user?.id,
-        hasNextPage: !!response.next,
-        hasPrevPage: !!response.previous,
-      });
-
-      setState((prev) => ({
-        ...prev,
-        orders,
-        loading: false,
-      }));
-    } catch (error) {
-      console.error('❌ Error loading orders:', error);
-      setState((prev) => ({
-        ...prev,
-        error: 'Failed to load orders. Please try again.',
-        showErrorModal: true,
-        loading: false,
-        orders: [], // Fallback to empty array
-      }));
-    }
-  }, [state.isClient, user, role, isClientRole]);
-
-  // ✅ Utility functions to handle optional fields
-  const calculateOrderTotal = (order: Order): number => {
-    if (order.total !== undefined) return order.total;
-    // Calculate from order_data if total is not provided
-    return order.order_data.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
-  };
-
-  const getOrderCustomer = (order: Order): string => {
-    if (order.customer) return order.customer;
-    // Fallback to billing data if customer field is not provided
-    return (
-      `${order.billing_data?.firstName || ''} ${order.billing_data?.lastName || ''}`.trim() ||
-      'Unknown Customer'
-    );
-  };
-
-  const getPaymentStatus = (order: Order): string => {
-    return order.payment_status || 'pending';
-  };
-
-  const getFulfillmentStatus = (order: Order): string => {
-    return order.fulfillment || 'pending';
-  };
-
-  // Initial load
-  useEffect(() => {
-    if (state.isClient && user) {
-      loadOrders();
-    }
-  }, [loadOrders, state.isClient, user]);
-
-  // Filter and sort orders
-  useEffect(() => {
-    let filtered = state.orders;
-
-    // Apply search filter
-    if (state.searchQuery) {
-      filtered = filtered.filter(
-        (order) =>
-          order.order_number
-            ?.toLowerCase()
-            .includes(state.searchQuery.toLowerCase()) ||
-          order.id.toString().includes(state.searchQuery) ||
-          getOrderCustomer(order)
-            .toLowerCase()
-            .includes(state.searchQuery.toLowerCase()) ||
-          order.order_data.some((item) =>
-            item.name.toLowerCase().includes(state.searchQuery.toLowerCase())
-          )
+      return (
+        code.includes(q) ||
+        String(order.id).includes(q) ||
+        customer.includes(q) ||
+        email.includes(q) ||
+        phone.includes(q) ||
+        city.includes(q) ||
+        tracking.includes(q) ||
+        promo.includes(q) ||
+        itemMatch
       );
-    }
+    });
 
-    // Apply status filter
-    if (state.filterBy !== 'all') {
-      filtered = filtered.filter((order) => {
-        const paymentStatus = getPaymentStatus(order);
-        const fulfillmentStatus = getFulfillmentStatus(order);
-
-        switch (state.filterBy) {
-          case 'pending':
-            return (
-              paymentStatus === 'pending' || fulfillmentStatus === 'pending'
-            );
-          case 'paid':
-            return paymentStatus === 'paid';
-          case 'processing':
-            return fulfillmentStatus === 'processing';
-          case 'shipped':
-            return fulfillmentStatus === 'shipped';
-          case 'delivered':
-            return fulfillmentStatus === 'delivered';
-          case 'cancelled':
-            return (
-              paymentStatus === 'cancelled' || fulfillmentStatus === 'cancelled'
-            );
-          default:
-            return true;
-        }
-      });
-    }
-
-    // Apply sorting
-    filtered.sort((a, b) => {
-      switch (state.sortBy) {
+    const sorted = [...list];
+    sorted.sort((a, b) => {
+      switch (sortBy) {
         case 'oldest':
-          return (
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          );
-        case 'total-high':
-          return calculateOrderTotal(b) - calculateOrderTotal(a);
-        case 'total-low':
-          return calculateOrderTotal(a) - calculateOrderTotal(b);
-        case 'status':
-          return getFulfillmentStatus(a).localeCompare(getFulfillmentStatus(b));
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        case 'total_desc':
+          return getOrderTotalAmount(b) - getOrderTotalAmount(a);
+        case 'total_asc':
+          return getOrderTotalAmount(a) - getOrderTotalAmount(b);
         case 'newest':
         default:
-          return (
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-          );
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
     });
 
-    setState((prev) => ({ ...prev, filteredOrders: filtered }));
-  }, [state.orders, state.searchQuery, state.filterBy, state.sortBy]);
+    return sorted;
+  }, [orders, statusTab, searchQuery, paymentStatusFilter, paymentMethodFilter, dateRange, sortBy]);
 
-  // Handle order expansion
-  const toggleExpanded = useCallback((orderId: number) => {
-    setState((prev) => ({
-      ...prev,
-      expandedOrderId: prev.expandedOrderId === orderId ? null : orderId,
-    }));
-  }, []);
+  const allVisibleSelected =
+    filteredOrders.length > 0 && filteredOrders.every((o) => selectedIds.includes(o.id));
 
-  const calculateHeight = useCallback((id: string) => {
-    const element = contentRefs.current[id];
-    return element ? `${element.scrollHeight}px` : '0px';
-  }, []);
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) setSelectedIds([]);
+    else setSelectedIds(filteredOrders.map((o) => o.id));
+  };
 
-  // Handle search and filters
-  const handleSearchChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setState((prev) => ({ ...prev, searchQuery: e.target.value }));
-    },
-    []
-  );
-
-  const handleSortChange = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      setState((prev) => ({
-        ...prev,
-        sortBy: e.target.value as
-          | 'newest'
-          | 'oldest'
-          | 'total-high'
-          | 'total-low'
-          | 'status',
-      }));
-    },
-    []
-  );
-
-  const handleFilterChange = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      setState((prev) => ({
-        ...prev,
-        filterBy: e.target.value as
-          | 'all'
-          | 'pending'
-          | 'paid'
-          | 'processing'
-          | 'shipped'
-          | 'delivered'
-          | 'cancelled',
-      }));
-    },
-    []
-  );
-
-  // Handle order cancellation
-  const handleCancelOrder = useCallback(async (orderId: number) => {
-    const confirmed = window.confirm(
-      'Are you sure you want to cancel this order? This action may not be reversible depending on the order status.'
+  const toggleSelectOne = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  };
 
-    if (!confirmed) return;
+  const syncSingleOrder = useCallback((updated: AdminOrder) => {
+    setOrders((prev) => {
+      const next = prev.map((o) => (o.id === updated.id ? updated : o));
+      setAnalytics(computeLocalAnalytics(next));
+      return next;
+    });
+    setActiveDrawerOrder((curr) => (curr?.id === updated.id ? updated : curr));
+  }, []);
 
-    setState((prev) => ({ ...prev, cancellingOrder: orderId }));
-
+  const handleQuickFulfillmentChange = async (order: AdminOrder, nextStatus: FulfillmentStatus) => {
+    if (nextStatus === order.fulfillment) return;
+    setUpdatingOrderId(order.id);
     try {
-      // Update fulfillment status to cancelled via API
-      await updateOrderFulfillment(orderId, 'cancelled');
-
-      setState((prev) => ({
-        ...prev,
-        orders: prev.orders.map((order) =>
-          order.id === orderId
-            ? {
-                ...order,
-                fulfillment: 'cancelled' as const,
-                payment_status: 'cancelled' as const,
-              }
-            : order
-        ),
-        cancellingOrder: null,
-      }));
-    } catch (error) {
-      console.error('Error cancelling order:', error);
-      setState((prev) => ({
-        ...prev,
-        error: 'Failed to cancel order. Please contact support.',
-        showErrorModal: true,
-        cancellingOrder: null,
-      }));
+      const updated = await updateAdminOrder(order.id, { fulfillment: nextStatus });
+      syncSingleOrder(updated);
+      toast.success(`${getOrderCode(order)} → ${getFulfillmentMeta(nextStatus).label}`);
+    } catch (err) {
+      toast.error(extractOrderError(err, 'Failed to update order status'));
+    } finally {
+      setUpdatingOrderId(null);
     }
-  }, []);
+  };
 
-  // Handle fulfillment status update (for admin/staff)
-  const handleUpdateFulfillment = useCallback(
-    async (orderId: number, newStatus: string) => {
-      if (isClientRole) {
-        console.warn('Only admin and staff can update fulfillment status');
-        return;
-      }
+  const handleBulkUpdate = async (payload: {
+    fulfillment?: FulfillmentStatus;
+    payment_status?: PaymentStatus;
+  }) => {
+    if (selectedIds.length === 0) return;
+    setBulkSaving(true);
+    try {
+      const res = await bulkUpdateAdminOrders({
+        order_ids: selectedIds,
+        ...payload,
+      });
+      toast.success(`Updated ${res.updated_count} order${res.updated_count === 1 ? '' : 's'}`);
+      setSelectedIds([]);
+      loadOrders(true);
+    } catch (err) {
+      toast.error(extractOrderError(err, 'Bulk update failed'));
+    } finally {
+      setBulkSaving(false);
+    }
+  };
 
-      try {
-        console.log(
-          `🔄 Updating order ${orderId} fulfillment to: ${newStatus}`
-        );
-
-        // Update via API
-        await updateOrderFulfillment(orderId, newStatus);
-
-        // Update local state
-        setState((prev) => ({
-          ...prev,
-          orders: prev.orders.map((order) =>
-            order.id === orderId
-              ? {
-                  ...order,
-                  fulfillment: newStatus as
-                    | 'pending'
-                    | 'confirmed'
-                    | 'processing'
-                    | 'shipped'
-                    | 'delivered'
-                    | 'cancelled',
-                }
-              : order
-          ),
-        }));
-
-        console.log(`✅ Order ${orderId} fulfillment updated successfully`);
-      } catch (error) {
-        console.error('❌ Error updating fulfillment:', error);
-        setState((prev) => ({
-          ...prev,
-          error: 'Failed to update order status. Please try again.',
-          showErrorModal: true,
-        }));
-      }
-    },
-    [isClientRole]
-  );
-
-  // Handle order reordering (for clients)
-  const handleReorder = useCallback(
-    async (orderId: number) => {
-      try {
-        const order = state.orders.find((o) => o.id === orderId);
-        if (!order) {
-          console.error('Order not found');
-          return;
-        }
-
-        console.log(`🔄 Reordering items from order ${orderId}`);
-
-        // TODO: Implement reorder functionality
-        // This could add items back to cart or create a new order
-        alert('Reorder functionality will be implemented soon!');
-      } catch (error) {
-        console.error('❌ Error reordering:', error);
-        setState((prev) => ({
-          ...prev,
-          error: 'Failed to reorder items. Please try again.',
-          showErrorModal: true,
-        }));
-      }
-    },
-    [state.orders]
-  );
-
-  // Handle invoice printing/downloading
   const handlePrintInvoice = useCallback(
-    async (orderId: number) => {
-      try {
-        const order = state.orders.find((o) => o.id === orderId);
-        if (!order) {
-          console.error('Order not found');
-          return;
-        }
-
-        const opened = openBrandedInvoicePrintWindow(order, {
-          companyName,
-          logoUrl,
-          fulfillmentLabel: getFulfillmentStatus(order),
-          formatPrice: (amount) => convertPrice(amount).formatted,
-        });
-
-        if (!opened) {
-          setState((prev) => ({
-            ...prev,
-            error: 'Please allow pop-ups in your browser to print or save the invoice.',
-            showErrorModal: true,
-          }));
-        }
-      } catch (error) {
-        console.error('❌ Error generating invoice:', error);
-        setState((prev) => ({
-          ...prev,
-          error: 'Failed to generate invoice. Please try again.',
-          showErrorModal: true,
-        }));
+    (order: AdminOrder) => {
+      const opened = openBrandedInvoicePrintWindow(order, {
+        companyName,
+        logoUrl,
+        fulfillmentLabel: getFulfillmentMeta(order.fulfillment).label,
+        formatPrice,
+      });
+      if (!opened) {
+        toast.error('Please allow pop-ups in your browser to print invoices.');
       }
     },
-    [state.orders, companyName, logoUrl, convertPrice]
+    [companyName, logoUrl, formatPrice]
   );
 
-  // Utility functions
-  const formatCurrency = useCallback((amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'LKR',
-    }).format(amount);
-  }, []);
-
-  // Bulk processing handlers
-  const handleBulkUpdate = useCallback(
-    async (status: string) => {
-      if (state.selectedOrders.length === 0) {
-        alert('Please select at least one order to update.');
-        return;
-      }
-
-      setState((prev: OrdersState) => ({ ...prev, bulkProcessing: true }));
-
-      try {
-        await bulkUpdateOrderStatus(state.selectedOrders, status);
-
-        setState((prevState: OrdersState) => ({
-          ...prevState,
-          orders: prevState.orders.map((order: Order) =>
-            state.selectedOrders.includes(order.id)
-              ? { ...order, status }
-              : order
-          ),
-          filteredOrders: prevState.filteredOrders.map((order: Order) =>
-            state.selectedOrders.includes(order.id)
-              ? { ...order, status }
-              : order
-          ),
-          selectedOrders: [],
-          showBulkActions: false,
-          bulkProcessing: false,
-        }));
-
-        alert(
-          `Successfully updated ${state.selectedOrders.length} orders to ${status}`
-        );
-      } catch (error) {
-        console.error('Error updating orders:', error);
-        alert('Failed to update orders. Please try again.');
-        setState((prev: OrdersState) => ({ ...prev, bulkProcessing: false }));
+  const handlePrintPackingSlip = useCallback(
+    (order: AdminOrder) => {
+      const opened = openBrandedPackingSlipPrintWindow(order, {
+        companyName,
+        logoUrl,
+        formatPrice,
+      });
+      if (!opened) {
+        toast.error('Please allow pop-ups in your browser to print packing slips.');
       }
     },
-    [state.selectedOrders]
+    [companyName, logoUrl, formatPrice]
   );
 
-  const handleSelectAll = useCallback(
-    (checked: boolean) => {
-      if (checked) {
-        setState((prev: OrdersState) => ({
-          ...prev,
-          selectedOrders: state.filteredOrders.map((order: Order) => order.id),
-          showBulkActions: true,
-        }));
-      } else {
-        setState((prev: OrdersState) => ({
-          ...prev,
-          selectedOrders: [],
-          showBulkActions: false,
-        }));
-      }
-    },
-    [state.filteredOrders]
-  );
+  const handleExportCsv = (subset?: AdminOrder[]) => {
+    const target = subset && subset.length > 0 ? subset : filteredOrders;
+    const csv = buildOrdersCsv(target);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `logivis-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${target.length} order${target.length === 1 ? '' : 's'} to CSV`);
+  };
 
-  const handleSelectOrder = useCallback((orderId: number, checked: boolean) => {
-    setState((prev: OrdersState) => {
-      const newSelected = checked
-        ? [...prev.selectedOrders, orderId]
-        : prev.selectedOrders.filter((id: number) => id !== orderId);
-
-      return {
-        ...prev,
-        selectedOrders: newSelected,
-        showBulkActions: newSelected.length > 0,
-      };
-    });
-  }, []);
-
-  const formatDate = useCallback((dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  }, []);
-
-  const getStatusConfig = useCallback(
-    (type: 'payment' | 'fulfillment', status: string) => {
-      return (
-        STATUS_CONFIG[type][
-          status as keyof (typeof STATUS_CONFIG)[typeof type]
-        ] || { label: status, color: 'bg-gray-100 text-gray-800' }
-      );
-    },
-    []
-  );
-
-  if (!state.isClient) {
-    return (
-      <div className="mx-auto">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-6"></div>
-          <div className="bg-white rounded-lg">
-            <div className="p-4 border-b border-gray-200">
-              <div className="h-4 bg-gray-200 rounded w-full"></div>
-            </div>
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="p-4 border-b border-gray-200">
-                <div className="flex space-x-4">
-                  <div className="h-4 bg-gray-200 rounded w-20"></div>
-                  <div className="h-4 bg-gray-200 rounded w-32"></div>
-                  <div className="h-4 bg-gray-200 rounded w-24"></div>
-                  <div className="h-4 bg-gray-200 rounded w-16"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (state.loading) {
-    return (
-      <div className="mx-auto">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <LoadingSpinner />
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null; // Will redirect in useEffect
-  }
-
-  // Check if user is authorized (admin or staff only)
-  if (user && role && role !== 'admin' && role !== 'staff') {
-    return null; // Will redirect in useEffect
-  }
+  const deliveredCount = effectiveAnalytics.by_fulfillment?.delivered || 0;
+  const completionRate =
+    effectiveAnalytics.total_orders > 0
+      ? Math.round((deliveredCount / effectiveAnalytics.total_orders) * 100)
+      : 0;
 
   return (
-    <div className="mx-auto relative z-10">
-        {/* Header */}
-        <div className="mb-6 p-5 sm:p-6 rounded-2xl bg-white/60 backdrop-blur-2xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden">
-          <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-11 h-11 bg-gradient-to-r from-[#FF003E] to-orange-500 rounded-xl shadow-md shadow-orange-500/20 shrink-0">
-                <svg
-                  className="w-5 h-5 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#FF003E] to-orange-500 bg-clip-text text-transparent">
-                  {isClientRole ? 'My Orders' : 'All Orders'}
-                </h1>
-                <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
-                  {state.filteredOrders.length} order
-                  {state.filteredOrders.length !== 1 ? 's' : ''} found
-                  {isClientRole ? '' : ' across all customers'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => router.push('/admin')}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-gray-700 hover:text-[#C2002F] hover:bg-white/60 backdrop-blur-md border border-gray-200/50 hover:border-white/80 hover:shadow-sm transition-all duration-300 gap-2"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-              Back to Dashboard
-            </button>
+    <div className="space-y-6">
+      {/* Executive Midnight Navy Header */}
+      <div className="rounded-2xl bg-[#0B192C] text-white p-6 sm:p-8 shadow-sm border border-slate-800/60">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-rose-400">
+              Logivis Order Management System
+            </p>
+            <h1 className="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tracking-tight">
+              Orders &amp; Fulfillment Operations
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-300 max-w-2xl">
+              Track customer orders, reconcile COD &amp; online payments, assign Sri Lankan
+              couriers with tracking numbers, print branded invoices &amp; packing slips, and send
+              WhatsApp updates.
+            </p>
           </div>
-          {/* Decorative gradient overlay */}
-          <div className="absolute top-0 right-0 -mt-4 -mr-4 w-32 h-32 bg-gradient-to-br from-orange-100 to-transparent rounded-full blur-2xl opacity-50 pointer-events-none"></div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => loadOrders(true)}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold text-white transition-colors"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => handleExportCsv()}
+              disabled={filteredOrders.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 border border-white/15 text-sm font-semibold text-white transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Export CSV
+            </button>
+            <Link
+              href="/admin/accounting"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] text-sm font-semibold text-white shadow-sm transition-colors"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              LKAS Invoices
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* KPI Metrics Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Gross Revenue
+            </span>
+            <span className="h-9 w-9 rounded-xl bg-slate-100 text-[#0B192C] flex items-center justify-center">
+              <TrendingUp className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold font-heading text-[#0B192C] tabular-nums">
+            {formatPrice(effectiveAnalytics.gross_revenue_lkr)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+            AOV: {formatPrice(effectiveAnalytics.average_order_value_lkr)} ·{' '}
+            {effectiveAnalytics.today_orders} today
+          </p>
         </div>
 
-        {/* Main Content Card */}
-        <div className="bg-white/60 backdrop-blur-2xl rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden relative z-10">
-          
-        {state.orders.length > 0 && (
-          /* Controls */
-          <div className="p-6 border-b border-gray-200/50 bg-white/40">
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-              {/* Search */}
-              <div className="flex-1 max-w-md">
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg
-                      className="h-5 w-5 text-gray-400"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                      />
-                    </svg>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Search orders..."
-                    value={state.searchQuery}
-                    onChange={handleSearchChange}
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
-                  />
-                </div>
-              </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Active Pipeline
+            </span>
+            <span className="h-9 w-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <Clock className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold font-heading text-amber-700 tabular-nums">
+            {effectiveAnalytics.active_orders}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {effectiveAnalytics.by_fulfillment?.pending || 0} pending ·{' '}
+            {effectiveAnalytics.by_fulfillment?.processing || 0} processing
+          </p>
+        </div>
 
-              <div className="flex items-center space-x-4">
-                {/* Filter */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Delivered Orders
+            </span>
+            <span className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold font-heading text-emerald-700 tabular-nums">
+            {deliveredCount}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {completionRate}% completion · {effectiveAnalytics.by_fulfillment?.shipped || 0} in
+            transit
+          </p>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              COD Pending Collection
+            </span>
+            <span className="h-9 w-9 rounded-xl bg-[#FFF0F3] text-[#C2002F] flex items-center justify-center">
+              <Banknote className="w-4 h-4" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl sm:text-3xl font-extrabold font-heading text-[#C2002F] tabular-nums">
+            {formatPrice(effectiveAnalytics.cod_pending_lkr)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+            Settled Paid: {formatPrice(effectiveAnalytics.paid_revenue_lkr)}
+          </p>
+        </div>
+      </div>
+
+      {/* Main Orders Operations Table Card */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        {/* Status Pipeline Tabs */}
+        <div className="px-5 pt-4 border-b border-slate-200 flex items-center gap-2 overflow-x-auto scrollbar-thin">
+          <button
+            type="button"
+            onClick={() => setStatusTab('all')}
+            className={`pb-3 px-3 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+              statusTab === 'all'
+                ? 'border-[#ff003eeb] text-[#0B192C]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            All Orders ({effectiveAnalytics.total_orders})
+          </button>
+          {FULFILLMENT_PIPELINE.map((stage) => {
+            const count = effectiveAnalytics.by_fulfillment?.[stage.value] || 0;
+            const active = statusTab === stage.value;
+            return (
+              <button
+                key={stage.value}
+                type="button"
+                onClick={() => setStatusTab(stage.value)}
+                className={`pb-3 px-3 inline-flex items-center gap-1.5 text-xs font-bold border-b-2 whitespace-nowrap transition-colors ${
+                  active
+                    ? 'border-[#ff003eeb] text-[#0B192C]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${stage.dotClass}`} />
+                {stage.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search & Advanced Filters Toolbar */}
+        <div className="p-5 border-b border-slate-200 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+          <div className="relative flex-1 max-w-lg">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search order #, customer, phone, city, tracking #, promo, or part…"
+              aria-label="Search orders"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-sm text-[#0B1320] placeholder:text-slate-400 focus:border-[#ff003eeb] focus:ring-2 focus:ring-[#ff003eeb]/15 outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={paymentStatusFilter}
+              onChange={(e) => setPaymentStatusFilter(e.target.value)}
+              aria-label="Filter by payment status"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-[#ff003eeb] outline-none"
+            >
+              <option value="all">Payment: All</option>
+              {(Object.keys(PAYMENT_STATUS_META) as PaymentStatus[]).map((st) => (
+                <option key={st} value={st}>
+                  {PAYMENT_STATUS_META[st].label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={paymentMethodFilter}
+              onChange={(e) => setPaymentMethodFilter(e.target.value)}
+              aria-label="Filter by payment method"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-[#ff003eeb] outline-none"
+            >
+              <option value="all">Method: All</option>
+              {paymentMethodsAvailable.map((m) => (
+                <option key={m} value={m}>
+                  {formatPaymentMethodLabel(m)}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value as DateRangeFilter)}
+              aria-label="Filter by date range"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-[#ff003eeb] outline-none"
+            >
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
+
+            <div className="relative inline-flex items-center">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Sort orders"
+                className="pl-8 pr-7 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:border-[#ff003eeb] outline-none"
+              >
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="total_desc">Highest Value</option>
+                <option value="total_asc">Lowest Value</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Contextual Bulk Operations Bar */}
+        {selectedIds.length > 0 && (
+          <div className="px-5 py-3 bg-[#0B192C] text-white flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs font-semibold flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-md bg-[#ff003eeb] text-white font-bold">
+                {selectedIds.length}
+              </span>
+              order{selectedIds.length === 1 ? '' : 's'} selected
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <select
-                  value={state.filterBy}
-                  onChange={handleFilterChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
+                  value={bulkFulfillment}
+                  onChange={(e) => setBulkFulfillment(e.target.value as FulfillmentStatus)}
+                  aria-label="Bulk fulfillment status"
+                  className="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none"
                 >
-                  {FILTER_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  {FULFILLMENT_PIPELINE.map((st) => (
+                    <option key={st.value} value={st.value} className="text-slate-900">
+                      Status: {st.label}
                     </option>
                   ))}
                 </select>
-
-                {/* Sort */}
-                <select
-                  value={state.sortBy}
-                  onChange={handleSortChange}
-                  className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#ff003eeb] focus:border-blue-500"
+                <button
+                  type="button"
+                  disabled={bulkSaving}
+                  onClick={() => handleBulkUpdate({ fulfillment: bulkFulfillment })}
+                  className="px-3 py-1.5 rounded-lg bg-white text-[#0B192C] hover:bg-slate-100 text-xs font-semibold disabled:opacity-50"
                 >
-                  {SORT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  Apply Status
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5 pl-2 border-l border-white/20">
+                <select
+                  value={bulkPayment}
+                  onChange={(e) => setBulkPayment(e.target.value as PaymentStatus)}
+                  aria-label="Bulk payment status"
+                  className="px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-xs text-white focus:outline-none"
+                >
+                  {(Object.keys(PAYMENT_STATUS_META) as PaymentStatus[]).map((st) => (
+                    <option key={st} value={st} className="text-slate-900">
+                      Payment: {PAYMENT_STATUS_META[st].label}
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  disabled={bulkSaving}
+                  onClick={() => handleBulkUpdate({ payment_status: bulkPayment })}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-50"
+                >
+                  Apply Payment
+                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleExportCsv(orders.filter((o) => selectedIds.includes(o.id)))
+                }
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+              >
+                Export Selected
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedIds([])}
+                aria-label="Clear selection"
+                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </div>
         )}
 
-        {/* Content */}
-        {state.filteredOrders.length === 0 ? (
-          <div className="text-center py-20 px-6">
-            <div className="w-20 h-20 bg-white/60 backdrop-blur-sm border border-white/60 rounded-3xl shadow-sm mx-auto mb-6 flex items-center justify-center">
-              <svg
-                className="w-8 h-8 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                />
-              </svg>
-            </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              {state.searchQuery ? 'No orders found' : 'No orders yet'}
-            </h3>
-            <p className="text-gray-600 mb-4">
-              {state.searchQuery
-                ? `No orders match "${state.searchQuery}". Try a different search term.`
-                : 'Start planning your next adventure!'}
+        {/* Orders Table Body */}
+        {loading && orders.length === 0 ? (
+          <div className="p-6 space-y-3 animate-pulse">
+            {[...Array(6)].map((_, idx) => (
+              <div key={idx} className="h-16 bg-slate-100 rounded-xl" />
+            ))}
+          </div>
+        ) : error && orders.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-[#C2002F]">{error}</p>
+            <button
+              type="button"
+              onClick={() => loadOrders()}
+              className="mt-4 px-4 py-2 rounded-xl bg-[#0B192C] text-white text-xs font-semibold"
+            >
+              Retry
+            </button>
+          </div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="py-16 px-6 text-center">
+            <ShoppingBag className="w-11 h-11 text-slate-300 mx-auto mb-3" />
+            <p className="text-sm font-bold text-[#0B192C]">No orders match your filters</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Try clearing your search query, status tab, or payment filters.
             </p>
-            {!state.searchQuery && (
+            {orders.length > 0 && (
               <button
-                onClick={() => router.push('/destinations')}
-                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] transition-colors"
+                type="button"
+                onClick={() => {
+                  setStatusTab('all');
+                  setSearchQuery('');
+                  setPaymentStatusFilter('all');
+                  setPaymentMethodFilter('all');
+                  setDateRange('all');
+                }}
+                className="mt-4 px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-                Explore Destinations
+                Reset All Filters
               </button>
             )}
           </div>
         ) : (
-          /* Orders Table */
-          <div className="w-full">
-            {/* Bulk Actions Toolbar */}
-            {!isClientRole && state.showBulkActions && (
-              <div className="bg-gray-50/50 px-6 py-3 border-b border-gray-200/50">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <span className="text-sm text-gray-700">
-                      {state.selectedOrders.length} order
-                      {state.selectedOrders.length !== 1 ? 's' : ''} selected
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleBulkUpdate('confirmed')}
-                      disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-4 py-2 border border-green-300/50 text-sm leading-4 font-medium rounded-xl text-green-700 bg-green-50/50 hover:bg-green-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
-                    >
-                      Confirm Selected
-                    </button>
-                    <button
-                      onClick={() => handleBulkUpdate('processing')}
-                      disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-4 py-2 border border-[#FF003E]/20 text-sm leading-4 font-medium rounded-xl text-[#C2002F] bg-[#FF003E]/5 hover:bg-[#FF003E]/10 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#ff003eeb] disabled:opacity-50"
-                    >
-                      Process Selected
-                    </button>
-                    <button
-                      onClick={() => handleBulkUpdate('shipped')}
-                      disabled={state.bulkProcessing}
-                      className="inline-flex items-center px-4 py-2 border border-purple-300/50 text-sm leading-4 font-medium rounded-xl text-purple-700 bg-purple-50/50 hover:bg-purple-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50"
-                    >
-                      Ship Selected
-                    </button>
-                    <button
-                      onClick={() =>
-                        setState((prev) => ({
-                          ...prev,
-                          selectedOrders: [],
-                          showBulkActions: false,
-                        }))
-                      }
-                      className="inline-flex items-center px-4 py-2 border border-gray-200/50 text-sm leading-4 font-medium rounded-xl text-gray-700 bg-white/60 hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[980px]">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="py-3.5 pl-5 pr-2 w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible orders"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAll}
+                      className="rounded border-slate-300 text-[#ff003eeb] focus:ring-[#ff003eeb]"
+                    />
+                  </th>
+                  <th className="py-3.5 px-3">Order &amp; Date</th>
+                  <th className="py-3.5 px-3">Customer &amp; City</th>
+                  <th className="py-3.5 px-3">Items &amp; Promo</th>
+                  <th className="py-3.5 px-3">Total &amp; Payment</th>
+                  <th className="py-3.5 px-3">Fulfillment &amp; Courier</th>
+                  <th className="py-3.5 pl-3 pr-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {filteredOrders.map((order) => {
+                  const code = getOrderCode(order);
+                  const total = getOrderTotalAmount(order);
+                  const customer = getCustomerFullName(order);
+                  const fMeta = getFulfillmentMeta(order.fulfillment);
+                  const pMeta = getPaymentMeta(order.payment_status);
+                  const isSelected = selectedIds.includes(order.id);
+                  const totalQty = (order.order_data || []).reduce(
+                    (acc, it) => acc + (Number(it.quantity) || 0),
+                    0
+                  );
+                  const firstItem = order.order_data?.[0]?.name || 'Order items';
+                  const extraItems = Math.max(0, (order.order_data?.length || 0) - 1);
+                  const waUrl = buildCustomerWhatsAppUrl(order, formatPrice(total));
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50/50">
-                  <tr>
-                    {!isClientRole && (
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  return (
+                    <tr
+                      key={order.id}
+                      className={`transition-colors ${
+                        isSelected ? 'bg-rose-50/40' : 'hover:bg-slate-50/80'
+                      }`}
+                    >
+                      <td className="py-4 pl-5 pr-2 align-middle">
                         <input
                           type="checkbox"
-                          className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                          checked={
-                            state.selectedOrders.length ===
-                              state.filteredOrders.length &&
-                            state.filteredOrders.length > 0
-                          }
-                          onChange={(e) => handleSelectAll(e.target.checked)}
+                          aria-label={`Select order ${code}`}
+                          checked={isSelected}
+                          onChange={() => toggleSelectOne(order.id)}
+                          className="rounded border-slate-300 text-[#ff003eeb] focus:ring-[#ff003eeb]"
                         />
-                      </th>
-                    )}
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Order
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Date
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Customer
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Payment
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Total
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200/50">
-                  {state.filteredOrders.map((order) => (
-                    <React.Fragment key={order.id}>
-                      <tr
-                        className="hover:bg-white/40 cursor-pointer transition-colors"
-                        onClick={() => toggleExpanded(order.id)}
-                      >
-                        {!isClientRole && (
-                          <td
-                            className="px-6 py-4 whitespace-nowrap"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <input
-                              type="checkbox"
-                              className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                              checked={state.selectedOrders.includes(order.id)}
-                              onChange={(e) =>
-                                handleSelectOrder(order.id, e.target.checked)
-                              }
-                            />
-                          </td>
-                        )}
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">
-                                {order.order_number || `#${order.id}`}
-                              </div>
-                              <div className="text-sm text-gray-500">
-                                {order.items} item{order.items !== 1 ? 's' : ''}
-                              </div>
-                            </div>
-                            <div className="ml-4">
-                              <svg
-                                className={`w-5 h-5 text-gray-400 transition-transform ${
-                                  state.expandedOrderId === order.id
-                                    ? 'rotate-180'
-                                    : ''
-                                }`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M19 9l-7 7-7-7"
-                                />
-                              </svg>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {formatDate(order.created_at)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">
-                            {getOrderCustomer(order)}
-                          </div>
-                          <div className="text-sm text-gray-500">
-                            {order.billing_data.email}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-xs text-gray-500 mt-1">
-                            {order.selected_payment_method.toUpperCase()}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {formatCurrency(calculateOrderTotal(order))}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span
-                            className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                              getStatusConfig(
-                                'fulfillment',
-                                getFulfillmentStatus(order)
-                              ).color
-                            }`}
-                          >
-                            {
-                              getStatusConfig(
-                                'fulfillment',
-                                getFulfillmentStatus(order)
-                              ).label
-                            }
+                      </td>
+
+                      {/* Order Ref & Timestamp */}
+                      <td className="py-4 px-3">
+                        <button
+                          type="button"
+                          onClick={() => setActiveDrawerOrder(order)}
+                          className="font-mono font-extrabold text-[#0B192C] hover:text-[#C2002F] transition-colors text-left"
+                        >
+                          {code}
+                        </button>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {formatShortDate(order.created_at)} · {formatShortTime(order.created_at)}
+                        </div>
+                      </td>
+
+                      {/* Customer */}
+                      <td className="py-4 px-3">
+                        <div className="font-semibold text-[#0B1320]">{customer}</div>
+                        <div className="text-xs text-slate-500">
+                          {order.billing_data?.phone || order.billing_data?.email || 'No contact'}
+                          {order.billing_data?.city ? ` · ${order.billing_data.city}` : ''}
+                        </div>
+                      </td>
+
+                      {/* Items & Promo */}
+                      <td className="py-4 px-3 max-w-[240px]">
+                        <p className="text-xs font-semibold text-slate-800 truncate" title={firstItem}>
+                          {firstItem}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                          <span>
+                            {totalQty} unit{totalQty === 1 ? '' : 's'}
+                            {extraItems > 0 ? ` (+${extraItems} more)` : ''}
                           </span>
-                          {order.tracking_number && (
-                            <div className="text-xs text-gray-500 mt-1">
-                              Track: {order.tracking_number}
-                            </div>
+                          {order.coupon_code && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold text-[10px]">
+                              <Tag className="w-2.5 h-2.5" />
+                              {order.coupon_code}
+                            </span>
                           )}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <div className="flex items-center justify-end space-x-2">
-                            {/* Order Processing Options */}
-                            {!isClientRole ? (
-                              // Admin/Staff Processing Options
-                              <div className="flex items-center space-x-1">
-                                {/* Quick Action Buttons */}
-                                {order.fulfillment === 'pending' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleUpdateFulfillment(
-                                        order.id,
-                                        'confirmed'
-                                      );
-                                    }}
-                                    className="inline-flex items-center px-3 py-1.5 border border-blue-200/50 text-xs font-medium rounded-lg text-blue-700 bg-blue-50/50 hover:bg-blue-100 transition-colors"
-                                    title="Confirm Order"
-                                  >
-                                    ✓ Confirm
-                                  </button>
-                                )}
+                        </div>
+                      </td>
 
-                                {order.fulfillment === 'confirmed' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleUpdateFulfillment(
-                                        order.id,
-                                        'processing'
-                                      );
-                                    }}
-                                    className="inline-flex items-center px-3 py-1.5 border border-purple-200/50 text-xs font-medium rounded-lg text-purple-700 bg-purple-50/50 hover:bg-purple-100 transition-colors"
-                                    title="Start Processing"
-                                  >
-                                    ⚙️ Process
-                                  </button>
-                                )}
-
-                                {order.fulfillment === 'processing' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleUpdateFulfillment(
-                                        order.id,
-                                        'shipped'
-                                      );
-                                    }}
-                                    className="inline-flex items-center px-3 py-1.5 border border-indigo-200/50 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50/50 hover:bg-indigo-100 transition-colors"
-                                    title="Mark as Shipped"
-                                  >
-                                    🚚 Ship
-                                  </button>
-                                )}
-
-                                {order.fulfillment === 'shipped' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleUpdateFulfillment(
-                                        order.id,
-                                        'delivered'
-                                      );
-                                    }}
-                                    className="inline-flex items-center px-3 py-1.5 border border-green-200/50 text-xs font-medium rounded-lg text-green-700 bg-green-50/50 hover:bg-green-100 transition-colors"
-                                    title="Mark as Delivered"
-                                  >
-                                    ✅ Deliver
-                                  </button>
-                                )}
-
-                                {/* Print/Export Options */}
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handlePrintInvoice(order.id);
-                                  }}
-                                  className="inline-flex items-center px-3 py-1.5 border border-gray-200/50 text-xs font-medium rounded-lg text-gray-700 bg-gray-50/50 hover:bg-gray-100 transition-colors"
-                                  title="Print Invoice"
-                                >
-                                  🖨️ Print
-                                </button>
-                              </div>
-                            ) : (
-                              // Client Options
-                              <div className="flex items-center space-x-1">
-                                {order.fulfillment === 'delivered' && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleReorder(order.id);
-                                    }}
-                                    className="inline-flex items-center px-3 py-1.5 border border-blue-200/50 text-xs font-medium rounded-lg text-blue-700 bg-blue-50/50 hover:bg-blue-100 transition-colors"
-                                    title="Reorder Items"
-                                  >
-                                    🔄 Reorder
-                                  </button>
-                                )}
-
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handlePrintInvoice(order.id);
-                                  }}
-                                  className="inline-flex items-center px-3 py-1.5 border border-gray-200/50 text-xs font-medium rounded-lg text-gray-700 bg-gray-50/50 hover:bg-gray-100 transition-colors"
-                                  title="Download Invoice"
-                                >
-                                  📄 Invoice
-                                </button>
-                              </div>
-                            )}
-
-                            {/* Cancel Button (for eligible orders) */}
-                            {(order.fulfillment === 'pending' ||
-                              order.fulfillment === 'confirmed') && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCancelOrder(order.id);
-                                }}
-                                disabled={state.cancellingOrder === order.id}
-                                className="inline-flex items-center px-3 py-1.5 border border-red-200/50 text-xs font-medium rounded-lg text-red-600 bg-red-50/50 hover:bg-red-100 transition-colors disabled:opacity-50"
-                                title="Cancel Order"
-                              >
-                                {state.cancellingOrder === order.id
-                                  ? '⏳ Cancelling...'
-                                  : '❌ Cancel'}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-
-                      {/* Expanded Details */}
-                      <tr>
-                        <td colSpan={7} className="px-0 py-0">
-                          <div
-                            ref={(el) => {
-                              contentRefs.current[`order-${order.id}`] = el;
-                            }}
-                            className="overflow-hidden transition-all duration-300 ease-in-out"
-                            style={{
-                              maxHeight:
-                                state.expandedOrderId === order.id
-                                  ? calculateHeight(`order-${order.id}`)
-                                  : '0px',
-                              opacity:
-                                state.expandedOrderId === order.id ? 1 : 0,
-                            }}
+                      {/* Total & Payment */}
+                      <td className="py-4 px-3">
+                        <div className="font-extrabold text-[#0B192C] tabular-nums whitespace-nowrap">
+                          {formatPrice(total)}
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${pMeta.badgeClass}`}
                           >
-                            <div className="px-6 py-4 bg-white/40 border-t border-gray-200/50">
-                              {/* Order Items */}
-                              <div className="mb-6">
-                                <h4 className="text-lg font-medium text-gray-900 mb-4">
-                                  Order Items
-                                </h4>
-                                <div className="space-y-4">
-                                  {order.order_data.map((item, index) => (
-                                    <div
-                                      key={index}
-                                      className="flex items-center space-x-4 bg-white p-4 rounded-lg"
-                                    >
-                                      <div className="flex-shrink-0">
-                                        {item.image_url ? (
-                                          <SafeImage
-                                            alt={item.name}
-                                            className="w-20 h-15 object-cover rounded-lg"
-                                            images={[
-                                              {
-                                                image_path: getPublicImageUrl(
-                                                  'products',
-                                                  item.id,
-                                                  item.image_url
-                                                ),
-                                              },
-                                            ]}
-                                            width={80}
-                                            height={60}
-                                          />
-                                        ) : (
-                                          <div className="w-20 h-15 bg-gray-200 rounded-lg flex items-center justify-center">
-                                            <svg
-                                              className="w-6 h-6 text-gray-400"
-                                              fill="none"
-                                              stroke="currentColor"
-                                              viewBox="0 0 24 24"
-                                            >
-                                              <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                              />
-                                            </svg>
-                                          </div>
-                                        )}
-                                      </div>
+                            {pMeta.label}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            {formatPaymentMethodLabel(order.selected_payment_method)}
+                          </span>
+                        </div>
+                      </td>
 
-                                      <div className="flex-1">
-                                        <h5 className="text-sm font-medium text-gray-900">
-                                          {item.name}
-                                        </h5>
-                                        {item.destination && (
-                                          <p className="text-sm text-gray-600">
-                                            {item.destination}
-                                          </p>
-                                        )}
-                                        {item.date && (
-                                          <p className="text-sm text-gray-500">
-                                            Travel Date: {formatDate(item.date)}
-                                            {item.duration &&
-                                              ` • Duration: ${item.duration}`}
-                                          </p>
-                                        )}
-                                        <div className="flex items-center justify-between mt-2">
-                                          <span className="text-sm text-gray-500">
-                                            Quantity: {item.quantity} ×
-                                            {formatCurrency(item.price)}
-                                          </span>
-                                          <span className="text-sm font-medium text-gray-900">
-                                            {formatCurrency(
-                                              item.price * item.quantity
-                                            )}
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Billing Information */}
-                                <div className="bg-white p-4 rounded-lg">
-                                  <h4 className="text-lg font-medium text-gray-900 mb-3">
-                                    Billing Information
-                                  </h4>
-                                  <div className="space-y-2 text-sm">
-                                    <p className="font-medium">
-                                      {order.billing_data.firstName}
-                                      {order.billing_data.lastName}
-                                    </p>
-                                    <p className="text-gray-600">
-                                      {order.billing_data.email}
-                                    </p>
-                                    <p className="text-gray-600">
-                                      {order.billing_data.phone}
-                                    </p>
-                                    <div className="pt-2 border-t border-gray-200">
-                                      <p className="text-gray-600">
-                                        {order.billing_data.address1}
-                                      </p>
-                                      {order.billing_data.address2 && (
-                                        <p className="text-gray-600">
-                                          {order.billing_data.address2}
-                                        </p>
-                                      )}
-                                      <p className="text-gray-600">
-                                        {order.billing_data.city},
-                                        {order.billing_data.state}
-                                        {order.billing_data.postalCode}
-                                      </p>
-                                      <p className="text-gray-600">
-                                        {order.billing_data.country}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Shipping Information */}
-                                {order.ship_to_different_address &&
-                                order.shipping_data ? (
-                                  <div className="bg-white p-4 rounded-lg">
-                                    <h4 className="text-lg font-medium text-gray-900 mb-3">
-                                      Shipping Information
-                                    </h4>
-                                    <div className="space-y-2 text-sm">
-                                      <p className="font-medium">
-                                        {order.shipping_data.firstName}
-                                        {order.shipping_data.lastName}
-                                      </p>
-                                      {order.shipping_data.email && (
-                                        <p className="text-gray-600">
-                                          {order.shipping_data.email}
-                                        </p>
-                                      )}
-                                      {order.shipping_data.phone && (
-                                        <p className="text-gray-600">
-                                          {order.shipping_data.phone}
-                                        </p>
-                                      )}
-                                      <div className="pt-2 border-t border-gray-200">
-                                        <p className="text-gray-600">
-                                          {order.shipping_data.address1}
-                                        </p>
-                                        {order.shipping_data.address2 && (
-                                          <p className="text-gray-600">
-                                            {order.shipping_data.address2}
-                                          </p>
-                                        )}
-                                        <p className="text-gray-600">
-                                          {order.shipping_data.city},
-                                          {order.shipping_data.state}
-                                          {order.shipping_data.zipCode}
-                                        </p>
-                                        <p className="text-gray-600">
-                                          {order.shipping_data.country}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="bg-white p-4 rounded-lg">
-                                    <h4 className="text-lg font-medium text-gray-900 mb-3">
-                                      Delivery Information
-                                    </h4>
-                                    <div className="space-y-2 text-sm">
-                                      <p className="text-gray-600">
-                                        <span className="font-medium">
-                                          Delivery Method:
-                                        </span>
-                                        {order.delivery}
-                                      </p>
-                                      {order.estimated_delivery && (
-                                        <p className="text-gray-600">
-                                          <span className="font-medium">
-                                            Estimated Delivery:
-                                          </span>
-                                          {formatDate(order.estimated_delivery)}
-                                        </p>
-                                      )}
-                                      {order.tracking_number && (
-                                        <p className="text-gray-600">
-                                          <span className="font-medium">
-                                            Tracking Number:
-                                          </span>
-                                          {order.tracking_number}
-                                        </p>
-                                      )}
-                                      <p className="text-gray-600">
-                                        <em>Same as billing address</em>
-                                      </p>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-
-                              {order.notes && (
-                                <div className="mt-6 bg-white p-4 rounded-lg">
-                                  <h4 className="text-lg font-medium text-gray-900 mb-2">
-                                    Order Notes
-                                  </h4>
-                                  <p className="text-sm text-gray-600">
-                                    {order.notes}
-                                  </p>
-                                </div>
-                              )}
-                            </div>
+                      {/* Fulfillment inline selector + courier */}
+                      <td className="py-4 px-3">
+                        <select
+                          value={order.fulfillment}
+                          disabled={updatingOrderId === order.id}
+                          aria-label={`Fulfillment status for ${code}`}
+                          onChange={(e) =>
+                            handleQuickFulfillmentChange(
+                              order,
+                              e.target.value as FulfillmentStatus
+                            )
+                          }
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold border outline-none cursor-pointer transition-colors disabled:opacity-50 ${fMeta.badgeClass}`}
+                        >
+                          {FULFILLMENT_PIPELINE.map((st) => (
+                            <option
+                              key={st.value}
+                              value={st.value}
+                              className="bg-white text-slate-900"
+                            >
+                              {st.label}
+                            </option>
+                          ))}
+                        </select>
+                        {order.tracking_number ? (
+                          <div className="mt-1 text-[11px] font-mono text-slate-600 flex items-center gap-1">
+                            <Truck className="w-3 h-3 text-slate-400" />
+                            <span>{order.tracking_number}</span>
                           </div>
-                        </td>
-                      </tr>
-                    </React.Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                        ) : order.courier_provider ? (
+                          <div className="mt-1 text-[11px] text-slate-500">
+                            {order.courier_provider}
+                          </div>
+                        ) : null}
+                      </td>
+
+                      {/* Quick Actions */}
+                      <td className="py-4 pl-3 pr-5 text-right">
+                        <div className="inline-flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setActiveDrawerOrder(order)}
+                            title="Inspect order, timeline & notes"
+                            aria-label={`Inspect order ${code}`}
+                            className="p-2 rounded-lg text-slate-500 hover:text-[#0B192C] hover:bg-slate-100 transition-colors"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDispatchModalOrder(order)}
+                            title="Dispatch & tracking number"
+                            aria-label={`Dispatch order ${code}`}
+                            className="p-2 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 transition-colors"
+                          >
+                            <Truck className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePrintInvoice(order)}
+                            title="Print branded invoice"
+                            aria-label={`Print invoice for ${code}`}
+                            className="p-2 rounded-lg text-slate-500 hover:text-[#C2002F] hover:bg-[#FFF0F3] transition-colors"
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePrintPackingSlip(order)}
+                            title="Print warehouse packing slip"
+                            aria-label={`Print packing slip for ${code}`}
+                            className="p-2 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition-colors"
+                          >
+                            <Package className="w-4 h-4" />
+                          </button>
+                          {waUrl && (
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Send WhatsApp update to customer"
+                              aria-label={`WhatsApp customer for ${code}`}
+                              className="p-2 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Footer summary */}
+        {!loading && orders.length > 0 && (
+          <div className="px-5 py-3.5 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              Showing <strong className="text-[#0B192C]">{filteredOrders.length}</strong> of{' '}
+              <strong className="text-[#0B192C]">{orders.length}</strong> orders
+            </span>
+            <span>Click any Order # to open full pipeline, notes, LKAS Tax PDF &amp; audit trail</span>
           </div>
         )}
       </div>
 
-      {/* Error Modal */}
-      <ModalAlert
-        isOpen={state.showErrorModal}
-        title="Error"
-        message={state.error || 'An unexpected error occurred.'}
-        onClose={() =>
-          setState((prev) => ({ ...prev, showErrorModal: false, error: null }))
-        }
-        onConfirm={() =>
-          setState((prev) => ({ ...prev, showErrorModal: false, error: null }))
-        }
-        confirmText="OK"
-        cancelText=""
-      />
+      {/* Order Detail Slide-Over Drawer */}
+      {activeDrawerOrder && (
+        <OrderDetailDrawer
+          order={activeDrawerOrder}
+          staffAgents={staffAgents}
+          formatPrice={formatPrice}
+          onClose={() => setActiveDrawerOrder(null)}
+          onOrderUpdated={syncSingleOrder}
+          onPrintInvoice={handlePrintInvoice}
+          onPrintPackingSlip={handlePrintPackingSlip}
+        />
+      )}
+
+      {/* Quick Dispatch Modal */}
+      {dispatchModalOrder && (
+        <OrderDispatchModal
+          order={dispatchModalOrder}
+          staffAgents={staffAgents}
+          formatPrice={formatPrice}
+          onClose={() => setDispatchModalOrder(null)}
+          onDispatched={(updated) => {
+            syncSingleOrder(updated);
+            setDispatchModalOrder(null);
+          }}
+        />
+      )}
     </div>
   );
 }

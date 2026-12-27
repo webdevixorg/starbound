@@ -78,38 +78,97 @@ class OrderItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField()  # Quantity ordered of this product
 
 
+VALID_PAYMENT_STATUSES = {'pending', 'paid', 'cod_pending', 'failed', 'refunded', 'cancelled'}
+
+
+def _default_payment_status(order: Order) -> str:
+    method = (order.selected_payment_method or '').strip().lower()
+    if order.fulfillment == 'cancelled':
+        return 'cancelled'
+    if order.fulfillment == 'delivered':
+        return 'paid'
+    if 'cod' in method or 'cash' in method:
+        return 'cod_pending'
+    return 'pending'
+
+
+def _get_oms_dict(billing_data) -> dict:
+    if isinstance(billing_data, dict) and isinstance(billing_data.get('_oms'), dict):
+        return dict(billing_data['_oms'])
+    return {}
+
+
+def _append_timeline(oms: dict, event: str, actor: str, note: str = '', status_val: str = ''):
+    from django.utils import timezone
+
+    timeline = list(oms.get('timeline') or [])
+    timeline.append({
+        'event': event,
+        'status': status_val,
+        'actor': actor or 'System',
+        'note': note,
+        'timestamp': timezone.now().isoformat(),
+    })
+    oms['timeline'] = timeline[-50:]
+
+
 # Serializer for the Order model
 class OrderSerializer(serializers.ModelSerializer):
     # Validate incoming order items on write; to_representation builds enriched output
     order_data = OrderItemSerializer(many=True, write_only=True)
     # User field is read-only and will be set automatically
     user = serializers.StringRelatedField(read_only=True)
+    # OMS writable fields stored in billing_data['_oms']
+    payment_status = serializers.ChoiceField(
+        choices=sorted(VALID_PAYMENT_STATUSES),
+        required=False,
+        write_only=True,
+    )
+    courier_provider = serializers.CharField(max_length=100, required=False, allow_blank=True, write_only=True)
+    tracking_number = serializers.CharField(max_length=120, required=False, allow_blank=True, write_only=True)
+    estimated_delivery = serializers.CharField(max_length=60, required=False, allow_blank=True, write_only=True)
+    assigned_staff_id = serializers.IntegerField(required=False, allow_null=True, write_only=True)
+    assigned_staff_name = serializers.CharField(max_length=160, required=False, allow_blank=True, write_only=True)
+    notes = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
     class Meta:
         model = Order
         list_serializer_class = OrderListSerializer
-        # Fields included in serialization/deserialization
         fields = [
             'id',
-            'user',                      # User who placed the order (read-only)
-            'billing_data',              # Billing information (likely a JSON/dict field)
-            'shipping_data',             # Shipping information (likely a JSON/dict field)
-            'order_data',                # List of ordered items (product IDs + quantities)
-            'selected_payment_method',   # Payment method chosen
-            'coupon_code',               # Coupon applied if any
-            'ship_to_different_address',# Boolean flag for shipping address
-            'fulfillment',               # Fulfillment status
-            'created_at',                # Timestamp of order creation
+            'user',
+            'billing_data',
+            'shipping_data',
+            'order_data',
+            'selected_payment_method',
+            'coupon_code',
+            'ship_to_different_address',
+            'fulfillment',
+            'created_at',
+            'payment_status',
+            'courier_provider',
+            'tracking_number',
+            'estimated_delivery',
+            'assigned_staff_id',
+            'assigned_staff_name',
+            'notes',
         ]
-        read_only_fields = ['user', 'created_at']  # These fields cannot be set by clients
+        read_only_fields = ['user', 'created_at']
 
     def create(self, validated_data):
         from .pricing import evaluate_order_pricing
 
-        # Pop out nested order items data before creating the order instance
+        # Pop out OMS write-only extras
+        payment_status_input = validated_data.pop('payment_status', None)
+        courier_provider = validated_data.pop('courier_provider', '')
+        tracking_number = validated_data.pop('tracking_number', '')
+        estimated_delivery = validated_data.pop('estimated_delivery', '')
+        assigned_staff_id = validated_data.pop('assigned_staff_id', None)
+        assigned_staff_name = validated_data.pop('assigned_staff_name', '')
+        customer_notes = validated_data.pop('notes', '')
+
         order_data = validated_data.pop('order_data')
 
-        # Prepare order_data with id and quantity
         order_data_with_prices = []
         for item in order_data:
             order_data_with_prices.append({
@@ -130,7 +189,6 @@ class OrderSerializer(serializers.ModelSerializer):
 
         validated_data['coupon_code'] = pricing['promo_code'] or None
 
-        # Persist authoritative server-side pricing snapshot inside billing_data
         billing_data = dict(validated_data.get('billing_data') or {})
         billing_data['_pricing'] = {
             'subtotal': pricing['subtotal_lkr'],
@@ -140,20 +198,136 @@ class OrderSerializer(serializers.ModelSerializer):
             'total': pricing['total_lkr'],
             'currency': 'LKR',
         }
-        validated_data['billing_data'] = billing_data
 
-        # Attach cleaned order_data back to validated_data for order creation
+        method = (validated_data.get('selected_payment_method') or '').strip().lower()
+        initial_pay = payment_status_input or ('cod_pending' if ('cod' in method or 'cash' in method) else 'pending')
+        oms = {
+            'payment_status': initial_pay,
+            'courier_provider': courier_provider,
+            'tracking_number': tracking_number,
+            'estimated_delivery': estimated_delivery,
+            'assigned_staff_id': assigned_staff_id,
+            'assigned_staff_name': assigned_staff_name,
+            'customer_notes': customer_notes or str(billing_data.get('orderNotes') or ''),
+            'internal_notes': [],
+            'timeline': [],
+        }
+        actor = getattr(validated_data.get('user'), 'username', 'Customer')
+        _append_timeline(
+            oms,
+            event='order_created',
+            actor=actor,
+            note=f"Order placed via {validated_data.get('selected_payment_method', 'checkout')}",
+            status_val=validated_data.get('fulfillment', 'pending'),
+        )
+        billing_data['_oms'] = oms
+        validated_data['billing_data'] = billing_data
         validated_data['order_data'] = order_data_with_prices
 
-        # Create and return the Order instance
         order = Order.objects.create(**validated_data)
         return order
 
-    def to_representation(self, instance):
-        # Get the default representation first
-        representation = super().to_representation(instance)
+    def update(self, instance, validated_data):
+        request = self.context.get('request')
+        actor = getattr(getattr(request, 'user', None), 'username', 'Admin')
 
-        # Add user information if user exists
+        payment_status = validated_data.pop('payment_status', None)
+        courier_provider = validated_data.pop('courier_provider', None)
+        tracking_number = validated_data.pop('tracking_number', None)
+        estimated_delivery = validated_data.pop('estimated_delivery', None)
+        assigned_staff_id = validated_data.pop('assigned_staff_id', None)
+        assigned_staff_name = validated_data.pop('assigned_staff_name', None)
+        customer_notes = validated_data.pop('notes', None)
+
+        old_fulfillment = instance.fulfillment
+        billing_data = dict(instance.billing_data if isinstance(instance.billing_data, dict) else {})
+
+        # Preserve internal _pricing and _oms if billing_data was passed in payload
+        incoming_billing = validated_data.pop('billing_data', None)
+        if isinstance(incoming_billing, dict):
+            existing_pricing = billing_data.get('_pricing')
+            existing_oms = billing_data.get('_oms')
+            billing_data.update(incoming_billing)
+            if existing_pricing is not None:
+                billing_data['_pricing'] = existing_pricing
+            if existing_oms is not None:
+                billing_data['_oms'] = existing_oms
+
+        oms = _get_oms_dict(billing_data)
+        oms_changed = False
+
+        if 'fulfillment' in validated_data and validated_data['fulfillment'] != old_fulfillment:
+            new_f = validated_data['fulfillment']
+            _append_timeline(
+                oms,
+                event='fulfillment_updated',
+                actor=actor,
+                note=f"Status changed from {old_fulfillment} to {new_f}",
+                status_val=new_f,
+            )
+            if new_f == 'cancelled' and payment_status is None and oms.get('payment_status') != 'refunded':
+                oms['payment_status'] = 'cancelled'
+            oms_changed = True
+
+        if payment_status is not None and payment_status != oms.get('payment_status'):
+            prev_p = oms.get('payment_status') or _default_payment_status(instance)
+            oms['payment_status'] = payment_status
+            _append_timeline(
+                oms,
+                event='payment_updated',
+                actor=actor,
+                note=f"Payment status changed from {prev_p} to {payment_status}",
+                status_val=payment_status,
+            )
+            oms_changed = True
+
+        if courier_provider is not None:
+            oms['courier_provider'] = courier_provider.strip()
+            oms_changed = True
+
+        if tracking_number is not None:
+            cleaned_tracking = tracking_number.strip()
+            if cleaned_tracking != (oms.get('tracking_number') or ''):
+                oms['tracking_number'] = cleaned_tracking
+                _append_timeline(
+                    oms,
+                    event='tracking_updated',
+                    actor=actor,
+                    note=f"Tracking set to {cleaned_tracking or 'cleared'}"
+                    + (f" ({oms.get('courier_provider')})" if oms.get('courier_provider') else ''),
+                    status_val=validated_data.get('fulfillment', instance.fulfillment),
+                )
+            oms_changed = True
+
+        if estimated_delivery is not None:
+            oms['estimated_delivery'] = estimated_delivery.strip()
+            oms_changed = True
+
+        if assigned_staff_id is not None or assigned_staff_name is not None:
+            if assigned_staff_id is not None:
+                oms['assigned_staff_id'] = assigned_staff_id
+            if assigned_staff_name is not None:
+                oms['assigned_staff_name'] = assigned_staff_name.strip()
+            oms_changed = True
+
+        if customer_notes is not None:
+            oms['customer_notes'] = customer_notes
+            oms_changed = True
+
+        if oms_changed or incoming_billing is not None:
+            billing_data['_oms'] = oms
+            instance.billing_data = billing_data
+
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+
+        instance.save()
+        return instance
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['order_number'] = f"LGV-{instance.id:05d}"
+
         if instance.user:
             representation['user_info'] = {
                 'id': instance.user.id,
@@ -214,4 +388,24 @@ class OrderSerializer(serializers.ModelSerializer):
             representation['discount_label'] = ''
             representation['total'] = round(computed_subtotal, 2)
 
+        oms = _get_oms_dict(billing)
+        representation['payment_status'] = oms.get('payment_status') or _default_payment_status(instance)
+        representation['courier_provider'] = oms.get('courier_provider', '')
+        representation['tracking_number'] = oms.get('tracking_number', '')
+        representation['estimated_delivery'] = oms.get('estimated_delivery', '')
+        representation['assigned_staff_id'] = oms.get('assigned_staff_id')
+        representation['assigned_staff_name'] = oms.get('assigned_staff_name', '')
+        representation['notes'] = oms.get('customer_notes', '')
+        representation['internal_notes'] = oms.get('internal_notes', [])
+        representation['timeline'] = oms.get('timeline') or [
+            {
+                'event': 'order_created',
+                'status': instance.fulfillment,
+                'actor': getattr(instance.user, 'username', 'Customer') if instance.user else 'Customer',
+                'note': f"Order placed via {instance.selected_payment_method}",
+                'timestamp': instance.created_at.isoformat() if instance.created_at else '',
+            }
+        ]
+
         return representation
+

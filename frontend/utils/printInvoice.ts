@@ -30,7 +30,9 @@ export interface PrintableOrder {
   selected_payment_method?: string;
   payment_status?: string;
   fulfillment?: string;
+  courier_provider?: string;
   tracking_number?: string;
+  estimated_delivery?: string;
   coupon_code?: string | null;
   subtotal?: number;
   discount_amount?: number;
@@ -46,7 +48,7 @@ export interface PrintableOrder {
       total?: number;
     };
   };
-  shipping_data?: PrintableAddress;
+  shipping_data?: PrintableAddress | null;
   ship_to_different_address?: boolean;
 }
 
@@ -867,6 +869,186 @@ export function openBrandedInvoicePrintWindow(
   if (typeof window === 'undefined') return false;
   const html = generateBrandedInvoiceHTML(order, options);
   const printWindow = window.open('', '_blank', 'width=920,height=820');
+  if (!printWindow) return false;
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
+  return true;
+}
+
+export function generateBrandedPackingSlipHTML(
+  order: PrintableOrder,
+  options: PrintInvoiceOptions = {}
+): string {
+  const companyName = options.companyName?.trim() || LOGIVIS_BRAND.name;
+  const logoSrc = resolveLogoSrc(options.logoUrl, options.origin);
+  const orderCode = order.order_number || `LGV-${String(order.id).padStart(5, '0')}`;
+  const issueDate = new Date(order.created_at).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const items = Array.isArray(order.order_data) ? order.order_data : [];
+  const totalUnits = items.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
+  const shippingAddr =
+    order.ship_to_different_address && order.shipping_data
+      ? order.shipping_data
+      : order.billing_data;
+  const isCod = (order.selected_payment_method || '').toLowerCase().includes('cod');
+  const fmt = options.formatPrice || defaultFormatLkr;
+  const codTotal =
+    typeof order.total === 'number'
+      ? order.total
+      : items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.quantity) || 0), 0);
+
+  const itemRows = items
+    .map(
+      (item, idx) => `
+      <tr>
+        <td style="text-align:center;font-weight:600;color:#64748B;">${idx + 1}</td>
+        <td>
+          <div style="font-weight:700;color:#0B1320;">${escapeHtml(item.name)}</div>
+          ${item.sku ? `<div style="font-size:11px;color:#64748B;font-family:monospace;">SKU: ${escapeHtml(item.sku)}</div>` : ''}
+        </td>
+        <td style="text-align:center;font-weight:800;font-size:15px;color:#0B192C;">${Number(item.quantity) || 0}</td>
+        <td style="text-align:center;"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #94A3B8;border-radius:4px;"></span></td>
+      </tr>`
+    )
+    .join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Packing Slip ${escapeHtml(orderCode)} — ${escapeHtml(companyName)}</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; background: #F4F7FB; color: #0B1320; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 13px; }
+    .toolbar { max-width: 780px; margin: 18px auto 0; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn { padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; border: 1px solid #CBD5E1; background: #fff; color: #0B192C; }
+    .btn.primary { background: #0B192C; border-color: #0B192C; color: #fff; }
+    .sheet { max-width: 780px; margin: 14px auto 32px; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; }
+    .bar { height: 5px; background: linear-gradient(90deg, #0B192C 0%, #0B192C 68%, #C2002F 68%, #FF003E 100%); }
+    .body { padding: 32px 36px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 20px; border-bottom: 1.5px dashed #CBD5E1; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 42px; width: auto; object-fit: contain; }
+    .box-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin: 22px 0; }
+    .box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; }
+    .box-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #64748B; margin: 0 0 8px; }
+    .cod-banner { margin-bottom: 20px; padding: 12px 16px; border-radius: 10px; background: #FFFBEB; border: 1.5px solid #F59E0B; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #92400E; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
+    thead th { background: #0B192C; color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 12px; text-align: left; }
+    tbody td { padding: 11px 12px; border-bottom: 1px solid #E2E8F0; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #E2E8F0; font-size: 11.5px; color: #475569; }
+    .sign-line { margin-top: 28px; border-top: 1px solid #94A3B8; padding-top: 6px; }
+    @media print { html, body { background: #fff !important; } .toolbar { display: none !important; } .sheet { margin: 0; border: none; border-radius: 0; max-width: none; } .body { padding: 10px 4px; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="btn" onclick="window.close()">Close</button>
+    <button type="button" class="btn primary" onclick="window.print()">Print Packing Slip</button>
+  </div>
+  <div class="sheet">
+    <div class="bar"></div>
+    <div class="body">
+      <div class="header">
+        <div class="brand">
+          <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(companyName)} Logo" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-size:17px;font-weight:800;color:#0B192C;">${escapeHtml(companyName)}</div>
+            <div style="font-size:11px;color:#64748B;">Dispatch Warehouse · Tel: ${escapeHtml(LOGIVIS_BRAND.phoneDisplay)}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#C2002F;">Courier Packing Slip</div>
+          <div style="font-size:22px;font-weight:800;color:#0B192C;font-family:monospace;">${escapeHtml(orderCode)}</div>
+          <div style="font-size:11.5px;color:#64748B;">Order Date: ${escapeHtml(issueDate)} · ${totalUnits} unit${totalUnits === 1 ? '' : 's'}</div>
+        </div>
+      </div>
+
+      <div class="box-grid">
+        <div class="box">
+          <div class="box-title">Deliver To (Recipient)</div>
+          ${renderAddressLines(shippingAddr, true)}
+        </div>
+        <div class="box">
+          <div class="box-title">Dispatch Details</div>
+          <div style="margin-bottom:6px;"><span style="color:#64748B;">Courier:</span> <strong>${escapeHtml(order.courier_provider || 'Standard Island-Wide Courier')}</strong></div>
+          <div style="margin-bottom:6px;"><span style="color:#64748B;">Tracking #:</span> <strong style="font-family:monospace;">${escapeHtml(order.tracking_number || 'Pending Assignment')}</strong></div>
+          <div style="margin-bottom:6px;"><span style="color:#64748B;">ETA:</span> <strong>${escapeHtml(order.estimated_delivery || '1–2 Business Days')}</strong></div>
+          <div><span style="color:#64748B;">Payment:</span> <strong>${escapeHtml(formatPaymentMethod(order.selected_payment_method))}</strong></div>
+        </div>
+      </div>
+
+      ${
+        isCod
+          ? `<div class="cod-banner">
+               <span>CASH ON DELIVERY — COLLECT FROM RECIPIENT</span>
+               <span style="font-size:16px;font-family:monospace;">${escapeHtml(fmt(codTotal))}</span>
+             </div>`
+          : ''
+      }
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;text-align:center;">#</th>
+            <th>Part Description &amp; SKU</th>
+            <th style="width:80px;text-align:center;">Qty</th>
+            <th style="width:80px;text-align:center;">Packed</th>
+          </tr>
+        </thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+
+      ${
+        order.notes
+          ? `<div class="box" style="margin-bottom:16px;"><div class="box-title">Delivery Instructions</div><div>${escapeHtml(order.notes)}</div></div>`
+          : ''
+      }
+
+      <div class="sign-grid">
+        <div>
+          <strong>Warehouse Verification</strong>
+          <div class="sign-line">Packed &amp; QC Checked By / Date</div>
+        </div>
+        <div>
+          <strong>Recipient Acknowledgement</strong>
+          <div class="sign-line">Received in Good Condition — Signature / Date</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var printed = false;
+      function triggerPrint() { if (printed) return; printed = true; window.focus(); window.print(); }
+      window.addEventListener('load', function () {
+        var imgs = Array.prototype.slice.call(document.images || []);
+        var pending = imgs.filter(function (img) { return !img.complete; });
+        if (pending.length === 0) { setTimeout(triggerPrint, 220); return; }
+        var left = pending.length;
+        var done = function () { left -= 1; if (left <= 0) setTimeout(triggerPrint, 180); };
+        pending.forEach(function (img) { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); });
+        setTimeout(triggerPrint, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>`;
+}
+
+export function openBrandedPackingSlipPrintWindow(
+  order: PrintableOrder,
+  options: PrintInvoiceOptions = {}
+): boolean {
+  if (typeof window === 'undefined') return false;
+  const html = generateBrandedPackingSlipHTML(order, options);
+  const printWindow = window.open('', '_blank', 'width=880,height=800');
   if (!printWindow) return false;
   printWindow.document.open();
   printWindow.document.write(html);
