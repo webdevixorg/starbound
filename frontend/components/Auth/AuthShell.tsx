@@ -42,14 +42,16 @@ const AuthShell: React.FC<AuthShellProps> = ({
   children,
 }) => {
   return (
-    <main className="min-h-screen w-full grid lg:grid-cols-12 bg-[#F4F7FB]">
+    <main className="min-h-screen lg:h-screen lg:overflow-hidden w-full grid lg:grid-cols-12 bg-[#F4F7FB]">
       {/* Left Editorial Brand Showcase (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative flex-col justify-between overflow-hidden bg-[#070E1A] p-10 xl:p-14 text-white">
+      <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 lg:h-full relative flex-col justify-between overflow-hidden bg-[#070E1A] p-10 xl:p-14 text-white">
         {/* Studio Automotive Photography */}
         <img
           src="/images/auth-hero.jpg"
           alt=""
           aria-hidden="true"
+          loading="eager"
+          decoding="async"
           className="auth-hero-image pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
         />
 
@@ -96,15 +98,15 @@ const AuthShell: React.FC<AuthShellProps> = ({
             {eyebrow || `${brandName} · Sri Lanka`}
           </p>
 
-          <h2 className="mt-3.5 font-heading text-4xl xl:text-[44px] font-bold tracking-[-0.03em] leading-[1.08] text-white">
+          <h2 className="mt-3 font-heading text-4xl xl:text-[44px] font-bold tracking-[-0.03em] leading-[1.08] text-white">
             {heroTitle}
           </h2>
 
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-300/85 max-w-md">
+          <p className="mt-3.5 text-[15px] leading-relaxed text-slate-300/85 max-w-md">
             {heroDescription}
           </p>
 
-          <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-7 max-w-lg">
+          <dl className="mt-7 grid grid-cols-3 gap-6 border-t border-white/15 pt-6 max-w-lg">
             {metrics.map((item) => (
               <div key={item.title}>
                 <dt className="font-heading text-base font-semibold tracking-[-0.015em] text-white">
@@ -120,7 +122,7 @@ const AuthShell: React.FC<AuthShellProps> = ({
       </aside>
 
       {/* Right Authentication Surface */}
-      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen px-5 py-6 sm:px-10 sm:py-8 lg:px-12 xl:px-16">
+      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto px-5 py-6 sm:px-10 sm:py-8 lg:px-12 xl:px-16">
         {/* Top Utility Navigation */}
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 lg:hidden">

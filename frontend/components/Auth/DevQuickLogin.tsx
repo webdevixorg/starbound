@@ -62,8 +62,8 @@ const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => 
       .sort((a, b) => ROLE_ORDER.indexOf(roleKey(a)) - ROLE_ORDER.indexOf(roleKey(b)) || a.username.localeCompare(b.username));
   }, [users, query, activeRole]);
 
-  // Endpoint is DEBUG-only; hide the panel entirely in production.
-  if (unavailable) return null;
+  // Endpoint is DEBUG-only; keep hidden until demo users actually load to prevent layout shift in production.
+  if (unavailable || !users || users.length === 0) return null;
 
   return (
     <section
