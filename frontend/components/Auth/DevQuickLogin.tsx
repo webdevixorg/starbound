@@ -30,14 +30,19 @@ const roleKey = (u: DemoUser) =>
 const styleFor = (key: string) =>
   ROLE_STYLES[key] ?? { label: key, badge: 'bg-slate-100 text-slate-700', dot: 'bg-slate-400' };
 
+const IS_DEV_LOGIN_ENABLED =
+  process.env.NODE_ENV !== 'production' ||
+  process.env.NEXT_PUBLIC_ENABLE_DEV_LOGIN === 'true';
+
 const DevQuickLogin: React.FC<DevQuickLoginProps> = ({ onSelect, disabled }) => {
   const [users, setUsers] = useState<DemoUser[] | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [unavailable, setUnavailable] = useState(!IS_DEV_LOGIN_ENABLED);
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeRole, setActiveRole] = useState<string>('all');
 
   useEffect(() => {
+    if (!IS_DEV_LOGIN_ENABLED) return;
     let cancelled = false;
     fetchDemoUsers()
       .then((data) => !cancelled && setUsers(data))

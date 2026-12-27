@@ -30,6 +30,9 @@ declare global {
   }
 }
 
+let initializedGsiClientId: string | null = null;
+let activeGsiCallback: ((response: { credential?: string }) => void) | null = null;
+
 interface Props {
   disabled?: boolean;
   label?: string;
@@ -37,6 +40,9 @@ interface Props {
 
 export default function GoogleSignInButton({ disabled, label = 'Sign in with Google' }: Props) {
   const { signin } = useAuth();
+  const signinRef = useRef(signin);
+  signinRef.current = signin;
+
   const btnRef = useRef<HTMLDivElement | null>(null);
   const [clientId, setClientId] = useState<string>(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '');
   const [gsiReady, setGsiReady] = useState(false);
@@ -57,6 +63,8 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
   useEffect(() => {
     if (!clientId || typeof window === 'undefined') return;
 
+    let mounted = true;
+
     const handleCredential = async (response: { credential?: string }) => {
       if (!response.credential) {
         toast.error('Google Sign-In did not return a valid token.');
@@ -66,7 +74,7 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
         setBusy(true);
         const data = await signInWithGoogleCredential(response.credential);
         if (data.access && data.refresh) {
-          signin({ access: data.access, refresh: data.refresh });
+          signinRef.current({ access: data.access, refresh: data.refresh });
           toast.success(data.created ? 'Welcome to Logivis Automotive!' : 'Signed in with Google!');
         } else {
           toast.error('Google Sign-In failed: missing session token.');
@@ -74,17 +82,26 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
       } catch (err) {
         toast.error(extractApiError(err, 'Google Sign-In failed.'));
       } finally {
-        setBusy(false);
+        if (mounted) setBusy(false);
       }
     };
+
+    activeGsiCallback = handleCredential;
 
     const initGsi = () => {
       const gsi = window.google?.accounts?.id;
       if (!gsi || !btnRef.current) return;
-      gsi.initialize({
-        client_id: clientId,
-        callback: handleCredential,
-      });
+
+      if (initializedGsiClientId !== clientId) {
+        gsi.initialize({
+          client_id: clientId,
+          callback: (resp) => {
+            activeGsiCallback?.(resp);
+          },
+        });
+        initializedGsiClientId = clientId;
+      }
+
       btnRef.current.innerHTML = '';
       gsi.renderButton(btnRef.current, {
         theme: 'outline',
@@ -93,18 +110,25 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
         text: 'signin_with',
         shape: 'rectangular',
       });
-      setGsiReady(true);
+      if (mounted) setGsiReady(true);
     };
 
     if (window.google?.accounts?.id) {
       initGsi();
-      return;
+      return () => {
+        mounted = false;
+        if (activeGsiCallback === handleCredential) activeGsiCallback = null;
+      };
     }
 
     const existing = document.getElementById('google-gsi-client') as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener('load', initGsi);
-      return () => existing.removeEventListener('load', initGsi);
+      return () => {
+        mounted = false;
+        existing.removeEventListener('load', initGsi);
+        if (activeGsiCallback === handleCredential) activeGsiCallback = null;
+      };
     }
 
     const script = document.createElement('script');
@@ -114,7 +138,12 @@ export default function GoogleSignInButton({ disabled, label = 'Sign in with Goo
     script.defer = true;
     script.onload = initGsi;
     document.head.appendChild(script);
-  }, [clientId, signin]);
+
+    return () => {
+      mounted = false;
+      if (activeGsiCallback === handleCredential) activeGsiCallback = null;
+    };
+  }, [clientId]);
 
   if (clientId) {
     return (

@@ -16,16 +16,25 @@ class ConversationListView(generics.ListAPIView):
     pagination_class = None  # This disables pagination for this view
 
     def get_queryset(self):
+        if not os.path.isdir(CONVERSATION_DIR):
+            return []
+
         conversations = []
-        for filename in os.listdir(CONVERSATION_DIR):
+        for filename in sorted(os.listdir(CONVERSATION_DIR)):
             if filename.endswith('.json'):
-                with open(os.path.join(CONVERSATION_DIR, filename), 'r') as file:
-                    conversation_data = json.load(file)
-                    conversations.append({
-                        'id': conversation_data.get('id', ''),
-                        'title': conversation_data.get('title', ''),
-                        'participants': conversation_data.get('participants', [])
-                    })
+                filepath = os.path.join(CONVERSATION_DIR, filename)
+                try:
+                    with open(filepath, 'r', encoding='utf-8') as file:
+                        conversation_data = json.load(file)
+                except (OSError, ValueError):
+                    continue
+                if not isinstance(conversation_data, dict):
+                    continue
+                conversations.append({
+                    'id': conversation_data.get('id', ''),
+                    'title': conversation_data.get('title', ''),
+                    'participants': conversation_data.get('participants', [])
+                })
         return conversations
 
 
@@ -40,7 +49,7 @@ class ConversationDetailView(generics.RetrieveUpdateAPIView):
         if not os.path.exists(filename):
             raise Http404("Conversation does not exist")
         
-        with open(filename, 'r') as file:
+        with open(filename, 'r', encoding='utf-8') as file:
             conversation_data = json.load(file)
         
         return conversation_data
@@ -50,7 +59,7 @@ class ConversationDetailView(generics.RetrieveUpdateAPIView):
         filename = os.path.join(CONVERSATION_DIR, f"{conversation_id}.json")
 
         try:
-            with open(filename, 'r') as file:
+            with open(filename, 'r', encoding='utf-8') as file:
                 conversation_data = json.load(file)
         except FileNotFoundError:
             raise Http404("Conversation does not exist")
@@ -70,7 +79,8 @@ class ConversationDetailView(generics.RetrieveUpdateAPIView):
                 # Append new message to existing messages
                 conversation_data.setdefault('messages', []).append(message)
                 # Save updated conversation data back to JSON file
-                with open(filename, 'w') as file:
+                os.makedirs(CONVERSATION_DIR, exist_ok=True)
+                with open(filename, 'w', encoding='utf-8') as file:
                     json.dump(conversation_data, file, indent=4)
                 return Response(serializer.data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
