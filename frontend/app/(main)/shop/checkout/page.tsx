@@ -40,6 +40,7 @@ const CheckoutPage: React.FC = () => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<string>('payhere');
   const [couponCode, setCouponCode] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState('');
   const [appliedPromoLabel, setAppliedPromoLabel] = useState('');
   const [promoStatus, setPromoStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [validatingPromo, setValidatingPromo] = useState(false);
@@ -217,7 +218,6 @@ const CheckoutPage: React.FC = () => {
         (sum, item) => sum + item.price * item.quantity,
         0
       );
-      const totalQty = state.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
       const normalized = codeToCheck.trim().toUpperCase();
 
       if (showFeedback) setValidatingPromo(true);
@@ -233,13 +233,29 @@ const CheckoutPage: React.FC = () => {
           subtotal_lkr: cartSubtotal,
         });
 
+        const serverSubtotal =
+          typeof res.subtotal_lkr === 'number' && res.subtotal_lkr >= 0
+            ? res.subtotal_lkr
+            : cartSubtotal;
+
         setAppliedPromoLabel(res.applied_label || '');
         setExpressSubsidized(Boolean(res.express_delivery_subsidized));
-        computeTotals(cartSubtotal, res.discount_lkr || 0, Boolean(res.express_delivery_subsidized));
+        computeTotals(
+          serverSubtotal,
+          res.discount_lkr || 0,
+          Boolean(res.express_delivery_subsidized)
+        );
 
         if (res.valid && res.promo_code) {
+          setAppliedPromoCode(res.promo_code);
           dispatch({ type: 'SET_PROMO_CODE', payload: { promoCode: res.promo_code } });
+        } else {
+          setAppliedPromoCode('');
+          if (normalized) {
+            dispatch({ type: 'SET_PROMO_CODE', payload: { promoCode: '' } });
+          }
         }
+
         if (showFeedback || normalized) {
           setPromoStatus({
             type: res.valid ? 'success' : 'error',
@@ -250,26 +266,22 @@ const CheckoutPage: React.FC = () => {
         } else {
           setPromoStatus(null);
         }
-      } catch {
-        // Offline / fallback tiered calculation matching backend rules
-        let pct = totalQty >= 3 ? 12 : totalQty === 2 ? 8 : 0;
-        let label =
-          totalQty >= 3
-            ? 'Level 3 Unlocked — 12% Off + Subsidized Express Courier'
-            : totalQty === 2
-              ? 'Level 2 Unlocked — 8% Instant Rebate'
-              : '';
-        if (normalized === 'COMBO10' && totalQty >= 2 && pct < 10) {
-          pct = 10;
-          label = 'Smart Service Combo (COMBO10 — 10% Off)';
-        } else if (normalized === 'CREW5') {
-          pct = Math.min(15, pct + 5);
-          label = label ? `${label} + CREW5 (5% Off)` : 'Car Club Share Unlock (CREW5 — 5% Off)';
+      } catch (err) {
+        setAppliedPromoCode('');
+        setAppliedPromoLabel('');
+        setExpressSubsidized(false);
+        computeTotals(cartSubtotal, 0, false);
+        if (showFeedback || normalized) {
+          setPromoStatus({
+            type: 'error',
+            text: extractApiError(
+              err,
+              'Unable to validate promo code right now. Please try again.'
+            ),
+          });
+        } else {
+          setPromoStatus(null);
         }
-        const fallbackDiscount = Math.round(cartSubtotal * (pct / 100));
-        setAppliedPromoLabel(label);
-        setExpressSubsidized(totalQty >= 3);
-        computeTotals(cartSubtotal, fallbackDiscount, totalQty >= 3);
       } finally {
         if (showFeedback) setValidatingPromo(false);
       }
@@ -278,12 +290,19 @@ const CheckoutPage: React.FC = () => {
   );
 
   useEffect(() => {
-    evaluatePromoDiscount(state.promoCode || couponCode, false);
+    evaluatePromoDiscount(state.promoCode || appliedPromoCode, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.items, state.promoCode, shippingZone, shippingMethod]);
 
   const handleApplyPromoCode = () => {
     evaluatePromoDiscount(couponCode, true);
+  };
+
+  const handleRemovePromoCode = () => {
+    setCouponCode('');
+    setAppliedPromoCode('');
+    dispatch({ type: 'SET_PROMO_CODE', payload: { promoCode: '' } });
+    evaluatePromoDiscount('', false);
   };
 
   const handleInputChange =
@@ -386,25 +405,29 @@ const CheckoutPage: React.FC = () => {
       (sum, item) => sum + item.price * (item.quantity || 1),
       0
     );
-    trackBeginCheckout(analyticsItems, estimatedTotal);
+    const checkoutTotalValue = total > 0 ? total : estimatedTotal;
+    trackBeginCheckout(analyticsItems, checkoutTotalValue);
 
+    const validatedCoupon = (appliedPromoCode || '').trim().toUpperCase();
     const transactionData = {
       billing_data: billingData,
-      ...(shipToDifferentAddress && { shippingData }),
+      ...(shipToDifferentAddress && { shipping_data: shippingData }),
       order_data: orderItems,
       selected_payment_method: selectedPaymentMethod,
-      shipToDifferentAddress,
-      ...(couponCode && { couponCode }),
+      ship_to_different_address: shipToDifferentAddress,
+      ...(validatedCoupon && { coupon_code: validatedCoupon }),
     };
 
     try {
       const result = await createOrder(transactionData);
       const createdOrderId = result.id ?? result.order_id;
+      const finalOrderTotal =
+        typeof result.total === 'number' ? result.total : checkoutTotalValue;
 
       trackPurchase({
         orderId: createdOrderId,
         items: analyticsItems,
-        totalValue: estimatedTotal,
+        totalValue: finalOrderTotal,
         email: billingData.email,
         phone: billingData.phone,
       });
@@ -478,35 +501,35 @@ const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mx-auto mt-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div className="mb-4">
         <BreadcrumbsComponent />
       </div>
 
       {/* Title */}
-      <div className="mx-auto mt-6">
-        <h1 className="font-normal text-gray-900 dark:text-gray-100 mb-6 mt-6 text-left text-4xl leading-tight font-gliko">
+      <div className="mb-8">
+        <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0B1320] text-left leading-tight">
           Check Out
         </h1>
       </div>
 
-      <div className="flex flex-wrap lg:flex-nowrap gap-8">
+      <div className="flex flex-wrap lg:flex-nowrap gap-8 items-start">
         {/* Left Column: Billing & Shipping Information */}
-        <div className="w-full lg:w-2/3 bg-white">
+        <div className="w-full lg:w-2/3 rounded-2xl border border-slate-200/85 bg-white p-6 sm:p-8 lg:p-10 shadow-[0_1px_2px_rgba(11,25,44,0.04)] space-y-8">
           {/* Billing Section */}
-          <div className="billing-fields mb-10">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+          <div className="billing-fields">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0B1320] mb-6 pb-4 border-b border-slate-100">
               Billing Information
             </h2>
 
-            <div className="billing-fields-field-wrapper space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div className="billing-fields-field-wrapper space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="firstName"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    First Name <abbr className="text-red-500 ml-1">*</abbr>
+                    First Name <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <input
                     type="text"
@@ -514,12 +537,12 @@ const CheckoutPage: React.FC = () => {
                     name="firstName"
                     value={billingData.firstName}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     placeholder="First name"
                     required
                   />
                   {billingErrors.firstName && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.firstName}
                     </p>
                   )}
@@ -527,9 +550,9 @@ const CheckoutPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="lastName"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    Last Name <abbr className="text-red-500 ml-1">*</abbr>
+                    Last Name <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <input
                     type="text"
@@ -537,72 +560,74 @@ const CheckoutPage: React.FC = () => {
                     name="lastName"
                     value={billingData.lastName}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     placeholder="Last name"
                     required
                   />
                   {billingErrors.lastName && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.lastName}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="mb-4">
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Email Address <abbr className="text-red-500 ml-1">*</abbr>
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={billingData.email}
-                  onChange={handleInputChange(setBillingData)}
-                  className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Email address"
-                  required
-                />
-                {billingErrors.email && (
-                  <p className="text-red-600 text-sm mt-1">
-                    {billingErrors.email}
-                  </p>
-                )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                  >
+                    Email Address <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={billingData.email}
+                    onChange={handleInputChange(setBillingData)}
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
+                    placeholder="Email address"
+                    required
+                  />
+                  {billingErrors.email && (
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
+                      {billingErrors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                  >
+                    Phone Number <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                  </label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value={billingData.phone}
+                    onChange={handleInputChange(setBillingData)}
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
+                    placeholder="Phone number"
+                    required
+                  />
+                  {billingErrors.phone && (
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
+                      {billingErrors.phone}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mb-4">
-                <label
-                  htmlFor="phone"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Phone Number <abbr className="text-red-500 ml-1">*</abbr>
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={billingData.phone}
-                  onChange={handleInputChange(setBillingData)}
-                  className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Phone number"
-                  required
-                />
-                {billingErrors.phone && (
-                  <p className="text-red-600 text-sm mt-1">
-                    {billingErrors.phone}
-                  </p>
-                )}
-              </div>
-
-              <div className="mb-4">
+              <div>
                 <label
                   htmlFor="companyName"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                 >
-                  Company Name (Optional)
+                  Company Name <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -610,17 +635,17 @@ const CheckoutPage: React.FC = () => {
                   name="companyName"
                   value={billingData.companyName}
                   onChange={handleInputChange(setBillingData)}
-                  className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                   placeholder="Company name"
                 />
               </div>
 
-              <div className="mb-4">
+              <div>
                 <label
                   htmlFor="address1"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                 >
-                  Address Line 1 <abbr className="text-red-500 ml-1">*</abbr>
+                  Address Line 1 <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                 </label>
                 <input
                   type="text"
@@ -628,23 +653,23 @@ const CheckoutPage: React.FC = () => {
                   name="address1"
                   value={billingData.address1}
                   onChange={handleInputChange(setBillingData)}
-                  className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Address Line 1"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
+                  placeholder="Street address"
                   required
                 />
                 {billingErrors.address1 && (
-                  <p className="text-red-600 text-sm mt-1">
+                  <p className="text-red-600 text-xs font-medium mt-1.5">
                     {billingErrors.address1}
                   </p>
                 )}
               </div>
 
-              <div className="mb-4">
+              <div>
                 <label
                   htmlFor="address2"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                 >
-                  Address Line 2 (Optional)
+                  Address Line 2 <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
@@ -652,18 +677,18 @@ const CheckoutPage: React.FC = () => {
                   name="address2"
                   value={billingData.address2}
                   onChange={handleInputChange(setBillingData)}
-                  className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                   placeholder="Apartment, suite, unit, etc."
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="city"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    City <abbr className="text-red-500 ml-1">*</abbr>
+                    City <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <input
                     type="text"
@@ -671,12 +696,12 @@ const CheckoutPage: React.FC = () => {
                     name="city"
                     value={billingData.city}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     placeholder="City"
                     required
                   />
                   {billingErrors.city && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.city}
                     </p>
                   )}
@@ -685,9 +710,9 @@ const CheckoutPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="state"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    State/Province <abbr className="text-red-500 ml-1">*</abbr>
+                    State/Province <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <input
                     type="text"
@@ -695,25 +720,25 @@ const CheckoutPage: React.FC = () => {
                     name="state"
                     value={billingData.state}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     placeholder="State or Province"
                     required
                   />
                   {billingErrors.state && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.state}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label
                     htmlFor="zipCode"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    ZIP/Postal Code <abbr className="text-red-500 ml-1">*</abbr>
+                    ZIP/Postal Code <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <input
                     type="text"
@@ -721,12 +746,12 @@ const CheckoutPage: React.FC = () => {
                     name="zipCode"
                     value={billingData.zipCode}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     placeholder="ZIP or Postal Code"
                     required
                   />
                   {billingErrors.zipCode && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.zipCode}
                     </p>
                   )}
@@ -735,16 +760,16 @@ const CheckoutPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="country"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                   >
-                    Country <abbr className="text-red-500 ml-1">*</abbr>
+                    Country <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                   </label>
                   <select
                     id="country"
                     name="country"
                     value={billingData.country}
                     onChange={handleInputChange(setBillingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
                     required
                   >
                     <option value="">Select Country</option>
@@ -755,7 +780,7 @@ const CheckoutPage: React.FC = () => {
                     ))}
                   </select>
                   {billingErrors.country && (
-                    <p className="text-red-600 text-sm mt-1">
+                    <p className="text-red-600 text-xs font-medium mt-1.5">
                       {billingErrors.country}
                     </p>
                   )}
@@ -764,201 +789,204 @@ const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Account Creation Section */}
-          <div className="account-fields mb-6">
-            <div className="flex items-center mb-4">
-              <input
-                className="mr-2"
-                id="createaccount"
-                type="checkbox"
-                name="createaccount"
-                checked={createAccount}
-                onChange={handleCreateAccountChange}
-              />
+          {/* Account & Shipping Options */}
+          <div className="pt-6 border-t border-slate-100 space-y-5">
+            {/* Account Creation Section */}
+            <div className="account-fields">
               <label
                 htmlFor="createaccount"
-                className="text-sm font-medium text-gray-700"
+                className="inline-flex items-center gap-2.5 cursor-pointer select-none"
               >
-                Create an account?
+                <input
+                  className="h-4 w-4 rounded border-slate-300 text-[#0B192C]"
+                  id="createaccount"
+                  type="checkbox"
+                  name="createaccount"
+                  checked={createAccount}
+                  onChange={handleCreateAccountChange}
+                />
+                <span className="text-sm font-medium text-[#0B1320]">
+                  Create an account?
+                </span>
               </label>
-            </div>
 
-            <div
-              ref={(el) => {
-                contentRefs.current['createAccount'] = el;
-              }}
-              className="overflow-hidden transition-all duration-200 ease-in-out"
-              style={{
-                maxHeight: createAccount
-                  ? calculateHeight('createAccount')
-                  : '0px',
-                opacity: createAccount ? 1 : 0,
-              }}
-            >
-              <div className="space-y-4 p-4 bg-gray-50 rounded">
-                <div>
-                  <label
-                    htmlFor="account-username"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Account username{' '}
-                    <abbr className="text-red-500 ml-1">*</abbr>
-                  </label>
-                  <input
-                    type="text"
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    name="account-username"
-                    id="account-username"
-                    placeholder="Username"
-                    autoComplete="username"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="account-password"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Create account password{' '}
-                    <abbr className="text-red-500 ml-1">*</abbr>
-                  </label>
-                  <input
-                    type="password"
-                    className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    name="account-password"
-                    id="account-password"
-                    placeholder="Password"
-                    autoComplete="new-password"
-                  />
+              <div
+                ref={(el) => {
+                  contentRefs.current['createAccount'] = el;
+                }}
+                className="overflow-hidden transition-all duration-200 ease-in-out"
+                style={{
+                  maxHeight: createAccount
+                    ? calculateHeight('createAccount')
+                    : '0px',
+                  opacity: createAccount ? 1 : 0,
+                }}
+              >
+                <div className="mt-4 space-y-4 p-5 sm:p-6 bg-slate-50/80 border border-slate-200/80 rounded-xl">
+                  <div>
+                    <label
+                      htmlFor="account-username"
+                      className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                    >
+                      Account username{' '}
+                      <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                    </label>
+                    <input
+                      type="text"
+                      className="block w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-white border border-slate-200/90 rounded-xl focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]"
+                      name="account-username"
+                      id="account-username"
+                      placeholder="Username"
+                      autoComplete="username"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="account-password"
+                      className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                    >
+                      Create account password{' '}
+                      <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                    </label>
+                    <input
+                      type="password"
+                      className="block w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-white border border-slate-200/90 rounded-xl focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]"
+                      name="account-password"
+                      id="account-password"
+                      placeholder="Password"
+                      autoComplete="new-password"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Shipping Section */}
-          <div className="shipping-fields mb-6">
-            <div className="flex items-center mb-4">
-              <input
-                id="ship-to-different-address-checkbox"
-                type="checkbox"
-                name="ship-to-different-address"
-                checked={shipToDifferentAddress}
-                onChange={handleshipToDifferentAddressChange}
-                className="mr-2"
-              />
+            {/* Shipping Section */}
+            <div className="shipping-fields">
               <label
                 htmlFor="ship-to-different-address-checkbox"
-                className="text-sm font-medium text-gray-700"
+                className="inline-flex items-center gap-2.5 cursor-pointer select-none"
               >
-                Ship to a different address?
+                <input
+                  id="ship-to-different-address-checkbox"
+                  type="checkbox"
+                  name="ship-to-different-address"
+                  checked={shipToDifferentAddress}
+                  onChange={handleshipToDifferentAddressChange}
+                  className="h-4 w-4 rounded border-slate-300 text-[#0B192C]"
+                />
+                <span className="text-sm font-medium text-[#0B1320]">
+                  Ship to a different address?
+                </span>
               </label>
-            </div>
 
-            <div
-              ref={(el) => {
-                contentRefs.current['shippingAddressSection'] = el;
-              }}
-              className="overflow-hidden transition-all duration-200 ease-in-out"
-              style={{
-                maxHeight: shipToDifferentAddress
-                  ? calculateHeight('shippingAddressSection')
-                  : '0px',
-                opacity: shipToDifferentAddress ? 1 : 0,
-              }}
-            >
-              <div className="p-4 bg-gray-50 rounded space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                  Shipping Information
-                </h3>
+              <div
+                ref={(el) => {
+                  contentRefs.current['shippingAddressSection'] = el;
+                }}
+                className="overflow-hidden transition-all duration-200 ease-in-out"
+                style={{
+                  maxHeight: shipToDifferentAddress
+                    ? calculateHeight('shippingAddressSection')
+                    : '0px',
+                  opacity: shipToDifferentAddress ? 1 : 0,
+                }}
+              >
+                <div className="mt-4 p-5 sm:p-6 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-5">
+                  <h3 className="font-heading text-base font-bold text-[#0B1320]">
+                    Shipping Information
+                  </h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor="shippingFirstName"
+                        className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                      >
+                        First Name <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                      </label>
+                      <input
+                        type="text"
+                        id="shippingFirstName"
+                        name="shippingFirstName"
+                        value={shippingData.shippingFirstName}
+                        onChange={handleInputChange(setShippingData)}
+                        className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-white border border-slate-200/90 rounded-xl focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]"
+                        placeholder="First name"
+                        required
+                      />
+                      {shippingErrors.shippingFirstName && (
+                        <p className="text-red-600 text-xs font-medium mt-1.5">
+                          {shippingErrors.shippingFirstName}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="shippingLastName"
+                        className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+                      >
+                        Last Name <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
+                      </label>
+                      <input
+                        type="text"
+                        id="shippingLastName"
+                        name="shippingLastName"
+                        value={shippingData.shippingLastName}
+                        onChange={handleInputChange(setShippingData)}
+                        className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-white border border-slate-200/90 rounded-xl focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]"
+                        placeholder="Last name"
+                        required
+                      />
+                      {shippingErrors.shippingLastName && (
+                        <p className="text-red-600 text-xs font-medium mt-1.5">
+                          {shippingErrors.shippingLastName}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Add remaining shipping fields with similar pattern */}
                   <div>
                     <label
-                      htmlFor="shippingFirstName"
-                      className="block text-sm font-medium text-gray-700"
+                      htmlFor="shippingAddress1"
+                      className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
                     >
-                      First Name <abbr className="text-red-500 ml-1">*</abbr>
+                      Address Line 1 <abbr className="text-red-500 ml-0.5 no-underline">*</abbr>
                     </label>
                     <input
                       type="text"
-                      id="shippingFirstName"
-                      name="shippingFirstName"
-                      value={shippingData.shippingFirstName}
+                      id="shippingAddress1"
+                      name="shippingAddress1"
+                      value={shippingData.shippingAddress1}
                       onChange={handleInputChange(setShippingData)}
-                      className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="First name"
+                      className="w-full px-3.5 py-2.5 text-sm text-[#0B1320] bg-white border border-slate-200/90 rounded-xl focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]"
+                      placeholder="Address Line 1"
                       required
                     />
-                    {shippingErrors.shippingFirstName && (
-                      <p className="text-red-600 text-sm mt-1">
-                        {shippingErrors.shippingFirstName}
+                    {shippingErrors.shippingAddress1 && (
+                      <p className="text-red-600 text-xs font-medium mt-1.5">
+                        {shippingErrors.shippingAddress1}
                       </p>
                     )}
                   </div>
-                  <div>
-                    <label
-                      htmlFor="shippingLastName"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Last Name <abbr className="text-red-500 ml-1">*</abbr>
-                    </label>
-                    <input
-                      type="text"
-                      id="shippingLastName"
-                      name="shippingLastName"
-                      value={shippingData.shippingLastName}
-                      onChange={handleInputChange(setShippingData)}
-                      className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="Last name"
-                      required
-                    />
-                    {shippingErrors.shippingLastName && (
-                      <p className="text-red-600 text-sm mt-1">
-                        {shippingErrors.shippingLastName}
-                      </p>
-                    )}
-                  </div>
-                </div>
 
-                {/* Add remaining shipping fields with similar pattern */}
-                <div>
-                  <label
-                    htmlFor="shippingAddress1"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Address Line 1 <abbr className="text-red-500 ml-1">*</abbr>
-                  </label>
-                  <input
-                    type="text"
-                    id="shippingAddress1"
-                    name="shippingAddress1"
-                    value={shippingData.shippingAddress1}
-                    onChange={handleInputChange(setShippingData)}
-                    className="mt-2 p-2 border border-gray-300 rounded w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Address Line 1"
-                    required
-                  />
-                  {shippingErrors.shippingAddress1 && (
-                    <p className="text-red-600 text-sm mt-1">
-                      {shippingErrors.shippingAddress1}
-                    </p>
-                  )}
+                  {/* Continue with other shipping fields... */}
                 </div>
-
-                {/* Continue with other shipping fields... */}
               </div>
             </div>
           </div>
 
           {/* Order Notes */}
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <div className="pt-6 border-t border-slate-100">
+            <h3 className="font-heading text-base font-bold text-[#0B1320] mb-1">
               Order Notes
             </h3>
-            <p className="text-sm text-gray-600 mb-2">
+            <p className="text-xs text-slate-500 mb-3">
               Add special instructions for your seller...
             </p>
             <textarea
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-4 py-3 text-sm text-[#0B1320] bg-slate-50/50 border border-slate-200/90 rounded-xl placeholder:text-slate-400 hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] transition-all"
               rows={4}
               placeholder="Enter special instructions here..."
             />
@@ -967,8 +995,8 @@ const CheckoutPage: React.FC = () => {
 
         {/* Right Column: Order Summary */}
         <div className="w-full lg:w-1/3 h-fit">
-          <div className="bg-white p-6 border rounded-lg sticky top-4">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+          <div className="rounded-2xl border border-slate-200/85 bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(11,25,44,0.04)] sticky top-6">
+            <h2 className="font-heading text-xl font-bold tracking-[-0.02em] text-[#0B1320] mb-5 pb-4 border-b border-slate-100">
               Order Summary
             </h2>
 
@@ -1013,11 +1041,11 @@ const CheckoutPage: React.FC = () => {
 
             {/* Coupon Code */}
             <div className="mb-6">
-              <div className="flex space-x-2">
+              <div className="flex gap-2">
                 <input
                   type="text"
                   name="couponCode"
-                  className="flex-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase font-mono text-sm"
+                  className="flex-1 px-3.5 py-2.5 border border-slate-200/90 bg-slate-50/50 rounded-xl focus:bg-white focus:outline-none focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07] uppercase font-mono text-sm text-[#0B1320] placeholder:text-slate-400 transition-all"
                   placeholder="Promo code (e.g. COMBO10, CREW5)"
                   value={couponCode}
                   onChange={handleCouponCodeChange}
@@ -1026,19 +1054,30 @@ const CheckoutPage: React.FC = () => {
                   type="button"
                   disabled={validatingPromo}
                   onClick={handleApplyPromoCode}
-                  className="px-4 py-2 bg-[#ff003eeb] text-white font-semibold text-sm rounded hover:bg-[#C2002F] disabled:opacity-50 transition-colors"
+                  className="px-4 py-2.5 bg-[#ff003eeb] text-white font-semibold text-sm rounded-xl hover:bg-[#C2002F] disabled:opacity-50 transition-colors shrink-0"
                 >
                   {validatingPromo ? '...' : 'Apply'}
                 </button>
               </div>
               {promoStatus && (
-                <p
-                  className={`mt-2 text-xs font-medium ${
-                    promoStatus.type === 'success' ? 'text-emerald-700' : 'text-rose-600'
-                  }`}
-                >
-                  {promoStatus.text}
-                </p>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <p
+                    className={`text-xs font-medium ${
+                      promoStatus.type === 'success' ? 'text-emerald-700' : 'text-rose-600'
+                    }`}
+                  >
+                    {promoStatus.text}
+                  </p>
+                  {appliedPromoCode && (
+                    <button
+                      type="button"
+                      onClick={handleRemovePromoCode}
+                      className="text-xs font-semibold text-slate-500 hover:text-[#C2002F] underline underline-offset-2 shrink-0 transition-colors"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 

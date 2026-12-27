@@ -155,24 +155,24 @@ const SignInContent: React.FC = () => {
       topRightLinkHref="/signup"
       topRightLinkId="signin-top-signup-link"
     >
-      <div className="auth-card-surface rounded-2xl p-6 sm:p-9">
-        <div className="mb-7">
-          <h1 className="font-heading text-[28px] sm:text-[30px] font-bold tracking-[-0.025em] leading-tight text-[#0B1320]">
+      <div className="auth-card-surface rounded-2xl p-5 sm:p-7">
+        <div className="mb-5">
+          <h1 className="font-heading text-2xl sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[#0B1320]">
             Sign in
           </h1>
-          <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
+          <p className="mt-1 text-sm text-[#475569] leading-relaxed">
             Enter your credentials to access your {brandName} account.
           </p>
         </div>
 
-        <form className="space-y-5" onSubmit={handleSubmit} noValidate>
+        <form className="space-y-3.5" onSubmit={handleSubmit} noValidate>
           {/* Inline Error Banner (modern accessible auth UX, no popup alert) */}
           {formError && (
             <div
               id="signin-error"
               role="alert"
               aria-live="assertive"
-              className="auth-alert-in flex items-start gap-2.5 rounded-xl border border-red-200/90 bg-red-50/90 px-3.5 py-3 text-sm text-red-800"
+              className="auth-alert-in flex items-start gap-2.5 rounded-xl border border-red-200/90 bg-red-50/90 px-3.5 py-2.5 text-xs sm:text-sm text-red-800"
             >
               <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
               <span className="flex-1 leading-snug">{formError}</span>
@@ -191,7 +191,7 @@ const SignInContent: React.FC = () => {
           <div>
             <label
               htmlFor="signin-username"
-              className="block text-[13px] font-medium text-[#0B1320] mb-1.5"
+              className="block text-[13px] font-medium text-[#0B1320] mb-1"
             >
               User name
             </label>
@@ -216,7 +216,7 @@ const SignInContent: React.FC = () => {
                 disabled={isLoading}
                 aria-invalid={Boolean(formError)}
                 aria-describedby={formError ? 'signin-error' : undefined}
-                className={`w-full h-12 rounded-xl border pl-10 pr-4 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60 disabled:bg-slate-50 ${
+                className={`w-full h-11 rounded-xl border pl-10 pr-4 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60 disabled:bg-slate-50 ${
                   formError
                     ? 'border-red-300 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
                     : 'border-slate-200/90 bg-slate-50/50 hover:border-slate-300 focus:bg-white focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]'
@@ -228,7 +228,7 @@ const SignInContent: React.FC = () => {
 
           {/* Password Field */}
           <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <label
                 htmlFor="signin-password"
                 className="block text-[13px] font-medium text-[#0B1320]"
@@ -272,7 +272,7 @@ const SignInContent: React.FC = () => {
                 disabled={isLoading}
                 aria-invalid={Boolean(formError)}
                 aria-describedby={formError ? 'signin-error' : undefined}
-                className={`w-full h-12 rounded-xl border pl-10 pr-11 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60 disabled:bg-slate-50 ${
+                className={`w-full h-11 rounded-xl border pl-10 pr-11 text-sm text-[#0B1320] placeholder:text-slate-400 transition-all duration-150 focus:outline-none disabled:opacity-60 disabled:bg-slate-50 ${
                   formError
                     ? 'border-red-300 bg-red-50/30 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
                     : 'border-slate-200/90 bg-slate-50/50 hover:border-slate-300 focus:bg-white focus:border-[#0B192C] focus:ring-4 focus:ring-[#0B192C]/[0.07]'
@@ -296,7 +296,7 @@ const SignInContent: React.FC = () => {
             </div>
 
             {capsLockOn && (
-              <p className="mt-1.5 text-xs font-medium text-amber-700 flex items-center gap-1.5">
+              <p className="mt-1 text-xs font-medium text-amber-700 flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Caps Lock is on</span>
               </p>
@@ -304,7 +304,7 @@ const SignInContent: React.FC = () => {
           </div>
 
           {/* Remember Me */}
-          <div className="flex items-center justify-between pt-0.5">
+          <div className="flex items-center justify-between">
             <label
               htmlFor="signin-remember"
               className="inline-flex items-center gap-2.5 cursor-pointer select-none group"
@@ -335,12 +335,12 @@ const SignInContent: React.FC = () => {
           </div>
 
           {/* Primary Submit Button */}
-          <div className="pt-1">
+          <div className="pt-0.5">
             <button
               id="signin-submit"
               type="submit"
               disabled={isLoading}
-              className="group w-full h-12 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-[0.99] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(255,0,62,0.55)] hover:shadow-[0_12px_28px_-10px_rgba(194,0,47,0.65)] flex items-center justify-center gap-2 transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="group w-full h-11 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] active:scale-[0.99] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(255,0,62,0.55)] hover:shadow-[0_12px_28px_-10px_rgba(194,0,47,0.65)] flex items-center justify-center gap-2 transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -361,7 +361,7 @@ const SignInContent: React.FC = () => {
         </form>
 
         {/* Divider */}
-        <div className="my-6 flex items-center gap-3">
+        <div className="my-4 flex items-center gap-3">
           <div className="h-px flex-1 bg-slate-200/80" />
           <span className="text-xs font-medium text-slate-400">Or continue with</span>
           <div className="h-px flex-1 bg-slate-200/80" />
@@ -377,7 +377,7 @@ const SignInContent: React.FC = () => {
             aria-label="Sign in with Apple"
             onClick={() => toast.info('Apple login coming soon!')}
             disabled={isLoading}
-            className="flex items-center justify-center h-11 w-12 shrink-0 rounded-xl border border-slate-200/90 bg-white text-[#0B1320] shadow-[0_1px_2px_rgba(11,25,44,0.04)] hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all duration-150 disabled:opacity-50"
+            className="flex items-center justify-center h-10 w-12 shrink-0 rounded-xl border border-slate-200/90 bg-white text-[#0B1320] shadow-[0_1px_2px_rgba(11,25,44,0.04)] hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all duration-150 disabled:opacity-50"
           >
             <svg
               className="w-[17px] h-[17px]"
@@ -395,14 +395,14 @@ const SignInContent: React.FC = () => {
             aria-label="Sign in with Facebook"
             onClick={() => toast.info('Facebook login coming soon!')}
             disabled={isLoading}
-            className="flex items-center justify-center h-11 w-12 shrink-0 rounded-xl border border-slate-200/90 bg-white text-[#1877F2] shadow-[0_1px_2px_rgba(11,25,44,0.04)] hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all duration-150 disabled:opacity-50"
+            className="flex items-center justify-center h-10 w-12 shrink-0 rounded-xl border border-slate-200/90 bg-white text-[#1877F2] shadow-[0_1px_2px_rgba(11,25,44,0.04)] hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all duration-150 disabled:opacity-50"
           >
             <FaceBookIcon className="w-4 h-4" />
           </button>
         </div>
 
         {/* Secondary Sign Up CTA */}
-        <p className="mt-7 text-center text-[13px] text-slate-500">
+        <p className="mt-5 text-center text-[13px] text-slate-500">
           Don&apos;t have an account?{' '}
           <Link
             href="/signup"

@@ -104,16 +104,43 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = ['user', 'created_at']  # These fields cannot be set by clients
 
     def create(self, validated_data):
+        from .pricing import evaluate_order_pricing
+
         # Pop out nested order items data before creating the order instance
         order_data = validated_data.pop('order_data')
 
-        # Prepare order_data with just id and quantity (you can expand here if needed)
+        # Prepare order_data with id and quantity
         order_data_with_prices = []
         for item in order_data:
             order_data_with_prices.append({
                 'id': item['id'],
                 'quantity': item['quantity'],
             })
+
+        raw_code = (validated_data.get('coupon_code') or '').strip().upper()
+        pricing = evaluate_order_pricing(
+            cart_items=order_data_with_prices,
+            promo_code=raw_code,
+        )
+
+        if raw_code and not pricing['valid']:
+            raise serializers.ValidationError({
+                'coupon_code': pricing['message'] or f"Promo code '{raw_code}' is invalid or inactive.",
+            })
+
+        validated_data['coupon_code'] = pricing['promo_code'] or None
+
+        # Persist authoritative server-side pricing snapshot inside billing_data
+        billing_data = dict(validated_data.get('billing_data') or {})
+        billing_data['_pricing'] = {
+            'subtotal': pricing['subtotal_lkr'],
+            'discount_amount': pricing['discount_lkr'],
+            'discount_label': pricing['applied_label'],
+            'promo_code': pricing['promo_code'],
+            'total': pricing['total_lkr'],
+            'currency': 'LKR',
+        }
+        validated_data['billing_data'] = billing_data
 
         # Attach cleaned order_data back to validated_data for order creation
         validated_data['order_data'] = order_data_with_prices
@@ -145,6 +172,7 @@ class OrderSerializer(serializers.ModelSerializer):
             products_map, images_map = _prefetch_products_and_images(pids)
 
         order_data_with_details = []
+        computed_subtotal = 0.0
         for item in raw_items:
             product_id, quantity = _extract_order_item(item)
             if product_id is None:
@@ -162,6 +190,7 @@ class OrderSerializer(serializers.ModelSerializer):
                     price = 0.0
                 name = (item.get('name') if isinstance(item, dict) else None) or f'Product #{product_id}'
 
+            computed_subtotal += price * quantity
             order_data_with_details.append({
                 'id': product_id,
                 'quantity': quantity,
@@ -171,4 +200,18 @@ class OrderSerializer(serializers.ModelSerializer):
             })
 
         representation['order_data'] = order_data_with_details
+
+        billing = instance.billing_data if isinstance(instance.billing_data, dict) else {}
+        stored_pricing = billing.get('_pricing') if isinstance(billing.get('_pricing'), dict) else None
+        if stored_pricing is not None:
+            representation['subtotal'] = float(stored_pricing.get('subtotal', computed_subtotal))
+            representation['discount_amount'] = float(stored_pricing.get('discount_amount', 0.0))
+            representation['discount_label'] = stored_pricing.get('discount_label', '')
+            representation['total'] = float(stored_pricing.get('total', computed_subtotal))
+        else:
+            representation['subtotal'] = round(computed_subtotal, 2)
+            representation['discount_amount'] = 0.0
+            representation['discount_label'] = ''
+            representation['total'] = round(computed_subtotal, 2)
+
         return representation

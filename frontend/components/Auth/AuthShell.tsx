@@ -122,9 +122,9 @@ const AuthShell: React.FC<AuthShellProps> = ({
       </aside>
 
       {/* Right Authentication Surface */}
-      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto px-5 py-6 sm:px-10 sm:py-8 lg:px-12 xl:px-16">
+      <section className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-full lg:overflow-y-auto px-5 py-4 sm:px-10 sm:py-5 lg:px-12 xl:px-14">
         {/* Top Utility Navigation */}
-        <header className="flex items-center justify-between gap-4">
+        <header className="flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 lg:hidden">
             <Link
               href="/"
@@ -165,12 +165,12 @@ const AuthShell: React.FC<AuthShellProps> = ({
         </header>
 
         {/* Centered Form Content */}
-        <div className="w-full max-w-[430px] mx-auto my-auto py-8 sm:py-10 auth-fade-up">
+        <div className="w-full max-w-[430px] mx-auto my-auto py-3 sm:py-4 auth-fade-up">
           {children}
         </div>
 
         {/* Footer Legal & Security Notice */}
-        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-slate-400 shrink-0">
           <span className="inline-flex items-center gap-1.5 text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-[#5CAA2E]" aria-hidden="true" />
             <span>Encrypted session</span>

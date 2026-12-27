@@ -132,7 +132,9 @@ export interface AIPromotionsResponse {
 export interface PromoValidationResponse {
   valid: boolean;
   promo_code: string;
+  subtotal_lkr?: number;
   discount_lkr: number;
+  total_lkr?: number;
   applied_label: string;
   message: string;
   tier_status: TierStatus;

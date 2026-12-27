@@ -275,7 +275,7 @@ export const createOrder = async (transactionData: any): Promise<any> => {
     }
   } catch (error) {
     console.error('Error:', error);
-    throw new Error('An error occurred while placing the order.');
+    throw formatApiError(error, 'An error occurred while placing the order.');
   }
 };
 

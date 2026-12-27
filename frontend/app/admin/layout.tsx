@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
 // Separate client component
 const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
-  const { role, loading, isAuthenticated } = useAuth();
+  const { role, loading, isAuthenticated, signingOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [error, setError] = useState<string | null>(null);
@@ -56,9 +56,9 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
     try {
       if (!loading) {
         if (!isAuthenticated) {
-          router.push('/signin');
+          router.replace('/signin');
         } else if (role !== 'admin' && role !== 'staff') {
-          router.push('/profile/dashboard');
+          router.replace('/profile/dashboard');
         }
       }
     } catch (err) {
@@ -104,26 +104,26 @@ const AdminLayoutClient: React.FC<AdminLayoutProps> = ({ children }) => {
     return children;
   }
 
-  // Show loading while authentication is being checked
-  if (loading || sidebarMenuItems.length === 0) {
+  // Show loading while authentication is being checked or redirecting to sign in
+  if (loading || signingOut || !isAuthenticated || sidebarMenuItems.length === 0) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center relative overflow-hidden">
-        {/* Elegant glowing background elements */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF003E]/5 blur-[100px] rounded-full opacity-60 animate-pulse"></div>
-        <div className="text-center relative z-10 p-8 rounded-3xl bg-white/60 backdrop-blur-2xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-          <div className="relative w-16 h-16 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-full border-2 border-slate-200/80"></div>
-            <div className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#ff003eeb] animate-spin shadow-[0_0_10px_rgba(224,92,11,0.2)]"></div>
-            <div className="absolute inset-2 rounded-full border-b-2 border-l-2 border-[#FF003E]/40 animate-spin animate-reverse" style={{ animationDirection: 'reverse' }}></div>
-          </div>
-          <p className="text-gray-800 font-semibold tracking-widest uppercase text-sm">Initializing System...</p>
+      <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="h-8 w-8 rounded-full border-2 border-slate-200 border-t-[#ff003eeb] animate-spin" />
+          <p className="text-sm font-medium text-slate-600">
+            {signingOut
+              ? 'Signing you out…'
+              : !isAuthenticated && !loading
+                ? 'Redirecting to sign in…'
+                : 'Initializing system…'}
+          </p>
         </div>
       </div>
     );
   }
 
-  // Redirect if not authenticated or not admin
-  if (!isAuthenticated || (role !== 'admin' && role !== 'staff')) {
+  // Show access restricted only for authenticated users without admin/staff role
+  if (role !== 'admin' && role !== 'staff') {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 blur-[100px] rounded-full opacity-70"></div>

@@ -50,6 +50,26 @@ def compute_order_summary(order) -> Dict[str, Any]:
         if title:
             titles.append(f"{title} x{qty}")
 
+    # Apply authoritative server-side discount snapshot (or evaluate coupon_code)
+    stored_pricing = billing.get("_pricing") if isinstance(billing.get("_pricing"), dict) else None
+    if stored_pricing is not None and stored_pricing.get("total") is not None:
+        try:
+            total = Decimal(str(stored_pricing["total"]))
+        except Exception:
+            pass
+    elif total > Decimal("0.00") and getattr(order, "coupon_code", None):
+        try:
+            from orders.pricing import evaluate_order_pricing
+
+            pricing = evaluate_order_pricing(
+                cart_items=items,
+                promo_code=str(order.coupon_code or ""),
+                subtotal_override=float(total),
+            )
+            total = Decimal(str(pricing["total_lkr"]))
+        except Exception:
+            pass
+
     # Fallback if billing_data carries an explicit total
     if total <= Decimal("0.00"):
         for key in ("total", "total_amount", "grand_total", "amount"):

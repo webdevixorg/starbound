@@ -378,103 +378,35 @@ class ValidatePromoCodeAPIView(APIView):
     throttle_classes = [AISalesAnonThrottle, AISalesUserThrottle]
 
     def post(self, request):
+        from orders.pricing import evaluate_order_pricing
+
         serializer = PromoValidationRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
         code = (data.get("promo_code") or "").strip().upper()
         cart_items = data.get("cart_items") or []
-
-        total_qty = sum(int(i.get("quantity", 1) or 1) for i in cart_items)
-        computed_subtotal = sum(
-            float(i.get("price", 0) or 0) * int(i.get("quantity", 1) or 1)
-            for i in cart_items
+        subtotal_override = (
+            float(data["subtotal_lkr"]) if data.get("subtotal_lkr") is not None else None
         )
-        subtotal = float(data.get("subtotal_lkr") if data.get("subtotal_lkr") is not None else computed_subtotal)
 
-        tier = evaluate_tiered_status(total_qty, subtotal)
-        tier_discount_lkr = round(subtotal * (tier["discount_percent"] / 100.0), 2)
-
-        promo_valid = False
-        promo_discount_lkr = 0.0
-        promo_label = ""
-        promo_percent = 0.0
-        message = ""
-
-        if code:
-            # 1. Check active ProductBundle promo codes
-            bundle = ProductBundle.objects.filter(promo_code__iexact=code, is_active=True).first()
-            if bundle and bundle.is_currently_valid():
-                pct = float(bundle.discount_percentage or Decimal("0"))
-                fixed = float(bundle.fixed_discount_lkr or Decimal("0"))
-                promo_discount_lkr = round((subtotal * pct / 100.0) + fixed, 2)
-                promo_percent = pct
-                promo_valid = True
-                promo_label = f"{bundle.bundle_name} ({code})"
-                message = f"Bundle code {code} applied!"
-            else:
-                # 2. Check active PromotionRule promo codes
-                rule = PromotionRule.objects.filter(
-                    Q(promo_code__iexact=code),
-                    is_active=True,
-                ).first()
-                if rule and subtotal >= float(rule.threshold_amount_lkr or Decimal("0")):
-                    pct = float(rule.discount_percentage or Decimal("0"))
-                    fixed = float(rule.discount_value_lkr or Decimal("0"))
-                    promo_discount_lkr = round((subtotal * pct / 100.0) + fixed, 2)
-                    promo_percent = pct
-                    promo_valid = True
-                    promo_label = f"{rule.rule_name} ({code})"
-                    message = f"Promo code {code} applied!"
-                elif code == "COMBO10" and total_qty >= 2:
-                    promo_percent = 10.0
-                    promo_discount_lkr = round(subtotal * 0.10, 2)
-                    promo_valid = True
-                    promo_label = "Smart Service Combo (COMBO10 — 10% Off)"
-                    message = "10% Smart Bundle discount applied!"
-                elif code == "COMBO10" and total_qty < 2:
-                    message = "Add at least 2 items to your cart to activate COMBO10."
-                elif code == "CREW5":
-                    promo_percent = 5.0
-                    promo_discount_lkr = round(subtotal * 0.05, 2)
-                    promo_valid = True
-                    promo_label = "Car Club Share Unlock (CREW5 — 5% Off)"
-                    message = "5% Social Share discount (CREW5) applied!"
-                elif code == "EXPRESS5":
-                    promo_percent = 5.0
-                    promo_discount_lkr = round(subtotal * 0.05, 2)
-                    promo_valid = True
-                    promo_label = "Priority Dispatch Voucher (EXPRESS5 — 5% Off)"
-                    message = "5% Priority Dispatch voucher applied!"
-                else:
-                    message = f"Promo code '{code}' is invalid or inactive."
-
-        # Choose the highest customer-favorable discount (or stack CREW5 + tiered up to 15% cap)
-        if promo_valid and code == "CREW5" and tier_discount_lkr > 0:
-            combined_pct = min(15.0, tier["discount_percent"] + promo_percent)
-            final_discount_lkr = round(subtotal * (combined_pct / 100.0), 2)
-            applied_label = f"{tier['label']} + {promo_label}"
-        elif promo_valid and promo_discount_lkr >= tier_discount_lkr:
-            final_discount_lkr = promo_discount_lkr
-            applied_label = promo_label
-        elif tier_discount_lkr > 0:
-            final_discount_lkr = tier_discount_lkr
-            applied_label = tier["label"]
-            if not code:
-                message = tier["label"]
-        else:
-            final_discount_lkr = 0.0
-            applied_label = ""
+        pricing = evaluate_order_pricing(
+            cart_items=cart_items,
+            promo_code=code,
+            subtotal_override=subtotal_override,
+        )
 
         return Response(
             {
-                "valid": promo_valid if code else True,
-                "promo_code": code if promo_valid else "",
-                "discount_lkr": round(min(subtotal, final_discount_lkr), 2),
-                "applied_label": applied_label,
-                "message": message,
-                "tier_status": tier,
-                "express_delivery_subsidized": bool(tier.get("express_delivery_subsidized")),
+                "valid": pricing["valid"],
+                "promo_code": pricing["promo_code"],
+                "subtotal_lkr": pricing["subtotal_lkr"],
+                "discount_lkr": pricing["discount_lkr"],
+                "total_lkr": pricing["total_lkr"],
+                "applied_label": pricing["applied_label"],
+                "message": pricing["message"],
+                "tier_status": pricing["tier_status"],
+                "express_delivery_subsidized": pricing["express_delivery_subsidized"],
             },
             status=status.HTTP_200_OK,
         )

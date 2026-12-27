@@ -9,7 +9,7 @@ import React, {
   useRef,
   ReactNode,
 } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { jwtDecode } from 'jwt-decode';
 import { User, AuthContextType, Profile } from '@/types/types';
 import { biDirectionalSyncVisits, fetchProfile } from '@/services/api';
@@ -30,8 +30,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const router = useRouter();
+  const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -170,10 +172,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (signingOut && pathname?.startsWith('/signin')) {
+      setSigningOut(false);
+    }
+  }, [signingOut, pathname]);
+
   const signin = (
     tokens: { access: string; refresh: string },
     options?: { noticeTitle?: string; noticeSubtitle?: string }
   ) => {
+    setSigningOut(false);
     localStorage.setItem('access_token', tokens.access);
     localStorage.setItem('refresh_token', tokens.refresh);
     setLoading(true);
@@ -197,6 +206,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const confirmSignOut = () => {
+    setSigningOut(true);
     dismissAuthNotice();
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
@@ -204,7 +214,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     setUser(null);
     setRole(null);
     setStaffType(null);
-    router.push('/signin');
+    router.replace('/signin');
   };
 
   return (
@@ -212,6 +222,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       value={{
         isAuthenticated,
         loading,
+        signingOut,
         user,
         profile,
         role,
