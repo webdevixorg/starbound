@@ -5,6 +5,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.filters import SearchFilter
 from django.shortcuts import get_object_or_404
 from django.db import transaction
+from django.db.models import Count, Q
 from .models import (
     SupplierInventory, ServiceCenterRequest, SupplierB2BOrder, SupplierWalkinSale, ServiceType,
     ServiceCenterProfile, StaffProfile, Vehicle, JobCard, TransactionLedger
@@ -12,7 +13,9 @@ from .models import (
 from .serializers import (
     SupplierInventorySerializer, WalkinSaleSerializer,
     ServiceCenterRequestSerializer, SupplierB2BOrderSerializer, ServiceTypeSerializer,
-    ServiceCenterProfileSerializer, StaffProfileSerializer, VehicleSerializer, JobCardSerializer, TransactionLedgerSerializer
+    ServiceCenterProfileSerializer, StaffProfileSerializer, VehicleSerializer, JobCardSerializer, TransactionLedgerSerializer,
+    StaffCreateSerializer, StaffUpdateSerializer, StaffPasswordChangeSerializer, StaffUsernameUpdateSerializer,
+    _split_full_name,
 )
 
 class IsSupplier(permissions.BasePermission):
@@ -553,6 +556,339 @@ class StaffDispatchViewSet(viewsets.ViewSet):
         
         return Response({'status': f'Request status updated to {new_status}'})
 
+def _staff_base_queryset():
+    return (
+        StaffProfile.objects.select_related('user')
+        .annotate(_assigned_requests_count=Count('assigned_requests'))
+        .order_by('full_name')
+    )
+
+
+def _generate_unique_username(full_name: str, staff_type: str) -> str:
+    import re
+    import uuid
+    from django.contrib.auth import get_user_model
+
+    User = get_user_model()
+    slug = re.sub(r'[^a-z0-9]+', '.', (full_name or '').strip().lower()).strip('.')
+    base = (slug or staff_type or 'staff')[:32]
+    if len(base) < 3:
+        base = f"{base}.staff"
+    candidate = base
+    counter = 1
+    while User.objects.filter(username__iexact=candidate).exists():
+        candidate = f"{base}{counter}"
+        counter += 1
+        if counter > 99:
+            candidate = f"{base}_{uuid.uuid4().hex[:6]}"
+            break
+    return candidate
+
+
+def _create_staff_member(data):
+    from django.contrib.auth import get_user_model
+
+    User = get_user_model()
+    serializer = StaffCreateSerializer(data=data)
+    serializer.is_valid(raise_exception=True)
+    validated = serializer.validated_data
+
+    full_name = validated['full_name']
+    staff_type = validated['staff_type']
+    username = validated.get('username') or _generate_unique_username(full_name, staff_type)
+    email = validated.get('email', '')
+    password = validated['password']
+    phone = validated.get('phone', '')
+    vehicle_number = validated.get('vehicle_number', '')
+    active_status = validated.get('active_status', True)
+    first_name, last_name = _split_full_name(full_name)
+
+    with transaction.atomic():
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+            is_staff=True,
+            is_active=active_status,
+        )
+        profile = StaffProfile.objects.create(
+            user=user,
+            full_name=full_name,
+            staff_type=staff_type,
+            phone=phone,
+            vehicle_number=vehicle_number,
+            active_status=active_status,
+        )
+    return _staff_base_queryset().get(pk=profile.pk)
+
+
+def _update_staff_member(profile: StaffProfile, data, acting_user):
+    serializer = StaffUpdateSerializer(data=data, context={'profile': profile})
+    serializer.is_valid(raise_exception=True)
+    validated = serializer.validated_data
+
+    if 'active_status' in validated and not validated['active_status']:
+        if acting_user and profile.user_id == acting_user.id:
+            raise ValidationError({'active_status': 'You cannot deactivate your own account.'})
+
+    user = profile.user
+    user_fields = []
+    profile_fields = []
+
+    if 'full_name' in validated:
+        profile.full_name = validated['full_name']
+        profile_fields.append('full_name')
+        first_name, last_name = _split_full_name(validated['full_name'])
+        user.first_name = first_name
+        user.last_name = last_name
+        user_fields.extend(['first_name', 'last_name'])
+
+    if 'username' in validated and validated['username'] != user.username:
+        user.username = validated['username']
+        user_fields.append('username')
+
+    if 'email' in validated and validated['email'] != user.email:
+        user.email = validated['email']
+        user_fields.append('email')
+
+    if 'staff_type' in validated:
+        profile.staff_type = validated['staff_type']
+        profile_fields.append('staff_type')
+
+    if 'phone' in validated:
+        profile.phone = validated['phone']
+        profile_fields.append('phone')
+
+    if 'vehicle_number' in validated:
+        profile.vehicle_number = validated['vehicle_number']
+        profile_fields.append('vehicle_number')
+
+    if 'active_status' in validated:
+        profile.active_status = validated['active_status']
+        profile_fields.append('active_status')
+        user.is_active = validated['active_status']
+        user_fields.append('is_active')
+
+    new_password = validated.get('new_password')
+    if new_password:
+        user.set_password(new_password)
+        user_fields.append('password')
+
+    if not user.is_staff:
+        user.is_staff = True
+        user_fields.append('is_staff')
+
+    with transaction.atomic():
+        if user_fields:
+            user.save(update_fields=list(dict.fromkeys(user_fields)))
+        if profile_fields:
+            profile.save(update_fields=list(dict.fromkeys(profile_fields)))
+
+    return _staff_base_queryset().get(pk=profile.pk)
+
+
+class AdminStaffViewSet(viewsets.ViewSet):
+    """Full admin staff management API: CRUD, username update, password change, status sync & bulk ops."""
+
+    permission_classes = [permissions.IsAuthenticated, permissions.IsAdminUser]
+
+    def _build_summary(self):
+        all_qs = StaffProfile.objects.select_related('user').all()
+        total = all_qs.count()
+        active = all_qs.filter(active_status=True, user__is_active=True).count()
+        by_role = {code: 0 for code, _ in StaffProfile.STAFF_TYPE_CHOICES}
+        for row in all_qs.values('staff_type').annotate(cnt=Count('id')):
+            by_role[row['staff_type']] = row['cnt']
+        return {
+            'total': total,
+            'active': active,
+            'inactive': max(0, total - active),
+            'by_role': by_role,
+        }
+
+    def list(self, request):
+        qs = _staff_base_queryset()
+        search = (request.query_params.get('search') or '').strip()
+        staff_type = (request.query_params.get('staff_type') or '').strip()
+        status_filter = (request.query_params.get('status') or '').strip().lower()
+        ordering = (request.query_params.get('ordering') or 'full_name').strip()
+
+        if search:
+            qs = qs.filter(
+                Q(full_name__icontains=search)
+                | Q(user__username__icontains=search)
+                | Q(user__email__icontains=search)
+                | Q(phone__icontains=search)
+                | Q(vehicle_number__icontains=search)
+            )
+        if staff_type and staff_type != 'all':
+            qs = qs.filter(staff_type=staff_type)
+        if status_filter == 'active':
+            qs = qs.filter(active_status=True, user__is_active=True)
+        elif status_filter == 'inactive':
+            qs = qs.filter(Q(active_status=False) | Q(user__is_active=False))
+
+        ordering_map = {
+            'full_name': 'full_name',
+            '-full_name': '-full_name',
+            'date_joined': 'user__date_joined',
+            '-date_joined': '-user__date_joined',
+            'last_login': 'user__last_login',
+            '-last_login': '-user__last_login',
+            'staff_type': 'staff_type',
+            'username': 'user__username',
+        }
+        qs = qs.order_by(ordering_map.get(ordering, 'full_name'))
+
+        serializer = StaffProfileSerializer(qs, many=True)
+        return Response({
+            'results': serializer.data,
+            'summary': self._build_summary(),
+        })
+
+    def create(self, request):
+        profile = _create_staff_member(request.data)
+        return Response(StaffProfileSerializer(profile).data, status=status.HTTP_201_CREATED)
+
+    def retrieve(self, request, pk=None):
+        profile = get_object_or_404(_staff_base_queryset(), pk=pk)
+        return Response(StaffProfileSerializer(profile).data)
+
+    def update(self, request, pk=None):
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+        updated = _update_staff_member(profile, request.data, request.user)
+        return Response(StaffProfileSerializer(updated).data)
+
+    def partial_update(self, request, pk=None):
+        return self.update(request, pk=pk)
+
+    def destroy(self, request, pk=None):
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+        if profile.user_id == request.user.id:
+            return Response(
+                {'error': 'You cannot delete your own account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        with transaction.atomic():
+            user = profile.user
+            profile.delete()
+            user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['post'], url_path='change-password')
+    def change_password(self, request, pk=None):
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+        serializer = StaffPasswordChangeSerializer(data=request.data, context={'profile': profile})
+        serializer.is_valid(raise_exception=True)
+
+        user = profile.user
+        user.set_password(serializer.validated_data['new_password'])
+        user.save(update_fields=['password'])
+
+        return Response({
+            'status': 'password_updated',
+            'message': f"Password updated for @{user.username}.",
+            'staff': StaffProfileSerializer(_staff_base_queryset().get(pk=profile.pk)).data,
+        })
+
+    @action(detail=True, methods=['post'], url_path='update-username')
+    def update_username(self, request, pk=None):
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+        serializer = StaffUsernameUpdateSerializer(data=request.data, context={'profile': profile})
+        serializer.is_valid(raise_exception=True)
+
+        user = profile.user
+        old_username = user.username
+        new_username = serializer.validated_data['username']
+        if new_username != old_username:
+            user.username = new_username
+            user.save(update_fields=['username'])
+
+        return Response({
+            'status': 'username_updated',
+            'old_username': old_username,
+            'username': new_username,
+            'message': f"Username updated from @{old_username} to @{new_username}.",
+            'staff': StaffProfileSerializer(_staff_base_queryset().get(pk=profile.pk)).data,
+        })
+
+    @action(detail=True, methods=['post'], url_path='toggle-status')
+    def toggle_status(self, request, pk=None):
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+        currently_active = bool(profile.active_status and profile.user.is_active)
+        next_active = not currently_active
+
+        if not next_active and profile.user_id == request.user.id:
+            return Response(
+                {'error': 'You cannot suspend your own account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            profile.active_status = next_active
+            profile.save(update_fields=['active_status'])
+            profile.user.is_active = next_active
+            profile.user.save(update_fields=['is_active'])
+
+        refreshed = _staff_base_queryset().get(pk=profile.pk)
+        return Response({
+            'status': 'activated' if next_active else 'suspended',
+            'staff': StaffProfileSerializer(refreshed).data,
+        })
+
+    @action(detail=False, methods=['post'], url_path='bulk-action')
+    def bulk_action(self, request):
+        action_name = (request.data.get('action') or '').strip().lower()
+        raw_ids = request.data.get('ids') or []
+        if not isinstance(raw_ids, list) or not raw_ids:
+            return Response({'error': 'Select at least one staff member.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        profiles = list(StaffProfile.objects.select_related('user').filter(pk__in=raw_ids))
+        if not profiles:
+            return Response({'error': 'No matching staff members found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        updated_count = 0
+        skipped_self = False
+
+        with transaction.atomic():
+            if action_name == 'activate':
+                for p in profiles:
+                    p.active_status = True
+                    p.save(update_fields=['active_status'])
+                    p.user.is_active = True
+                    p.user.save(update_fields=['is_active'])
+                    updated_count += 1
+            elif action_name == 'deactivate':
+                for p in profiles:
+                    if p.user_id == request.user.id:
+                        skipped_self = True
+                        continue
+                    p.active_status = False
+                    p.save(update_fields=['active_status'])
+                    p.user.is_active = False
+                    p.user.save(update_fields=['is_active'])
+                    updated_count += 1
+            elif action_name == 'change_role':
+                new_role = (request.data.get('staff_type') or '').strip()
+                valid_roles = {c[0] for c in StaffProfile.STAFF_TYPE_CHOICES}
+                if new_role not in valid_roles:
+                    return Response({'error': 'Invalid staff role selected.'}, status=status.HTTP_400_BAD_REQUEST)
+                for p in profiles:
+                    p.staff_type = new_role
+                    p.save(update_fields=['staff_type'])
+                    updated_count += 1
+            else:
+                return Response({'error': f"Unsupported bulk action '{action_name}'."}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response({
+            'updated_count': updated_count,
+            'skipped_self': skipped_self,
+            'summary': self._build_summary(),
+        })
+
+
 class AdminDashboardViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated, permissions.IsAdminUser]
 
@@ -565,54 +901,37 @@ class AdminDashboardViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get', 'post'], url_path='agents')
     def agents(self, request):
         if request.method == 'GET':
-            agents = StaffProfile.objects.all().order_by('full_name')
+            agents = _staff_base_queryset()
             serializer = StaffProfileSerializer(agents, many=True)
             return Response(serializer.data)
         elif request.method == 'POST':
-            from django.contrib.auth import get_user_model
-            import uuid
-            User = get_user_model()
-            
-            full_name = request.data.get('full_name')
-            staff_type = request.data.get('staff_type', 'delivery_agent')
-            phone = request.data.get('phone', '')
-            vehicle_number = request.data.get('vehicle_number', '')
-            
-            if not full_name:
-                return Response({'error': 'Full name is required'}, status=status.HTTP_400_BAD_REQUEST)
-                
-            with transaction.atomic():
-                username = f"{staff_type}_{uuid.uuid4().hex[:6]}"
-                # Create user with default password
-                user = User.objects.create_user(username=username, password='password123')
-                
-                profile = StaffProfile.objects.create(
-                    user=user,
-                    full_name=full_name,
-                    staff_type=staff_type,
-                    phone=phone,
-                    vehicle_number=vehicle_number,
-                    active_status=True
+            data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
+            if not data.get('password'):
+                return Response(
+                    {'password': ['An initial password (minimum 8 characters) is required.']},
+                    status=status.HTTP_400_BAD_REQUEST,
                 )
-                
-            serializer = StaffProfileSerializer(profile)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            profile = _create_staff_member(data)
+            return Response(StaffProfileSerializer(profile).data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=['put', 'patch', 'delete'], url_path='agents')
+    @action(detail=True, methods=['get', 'put', 'patch', 'delete'], url_path='agents')
     def agent_detail(self, request, pk=None):
-        profile = get_object_or_404(StaffProfile, pk=pk)
-        
+        profile = get_object_or_404(StaffProfile.objects.select_related('user'), pk=pk)
+
+        if request.method == 'GET':
+            return Response(StaffProfileSerializer(_staff_base_queryset().get(pk=profile.pk)).data)
+
         if request.method == 'DELETE':
-            user = profile.user
-            profile.delete()
-            user.delete()
+            if profile.user_id == request.user.id:
+                return Response({'error': 'You cannot delete your own account.'}, status=status.HTTP_400_BAD_REQUEST)
+            with transaction.atomic():
+                user = profile.user
+                profile.delete()
+                user.delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
-            
-        serializer = StaffProfileSerializer(profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        updated = _update_staff_member(profile, request.data, request.user)
+        return Response(StaffProfileSerializer(updated).data)
 
     @action(detail=False, methods=['get'], url_path='service-requests')
     def service_requests(self, request):

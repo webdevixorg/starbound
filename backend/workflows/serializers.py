@@ -27,12 +27,204 @@ class ServiceCenterProfileSerializer(serializers.ModelSerializer):
         model = ServiceCenterProfile
         fields = '__all__'
 
+import re
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password as django_validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+USERNAME_REGEX = re.compile(r'^[A-Za-z0-9_.@+-]{3,150}$')
+
+
+def _split_full_name(full_name: str):
+    parts = (full_name or '').strip().split(None, 1)
+    first_name = parts[0][:150] if parts else ''
+    last_name = parts[1][:150] if len(parts) > 1 else ''
+    return first_name, last_name
+
+
+def _validate_username_value(raw_username: str, exclude_user_id=None) -> str:
+    User = get_user_model()
+    username = (raw_username or '').strip()
+    if not username:
+        raise serializers.ValidationError('Username is required.')
+    if not USERNAME_REGEX.match(username):
+        raise serializers.ValidationError(
+            'Username must be 3–150 characters and contain only letters, numbers, or . _ @ + -'
+        )
+    qs = User.objects.filter(username__iexact=username)
+    if exclude_user_id is not None:
+        qs = qs.exclude(pk=exclude_user_id)
+    if qs.exists():
+        raise serializers.ValidationError(f"Username '{username}' is already in use.")
+    return username
+
+
+def _validate_email_value(raw_email: str, exclude_user_id=None) -> str:
+    User = get_user_model()
+    email = (raw_email or '').strip().lower()
+    if not email:
+        return ''
+    qs = User.objects.filter(email__iexact=email)
+    if exclude_user_id is not None:
+        qs = qs.exclude(pk=exclude_user_id)
+    if qs.exists():
+        raise serializers.ValidationError(f"Email '{email}' is already registered to another account.")
+    return email
+
+
+def _validate_password_value(raw_password: str, user=None) -> str:
+    password = raw_password or ''
+    if len(password) < 8:
+        raise serializers.ValidationError('Password must be at least 8 characters long.')
+    try:
+        django_validate_password(password, user=user)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError(list(exc.messages))
+    return password
+
+
 class StaffProfileSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source='user.id', read_only=True)
     username = serializers.CharField(source='user.username', read_only=True)
-    
+    email = serializers.EmailField(source='user.email', read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+    is_active = serializers.BooleanField(source='user.is_active', read_only=True)
+    is_staff = serializers.BooleanField(source='user.is_staff', read_only=True)
+    is_superuser = serializers.BooleanField(source='user.is_superuser', read_only=True)
+    date_joined = serializers.DateTimeField(source='user.date_joined', read_only=True)
+    last_login = serializers.DateTimeField(source='user.last_login', read_only=True)
+    staff_type_label = serializers.CharField(source='get_staff_type_display', read_only=True)
+    assigned_requests_count = serializers.SerializerMethodField()
+
     class Meta:
         model = StaffProfile
-        fields = '__all__'
+        fields = [
+            'id',
+            'user',
+            'user_id',
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'full_name',
+            'staff_type',
+            'staff_type_label',
+            'phone',
+            'vehicle_number',
+            'active_status',
+            'is_active',
+            'is_staff',
+            'is_superuser',
+            'date_joined',
+            'last_login',
+            'assigned_requests_count',
+        ]
+        read_only_fields = ['id', 'user']
+
+    def get_assigned_requests_count(self, obj) -> int:
+        annotated = getattr(obj, '_assigned_requests_count', None)
+        if annotated is not None:
+            return int(annotated)
+        return obj.assigned_requests.count()
+
+
+class StaffCreateSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=255)
+    username = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    password = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    staff_type = serializers.ChoiceField(
+        choices=[c[0] for c in StaffProfile.STAFF_TYPE_CHOICES],
+        default='delivery_agent',
+    )
+    phone = serializers.CharField(max_length=20, required=False, allow_blank=True, default='')
+    vehicle_number = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    active_status = serializers.BooleanField(required=False, default=True)
+
+    def validate_full_name(self, value):
+        cleaned = (value or '').strip()
+        if not cleaned:
+            raise serializers.ValidationError('Full name is required.')
+        return cleaned
+
+    def validate_username(self, value):
+        if not (value or '').strip():
+            return ''
+        return _validate_username_value(value)
+
+    def validate_email(self, value):
+        return _validate_email_value(value)
+
+    def validate_password(self, value):
+        return _validate_password_value(value)
+
+
+class StaffUpdateSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=255, required=False)
+    username = serializers.CharField(max_length=150, required=False)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    staff_type = serializers.ChoiceField(
+        choices=[c[0] for c in StaffProfile.STAFF_TYPE_CHOICES],
+        required=False,
+    )
+    phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    vehicle_number = serializers.CharField(max_length=50, required=False, allow_blank=True)
+    active_status = serializers.BooleanField(required=False)
+    new_password = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        max_length=128,
+    )
+
+    def validate_full_name(self, value):
+        cleaned = (value or '').strip()
+        if not cleaned:
+            raise serializers.ValidationError('Full name cannot be empty.')
+        return cleaned
+
+    def validate_username(self, value):
+        profile = self.context.get('profile')
+        exclude_id = profile.user_id if profile is not None else None
+        return _validate_username_value(value, exclude_user_id=exclude_id)
+
+    def validate_email(self, value):
+        profile = self.context.get('profile')
+        exclude_id = profile.user_id if profile is not None else None
+        return _validate_email_value(value, exclude_user_id=exclude_id)
+
+    def validate_new_password(self, value):
+        if not value:
+            return ''
+        profile = self.context.get('profile')
+        user = profile.user if profile is not None else None
+        return _validate_password_value(value, user=user)
+
+
+class StaffUsernameUpdateSerializer(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+
+    def validate_username(self, value):
+        profile = self.context.get('profile')
+        exclude_id = profile.user_id if profile is not None else None
+        return _validate_username_value(value, exclude_user_id=exclude_id)
+
+
+class StaffPasswordChangeSerializer(serializers.Serializer):
+    new_password = serializers.CharField(write_only=True, min_length=8, max_length=128)
+    confirm_password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        new_pw = attrs.get('new_password') or ''
+        confirm_pw = attrs.get('confirm_password')
+        if confirm_pw is not None and confirm_pw != '' and new_pw != confirm_pw:
+            raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
+        profile = self.context.get('profile')
+        user = profile.user if profile is not None else None
+        _validate_password_value(new_pw, user=user)
+        return attrs
+
 
 class SupplierInventorySerializer(serializers.ModelSerializer):
     available_for_sale = serializers.ReadOnlyField()
