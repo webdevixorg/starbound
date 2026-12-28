@@ -1,319 +1,1127 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Truck, MapPin, PackageCheck, Box, Clock, ChevronRight, CheckCircle2, Navigation, Building2 } from 'lucide-react';
-import axiosInstance from '@/services/AxiosInstance';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import {
+  Truck,
+  MapPin,
+  PackageCheck,
+  Box,
+  Clock,
+  ChevronRight,
+  CheckCircle2,
+  Navigation,
+  Building2,
+  Phone,
+  RefreshCw,
+  AlertTriangle,
+  Search,
+  LocateFixed,
+  ExternalLink,
+  Undo2,
+  Car,
+  UserCheck,
+  Warehouse,
+  Radio,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 import Skeleton from 'react-loading-skeleton';
 import 'react-toastify/dist/ReactToastify.css';
 import 'react-loading-skeleton/dist/skeleton.css';
+import {
+  type DeliveryRun,
+  type AgentProfile,
+  type AgentDispatchStats,
+  type GeoCoords,
+  fetchDispatchQueue,
+  fetchAgentSummary,
+  claimDeliveryRun,
+  releaseDeliveryRun,
+  markRunPickedUp,
+  markRunDelivered,
+  updateAgentProfile,
+  getNextStopInfo,
+  getPickupAddressText,
+  getDropoffAddressText,
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsEmbedUrl,
+} from '@/services/apiAgentDispatch';
 
-export default function StaffDashboard() {
-  return (
-    <>
-      <StaffDashboardContent />
-    </>
-  );
+type AgentTab = 'active' | 'available' | 'completed';
+type UrgencyFilter = 'all' | 'urgent' | 'standard';
+type GpsState = 'off' | 'locating' | 'active' | 'denied' | 'unsupported';
+
+function formatRelativeTime(isoDate: string): string {
+  const ts = Date.parse(isoDate);
+  if (Number.isNaN(ts)) return '—';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return new Date(ts).toLocaleDateString('en-LK', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-function StaffDashboardContent() {
-  const [runs, setRuns] = useState<any[]>([]);
+function formatSyncTime(date: Date | null): string {
+  if (!date) return 'Not synced';
+  return date.toLocaleTimeString('en-LK', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+function getStatusMeta(status: DeliveryRun['status']) {
+  switch (status) {
+    case 'pending':
+      return {
+        label: 'Awaiting Pickup Assignment',
+        badge: 'bg-amber-50 text-amber-800 border-amber-200',
+        bar: 'bg-amber-500',
+      };
+    case 'sourced':
+      return {
+        label: 'Ready at Supplier',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        bar: 'bg-emerald-500',
+      };
+    case 'assigned_to_staff':
+      return {
+        label: 'Head to Pickup',
+        badge: 'bg-blue-50 text-blue-700 border-blue-200',
+        bar: 'bg-blue-600',
+      };
+    case 'in_transit':
+      return {
+        label: 'In Transit to Drop-off',
+        badge: 'bg-orange-50 text-[#C2002F] border-orange-200',
+        bar: 'bg-[#C2002F]',
+      };
+    case 'delivered':
+      return {
+        label: 'Delivered',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        bar: 'bg-emerald-600',
+      };
+    default:
+      return {
+        label: status.replace(/_/g, ' '),
+        badge: 'bg-slate-100 text-slate-700 border-slate-200',
+        bar: 'bg-slate-400',
+      };
+  }
+}
+
+export default function StaffAgentDashboardPage() {
+  const [runs, setRuns] = useState<DeliveryRun[]>([]);
+  const [profile, setProfile] = useState<AgentProfile | null>(null);
+  const [summaryStats, setSummaryStats] = useState<AgentDispatchStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'available' | 'assigned'>('assigned');
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
 
-  useEffect(() => {
-    fetchRuns();
-  }, []);
+  const [activeTab, setActiveTab] = useState<AgentTab>('active');
+  const [urgencyFilter, setUrgencyFilter] = useState<UrgencyFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [dutyToggling, setDutyToggling] = useState(false);
 
-  const fetchRuns = async () => {
-    setLoading(true);
+  // Live Browser Geolocation State (real opt-in GPS)
+  const [gpsState, setGpsState] = useState<GpsState>('off');
+  const [coords, setCoords] = useState<GeoCoords | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+
+  const loadData = useCallback(async (opts?: { silent?: boolean }) => {
+    const isSilent = opts?.silent === true;
+    if (isSilent) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
     try {
-      const res = await axiosInstance.get('/staff/dispatch/queue/');
-      setRuns(res.data);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load delivery runs. Please try again.");
+      const [queueData, summaryData] = await Promise.all([
+        fetchDispatchQueue(),
+        fetchAgentSummary().catch(() => null),
+      ]);
+      setRuns(queueData);
+      if (summaryData) {
+        setProfile(summaryData.profile);
+        setSummaryStats(summaryData.stats);
+      }
+      setLastSyncedAt(new Date());
+    } catch (err: unknown) {
+      const apiError = (err as { response?: { data?: { error?: string; detail?: string } } })
+        ?.response?.data;
+      toast.error(apiError?.error || apiError?.detail || 'Failed to load delivery runs.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, []);
 
-  const handleAction = async (id: string, action: string) => {
-    setActionLoading(id);
-    try {
-      await axiosInstance.patch(`/staff/dispatch/${id}/${action}/`);
-      
-      if (action === 'assign') {
-        toast.success("Assignment taken successfully!");
-        setActiveTab('assigned');
-      } else if (action === 'pickup') {
-        toast.info("Package picked up. Please proceed to dropoff.");
-      } else if (action === 'deliver') {
-        toast.success("Package delivered successfully!");
+  useEffect(() => {
+    loadData();
+    const interval = setInterval(() => {
+      loadData({ silent: true });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [loadData]);
+
+  // Cleanup geolocation watcher on unmount
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
       }
-      
-      await fetchRuns();
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err.response?.data?.error || `Failed to perform ${action} action.`);
+    };
+  }, []);
+
+  const toggleLiveGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsState('unsupported');
+      toast.error('Geolocation is not supported by this browser.');
+      return;
+    }
+
+    if (gpsState === 'active' || gpsState === 'locating') {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+      setCoords(null);
+      setGpsState('off');
+      return;
+    }
+
+    setGpsState('locating');
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (position) => {
+        setCoords({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: Math.round(position.coords.accuracy),
+          updatedAt: Date.now(),
+        });
+        setGpsState('active');
+      },
+      (error) => {
+        if (watchIdRef.current !== null) {
+          navigator.geolocation.clearWatch(watchIdRef.current);
+          watchIdRef.current = null;
+        }
+        if (error.code === error.PERMISSION_DENIED) {
+          setGpsState('denied');
+          toast.error('Location permission was denied. Enable GPS in browser settings for live route origin.');
+        } else {
+          setGpsState('off');
+          toast.error('Unable to acquire GPS signal right now.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+    );
+  };
+
+  const handleToggleDutyStatus = async () => {
+    if (!profile) return;
+    setDutyToggling(true);
+    try {
+      const updated = await updateAgentProfile({ active_status: !profile.active_status });
+      setProfile(updated);
+      toast.success(
+        updated.active_status ? 'You are now On Duty for deliveries.' : 'You are now Off Duty.'
+      );
+    } catch (err: unknown) {
+      const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data;
+      toast.error(apiError?.error || 'Could not update duty status.');
     } finally {
-      setActionLoading(null);
+      setDutyToggling(false);
     }
   };
 
-  const availableRuns = runs.filter((run) => !run.assigned_staff);
-  const assignedRuns = runs.filter((run) => run.assigned_staff);
+  const handleRunAction = async (
+    runId: string,
+    action: 'assign' | 'unassign' | 'pickup' | 'deliver'
+  ) => {
+    setActionLoadingId(runId);
+    try {
+      if (action === 'assign') {
+        await claimDeliveryRun(runId);
+        toast.success('Run claimed! Head to the pickup location.');
+        setActiveTab('active');
+        setSelectedRunId(runId);
+      } else if (action === 'unassign') {
+        await releaseDeliveryRun(runId);
+        toast.info('Run released back to the available dispatch queue.');
+      } else if (action === 'pickup') {
+        await markRunPickedUp(runId);
+        toast.success('Pickup confirmed! Proceed to the service center drop-off.');
+        setSelectedRunId(runId);
+      } else if (action === 'deliver') {
+        await markRunDelivered(runId);
+        toast.success('Delivery confirmed! Great work.');
+      }
+      await loadData({ silent: true });
+    } catch (err: unknown) {
+      const apiError = (err as { response?: { data?: { error?: string; detail?: string } } })
+        ?.response?.data;
+      toast.error(apiError?.error || apiError?.detail || `Failed to complete ${action} action.`);
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
 
-  const displayedRuns = activeTab === 'available' ? availableRuns : assignedRuns;
+  // Partition runs strictly from real status & assignment fields
+  const activeRuns = useMemo(
+    () =>
+      runs.filter(
+        (r) =>
+          r.assigned_staff !== null &&
+          (r.status === 'assigned_to_staff' || r.status === 'in_transit')
+      ),
+    [runs]
+  );
+
+  const availableRuns = useMemo(
+    () =>
+      runs.filter(
+        (r) =>
+          r.assigned_staff === null &&
+          !r.third_party_delivery &&
+          (r.status === 'pending' || r.status === 'sourced')
+      ),
+    [runs]
+  );
+
+  const completedRuns = useMemo(
+    () => runs.filter((r) => r.status === 'delivered'),
+    [runs]
+  );
+
+  // Keep selected active run synced with available active runs
+  const focusedRun = useMemo(() => {
+    if (activeRuns.length === 0) return null;
+    if (selectedRunId) {
+      const match = activeRuns.find((r) => r.id === selectedRunId);
+      if (match) return match;
+    }
+    // Prioritize in_transit runs first, then urgent runs
+    return (
+      activeRuns.find((r) => r.status === 'in_transit') ||
+      activeRuns.find((r) => r.urgency === 'urgent') ||
+      activeRuns[0]
+    );
+  }, [activeRuns, selectedRunId]);
+
+  const tabRuns = useMemo(() => {
+    const base =
+      activeTab === 'active'
+        ? activeRuns
+        : activeTab === 'available'
+          ? availableRuns
+          : completedRuns;
+
+    const q = searchQuery.trim().toLowerCase();
+    return base.filter((run) => {
+      if (urgencyFilter !== 'all' && run.urgency !== urgencyFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        run.id,
+        run.part_name,
+        run.oem_or_sku,
+        run.vehicle_ref,
+        run.service_center_name,
+        run.service_center_details?.center_name,
+        run.service_center_details?.address,
+        run.service_center_details?.city,
+        run.pickup_details?.name,
+        run.pickup_details?.address,
+        run.job_card_summary?.vehicle?.license_plate,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [activeTab, activeRuns, availableRuns, completedRuns, urgencyFilter, searchQuery]);
+
+  // Live KPI metrics (prefer server summary, fall back cleanly to loaded queue counts)
+  const kpis = useMemo(() => {
+    const pendingPickup =
+      summaryStats?.assigned_pending_pickup ??
+      activeRuns.filter((r) => r.status === 'assigned_to_staff').length;
+    const inTransit =
+      summaryStats?.in_transit ??
+      activeRuns.filter((r) => r.status === 'in_transit').length;
+    const availableCount = summaryStats?.available_to_claim ?? availableRuns.length;
+    const deliveredTotal = summaryStats?.delivered_total ?? completedRuns.length;
+    const urgentCount =
+      summaryStats?.urgent_active ??
+      [...activeRuns, ...availableRuns].filter((r) => r.urgency === 'urgent').length;
+    return { pendingPickup, inTransit, availableCount, deliveredTotal, urgentCount };
+  }, [summaryStats, activeRuns, availableRuns, completedRuns]);
+
+  const focusedNextStop = focusedRun ? getNextStopInfo(focusedRun) : null;
+  const focusedMapEmbedUrl = focusedNextStop ? buildGoogleMapsEmbedUrl(focusedNextStop.query) : '';
+  const focusedDirectionsUrl = focusedRun && focusedNextStop
+    ? buildGoogleMapsDirectionsUrl(
+        focusedNextStop.query,
+        coords,
+        focusedNextStop.type === 'dropoff' ? getPickupAddressText(focusedRun) : undefined
+      )
+    : '';
 
   return (
-    <div className="space-y-8 pb-10">
-      
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3">
-            <div className="bg-orange-100 p-2 rounded-xl">
-              <Truck className="w-8 h-8 text-[#C2002F]" />
+    <div className="space-y-6 pb-12">
+      {/* Header & Live Agent Status Bar */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start gap-4">
+            <div className="bg-gradient-to-br from-[#C2002F] to-orange-600 p-3 rounded-2xl shadow-md shadow-red-600/20 shrink-0">
+              <Truck className="w-7 h-7 text-white" />
             </div>
-            Delivery Agent Runs
-          </h1>
-          <p className="text-gray-500 mt-2 font-medium">Manage your pickups and deliveries in real-time.</p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  Delivery Agent Runs
+                </h1>
+                {profile?.vehicle_number && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+                    <Car className="w-3.5 h-3.5 text-slate-500" />
+                    {profile.vehicle_number}
+                  </span>
+                )}
+              </div>
+              <p className="text-slate-500 text-sm mt-1">
+                {profile?.full_name
+                  ? `Signed in as ${profile.full_name} • Live dispatch queue synced at ${formatSyncTime(lastSyncedAt)}`
+                  : `Live pickup & drop-off dispatch queue • Synced at ${formatSyncTime(lastSyncedAt)}`}
+              </p>
+            </div>
+          </div>
+
+          {/* Controls: Duty Toggle, Live GPS Toggle, Refresh */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {profile && (
+              <button
+                type="button"
+                onClick={handleToggleDutyStatus}
+                disabled={dutyToggling}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all disabled:opacity-60 ${
+                  profile.active_status
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    profile.active_status ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                  }`}
+                />
+                {dutyToggling ? 'Updating...' : profile.active_status ? 'On Duty' : 'Off Duty'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleLiveGps}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                gpsState === 'active'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+                  : gpsState === 'locating'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+              title="Use your device GPS as the starting origin for Google Maps turn-by-turn directions"
+            >
+              <LocateFixed
+                className={`w-4 h-4 ${gpsState === 'locating' ? 'animate-spin' : ''}`}
+              />
+              {gpsState === 'active'
+                ? `GPS Live (±${coords?.accuracy ?? 0}m)`
+                : gpsState === 'locating'
+                  ? 'Locating GPS...'
+                  : gpsState === 'denied'
+                    ? 'GPS Denied'
+                    : 'Enable Live GPS'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => loadData({ silent: true })}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        {/* Live KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
+          <div className="rounded-2xl bg-blue-50/70 border border-blue-100 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+              Pending Pickup
+            </p>
+            <p className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? '—' : kpis.pendingPickup}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-orange-50/70 border border-orange-100 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#C2002F]">
+              In Transit
+            </p>
+            <p className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? '—' : kpis.inTransit}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+              Available Queue
+            </p>
+            <div className="flex items-baseline gap-2 mt-1">
+              <p className="text-2xl font-black text-slate-900">
+                {loading ? '—' : kpis.availableCount}
+              </p>
+              {kpis.urgentCount > 0 && (
+                <span className="text-[11px] font-bold text-red-600 flex items-center gap-0.5">
+                  <AlertTriangle className="w-3 h-3" /> {kpis.urgentCount} urgent
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-slate-50 border border-slate-200/70 p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              Completed Runs
+            </p>
+            <p className="text-2xl font-black text-slate-900 mt-1">
+              {loading ? '—' : kpis.deliveredTotal}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Mocked Routing Map */}
-      {assignedRuns.length > 0 && (
-        <div className="bg-slate-900 rounded-3xl p-6 relative overflow-hidden shadow-xl border border-slate-800">
-          {/* Map Background Pattern */}
-          <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '24px 24px' }}></div>
-          
-          <div className="relative z-10 flex flex-col md:flex-row gap-6">
-            <div className="flex-1 bg-slate-800/80 rounded-2xl p-4 border border-slate-700/50 backdrop-blur-sm relative min-h-[250px] flex items-center justify-center overflow-hidden">
-              <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-              
-              {/* Route SVG */}
-              <svg className="absolute w-full h-full pointer-events-none" preserveAspectRatio="none">
-                <path d="M 100,120 Q 250,50 400,150 T 700,100" fill="none" stroke="rgba(224, 92, 11, 0.4)" strokeWidth="4" strokeDasharray="8 8" className="animate-[dash_20s_linear_infinite]" />
-              </svg>
-
-              {/* Waypoints */}
-              <div className="absolute top-[100px] left-[80px] flex flex-col items-center group">
-                <div className="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center shadow-lg relative z-10 border-2 border-slate-900">
-                  <Building2 className="w-4 h-4 text-slate-800" />
-                </div>
-                <div className="bg-white px-2 py-1 rounded text-[10px] font-bold mt-1 opacity-0 group-hover:opacity-100 transition-opacity absolute top-10 whitespace-nowrap shadow-md">Supplier Hub</div>
-              </div>
-
-              <div className="absolute top-[135px] left-[385px] flex flex-col items-center">
-                <div className="w-4 h-4 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(224,92,11,0.8)] relative z-10 ring-4 ring-slate-900">
-                  <div className="absolute inset-0 rounded-full bg-orange-500 animate-ping"></div>
-                </div>
-                <div className="bg-slate-800 text-white px-2 py-1 rounded text-[10px] font-bold mt-2 absolute top-4 whitespace-nowrap shadow-md border border-slate-700 flex items-center gap-1">
-                  <Truck className="w-3 h-3 text-orange-400" /> You are here
-                </div>
-              </div>
-
-              <div className="absolute top-[85px] left-[685px] flex flex-col items-center group">
-                <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg relative z-10 border-2 border-slate-900">
-                  <MapPin className="w-4 h-4 text-white" />
-                </div>
-                <div className="bg-white px-2 py-1 rounded text-[10px] font-bold mt-1 opacity-0 group-hover:opacity-100 transition-opacity absolute top-10 whitespace-nowrap shadow-md text-emerald-700">Dropoff Point</div>
-              </div>
+      {/* Live Route & Navigation Panel (shown whenever the agent has at least one active run) */}
+      {focusedRun && focusedNextStop && (
+        <div className="bg-slate-950 rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-800 text-white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <Navigation className="w-5 h-5 text-orange-400" />
+              <h2 className="font-bold text-lg">Live Route Navigation</h2>
+              <span className="text-xs font-mono bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md border border-slate-700">
+                #{focusedRun.id.substring(0, 8).toUpperCase()}
+              </span>
             </div>
 
-            <div className="w-full md:w-64 space-y-4">
-              <h3 className="text-white font-bold text-lg flex items-center gap-2">
-                <Navigation className="w-5 h-5 text-orange-500" /> Current Route
-              </h3>
-              
-              <div className="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50">
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Next Stop</p>
-                <p className="text-white font-medium text-sm line-clamp-1">{assignedRuns[0]?.service_center?.center_name || 'Service Center'}</p>
-                <div className="flex items-center gap-2 mt-3 text-xs font-medium text-slate-300">
-                  <Clock className="w-4 h-4 text-orange-500" />
-                  <span>Est. Arrival: 14 mins</span>
+            {activeRuns.length > 1 && (
+              <div className="flex items-center gap-2">
+                <label htmlFor="active-route-selector" className="text-xs text-slate-400 font-semibold">
+                  Route Stop:
+                </label>
+                <select
+                  id="active-route-selector"
+                  value={focusedRun.id}
+                  onChange={(e) => setSelectedRunId(e.target.value)}
+                  className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                >
+                  {activeRuns.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      #{r.id.substring(0, 8).toUpperCase()} — {r.part_name} (
+                      {r.status === 'in_transit' ? 'Drop-off' : 'Pickup'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Real Interactive Google Maps Embed */}
+            <div className="lg:col-span-8 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 min-h-[280px] relative">
+              <iframe
+                title={`Map for ${focusedNextStop.name}`}
+                src={focusedMapEmbedUrl}
+                className="w-full h-full min-h-[280px] border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              {coords && (
+                <div className="absolute bottom-3 left-3 bg-slate-950/90 backdrop-blur-md text-[11px] font-mono text-emerald-300 px-2.5 py-1 rounded-lg border border-slate-700 flex items-center gap-1.5">
+                  <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
+                  GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
+                </div>
+              )}
+            </div>
+
+            {/* Real Next Stop Details + Action Controls */}
+            <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                {/* 3-Step Real Progress Indicator */}
+                <div className="bg-slate-900 rounded-2xl p-3.5 border border-slate-800">
+                  <div className="flex items-center justify-between text-[11px] font-bold mb-2">
+                    <span className="text-emerald-400">1. Claimed</span>
+                    <span
+                      className={
+                        focusedRun.status === 'in_transit'
+                          ? 'text-emerald-400'
+                          : 'text-orange-400'
+                      }
+                    >
+                      2. Picked Up
+                    </span>
+                    <span className="text-slate-500">3. Delivered</span>
+                  </div>
+                  <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        focusedRun.status === 'in_transit'
+                          ? 'w-2/3 bg-gradient-to-r from-emerald-500 to-orange-500'
+                          : 'w-1/3 bg-blue-500'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                {/* Next Stop Card */}
+                <div className="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-orange-400">
+                      Next Stop • {focusedNextStop.label}
+                    </span>
+                    {focusedRun.urgency === 'urgent' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40">
+                        URGENT
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="text-white font-bold text-base leading-snug">
+                      {focusedNextStop.name}
+                    </p>
+                    <p className="text-slate-400 text-xs mt-1">
+                      {focusedNextStop.address || 'Address not specified on profile'}
+                    </p>
+                  </div>
+
+                  {(focusedNextStop.contactName || focusedNextStop.phone) && (
+                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-300 truncate">
+                        Contact: {focusedNextStop.contactName || 'Desk'}
+                      </span>
+                      {focusedNextStop.phone && (
+                        <a
+                          href={`tel:${focusedNextStop.phone}`}
+                          className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-bold shrink-0"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                          {focusedNextStop.phone}
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                    <span className="truncate">
+                      Part: <strong className="text-slate-200">{focusedRun.part_name}</strong>
+                    </span>
+                    <span className="font-mono text-slate-300 shrink-0 ml-2">
+                      Qty {focusedRun.quantity}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-lg shadow-orange-500/20">
-                Open in Maps
-              </button>
+              {/* Navigation & Direct Action Buttons */}
+              <div className="space-y-2.5">
+                <a
+                  href={focusedDirectionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded-xl text-sm transition-colors shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2"
+                >
+                  <Navigation className="w-4 h-4" />
+                  Navigate in Google Maps
+                  <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+                </a>
+
+                {focusedRun.status === 'assigned_to_staff' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleRunAction(focusedRun.id, 'pickup')}
+                    disabled={actionLoadingId === focusedRun.id}
+                    className="w-full bg-white text-slate-950 hover:bg-slate-100 font-bold py-2.5 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <PackageCheck className="w-4 h-4" />
+                    {actionLoadingId === focusedRun.id ? 'Updating...' : 'Confirm Pickup'}
+                  </button>
+                ) : focusedRun.status === 'in_transit' ? (
+                  <button
+                    type="button"
+                    onClick={() => handleRunAction(focusedRun.id, 'deliver')}
+                    disabled={actionLoadingId === focusedRun.id}
+                    className="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    {actionLoadingId === focusedRun.id ? 'Updating...' : 'Confirm Delivery'}
+                  </button>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>
       )}
 
-
-      {/* Tabs */}
-      <div className="flex gap-2 p-1 bg-gray-100/80 rounded-2xl w-fit">
-        <button
-          onClick={() => setActiveTab('assigned')}
-          className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 ${
-            activeTab === 'assigned'
-              ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-900/5'
-              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
-          }`}
-        >
-          My Runs
-          {assignedRuns.length > 0 && (
-            <span className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${activeTab === 'assigned' ? 'bg-orange-100 text-orange-700' : 'bg-gray-200 text-gray-600'}`}>
-              {assignedRuns.length}
+      {/* Tabs + Search & Urgency Filter */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab('active')}
+            className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+              activeTab === 'active'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            My Active Runs
+            <span
+              className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${
+                activeTab === 'active'
+                  ? 'bg-orange-100 text-[#C2002F]'
+                  : 'bg-slate-300/70 text-slate-700'
+              }`}
+            >
+              {activeRuns.length}
             </span>
-          )}
-        </button>
-        <button
-          onClick={() => setActiveTab('available')}
-          className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 ${
-            activeTab === 'available'
-              ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-900/5'
-              : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
-          }`}
-        >
-          Available to Claim
-          {availableRuns.length > 0 && (
-            <span className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${activeTab === 'available' ? 'bg-orange-100 text-orange-700' : 'bg-gray-200 text-gray-600'}`}>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('available')}
+            className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+              activeTab === 'available'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Available to Claim
+            <span
+              className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${
+                activeTab === 'available'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-slate-300/70 text-slate-700'
+              }`}
+            >
               {availableRuns.length}
             </span>
-          )}
-        </button>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('completed')}
+            className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+              activeTab === 'completed'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Completed
+            <span
+              className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${
+                activeTab === 'completed'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-300/70 text-slate-700'
+              }`}
+            >
+              {completedRuns.length}
+            </span>
+          </button>
+        </div>
+
+        {/* Search + Urgency Filter */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 sm:flex-initial">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search part, SKU, center, supplier..."
+              className="w-full sm:w-64 pl-9 pr-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C2002F]/20 focus:border-[#C2002F]"
+            />
+          </div>
+
+          <select
+            aria-label="Filter by urgency"
+            value={urgencyFilter}
+            onChange={(e) => setUrgencyFilter(e.target.value as UrgencyFilter)}
+            className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C2002F]/20 focus:border-[#C2002F]"
+          >
+            <option value="all">All Priorities</option>
+            <option value="urgent">Urgent Only</option>
+            <option value="standard">Standard Only</option>
+          </select>
+        </div>
       </div>
 
-      {/* List */}
+      {/* Runs List */}
       <div className="space-y-4">
         {loading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 space-y-4">
-              <Skeleton height={24} width="60%" className="rounded-lg mb-2" />
-              <Skeleton height={20} width="40%" className="rounded-lg" />
-              <Skeleton height={60} className="rounded-xl mt-4" />
-              <Skeleton height={44} className="rounded-xl mt-4" />
-            </div>
-          ))
-        ) : displayedRuns.length === 0 ? (
-          <div className="bg-white border border-gray-100 rounded-3xl py-16 px-6 text-center shadow-sm flex flex-col items-center justify-center">
-            <div className="bg-gray-50 p-4 rounded-full mb-4">
-              <Box className="w-12 h-12 text-gray-400" />
-            </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-2">No runs found</h3>
-            <p className="text-gray-500 max-w-md mx-auto">
-              {activeTab === 'available' 
-                ? "There are currently no available runs in the queue. Check back later." 
-                : "You don't have any assigned runs right now. Check the Available tab to claim one."}
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
-            {displayedRuns.map((run: any) => (
-              <div 
-                key={run.id} 
-                className="bg-white rounded-3xl shadow-[0_2px_10px_-4px_rgba(0,0,0,0.1)] border border-gray-100/50 p-6 flex flex-col hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 relative overflow-hidden group"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 space-y-4"
               >
-                {/* Status Indicator Bar */}
-                <div className={`absolute top-0 left-0 w-1.5 h-full ${run.assigned_staff ? 'bg-[#ff003eeb]' : 'bg-emerald-500'}`} />
-
-                <div className="flex justify-between items-start mb-6">
-                  <div>
-                    <h3 className="font-bold text-gray-900 text-lg sm:text-xl line-clamp-1">{run.part_name}</h3>
-                    <div className="flex items-center gap-2 mt-1 text-sm text-gray-500">
-                      <span className="font-mono bg-gray-100 px-2 py-0.5 rounded-md">#{run.id.substring(0, 8).toUpperCase()}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1 font-medium"><Box className="w-4 h-4"/> Qty: {run.quantity}</span>
-                    </div>
-                  </div>
-                  {run.assigned_staff ? (
-                    <span className="bg-orange-50 text-[#C2002F] text-xs font-bold px-3 py-1.5 rounded-full border border-orange-100 whitespace-nowrap">
-                      ASSIGNED
-                    </span>
-                  ) : (
-                    <span className="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-100 whitespace-nowrap">
-                      AVAILABLE
-                    </span>
-                  )}
-                </div>
-                
-                <div className="flex-1 flex flex-col gap-3 relative">
-                  {/* Connect Line */}
-                  <div className="absolute left-4 top-5 bottom-5 w-0.5 bg-gray-200 z-0"></div>
-
-                  <div className="flex items-start gap-4 z-10">
-                    <div className="bg-gray-900 rounded-full p-2 ring-4 ring-white">
-                      <MapPin className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="pt-1.5">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-0.5">Pickup From</p>
-                      <p className="text-sm font-medium text-gray-900">Supplier Location</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-start gap-4 z-10 pt-2">
-                    <div className="bg-[#ff003eeb] rounded-full p-2 ring-4 ring-white">
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="pt-1.5">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-0.5">Deliver To</p>
-                      <p className="text-sm font-medium text-gray-900">{run.service_center?.center_name || 'Service Center'}</p>
-                      {run.service_center?.address && (
-                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{run.service_center.address}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-8 pt-4 border-t border-gray-100">
-                  {!run.assigned_staff ? (
-                    <button 
-                      onClick={() => handleAction(run.id, 'assign')}
-                      disabled={actionLoading === run.id}
-                      className="w-full bg-[#ff003eeb] hover:bg-[#c24e09] text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed group/btn"
-                    >
-                      {actionLoading === run.id ? (
-                        <Clock className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <>Take Assignment <ChevronRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" /></>
-                      )}
-                    </button>
-                  ) : run.status === 'assigned_to_staff' ? (
-                    <button 
-                      onClick={() => handleAction(run.id, 'pickup')}
-                      disabled={actionLoading === run.id}
-                      className="w-full bg-gray-900 hover:bg-black text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
-                      {actionLoading === run.id ? (
-                        <Clock className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <><PackageCheck className="w-5 h-5" /> Mark Picked Up</>
-                      )}
-                    </button>
-                  ) : run.status === 'sourced' ? (
-                    <button 
-                      onClick={() => handleAction(run.id, 'deliver')}
-                      disabled={actionLoading === run.id}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
-                      {actionLoading === run.id ? (
-                        <Clock className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <><CheckCircle2 className="w-5 h-5" /> Mark Delivered</>
-                      )}
-                    </button>
-                  ) : run.status === 'delivered' ? (
-                    <div className="w-full bg-gray-50 text-emerald-600 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 border border-emerald-100">
-                      <CheckCircle2 className="w-5 h-5" /> Completed
-                    </div>
-                  ) : (
-                    <div className="w-full text-center text-sm font-bold text-gray-500 py-3 bg-gray-50 rounded-2xl border border-gray-100">
-                      Processing...
-                    </div>
-                  )}
-                </div>
+                <Skeleton height={24} width="65%" className="rounded-lg" />
+                <Skeleton height={18} width="45%" className="rounded-lg" />
+                <Skeleton height={72} className="rounded-xl" />
+                <Skeleton height={44} className="rounded-xl" />
               </div>
             ))}
+          </div>
+        ) : tabRuns.length === 0 ? (
+          <div className="bg-white border border-slate-200/80 rounded-3xl py-16 px-6 text-center shadow-sm flex flex-col items-center justify-center">
+            <div className="bg-slate-50 p-4 rounded-full mb-4 border border-slate-100">
+              <Box className="w-10 h-10 text-slate-400" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-900 mb-1.5">
+              {searchQuery || urgencyFilter !== 'all'
+                ? 'No matching delivery runs'
+                : activeTab === 'available'
+                  ? 'No unassigned runs available'
+                  : activeTab === 'active'
+                    ? 'No active delivery runs'
+                    : 'No completed deliveries yet'}
+            </h3>
+            <p className="text-slate-500 text-sm max-w-md mx-auto">
+              {searchQuery || urgencyFilter !== 'all'
+                ? 'Try clearing your search text or switching the priority filter.'
+                : activeTab === 'available'
+                  ? 'New sourced part requests from service centers will appear here automatically.'
+                  : activeTab === 'active'
+                    ? 'Check the "Available to Claim" tab to pick up a new delivery run.'
+                    : 'Once you mark a delivery as completed, it will appear in your history here.'}
+            </p>
+            {activeTab === 'active' && availableRuns.length > 0 && !searchQuery && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('available')}
+                className="mt-5 px-5 py-2.5 rounded-xl bg-[#C2002F] hover:bg-[#a30027] text-white font-bold text-sm transition-colors"
+              >
+                View {availableRuns.length} Available Run{availableRuns.length > 1 ? 's' : ''}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {tabRuns.map((run) => {
+              const statusMeta = getStatusMeta(run.status);
+              const pickup = run.pickup_details;
+              const dropoff = run.service_center_details;
+              const nextStop = getNextStopInfo(run);
+              const isBusy = actionLoadingId === run.id;
+              const isFocused = focusedRun?.id === run.id;
+              const vehicleLabel = run.job_card_summary?.vehicle
+                ? `${run.job_card_summary.vehicle.year} ${run.job_card_summary.vehicle.make} ${run.job_card_summary.vehicle.model} (${run.job_card_summary.vehicle.license_plate})`
+                : run.vehicle_ref || '';
+
+              const directionsHref = buildGoogleMapsDirectionsUrl(
+                nextStop.query,
+                coords,
+                run.status === 'in_transit' ? getPickupAddressText(run) : undefined
+              );
+
+              return (
+                <div
+                  key={run.id}
+                  className={`bg-white rounded-3xl border p-6 flex flex-col justify-between transition-all duration-200 relative overflow-hidden shadow-sm hover:shadow-md ${
+                    isFocused
+                      ? 'border-orange-400 ring-2 ring-orange-500/15'
+                      : 'border-slate-200/80'
+                  }`}
+                >
+                  {/* Left Status Accent Bar */}
+                  <div className={`absolute top-0 left-0 w-1.5 h-full ${statusMeta.bar}`} />
+
+                  <div>
+                    {/* Card Header */}
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                            #{run.id.substring(0, 8).toUpperCase()}
+                          </span>
+                          {run.urgency === 'urgent' && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-red-50 text-red-700 border border-red-200">
+                              <AlertTriangle className="w-3 h-3" />
+                              URGENT
+                            </span>
+                          )}
+                          <span className="text-xs text-slate-400 font-medium flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatRelativeTime(run.created_at)}
+                          </span>
+                        </div>
+
+                        <h3 className="font-extrabold text-slate-900 text-lg leading-snug">
+                          {run.part_name}
+                        </h3>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-slate-500 font-medium">
+                          <span className="inline-flex items-center gap-1">
+                            <Box className="w-3.5 h-3.5 text-slate-400" />
+                            Qty: <strong className="text-slate-700">{run.quantity}</strong>
+                          </span>
+                          {(run.oem_or_sku || pickup?.sku) && (
+                            <span className="font-mono bg-slate-50 border border-slate-200 px-1.5 py-0.5 rounded text-[11px] text-slate-600">
+                              SKU: {pickup?.sku || run.oem_or_sku}
+                            </span>
+                          )}
+                          {vehicleLabel && (
+                            <span className="inline-flex items-center gap-1 text-slate-600">
+                              <Car className="w-3.5 h-3.5 text-slate-400" />
+                              {vehicleLabel}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${statusMeta.badge}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                    </div>
+
+                    {/* Real Pickup & Drop-off Timeline */}
+                    <div className="flex flex-col gap-4 relative my-5 pl-1">
+                      <div className="absolute left-[19px] top-6 bottom-6 w-0.5 bg-slate-200" />
+
+                      {/* Pickup Stop */}
+                      <div className="flex items-start gap-3.5 relative z-10">
+                        <div className="bg-slate-900 rounded-full p-2 ring-4 ring-white shrink-0">
+                          {pickup?.source_type === 'supplier' ? (
+                            <Building2 className="w-3.5 h-3.5 text-white" />
+                          ) : (
+                            <Warehouse className="w-3.5 h-3.5 text-white" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                              Pickup • {pickup?.source_type === 'supplier' ? 'Supplier' : 'Warehouse'}
+                            </p>
+                            {pickup?.b2b_status && (
+                              <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                {pickup.b2b_status.replace(/_/g, ' ')}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm font-bold text-slate-900">
+                            {pickup?.name || 'Logivis Central Warehouse'}
+                          </p>
+                          {pickup?.address ? (
+                            <p className="text-xs text-slate-500 mt-0.5">{pickup.address}</p>
+                          ) : (
+                            <p className="text-xs text-slate-400 mt-0.5 italic">
+                              No street address saved on supplier profile
+                            </p>
+                          )}
+                          {(pickup?.contact_name || pickup?.phone) && (
+                            <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
+                              {pickup.contact_name && (
+                                <span className="text-slate-600 inline-flex items-center gap-1">
+                                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                                  {pickup.contact_name}
+                                </span>
+                              )}
+                              {pickup.phone && (
+                                <a
+                                  href={`tel:${pickup.phone}`}
+                                  className="text-blue-600 hover:underline font-semibold inline-flex items-center gap-1"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                  {pickup.phone}
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Drop-off Stop */}
+                      <div className="flex items-start gap-3.5 relative z-10">
+                        <div className="bg-[#C2002F] rounded-full p-2 ring-4 ring-white shrink-0">
+                          <MapPin className="w-3.5 h-3.5 text-white" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            Deliver To • Service Center
+                          </p>
+                          <p className="text-sm font-bold text-slate-900">
+                            {dropoff?.center_name || run.service_center_name || 'Service Center'}
+                          </p>
+                          {dropoff?.address || dropoff?.city ? (
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              {[dropoff.address, dropoff.city].filter(Boolean).join(', ')}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-slate-400 mt-0.5 italic">
+                              No street address saved on service center profile
+                            </p>
+                          )}
+                          {(dropoff?.contact_name || dropoff?.phone) && (
+                            <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
+                              {dropoff.contact_name && (
+                                <span className="text-slate-600 inline-flex items-center gap-1">
+                                  <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                                  {dropoff.contact_name}
+                                </span>
+                              )}
+                              {dropoff.phone && (
+                                <a
+                                  href={`tel:${dropoff.phone}`}
+                                  className="text-blue-600 hover:underline font-semibold inline-flex items-center gap-1"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                  {dropoff.phone}
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card Footer Actions */}
+                  <div className="pt-4 border-t border-slate-100 space-y-2.5">
+                    {!run.assigned_staff && (run.status === 'pending' || run.status === 'sourced') ? (
+                      <button
+                        type="button"
+                        onClick={() => handleRunAction(run.id, 'assign')}
+                        disabled={isBusy}
+                        className="w-full bg-[#C2002F] hover:bg-[#a30027] text-white py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                      >
+                        {isBusy ? (
+                          <Clock className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <>
+                            Claim Delivery Run
+                            <ChevronRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
+                    ) : run.status === 'assigned_to_staff' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleRunAction(run.id, 'pickup')}
+                          disabled={isBusy}
+                          className="w-full bg-slate-900 hover:bg-black text-white py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                        >
+                          {isBusy ? (
+                            <Clock className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <>
+                              <PackageCheck className="w-4 h-4" />
+                              Mark Picked Up
+                            </>
+                          )}
+                        </button>
+                        <div className="grid grid-cols-2 gap-2">
+                          <a
+                            href={directionsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                          >
+                            <Navigation className="w-3.5 h-3.5 text-orange-600" />
+                            Route to Pickup
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => handleRunAction(run.id, 'unassign')}
+                            disabled={isBusy}
+                            className="py-2 px-3 rounded-xl bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                          >
+                            <Undo2 className="w-3.5 h-3.5" />
+                            Release Run
+                          </button>
+                        </div>
+                      </>
+                    ) : run.status === 'in_transit' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleRunAction(run.id, 'deliver')}
+                          disabled={isBusy}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                        >
+                          {isBusy ? (
+                            <Clock className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <>
+                              <CheckCircle2 className="w-4 h-4" />
+                              Mark Delivered
+                            </>
+                          )}
+                        </button>
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={directionsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 py-2 px-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#C2002F] border border-orange-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            Navigate to Drop-off
+                          </a>
+                          {activeRuns.length > 1 && !isFocused && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedRunId(run.id)}
+                              className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
+                            >
+                              Show on Map
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    ) : run.status === 'delivered' ? (
+                      <div className="w-full bg-emerald-50 text-emerald-700 py-2.5 px-4 rounded-2xl text-xs font-bold flex items-center justify-between border border-emerald-200/70">
+                        <span className="inline-flex items-center gap-1.5">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Delivered to {dropoff?.center_name || run.service_center_name}
+                        </span>
+                        <a
+                          href={buildGoogleMapsDirectionsUrl(getDropoffAddressText(run))}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-emerald-800 hover:underline inline-flex items-center gap-1"
+                        >
+                          Map <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
     </div>
   );
 }
-

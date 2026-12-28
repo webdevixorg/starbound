@@ -174,6 +174,7 @@ class ServiceCenterRequest(models.Model):
         ('pending', 'Pending'),
         ('assigned_to_staff', 'Assigned to Staff'),
         ('sourced', 'Sourced'),
+        ('in_transit', 'In Transit'),
         ('delivered', 'Delivered'),
         ('cancelled', 'Cancelled')
     ]

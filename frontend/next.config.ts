@@ -155,7 +155,7 @@ const nextConfig: NextConfig = {
                 "frame-ancestors 'none'",
                 scriptSrc,
                 "style-src 'self' 'unsafe-inline' https://accounts.google.com",
-                "frame-src 'self' https://accounts.google.com https://sandbox.payhere.lk https://www.payhere.lk",
+                "frame-src 'self' https://accounts.google.com https://sandbox.payhere.lk https://www.payhere.lk https://maps.google.com https://www.google.com",
                 ["img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://lh3.googleusercontent.com", ...imageSrcOrigins].join(' '),
                 ["media-src 'self' data: blob:", ...imageSrcOrigins].join(' '),
                 "font-src 'self' data:",

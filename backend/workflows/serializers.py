@@ -293,11 +293,93 @@ class WalkinSaleSerializer(serializers.Serializer):
 
 class ServiceCenterRequestSerializer(serializers.ModelSerializer):
     service_center_name = serializers.CharField(source='service_center.center_name', read_only=True)
+    service_center_details = serializers.SerializerMethodField(read_only=True)
+    pickup_details = serializers.SerializerMethodField(read_only=True)
+    assigned_staff_details = serializers.SerializerMethodField(read_only=True)
+    job_card_summary = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = ServiceCenterRequest
         fields = '__all__'
         read_only_fields = ['service_center', 'status', 'assigned_staff']
+
+    def get_service_center_details(self, obj):
+        sc = getattr(obj, 'service_center', None)
+        if not sc:
+            return None
+        return {
+            'id': sc.id,
+            'center_name': sc.center_name or '',
+            'contact_name': sc.contact_name or '',
+            'phone': sc.phone or '',
+            'address': sc.address or '',
+            'city': sc.city or '',
+        }
+
+    def get_pickup_details(self, obj):
+        # Prefer the latest non-cancelled B2B supplier order linked to this request
+        b2b_orders = list(obj.b2b_orders.all())
+        active_order = next((o for o in b2b_orders if o.status != 'cancelled'), None)
+        if active_order and getattr(active_order, 'supplier', None):
+            supplier = active_order.supplier
+            inv = getattr(active_order, 'inventory_item', None)
+            return {
+                'source_type': 'supplier',
+                'b2b_order_id': str(active_order.id),
+                'b2b_status': active_order.status,
+                'delivery_method': active_order.delivery_method,
+                'name': supplier.shop_name or 'Supplier',
+                'contact_name': supplier.contact_person or '',
+                'phone': supplier.phone or '',
+                'address': supplier.address or '',
+                'sku': inv.sku if inv else (obj.oem_or_sku or ''),
+                'part_name': inv.part_name if inv else obj.part_name,
+            }
+        return {
+            'source_type': 'warehouse',
+            'b2b_order_id': None,
+            'b2b_status': None,
+            'delivery_method': 'agent',
+            'name': 'Logivis Central Warehouse',
+            'contact_name': 'Dispatch Desk',
+            'phone': '',
+            'address': '',
+            'sku': obj.oem_or_sku or '',
+            'part_name': obj.part_name,
+        }
+
+    def get_assigned_staff_details(self, obj):
+        staff = getattr(obj, 'assigned_staff', None)
+        if not staff:
+            return None
+        return {
+            'id': staff.id,
+            'full_name': staff.full_name or '',
+            'staff_type': staff.staff_type,
+            'phone': staff.phone or '',
+            'vehicle_number': staff.vehicle_number or '',
+            'active_status': staff.active_status,
+        }
+
+    def get_job_card_summary(self, obj):
+        jc = getattr(obj, 'job_card', None)
+        if not jc:
+            return None
+        vehicle = getattr(jc, 'vehicle', None)
+        return {
+            'id': str(jc.id),
+            'status': jc.status,
+            'vehicle': (
+                {
+                    'make': vehicle.make,
+                    'model': vehicle.model,
+                    'year': vehicle.year,
+                    'license_plate': vehicle.license_plate,
+                }
+                if vehicle
+                else None
+            ),
+        }
 
 class SupplierB2BOrderSerializer(serializers.ModelSerializer):
     class Meta:

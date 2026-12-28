@@ -196,14 +196,14 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
             
             <div className="flex items-center gap-3">
               {staffType === 'delivery_agent' ? (
-                <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/60">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  GPS Active
+                <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200/80">
+                  <Truck className="w-3.5 h-3.5 text-[#C2002F]" />
+                  Delivery Portal
                 </span>
               ) : (
                 <span className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200/60">
                   <span className="w-2 h-2 rounded-full bg-[#ff003eeb] animate-pulse" />
-                  System Online
+                  Staff Portal
                 </span>
               )}
             </div>

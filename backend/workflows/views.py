@@ -316,78 +316,249 @@ class ServiceCenterRequestViewSet(viewsets.ModelViewSet):
         return Response({'status': 'Request cancelled successfully'})
 
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
+
+
+def _dispatch_request_queryset():
+    return (
+        ServiceCenterRequest.objects.select_related(
+            'service_center',
+            'assigned_staff',
+            'job_card',
+            'job_card__vehicle',
+        )
+        .prefetch_related(
+            'b2b_orders__supplier',
+            'b2b_orders__inventory_item',
+        )
+    )
+
+
+def _is_ops_or_superuser(user) -> bool:
+    if getattr(user, 'is_superuser', False):
+        return True
+    staff_profile = getattr(user, 'staff_profile', None)
+    return bool(staff_profile and staff_profile.staff_type == 'operations_manager')
+
 
 class StaffDispatchViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated, IsStaffOrAdmin]
 
     @action(detail=True, methods=['patch'], url_path='assign')
     def assign(self, request, pk=None):
-        try:
-            req = get_object_or_404(ServiceCenterRequest, pk=pk)
-        except ValidationError:
-            return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
-            
-        if req.status != 'pending':
-            return Response({'error': 'Can only assign pending requests'}, status=status.HTTP_400_BAD_REQUEST)
-        
         staff_profile = getattr(request.user, 'staff_profile', None)
         if not staff_profile:
-            return Response({'error': 'You must be a staff member to take assignments'}, status=status.HTTP_403_FORBIDDEN)
-            
-        req.status = 'assigned_to_staff'
-        req.assigned_staff = staff_profile
-        req.save()
-        return Response({'status': 'Assigned'})
+            return Response(
+                {'error': 'You must have an active staff profile to claim delivery runs.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        with transaction.atomic():
+            try:
+                req = get_object_or_404(
+                    ServiceCenterRequest.objects.select_for_update(),
+                    pk=pk,
+                )
+            except DjangoValidationError:
+                return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
+
+            if req.third_party_delivery:
+                return Response(
+                    {'error': 'This request is assigned to a 3rd-party courier.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if req.assigned_staff_id is not None:
+                return Response(
+                    {'error': 'This delivery run has already been claimed.'},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            if req.status not in ('pending', 'sourced'):
+                return Response(
+                    {'error': f'Cannot claim a request in "{req.status}" status.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            req.status = 'assigned_to_staff'
+            req.assigned_staff = staff_profile
+            req.save(update_fields=['status', 'assigned_staff'])
+
+        enriched = _dispatch_request_queryset().get(pk=req.pk)
+        return Response({
+            'status': 'Assigned',
+            'run': ServiceCenterRequestSerializer(enriched).data,
+        })
+
+    @action(detail=True, methods=['patch'], url_path='unassign')
+    def unassign(self, request, pk=None):
+        staff_profile = getattr(request.user, 'staff_profile', None)
+        with transaction.atomic():
+            try:
+                req = get_object_or_404(
+                    ServiceCenterRequest.objects.select_for_update(),
+                    pk=pk,
+                )
+            except DjangoValidationError:
+                return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
+
+            is_owner = staff_profile is not None and req.assigned_staff_id == staff_profile.id
+            if not (is_owner or _is_ops_or_superuser(request.user)):
+                return Response(
+                    {'error': 'You can only release delivery runs assigned to you.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if req.status != 'assigned_to_staff':
+                return Response(
+                    {'error': 'Only runs awaiting pickup can be released back to the queue.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            has_active_b2b = req.b2b_orders.exclude(status='cancelled').exists()
+            req.assigned_staff = None
+            req.status = 'sourced' if has_active_b2b else 'pending'
+            req.save(update_fields=['assigned_staff', 'status'])
+
+        enriched = _dispatch_request_queryset().get(pk=req.pk)
+        return Response({
+            'status': 'Unassigned',
+            'run': ServiceCenterRequestSerializer(enriched).data,
+        })
 
     @action(detail=True, methods=['patch'], url_path='pickup')
     def pickup(self, request, pk=None):
-        try:
-            req = get_object_or_404(ServiceCenterRequest, pk=pk)
-        except ValidationError:
-            return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
-            
-        req.status = 'in_transit'
-        req.save()
-        
-        # Also update the B2B orders to picked_up
-        for order in req.b2b_orders.all():
-            order.status = 'picked_up'
-            order.save()
-            
-        return Response({'status': 'Picked up'})
+        staff_profile = getattr(request.user, 'staff_profile', None)
+        with transaction.atomic():
+            try:
+                req = get_object_or_404(
+                    ServiceCenterRequest.objects.select_for_update(),
+                    pk=pk,
+                )
+            except DjangoValidationError:
+                return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
+
+            is_owner = staff_profile is not None and req.assigned_staff_id == staff_profile.id
+            if not (is_owner or _is_ops_or_superuser(request.user)):
+                return Response(
+                    {'error': 'You can only mark your own assigned delivery runs as picked up.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if req.status != 'assigned_to_staff':
+                return Response(
+                    {'error': f'Cannot mark pickup from "{req.status}" status.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            req.status = 'in_transit'
+            req.save(update_fields=['status'])
+
+            # Update non-cancelled supplier B2B orders to picked_up
+            req.b2b_orders.exclude(status='cancelled').update(status='picked_up')
+
+        enriched = _dispatch_request_queryset().get(pk=req.pk)
+        return Response({
+            'status': 'Picked up',
+            'run': ServiceCenterRequestSerializer(enriched).data,
+        })
 
     @action(detail=True, methods=['patch'], url_path='deliver')
     def deliver(self, request, pk=None):
-        try:
-            req = get_object_or_404(ServiceCenterRequest, pk=pk)
-        except ValidationError:
-            return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
-            
-        req.status = 'delivered'
-        req.save()
-        return Response({'status': 'Delivered'})
+        staff_profile = getattr(request.user, 'staff_profile', None)
+        with transaction.atomic():
+            try:
+                req = get_object_or_404(
+                    ServiceCenterRequest.objects.select_for_update(),
+                    pk=pk,
+                )
+            except DjangoValidationError:
+                return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
+
+            is_owner = staff_profile is not None and req.assigned_staff_id == staff_profile.id
+            if not (is_owner or _is_ops_or_superuser(request.user)):
+                return Response(
+                    {'error': 'You can only mark your own assigned delivery runs as delivered.'},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            if req.status != 'in_transit':
+                return Response(
+                    {'error': 'Package must be marked picked up (in transit) before marking delivered.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            req.status = 'delivered'
+            req.save(update_fields=['status'])
+
+        enriched = _dispatch_request_queryset().get(pk=req.pk)
+        return Response({
+            'status': 'Delivered',
+            'run': ServiceCenterRequestSerializer(enriched).data,
+        })
 
     @action(detail=False, methods=['get'], url_path='queue')
     def queue(self, request):
         staff_profile = getattr(request.user, 'staff_profile', None)
-        
-        from django.db.models import Q
+
         if staff_profile:
-            runs = ServiceCenterRequest.objects.filter(
-                Q(assigned_staff=staff_profile) | 
-                (Q(status='sourced') & Q(assigned_staff__isnull=True))
-            ).select_related('service_center').order_by('-created_at')
+            runs = (
+                _dispatch_request_queryset()
+                .filter(
+                    (Q(assigned_staff=staff_profile) & ~Q(status='cancelled'))
+                    | (
+                        Q(status__in=['pending', 'sourced'])
+                        & Q(assigned_staff__isnull=True)
+                        & Q(third_party_delivery=False)
+                    )
+                )
+                .order_by('-created_at')
+            )
         elif request.user.is_staff or request.user.is_superuser:
-            # Admin view: see all sourced or assigned runs
-            runs = ServiceCenterRequest.objects.filter(
-                Q(status='sourced') | Q(status='assigned_to_staff')
-            ).select_related('service_center').order_by('-created_at')
+            runs = (
+                _dispatch_request_queryset()
+                .filter(status__in=['pending', 'sourced', 'assigned_to_staff', 'in_transit', 'delivered'])
+                .order_by('-created_at')
+            )
         else:
             return Response({'error': 'You must be a staff member to view queue'}, status=status.HTTP_403_FORBIDDEN)
-            
+
         serializer = ServiceCenterRequestSerializer(runs, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['get'], url_path='agent-summary')
+    def agent_summary(self, request):
+        staff_profile = getattr(request.user, 'staff_profile', None)
+        if not staff_profile and not (request.user.is_staff or request.user.is_superuser):
+            return Response({'error': 'You must be a staff member to view dispatch summary'}, status=status.HTTP_403_FORBIDDEN)
+
+        now = timezone.now()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        available_qs = ServiceCenterRequest.objects.filter(
+            status__in=['pending', 'sourced'],
+            assigned_staff__isnull=True,
+            third_party_delivery=False,
+        )
+
+        if staff_profile:
+            my_qs = ServiceCenterRequest.objects.filter(assigned_staff=staff_profile)
+        else:
+            my_qs = ServiceCenterRequest.objects.filter(assigned_staff__isnull=False)
+
+        stats = {
+            'assigned_pending_pickup': my_qs.filter(status='assigned_to_staff').count(),
+            'in_transit': my_qs.filter(status='in_transit').count(),
+            'available_to_claim': available_qs.count(),
+            'delivered_today': my_qs.filter(status='delivered', created_at__gte=today_start).count(),
+            'delivered_total': my_qs.filter(status='delivered').count(),
+            'urgent_active': (
+                my_qs.filter(status__in=['assigned_to_staff', 'in_transit'], urgency='urgent').count()
+                + available_qs.filter(urgency='urgent').count()
+            ),
+        }
+
+        return Response({
+            'profile': StaffProfileSerializer(staff_profile).data if staff_profile else None,
+            'stats': stats,
+            'server_time': now.isoformat(),
+        })
 
     @action(detail=False, methods=['get', 'patch'], url_path='profile')
     def profile(self, request):
@@ -398,9 +569,14 @@ class StaffDispatchViewSet(viewsets.ViewSet):
         if request.method == 'GET':
             serializer = StaffProfileSerializer(staff_profile)
             return Response(serializer.data)
-        
+
         elif request.method == 'PATCH':
-            serializer = StaffProfileSerializer(staff_profile, data=request.data, partial=True)
+            # Restrict self-service edits to safe profile fields (prevent staff_type escalation)
+            allowed_fields = {'full_name', 'phone', 'vehicle_number', 'active_status'}
+            filtered_data = {
+                k: v for k, v in (request.data or {}).items() if k in allowed_fields
+            }
+            serializer = StaffProfileSerializer(staff_profile, data=filtered_data, partial=True)
             if serializer.is_valid():
                 serializer.save()
                 return Response(serializer.data)
@@ -411,13 +587,13 @@ class StaffDispatchViewSet(viewsets.ViewSet):
         staff_profile = getattr(request.user, 'staff_profile', None)
         if not request.user.is_superuser and (not staff_profile or staff_profile.staff_type != 'operations_manager'):
             return Response({'error': 'Only operations managers can view this.'}, status=status.HTTP_403_FORBIDDEN)
-            
-        requests_qs = ServiceCenterRequest.objects.all().select_related('service_center', 'assigned_staff').order_by('-created_at')
+
+        requests_qs = _dispatch_request_queryset().order_by('-created_at')
         agents_qs = StaffProfile.objects.filter(staff_type='delivery_agent', active_status=True).order_by('full_name')
-        
+
         req_serializer = ServiceCenterRequestSerializer(requests_qs, many=True)
         agent_serializer = StaffProfileSerializer(agents_qs, many=True)
-        
+
         return Response({
             'requests': req_serializer.data,
             'agents': agent_serializer.data
@@ -469,7 +645,7 @@ class StaffDispatchViewSet(viewsets.ViewSet):
             
         try:
             req = get_object_or_404(ServiceCenterRequest, pk=pk)
-        except ValidationError:
+        except DjangoValidationError:
             return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
             
         is_third_party = request.data.get('third_party_delivery')
@@ -517,7 +693,7 @@ class StaffDispatchViewSet(viewsets.ViewSet):
             
         try:
             req = get_object_or_404(ServiceCenterRequest, pk=pk)
-        except ValidationError:
+        except DjangoValidationError:
             return Response({'error': 'Invalid request ID format'}, status=status.HTTP_400_BAD_REQUEST)
             
         new_status = request.data.get('status')
