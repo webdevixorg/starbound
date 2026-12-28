@@ -25,7 +25,6 @@ import {
   AdminOrder,
   FulfillmentStatus,
   PaymentStatus,
-  FULFILLMENT_PIPELINE,
   PAYMENT_STATUS_META,
   SRI_LANKA_COURIERS,
   getFulfillmentMeta,
