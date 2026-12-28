@@ -33,8 +33,46 @@ type StaffNavItem = {
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [staffFullName, setStaffFullName] = useState<string>('');
   const pathname = usePathname();
   const { user, signout, staffType, role } = useAuth();
+
+  React.useEffect(() => {
+    let active = true;
+    import('@/services/AxiosInstance')
+      .then(({ default: axiosInstance }) => axiosInstance.get('/staff/dispatch/profile/'))
+      .then((res) => {
+        if (!active) return;
+        const name = (res.data?.full_name || '').trim();
+        if (name) setStaffFullName(name);
+      })
+      .catch(() => {
+        // Fallback cleanly to AuthContext user fields
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  const userWithFullName = user as (typeof user & { full_name?: string }) | null;
+  const authFullName = [user?.first_name, user?.last_name]
+    .map((part) => (part || '').trim())
+    .filter(Boolean)
+    .join(' ');
+  const staffDisplayName =
+    staffFullName ||
+    (userWithFullName?.full_name || '').trim() ||
+    authFullName ||
+    (user?.username || '').trim() ||
+    (user?.email ? user.email.split('@')[0] : '') ||
+    'Staff Member';
+  const staffInitials =
+    staffDisplayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('') || '';
 
   let navItems: StaffNavItem[] = [
     { id: 'profile', label: 'My Profile', icon: User, href: '/staff/profile', exact: true },
@@ -122,13 +160,13 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
             onClick={() => setIsSidebarOpen(false)}
             className="p-4 mx-4 mt-4 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-orange-500/40 flex items-center gap-3 transition-colors"
           >
-            <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-bold shrink-0">
-              {user?.username?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
+            <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 text-xs font-bold shrink-0">
+              {staffInitials || <User className="w-4 h-4" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-slate-200 truncate">{user?.username || 'Staff Member'}</p>
+              <p className="text-sm font-semibold text-slate-200 truncate">{staffDisplayName}</p>
               <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-orange-500/20 text-orange-400 rounded-full">
-                {staffType ? staffType.replace('_', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Staff'}
+                {staffType ? staffType.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : 'Staff'}
               </span>
             </div>
           </Link>

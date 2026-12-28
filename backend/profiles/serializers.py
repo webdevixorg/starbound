@@ -9,6 +9,8 @@ from app.product.serializers import ProductSerializer
 from django.conf import settings
 
 class UserSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(read_only=True)
+    full_name = serializers.SerializerMethodField(read_only=True)
     current_password = serializers.CharField(write_only=True, required=False)
     new_password = serializers.CharField(write_only=True, required=False)
     confirm_password = serializers.CharField(write_only=True, required=False)
@@ -16,7 +18,17 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:  # type: ignore[override]
         model = User
-        fields = ['id', 'email', 'first_name', 'last_name', 'current_password', 'new_password', 'confirm_password', 'groups']
+        fields = [
+            'id', 'username', 'full_name', 'email', 'first_name', 'last_name',
+            'current_password', 'new_password', 'confirm_password', 'groups'
+        ]
+
+    def get_full_name(self, obj):
+        staff_profile = getattr(obj, 'staff_profile', None)
+        if staff_profile and (staff_profile.full_name or '').strip():
+            return staff_profile.full_name.strip()
+        combined = f"{obj.first_name or ''} {obj.last_name or ''}".strip()
+        return combined or obj.username or ''
 
     def validate(self, attrs):
         """Validate password change fields.

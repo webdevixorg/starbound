@@ -138,25 +138,46 @@ export default function StaffRootLayout({ children }: { children: React.ReactNod
         </div>
 
         {/* Staff Profile Card */}
-        <Link
-          href="/staff/profile"
-          onClick={() => setIsSidebarOpen(false)}
-          className="p-4 mx-4 mt-4 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-orange-500/40 flex items-center gap-3 transition-colors"
-        >
-          <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 font-bold shrink-0">
-            {user?.username?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-slate-200 truncate">
-              {user?.username || 'Staff Member'}
-            </p>
-            <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-orange-500/20 text-orange-400 rounded-full">
-              {staffType
-                ? staffType.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
-                : 'Staff'}
-            </span>
-          </div>
-        </Link>
+        {(() => {
+          const userWithFullName = user as (typeof user & { full_name?: string }) | null;
+          const authFullName = [user?.first_name, user?.last_name]
+            .map((part) => (part || '').trim())
+            .filter(Boolean)
+            .join(' ');
+          const displayName =
+            (userWithFullName?.full_name || '').trim() ||
+            authFullName ||
+            (user?.username || '').trim() ||
+            (user?.email ? user.email.split('@')[0] : '') ||
+            'Staff Member';
+          const initials = displayName
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase() || '')
+            .join('');
+          return (
+            <Link
+              href="/staff/profile"
+              onClick={() => setIsSidebarOpen(false)}
+              className="p-4 mx-4 mt-4 rounded-xl bg-slate-900/90 border border-slate-800/90 hover:border-orange-500/40 flex items-center gap-3 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 text-xs font-bold shrink-0">
+                {initials || <User className="w-4 h-4" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-slate-200 truncate">
+                  {displayName}
+                </p>
+                <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-orange-500/20 text-orange-400 rounded-full">
+                  {staffType
+                    ? staffType.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())
+                    : 'Staff'}
+                </span>
+              </div>
+            </Link>
+          );
+        })()}
 
         {/* Navigation Links */}
         <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
