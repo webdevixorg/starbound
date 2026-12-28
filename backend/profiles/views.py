@@ -11,7 +11,7 @@ from .models import Order, Notification, Profile, Update, Wishlist
 from visits.models import Visit
 
 from app.product.models import Product
-from .serializers import NotificationSerializer, ProfileSerializer, UpdateSerializer, UserSerializer, WishlistSerializer, OrderSerializer
+from .serializers import NotificationSerializer, ProfileSerializer, PublicProfileSerializer, UpdateSerializer, UserSerializer, WishlistSerializer, OrderSerializer
 from visits.serializers import VisitSerializer
 
 import logging
@@ -36,8 +36,8 @@ class IsAuthenticatedOrReadOnly(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         
-        # Write permissions only for the owner
-        return obj.user == request.user
+        # Write permissions only for the owner or admin/staff
+        return obj.user == request.user or request.user.is_staff or request.user.is_superuser
 
 class ProfileDetail(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ProfileSerializer
@@ -50,72 +50,48 @@ class ProfileDetail(generics.RetrieveUpdateDestroyAPIView):
         Get profile by user ID (for public viewing) or create for authenticated user
         """
         try:
-            # Check if we have a pk in the URL (public profile viewing)
             user_id = self.kwargs.get('pk')
-            
+
             if user_id:
-                # Public profile viewing by user ID
-                logger.info(f"Attempting to retrieve profile for user ID: {user_id}")
                 try:
                     user = User.objects.get(pk=user_id)
-                    logger.info(f"Found user: {user.username} (ID: {user.pk})")
-                    
-                    profile, created = Profile.objects.get_or_create(user=user)
-                    if created:
-                        logger.info(f"Created new profile for user {user.pk}")
-                    else:
-                        logger.info(f"Retrieved existing profile for user {user.pk}")
-                    
+                    profile, _ = Profile.objects.get_or_create(user=user)
                     return profile
-                    
                 except User.DoesNotExist:
-                    logger.error(f"User with ID {user_id} not found")
                     from rest_framework.exceptions import NotFound
-                    raise NotFound(f"User with ID {user_id} not found")
+                    raise NotFound("User profile not found.")
             else:
-                # Authenticated user accessing their own profile
                 if not self.request.user.is_authenticated:
-                    logger.error("Unauthenticated user trying to access own profile")
                     from rest_framework.exceptions import NotAuthenticated
                     raise NotAuthenticated("Authentication required to access your own profile")
-                
-                profile, created = Profile.objects.get_or_create(user=self.request.user)
-                if created:
-                    logger.info(f"Created new profile for authenticated user {self.request.user.id}")
-                else:
-                    logger.info(f"Retrieved existing profile for authenticated user {self.request.user.id}")
-                
+
+                profile, _ = Profile.objects.get_or_create(user=self.request.user)
                 return profile
-                
+
         except Exception as e:
-            logger.error(f"Error in get_object: {str(e)}", exc_info=True)
+            logger.error("Error in ProfileDetail.get_object: %s", str(e), exc_info=True)
             raise
 
     def get(self, request, *args, **kwargs):
         """
-        Retrieve user profile - PUBLIC ACCESS
+        Retrieve user profile: full PII only for owner or staff/admin; public fields for others.
         """
         try:
-            logger.info(f"GET request for profile. User: {request.user}, kwargs: {kwargs}")
-            
             profile = self.get_object()
-            logger.info(f"Successfully retrieved profile for user: {profile.user.username}")
-            
-            serializer = self.get_serializer(profile)
-            logger.info(f"Profile serialized successfully")
-            
-            # Add metadata about ownership
-            response_data = serializer.data
-            response_data['is_own_profile'] = (
-                request.user.is_authenticated and 
-                profile.user == request.user
+            is_owner = request.user.is_authenticated and profile.user == request.user
+            is_privileged = request.user.is_authenticated and (
+                request.user.is_staff or request.user.is_superuser
             )
-            response_data['can_edit'] = (
-                request.user.is_authenticated and 
-                profile.user == request.user
-            )
-            
-            logger.info(f"Returning profile data with metadata")
+
+            if is_owner or is_privileged:
+                serializer = self.get_serializer(profile)
+            else:
+                serializer = PublicProfileSerializer(profile, context=self.get_serializer_context())
+
+            response_data = dict(serializer.data)
+            response_data['is_own_profile'] = is_owner
+            response_data['can_edit'] = is_owner
+
             return Response(response_data)
             
         except Exception as e:

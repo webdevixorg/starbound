@@ -1,4 +1,4 @@
-from rest_framework import viewsets
+from rest_framework import permissions, viewsets
 from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_page
@@ -8,9 +8,18 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
+class IsAdminOrReadOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+
 class EntityViewSet(viewsets.ModelViewSet):
     queryset = Entity.objects.all().prefetch_related('children', 'children__children').order_by('name')
     serializer_class = EntitySerializer
+    permission_classes = [IsAdminOrReadOnly]
 
     @method_decorator(cache_page(60 * 5))
     def list(self, request, *args, **kwargs):

@@ -1,4 +1,4 @@
-from rest_framework import viewsets, generics, status
+from rest_framework import viewsets, generics, permissions, status
 from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
@@ -9,6 +9,14 @@ from django.views.decorators.cache import cache_page
 
 from .models import Category
 from .serializers import CategorySerializer, ContentTypeSerializer
+
+
+class IsAdminOrReadOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
 
 CATEGORY_PREFETCH = (
     'images',
@@ -22,6 +30,7 @@ class ContentTypeList(generics.ListAPIView):
     queryset = ContentType.objects.all()
     pagination_class = None  # Disable pagination
     serializer_class = ContentTypeSerializer
+    permission_classes = [permissions.AllowAny]
 
     @method_decorator(cache_page(60 * 15))
     def list(self, request, *args, **kwargs):
@@ -32,6 +41,7 @@ class ContentTypeList(generics.ListAPIView):
 # ViewSet for Category model providing standard CRUD operations
 class CategoryView(viewsets.ModelViewSet):
     serializer_class = CategorySerializer
+    permission_classes = [IsAdminOrReadOnly]
     pagination_class = None  # Disable pagination
     lookup_field = 'slug'    # Use 'slug' field in URL lookups by default
 
@@ -100,6 +110,8 @@ class CategoryView(viewsets.ModelViewSet):
 
 # APIView to get list of subcategories for a given parent category id
 class CategoryListByParent(APIView):
+    permission_classes = [permissions.AllowAny]
+
     def get(self, request, parent_id):
         categories = Category.objects.filter(parent_id=parent_id).prefetch_related(*CATEGORY_PREFETCH)
         serializer = CategorySerializer(categories, many=True)

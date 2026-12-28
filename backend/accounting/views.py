@@ -904,10 +904,15 @@ class ZohoInboundWebhookAPIView(APIView):
         expected_secret = get_zoho_credentials()["webhook_secret"]
         provided_secret = (request.headers.get("X-Webhook-Secret") or "").strip()
 
-        if expected_secret:
-            if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
-                logger.warning("Rejected Zoho inbound webhook due to invalid X-Webhook-Secret")
-                return Response({"detail": "Invalid webhook secret."}, status=status.HTTP_403_FORBIDDEN)
+        if not expected_secret:
+            logger.warning("Rejected Zoho inbound webhook because webhook_secret is not configured")
+            return Response(
+                {"detail": "Zoho webhook secret is not configured."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
+            logger.warning("Rejected Zoho inbound webhook due to invalid X-Webhook-Secret")
+            return Response({"detail": "Invalid webhook secret."}, status=status.HTTP_403_FORBIDDEN)
 
         payload = request.data if isinstance(request.data, dict) else {}
         message_id = str(payload.get("message_id") or payload.get("mail_messageId") or "").strip()
@@ -942,9 +947,14 @@ class CourierStatusWebhookAPIView(APIView):
             or ""
         ).strip()
 
-        if expected_secret:
-            if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
-                return Response({"detail": "Invalid courier webhook secret."}, status=status.HTTP_403_FORBIDDEN)
+        if not expected_secret:
+            logger.warning("Rejected courier webhook because webhook_secret is not configured")
+            return Response(
+                {"detail": "Courier webhook secret is not configured."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
+            return Response({"detail": "Invalid courier webhook secret."}, status=status.HTTP_403_FORBIDDEN)
 
         payload = request.data if isinstance(request.data, dict) else {}
         tracking_id = str(payload.get("tracking_id") or payload.get("waybill_no") or "").strip()

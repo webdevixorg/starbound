@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 import { LOGIVIS_BRAND, buildWhatsAppFitmentUrl } from '@/config/brand';
+import { sanitizeInlineHtml } from '@/utils/sanitizeHtml';
 
 const TopBar = () => {
   const { topBarAnnouncement } = useSiteSettings();
@@ -44,7 +45,7 @@ const TopBar = () => {
           ) : (
             <span
               className="truncate text-xs text-[#334155] [&_a]:text-[#C2002F] [&_a]:hover:text-[#0B1320]"
-              dangerouslySetInnerHTML={{ __html: topBarAnnouncement || '' }}
+              dangerouslySetInnerHTML={{ __html: sanitizeInlineHtml(topBarAnnouncement) }}
             />
           )}
         </div>

@@ -76,6 +76,9 @@ axiosInstance.interceptors.response.use(
             const res = await axios.post(`${sanitizedBaseURL}/token/refresh/`, { refresh: refreshToken });
             const newAccessToken = res.data.access;
             localStorage.setItem('access_token', newAccessToken);
+            if (res.data.refresh) {
+              localStorage.setItem('refresh_token', res.data.refresh);
+            }
             
             isRefreshing = false;
             onRefreshed(newAccessToken);

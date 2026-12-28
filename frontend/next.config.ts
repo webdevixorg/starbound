@@ -108,6 +108,11 @@ const nextConfig: NextConfig = {
 
   // Security headers
   headers: async () => {
+    const isProd = process.env.NODE_ENV === 'production';
+    const scriptSrc = isProd
+      ? "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://accounts.google.com https://www.googletagmanager.com https://connect.facebook.net"
+      : "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://va.vercel-scripts.com https://accounts.google.com https://www.googletagmanager.com https://connect.facebook.net";
+
     return [
       {
         source: '/(.*)',
@@ -125,6 +130,18 @@ const nextConfig: NextConfig = {
             value: 'strict-origin-when-cross-origin',
           },
           {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self), payment=(self)',
+          },
+          ...(isProd
+            ? [
+                {
+                  key: 'Strict-Transport-Security',
+                  value: 'max-age=31536000; includeSubDomains; preload',
+                },
+              ]
+            : []),
+          {
             key: 'Cross-Origin-Opener-Policy',
             value: 'same-origin-allow-popups',
           },
@@ -133,7 +150,10 @@ const nextConfig: NextConfig = {
             value:
               [
                 "default-src 'self'",
-                "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://va.vercel-scripts.com https://accounts.google.com https://www.googletagmanager.com https://connect.facebook.net",
+                "base-uri 'self'",
+                "object-src 'none'",
+                "frame-ancestors 'none'",
+                scriptSrc,
                 "style-src 'self' 'unsafe-inline' https://accounts.google.com",
                 "frame-src 'self' https://accounts.google.com https://sandbox.payhere.lk https://www.payhere.lk",
                 ["img-src 'self' data: blob: https://www.facebook.com https://www.google-analytics.com https://lh3.googleusercontent.com", ...imageSrcOrigins].join(' '),

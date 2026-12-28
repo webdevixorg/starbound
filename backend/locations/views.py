@@ -1,40 +1,40 @@
-from rest_framework import viewsets, status
-from rest_framework.views import APIView
+from rest_framework import permissions, status, viewsets
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Location
 from .serializers import LocationSerializer
 
 
-# ViewSet to provide CRUD operations for Location model (top-level locations)
+class IsAdminOrReadOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return bool(request.user and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser))
+
+
 class LocationViewSet(viewsets.ModelViewSet):
-    queryset = Location.objects.all()            # All Location instances
-    serializer_class = LocationSerializer        # Serializer for Location model
-
-
-# ViewSet to provide CRUD for Sublocations
-# Note: This currently uses the same queryset and serializer as Location
-class SubLocationViewSet(viewsets.ModelViewSet):
-    queryset = Location.objects.all()            # All Location instances (may want to filter to sublocations)
+    queryset = Location.objects.all()
     serializer_class = LocationSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
-# Custom APIView to get sublocations filtered by a parent location ID
+class SubLocationViewSet(viewsets.ModelViewSet):
+    queryset = Location.objects.all()
+    serializer_class = LocationSerializer
+    permission_classes = [IsAdminOrReadOnly]
+
+
 class SubLocationListByLocation(APIView):
+    permission_classes = [permissions.AllowAny]
+
     def get(self, request, location_id):
         try:
-            # Fetch all locations whose parent matches the given location_id (i.e., sublocations)
             sublocations = Location.objects.filter(parent_id=location_id)
-            
-            # Serialize list of sublocations (many=True)
             serializer = LocationSerializer(sublocations, many=True)
-            
-            # Return serialized sublocations with HTTP 200 OK
             return Response(serializer.data, status=status.HTTP_200_OK)
-        
         except Location.DoesNotExist:
-            # If no sublocations found for given parent location
             return Response(
-                {"error": "Sublocations not found for the specified location ID"},
-                status=status.HTTP_404_NOT_FOUND
+                {'error': 'Sublocations not found for the specified location ID'},
+                status=status.HTTP_404_NOT_FOUND,
             )

@@ -33,13 +33,16 @@ class IsStaffOrAdmin(permissions.BasePermission):
 
 class ServiceTypeViewSet(viewsets.ModelViewSet):
     """
-    API endpoint that allows Service Types to be viewed or edited.
+    API endpoint that allows Service Types to be viewed (authenticated/public) or edited (staff/admin only).
     """
     serializer_class = ServiceTypeSerializer
-    # Allow any authenticated user to view, but maybe only staff to create.
-    # For now, allow authenticated to do anything, or restrict write to staff.
     permission_classes = [permissions.IsAuthenticated]
-    
+
+    def get_permissions(self):
+        if self.action in ['list', 'retrieve', 'service_centers']:
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated(), IsStaffOrAdmin()]
+
     filter_backends = [SearchFilter]
     search_fields = ['name', 'description']
 

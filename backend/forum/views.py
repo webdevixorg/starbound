@@ -15,6 +15,17 @@ from .serializers import (
     ThreadCreateSerializer, ReplySerializer, ReplyCreateSerializer
 )
 
+class IsAuthorOrStaff(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return bool(
+            request.user
+            and request.user.is_authenticated
+            and (obj.author == request.user or request.user.is_staff or request.user.is_superuser)
+        )
+
+
 @method_decorator(csrf_exempt, name='dispatch')
 class ThreadViewSet(viewsets.ModelViewSet):
     queryset = Thread.objects.select_related('author', 'category').prefetch_related('replies__author')
@@ -52,9 +63,11 @@ class ThreadViewSet(viewsets.ModelViewSet):
         return ThreadListSerializer
     
     def get_permissions(self):
-        if self.action in ['create', 'update', 'partial_update', 'destroy']:
+        if self.action == 'create':
             return [permissions.IsAuthenticated()]
-        return []
+        if self.action in ['update', 'partial_update', 'destroy']:
+            return [permissions.IsAuthenticated(), IsAuthorOrStaff()]
+        return [permissions.AllowAny()]
     
     def perform_create(self, serializer):
         title = serializer.validated_data['title']

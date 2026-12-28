@@ -9,6 +9,7 @@ import {
   supportUtils,
 } from '@/services/apiSupport';
 import ModalAlert from '@/components/Modals/ModalAlert';
+import { sanitizeRichHtml } from '@/utils/sanitizeHtml';
 
 const ArticleDetailPage: React.FC = () => {
   const router = useRouter();
@@ -190,7 +191,7 @@ const ArticleDetailPage: React.FC = () => {
           <div className="px-6 py-8">
             <div
               className="prose prose-blue max-w-none"
-              dangerouslySetInnerHTML={{ __html: article.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.content) }}
             />
           </div>
 

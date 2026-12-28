@@ -1140,19 +1140,18 @@ class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
         """
         obj = super().get_object()
         
-        # For update/delete operations, check ownership
+        # For update/delete operations, check ownership or staff/admin privileges
         if self.request.method in ['PUT', 'PATCH', 'DELETE']:
             if not self.request.user.is_authenticated:
                 raise PermissionDenied("Authentication required")
-            
-            # Check ownership
-            if hasattr(obj, 'user') and obj.user != self.request.user:
-                if hasattr(obj, 'author') and obj.author != self.request.user:
-                    is_staff = getattr(self.request.user, 'is_staff', False)
-                    is_superuser = getattr(self.request.user, 'is_superuser', False)
-                    if not (is_staff or is_superuser):
-                        raise PermissionDenied("You can only modify your own products")
-        
+
+            is_staff = getattr(self.request.user, 'is_staff', False)
+            is_superuser = getattr(self.request.user, 'is_superuser', False)
+            if not (is_staff or is_superuser):
+                owner = getattr(obj, 'user', None) or getattr(obj, 'author', None)
+                if owner is None or owner != self.request.user:
+                    raise PermissionDenied("You can only modify your own products")
+
         return obj
 
 

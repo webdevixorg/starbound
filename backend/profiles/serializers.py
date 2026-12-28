@@ -12,34 +12,43 @@ class UserSerializer(serializers.ModelSerializer):
     current_password = serializers.CharField(write_only=True, required=False)
     new_password = serializers.CharField(write_only=True, required=False)
     confirm_password = serializers.CharField(write_only=True, required=False)
-    groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
+    groups = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
 
     class Meta:  # type: ignore[override]
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'current_password', 'new_password', 'confirm_password', 'groups']
 
-
     def validate(self, attrs):
         """Validate password change fields.
-        Uses `attrs` as per DRF convention and safely handles creation where `self.instance` may be None.
+        Requires and verifies `current_password` whenever an existing user changes their password.
         """
         user = self.instance
-        # Only perform password checks if we have an existing user instance
-        if user is not None:
-            current_password = attrs.get('current_password')
-            if current_password:
-                if not user.check_password(current_password):
-                    raise serializers.ValidationError({"current_password": "Current password is incorrect."})
-
         new_password = attrs.get('new_password')
         confirm_password = attrs.get('confirm_password')
+        current_password = attrs.get('current_password')
+
         if new_password or confirm_password:
+            if user is not None:
+                if not current_password:
+                    raise serializers.ValidationError(
+                        {"current_password": "Current password is required to set a new password."}
+                    )
+                if not user.check_password(current_password):
+                    raise serializers.ValidationError(
+                        {"current_password": "Current password is incorrect."}
+                    )
             if new_password != confirm_password:
-                raise serializers.ValidationError({"confirm_password": "The two password fields didn't match."})
+                raise serializers.ValidationError(
+                    {"confirm_password": "The two password fields didn't match."}
+                )
             try:
-                validate_password(new_password)
+                validate_password(new_password, user=user)
             except ValidationError as e:
                 raise serializers.ValidationError({"new_password": e.messages})
+        elif user is not None and current_password:
+            if not user.check_password(current_password):
+                raise serializers.ValidationError({"current_password": "Current password is incorrect."})
+
         return attrs
 
     def update(self, instance, validated_data):
@@ -55,6 +64,34 @@ class UserSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    class Meta:  # type: ignore[override]
+        model = User
+        fields = ['id', 'username', 'first_name', 'last_name']
+
+
+class PublicProfileSerializer(serializers.ModelSerializer):
+    """Non-PII public profile representation (omits email, phone, street address, postal_code, DOB)."""
+    user = PublicUserSerializer(read_only=True)
+    image_path = serializers.SerializerMethodField()
+
+    class Meta:  # type: ignore[override]
+        model = Profile
+        fields = ['id', 'user', 'image_path', 'bio', 'city', 'country']
+
+    def get_image_path(self, obj):
+        if not getattr(obj, 'image_id', None):
+            return None
+        try:
+            image = obj.image
+            if image and image.image_path:
+                return f"{settings.MEDIA_URL}{image.image_path}"
+            return None
+        except Exception:
+            return None
+
 
 class ProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer()

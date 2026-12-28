@@ -24,6 +24,7 @@ import {
   ProductBuyBoxPromoStrip,
   ProductPromoSidebar,
 } from '@/components/ai/ProductPromoRail';
+import { sanitizeRichHtml } from '@/utils/sanitizeHtml';
 
 const ReviewsSystem = dynamic(() => import('./Review'), {
   loading: () => <p className="text-gray-500 py-8 text-center">Loading reviews...</p>,
@@ -304,7 +305,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
             {product.short_description && (
               <div 
                 className="text-sm text-[#475569] leading-relaxed mb-5 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
-                dangerouslySetInnerHTML={{ __html: product.short_description }}
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.short_description) }}
               />
             )}
 
@@ -581,7 +582,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                 <div className="relative pl-4 border-l-2 border-[#FF003E]/45">
                   <div className="product-description-content max-w-none">
                     {product.description ? (
-                      <div dangerouslySetInnerHTML={{ __html: product.description }} />
+                      <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.description) }} />
                     ) : (
                       <div className="py-8 text-center text-gray-400">
                         <p className="text-sm">No detailed description available for this product.</p>
@@ -711,7 +712,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
                           <p className="text-xs text-[#475569]">Important manufacturer instructions and recommended service intervals</p>
                         </div>
                       </div>
-                      <div className="prose max-w-none text-sm text-[#475569] leading-relaxed" dangerouslySetInnerHTML={{ __html: product.additional_info }} />
+                      <div className="prose max-w-none text-sm text-[#475569] leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(product.additional_info) }} />
                     </div>
                   </div>
                 )}

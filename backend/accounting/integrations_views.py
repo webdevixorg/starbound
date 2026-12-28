@@ -87,6 +87,40 @@ class PublicIntegrationConfigAPIView(APIView):
         return Response(get_public_integration_config(), status=status.HTTP_200_OK)
 
 
+def _resolve_trusted_frontend_base(raw_url: str) -> str:
+    """Validate client-supplied frontend_url against trusted origins to prevent open redirects."""
+    from urllib.parse import urlparse
+    from django.conf import settings as django_settings
+
+    default_base = (
+        str(getattr(django_settings, "FRONTEND_URL", "") or os.environ.get("FRONTEND_URL") or "https://www.logivis.com")
+        .strip()
+        .rstrip("/")
+    )
+    candidate = (raw_url or "").strip().rstrip("/")
+    if not candidate:
+        return default_base
+
+    parsed = urlparse(candidate)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        return default_base
+    if parsed.scheme == "http" and not getattr(django_settings, "DEBUG", False):
+        return default_base
+
+    allowed_origins = {
+        "https://www.logivis.com",
+        "https://logivis.com",
+        default_base.lower(),
+    }
+    for origin in getattr(django_settings, "CORS_ALLOWED_ORIGINS", []) or []:
+        allowed_origins.add(str(origin).strip().rstrip("/").lower())
+
+    origin_only = f"{parsed.scheme}://{parsed.netloc}".lower()
+    if origin_only in allowed_origins:
+        return origin_only
+    return default_base
+
+
 class InitiatePaymentAPIView(APIView):
     """Create a signed PayHere / Koko / Mintpay checkout session for an authenticated user's Order."""
 
@@ -111,11 +145,7 @@ class InitiatePaymentAPIView(APIView):
         if order.user_id != request.user.id and not (request.user.is_staff or request.user.is_superuser):
             return Response({"detail": "Not authorized for this order."}, status=status.HTTP_403_FORBIDDEN)
 
-        frontend_base = (
-            str(data.get("frontend_url") or os.environ.get("FRONTEND_URL") or "https://www.logivis.com")
-            .strip()
-            .rstrip("/")
-        )
+        frontend_base = _resolve_trusted_frontend_base(str(data.get("frontend_url") or ""))
         backend_base = request.build_absolute_uri("/").rstrip("/")
         return_url = f"{frontend_base}/shop/checkout/order-received/{order.id}?gateway={gateway}&paid=1"
         cancel_url = f"{frontend_base}/shop/checkout/order-received/{order.id}?gateway={gateway}&cancelled=1"
@@ -143,7 +173,11 @@ class InitiatePaymentAPIView(APIView):
                     customer_ip=_client_ip(request),
                 )
         except Exception as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            logger.warning("Payment initiation failed for order %s via %s: %s", order.id, gateway, exc)
+            return Response(
+                {"detail": "Unable to initialize payment gateway session. Please try again."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         return Response(result, status=status.HTTP_200_OK)
 
@@ -155,6 +189,8 @@ class PayHereNotifyWebhookAPIView(APIView):
     authentication_classes = []
 
     def post(self, request):
+        from decimal import Decimal
+
         payload = request.data.dict() if hasattr(request.data, "dict") else dict(request.data or {})
         ok, reason = PayHereClient().verify_notify_signature(payload)
         if not ok:
@@ -164,6 +200,7 @@ class PayHereNotifyWebhookAPIView(APIView):
         order_id = str(payload.get("order_id") or "").strip()
         status_code = str(payload.get("status_code") or "").strip()
         amount_str = str(payload.get("payhere_amount") or "").strip()
+        currency = str(payload.get("payhere_currency") or "LKR").strip().upper()
         payment_id = str(payload.get("payment_id") or "").strip()
 
         order = Order.objects.filter(id=order_id).first() if order_id.isdigit() else None
@@ -171,6 +208,21 @@ class PayHereNotifyWebhookAPIView(APIView):
             return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
         if status_code == "2":
+            summary = compute_order_summary(order)
+            try:
+                paid_amount = Decimal(amount_str)
+            except Exception:
+                return Response({"detail": "Invalid payment amount."}, status=status.HTTP_400_BAD_REQUEST)
+            if currency != "LKR" or paid_amount < summary["amount"]:
+                logger.warning(
+                    "Rejected PayHere IPN amount/currency mismatch for order=%s: got %s %s, expected LKR %s",
+                    order.id,
+                    currency,
+                    paid_amount,
+                    summary["amount"],
+                )
+                return Response({"detail": "Payment amount or currency mismatch."}, status=status.HTTP_400_BAD_REQUEST)
+
             _finalize_paid_order(order, gateway="payhere", amount_str=amount_str, payment_ref=payment_id)
             return Response({"ok": True, "order_id": order.id, "status": "confirmed"}, status=status.HTTP_200_OK)
 
@@ -180,13 +232,18 @@ class PayHereNotifyWebhookAPIView(APIView):
 
 
 class KokoNotifyWebhookAPIView(APIView):
-    """Server-to-server Koko BNPL callback."""
+    """Server-to-server Koko BNPL callback (signature-verified)."""
 
     permission_classes = [AllowAny]
     authentication_classes = []
 
     def post(self, request):
         payload = request.data.dict() if hasattr(request.data, "dict") else dict(request.data or {})
+        ok, reason = KokoBNPLClient().verify_notify_signature(payload)
+        if not ok:
+            logger.warning("Rejected Koko webhook: %s", reason)
+            return Response({"detail": reason}, status=status.HTTP_403_FORBIDDEN)
+
         order_id = str(payload.get("orderId") or payload.get("_orderId") or "").strip()
         tx_status = str(payload.get("status") or "").strip().upper()
         tr_id = str(payload.get("trnId") or "").strip()
@@ -202,13 +259,18 @@ class KokoNotifyWebhookAPIView(APIView):
 
 
 class MintpayNotifyWebhookAPIView(APIView):
-    """Server-to-server Mintpay BNPL callback."""
+    """Server-to-server Mintpay BNPL callback (HMAC-verified)."""
 
     permission_classes = [AllowAny]
     authentication_classes = []
 
     def post(self, request):
         payload = request.data.dict() if hasattr(request.data, "dict") else dict(request.data or {})
+        ok, reason = MintpayBNPLClient().verify_notify_callback(payload, headers=dict(request.headers))
+        if not ok:
+            logger.warning("Rejected Mintpay webhook: %s", reason)
+            return Response({"detail": reason}, status=status.HTTP_403_FORBIDDEN)
+
         order_id = str(payload.get("order_id") or "").strip()
         tx_status = str(payload.get("status") or payload.get("payment_status") or "").strip().upper()
         purchase_id = str(payload.get("purchase_id") or "").strip()
@@ -247,6 +309,12 @@ class PhoneOTPSendAPIView(APIView):
     """Issue a 6-digit COD/security verification OTP via Sri Lankan SMS or WhatsApp."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = []
+
+    def get_throttles(self):
+        from authentication.throttles import OtpSendRateThrottle
+
+        return [OtpSendRateThrottle()]
 
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
@@ -258,13 +326,20 @@ class PhoneOTPSendAPIView(APIView):
             result = issue_phone_otp(phone=phone, purpose=purpose)
             return Response(result, status=status.HTTP_200_OK)
         except Exception as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            logger.warning("Phone OTP send failed: %s", exc)
+            return Response({"detail": "Unable to send verification code."}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class PhoneOTPVerifyAPIView(APIView):
     """Verify a 6-digit phone OTP issued for COD or account verification."""
 
     permission_classes = [IsAuthenticated]
+    throttle_classes = []
+
+    def get_throttles(self):
+        from authentication.throttles import OtpVerifyRateThrottle
+
+        return [OtpVerifyRateThrottle()]
 
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}

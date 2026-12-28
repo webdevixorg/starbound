@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import logging
 from decimal import Decimal
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import requests
 
@@ -293,6 +293,50 @@ class KokoBNPLClient:
             },
         }
 
+    def verify_notify_signature(self, payload: Dict[str, Any]) -> Tuple[bool, str]:
+        """Verify Koko server-to-server callback signature (fails closed if unconfigured or invalid)."""
+        if not self.is_configured:
+            return False, "Koko BNPL credentials are not configured."
+
+        order_id = str(payload.get("orderId") or payload.get("_orderId") or "").strip()
+        trn_id = str(payload.get("trnId") or "").strip()
+        tx_status = str(payload.get("status") or "").strip()
+        provided_sig = str(payload.get("signature") or "").strip()
+
+        if not (order_id and trn_id and tx_status and provided_sig):
+            return False, "Missing required Koko callback signature fields."
+
+        data_string = f"{order_id}{trn_id}{tx_status}"
+
+        # Verify against PEM public key if configured, otherwise HMAC-SHA256 with api_key/private_key
+        if self.private_key and "BEGIN PUBLIC KEY" in self.private_key:
+            try:
+                from cryptography.hazmat.primitives import hashes, serialization
+                from cryptography.hazmat.primitives.asymmetric import padding
+
+                pub_key = serialization.load_pem_public_key(self.private_key.encode("utf-8"))
+                pub_key.verify(
+                    base64.b64decode(provided_sig),
+                    data_string.encode("utf-8"),
+                    padding.PKCS1v15(),
+                    hashes.SHA256(),
+                )
+                return True, "OK"
+            except Exception:
+                return False, "Invalid Koko RSA callback signature."
+
+        secret = (self.api_key or self.private_key).encode("utf-8")
+        expected_b64 = base64.b64encode(
+            hmac.new(secret, data_string.encode("utf-8"), hashlib.sha256).digest()
+        ).decode("utf-8")
+        expected_hex = hmac.new(secret, data_string.encode("utf-8"), hashlib.sha256).hexdigest()
+
+        if hmac.compare_digest(provided_sig, expected_b64) or hmac.compare_digest(
+            provided_sig.lower(), expected_hex.lower()
+        ):
+            return True, "OK"
+        return False, "Invalid Koko callback signature."
+
 
 class MintpayBNPLClient:
     """
@@ -377,12 +421,12 @@ class MintpayBNPLClient:
             timeout=20,
         )
         if not resp.ok:
-            raise RuntimeError(f"Mintpay API error HTTP {resp.status_code}: {resp.text[:240]}")
+            raise RuntimeError(f"Mintpay API error HTTP {resp.status_code}")
 
         body = resp.json() if resp.content else {}
         purchase_id = str(body.get("data") or body.get("purchase_id") or "").strip()
         if not purchase_id:
-            raise RuntimeError(f"Mintpay did not return a purchase_id: {body.get('message') or body}")
+            raise RuntimeError("Mintpay did not return a purchase_id.")
 
         return {
             "gateway": "mintpay",
@@ -393,3 +437,47 @@ class MintpayBNPLClient:
                 "purchase_id": purchase_id,
             },
         }
+
+    def verify_notify_callback(
+        self,
+        payload: Dict[str, Any],
+        headers: Optional[Dict[str, str]] = None,
+    ) -> Tuple[bool, str]:
+        """Verify Mintpay server-to-server callback via HMAC-SHA256 signature (fails closed)."""
+        if not self.is_configured:
+            return False, "Mintpay credentials are not configured."
+
+        hdrs = headers or {}
+        provided_sig = str(
+            hdrs.get("X-Mintpay-Signature")
+            or hdrs.get("x-mintpay-signature")
+            or payload.get("signature")
+            or payload.get("hash")
+            or ""
+        ).strip()
+        order_id = str(payload.get("order_id") or "").strip()
+        purchase_id = str(payload.get("purchase_id") or "").strip()
+        tx_status = str(payload.get("status") or payload.get("payment_status") or "").strip()
+
+        if not (order_id and purchase_id and provided_sig):
+            return False, "Missing required Mintpay callback signature fields."
+
+        canonical = f"{self.merchant_id}{order_id}{purchase_id}{tx_status}"
+        expected_hex = hmac.new(
+            self.secret_key.encode("utf-8"),
+            canonical.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        expected_b64 = base64.b64encode(
+            hmac.new(
+                self.secret_key.encode("utf-8"),
+                canonical.encode("utf-8"),
+                hashlib.sha256,
+            ).digest()
+        ).decode("utf-8")
+
+        if hmac.compare_digest(provided_sig.lower(), expected_hex.lower()) or hmac.compare_digest(
+            provided_sig, expected_b64
+        ):
+            return True, "OK"
+        return False, "Invalid Mintpay callback signature."

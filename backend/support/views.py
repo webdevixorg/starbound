@@ -128,6 +128,7 @@ class HelpCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for help categories"""
     queryset = HelpCategory.objects.filter(is_active=True)
     serializer_class = HelpCategorySerializer
+    permission_classes = [permissions.AllowAny]
     ordering = ['order', 'name']
     
     @action(detail=True, methods=['get'])
@@ -145,6 +146,7 @@ class HelpCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
 class HelpArticleViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet for help articles"""
+    permission_classes = [permissions.AllowAny]
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ['title', 'content', 'summary', 'keywords']
     ordering_fields = ['title', 'created_at', 'view_count', 'helpful_votes']

@@ -142,6 +142,7 @@ class SignInView(generics.GenericAPIView):
 # Custom JWT login view using a customized serializer
 class StarBoundTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer  # Allows adding extra data or logic to JWT response
+    permission_classes = [AllowAny]
     throttle_classes = [LoginRateThrottle]
 
 
@@ -155,11 +156,13 @@ class GoogleSignInView(generics.GenericAPIView):
     throttle_classes = [LoginRateThrottle]
 
     def post(self, request, *args, **kwargs):
+        import logging
         import re
         import secrets
         import requests as http_requests
         from accounting.services.credentials_service import get_google_oauth_credentials
 
+        logger = logging.getLogger(__name__)
         credential = str(request.data.get("credential") or "").strip()
         if not credential:
             return Response({"detail": "Google ID token (credential) is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -179,7 +182,8 @@ class GoogleSignInView(generics.GenericAPIView):
                 timeout=10,
             )
         except Exception as exc:
-            return Response({"detail": f"Unable to verify Google token: {exc}"}, status=status.HTTP_502_BAD_GATEWAY)
+            logger.warning("Google token verification request failed: %s", exc)
+            return Response({"detail": "Unable to verify Google credential at this time."}, status=status.HTTP_502_BAD_GATEWAY)
 
         if not verify_resp.ok:
             return Response({"detail": "Invalid or expired Google credential."}, status=status.HTTP_401_UNAUTHORIZED)
