@@ -8,12 +8,15 @@ from django.db import transaction
 from django.db.models import Count, Q
 from .models import (
     SupplierInventory, ServiceCenterRequest, SupplierB2BOrder, SupplierWalkinSale, ServiceType,
-    ServiceCenterProfile, StaffProfile, Vehicle, JobCard, TransactionLedger
+    ServiceCenterProfile, StaffProfile, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
+    JobCard, TransactionLedger
 )
 from .serializers import (
     SupplierInventorySerializer, WalkinSaleSerializer,
     ServiceCenterRequestSerializer, SupplierB2BOrderSerializer, ServiceTypeSerializer,
-    ServiceCenterProfileSerializer, StaffProfileSerializer, VehicleSerializer, JobCardSerializer, TransactionLedgerSerializer,
+    ServiceCenterProfileSerializer, StaffProfileSerializer, VehicleSerializer,
+    VehiclePartReplacementSerializer, VehicleObdScanLogSerializer,
+    JobCardSerializer, TransactionLedgerSerializer,
     StaffCreateSerializer, StaffUpdateSerializer, StaffPasswordChangeSerializer, StaffUsernameUpdateSerializer,
     _split_full_name,
 )
@@ -1123,12 +1126,23 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get', 'post'], url_path='vehicles')
     def my_vehicles(self, request):
+        from django.utils import timezone
         from .models import CustomerProfile
         customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
         if request.method == 'POST':
             serializer = VehicleSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
-            serializer.save(owner=customer)
+            extra = {'owner': customer}
+            init_km = serializer.validated_data.get('initial_mileage_km')
+            curr_km = serializer.validated_data.get('current_mileage_km')
+            if init_km is not None and curr_km is None:
+                extra['current_mileage_km'] = init_km
+                extra['mileage_updated_at'] = timezone.now()
+            elif curr_km is not None:
+                if init_km is None:
+                    extra['initial_mileage_km'] = curr_km
+                extra['mileage_updated_at'] = timezone.now()
+            serializer.save(**extra)
             return Response(serializer.data, status=201)
         vehicles = Vehicle.objects.filter(owner=customer).order_by('-id')
         serializer = VehicleSerializer(vehicles, many=True)
@@ -1136,6 +1150,7 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get', 'put', 'patch', 'delete'], url_path=r'vehicles/(?P<vehicle_id>\d+)')
     def vehicle_detail(self, request, vehicle_id=None):
+        from django.utils import timezone
         from .models import CustomerProfile
         customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
         vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
@@ -1149,9 +1164,76 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
                 partial=(request.method == 'PATCH'),
             )
             serializer.is_valid(raise_exception=True)
-            serializer.save(owner=customer)
+            extra = {'owner': customer}
+            if (
+                'current_mileage_km' in serializer.validated_data
+                or 'initial_mileage_km' in serializer.validated_data
+            ):
+                extra['mileage_updated_at'] = timezone.now()
+                if (
+                    vehicle.initial_mileage_km is None
+                    and 'initial_mileage_km' not in serializer.validated_data
+                    and serializer.validated_data.get('current_mileage_km') is not None
+                ):
+                    extra['initial_mileage_km'] = serializer.validated_data['current_mileage_km']
+            serializer.save(**extra)
             return Response(serializer.data)
         return Response(VehicleSerializer(vehicle).data)
+
+    def vehicle_replacements(self, request, vehicle_id=None):
+        from django.utils import timezone
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        if request.method == 'POST':
+            serializer = VehiclePartReplacementSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            record = serializer.save(vehicle=vehicle)
+            # Advance odometer & last_service_date automatically when replacement is newer/higher
+            updated_fields = []
+            if vehicle.initial_mileage_km is None:
+                vehicle.initial_mileage_km = record.replaced_at_km
+                updated_fields.append('initial_mileage_km')
+            if vehicle.current_mileage_km is None or record.replaced_at_km > vehicle.current_mileage_km:
+                vehicle.current_mileage_km = record.replaced_at_km
+                vehicle.mileage_updated_at = timezone.now()
+                updated_fields.extend(['current_mileage_km', 'mileage_updated_at'])
+            if vehicle.last_service_date is None or record.replaced_date > vehicle.last_service_date:
+                vehicle.last_service_date = record.replaced_date
+                updated_fields.append('last_service_date')
+            if updated_fields:
+                vehicle.save(update_fields=list(dict.fromkeys(updated_fields)))
+            return Response(VehiclePartReplacementSerializer(record).data, status=201)
+        items = VehiclePartReplacement.objects.filter(vehicle=vehicle)
+        return Response(VehiclePartReplacementSerializer(items, many=True).data)
+
+    def vehicle_replacement_detail(self, request, vehicle_id=None, replacement_id=None):
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        record = get_object_or_404(VehiclePartReplacement, pk=replacement_id, vehicle=vehicle)
+        record.delete()
+        return Response(status=204)
+
+    def vehicle_obd_logs(self, request, vehicle_id=None):
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        if request.method == 'POST':
+            serializer = VehicleObdScanLogSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            log = serializer.save(vehicle=vehicle)
+            return Response(VehicleObdScanLogSerializer(log).data, status=201)
+        logs = VehicleObdScanLog.objects.filter(vehicle=vehicle)
+        return Response(VehicleObdScanLogSerializer(logs, many=True).data)
+
+    def vehicle_obd_log_detail(self, request, vehicle_id=None, log_id=None):
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        log = get_object_or_404(VehicleObdScanLog, pk=log_id, vehicle=vehicle)
+        log.delete()
+        return Response(status=204)
 
     @action(detail=True, methods=['get'], url_path='history')
     def vehicle_history(self, request, pk=None):

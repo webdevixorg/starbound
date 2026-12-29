@@ -80,9 +80,48 @@ class Vehicle(models.Model):
     license_plate = models.CharField(max_length=20, unique=True)
     vin_number = models.CharField(max_length=50, blank=True)
     last_service_date = models.DateField(null=True, blank=True)
+    initial_mileage_km = models.PositiveIntegerField(null=True, blank=True)
+    current_mileage_km = models.PositiveIntegerField(null=True, blank=True)
+    mileage_updated_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.make} {self.model} ({self.license_plate})"
+
+
+class VehiclePartReplacement(models.Model):
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='part_replacements')
+    part_key = models.CharField(max_length=50)
+    part_label = models.CharField(max_length=120)
+    replaced_at_km = models.PositiveIntegerField()
+    interval_km = models.PositiveIntegerField(default=5000)
+    next_due_km = models.PositiveIntegerField()
+    replaced_date = models.DateField()
+    next_due_date = models.DateField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-replaced_at_km', '-replaced_date', '-id']
+
+    def __str__(self):
+        return f"{self.part_label} @ {self.replaced_at_km} km ({self.vehicle.license_plate})"
+
+
+class VehicleObdScanLog(models.Model):
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='obd_scan_logs')
+    adapter_name = models.CharField(max_length=120, blank=True)
+    protocol = models.CharField(max_length=80, blank=True)
+    mileage_km = models.PositiveIntegerField(null=True, blank=True)
+    dtc_codes = models.JSONField(default=list, blank=True)
+    live_data = models.JSONField(default=dict, blank=True)
+    notes = models.TextField(blank=True)
+    scanned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-scanned_at', '-id']
+
+    def __str__(self):
+        return f"OBD Scan {self.vehicle.license_plate} ({self.scanned_at})"
 
 class TechnicianProfile(models.Model):
     service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='technicians')

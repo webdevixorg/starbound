@@ -35,5 +35,35 @@ urlpatterns = [
         }),
         name='customer-dashboard-vehicle-detail',
     ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/replacements/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'vehicle_replacements',
+            'post': 'vehicle_replacements',
+        }),
+        name='customer-dashboard-vehicle-replacements',
+    ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/replacements/<int:replacement_id>/',
+        CustomerDashboardViewSet.as_view({
+            'delete': 'vehicle_replacement_detail',
+        }),
+        name='customer-dashboard-vehicle-replacement-detail',
+    ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/obd-logs/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'vehicle_obd_logs',
+            'post': 'vehicle_obd_logs',
+        }),
+        name='customer-dashboard-vehicle-obd-logs',
+    ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/obd-logs/<int:log_id>/',
+        CustomerDashboardViewSet.as_view({
+            'delete': 'vehicle_obd_log_detail',
+        }),
+        name='customer-dashboard-vehicle-obd-log-detail',
+    ),
     path('', include(router.urls)),
 ]

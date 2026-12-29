@@ -4,7 +4,8 @@ from django.db.models import F
 from .models import (
     SupplierInventory, SupplierWalkinSale, SupplierWalkinSaleItem,
     ServiceCenterRequest, SupplierB2BOrder, StaffProfile, SupplierProfile, ServiceCenterProfile,
-    ServiceType, ServiceCenterPricing, Vehicle, JobCard, JobServiceItem, TransactionLedger
+    ServiceType, ServiceCenterPricing, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
+    JobCard, JobServiceItem, TransactionLedger
 )
 
 class ServiceCenterPricingSerializer(serializers.ModelSerializer):
@@ -391,6 +392,20 @@ class VehicleSerializer(serializers.ModelSerializer):
         model = Vehicle
         fields = '__all__'
         read_only_fields = ('owner',)
+
+
+class VehiclePartReplacementSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VehiclePartReplacement
+        fields = '__all__'
+        read_only_fields = ('vehicle', 'created_at')
+
+
+class VehicleObdScanLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VehicleObdScanLog
+        fields = '__all__'
+        read_only_fields = ('vehicle', 'scanned_at')
 
 class JobServiceItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source='service.service_type.name', read_only=True)
