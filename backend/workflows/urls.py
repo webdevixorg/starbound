@@ -25,5 +25,15 @@ urlpatterns = [
         AdminStaffViewSet.as_view({'get': 'retrieve', 'put': 'update', 'patch': 'partial_update', 'delete': 'destroy'}),
         name='admin-dashboard-agent-detail-compat',
     ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'vehicle_detail',
+            'put': 'vehicle_detail',
+            'patch': 'vehicle_detail',
+            'delete': 'vehicle_detail',
+        }),
+        name='customer-dashboard-vehicle-detail',
+    ),
     path('', include(router.urls)),
 ]

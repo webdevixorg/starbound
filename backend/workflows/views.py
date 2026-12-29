@@ -1133,10 +1133,30 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
         vehicles = Vehicle.objects.filter(owner=customer).order_by('-id')
         serializer = VehicleSerializer(vehicles, many=True)
         return Response(serializer.data)
-        
+
+    @action(detail=False, methods=['get', 'put', 'patch', 'delete'], url_path=r'vehicles/(?P<vehicle_id>\d+)')
+    def vehicle_detail(self, request, vehicle_id=None):
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        if request.method == 'DELETE':
+            vehicle.delete()
+            return Response(status=204)
+        if request.method in ('PUT', 'PATCH'):
+            serializer = VehicleSerializer(
+                vehicle,
+                data=request.data,
+                partial=(request.method == 'PATCH'),
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save(owner=customer)
+            return Response(serializer.data)
+        return Response(VehicleSerializer(vehicle).data)
+
     @action(detail=True, methods=['get'], url_path='history')
     def vehicle_history(self, request, pk=None):
-        customer = request.user.customer_profile
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
         vehicle = get_object_or_404(Vehicle, pk=pk, owner=customer)
         jobs = JobCard.objects.filter(vehicle=vehicle).select_related('service_center').prefetch_related('services', 'services__service', 'services__service__service_type').order_by('-created_at')
         return Response({
