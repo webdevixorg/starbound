@@ -241,104 +241,174 @@ class GoogleSignInView(generics.GenericAPIView):
 @method_decorator(csrf_exempt, name='dispatch')
 class PasswordResetRequestView(generics.CreateAPIView):
     """
-    Request password reset - sends email with reset link
+    Request password reset - sends branded Logivis Automotive email with web & app reset link.
+    Uses Zoho Mail OAuth (Admin -> Integrations & Keys) as primary transport with Django SMTP fallback.
     """
     serializer_class = PasswordResetRequestSerializer
     permission_classes = [AllowAny]
     throttle_classes = [PasswordResetRateThrottle]
-    
+
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
+
         email = serializer.validated_data['email']
-        
+
         try:
-            # Handle multiple users with same email - get the most recent one
-            users = User.objects.filter(email=email).order_by('-date_joined')
-            
+            users = User.objects.filter(email__iexact=email, is_active=True).order_by('-date_joined')
+
             if users.exists():
-                user = users.first()  # Get the most recently created user
-                
-                # Invalidate any existing tokens for this user
-                PasswordResetToken.objects.filter(
-                    user=user,
-                    used=False
-                ).update(used=True)
-                
-                # Create new reset token
+                user = users.first()
+
+                # Invalidate any existing unused tokens for this user
+                PasswordResetToken.objects.filter(user=user, used=False).update(used=True)
+
                 reset_token = PasswordResetToken.objects.create(
                     user=user,
-                    email=email
+                    email=(user.email or email).strip().lower(),
                 )
-                
-                # Send reset email
+
                 self.send_reset_email(user, reset_token)
-            
-            # Always return success to prevent email enumeration
-            return Response({
-                'message': 'Password reset link has been sent to your email address.',
-                'success': True
-            }, status=status.HTTP_200_OK)
-            
+
+            return Response(
+                {
+                    'message': 'If an account matches that email address, a password reset link has been sent.',
+                    'success': True,
+                },
+                status=status.HTTP_200_OK,
+            )
+
         except Exception as e:
-            # Log the error but don't expose it to the user
-            print(f"Password reset error: {e}")
-            return Response({
-                'message': 'Password reset link has been sent to your email address.',
-                'success': True
-            }, status=status.HTTP_200_OK)
-    
+            logger.exception("Password reset request error for email=%s: %s", email, e)
+            return Response(
+                {
+                    'message': 'If an account matches that email address, a password reset link has been sent.',
+                    'success': True,
+                },
+                status=status.HTTP_200_OK,
+            )
+
     def send_reset_email(self, user, reset_token):
-        """Send password reset email"""
-        subject = 'Password Reset Request - Starbound'
-        
-        # Construct reset URL
-        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')
-        reset_url = f"{frontend_url}/reset-password?token={reset_token.token}&email={reset_token.email}"
-        
-        # Email context
-        context = {
-            'user': user,
-            'reset_url': reset_url,
-            'site_name': 'Starbound',
-            'token_expiry_hours': 24
-        }
-        
-        # Render email template
+        """Send branded Logivis Automotive password reset email via Zoho Mail (or Django SMTP fallback)."""
+        from urllib.parse import quote
+        from django.utils.html import escape as html_escape
+
+        subject = 'Reset Your Password — Logivis Automotive'
+
+        raw_frontend = (getattr(settings, 'FRONTEND_URL', '') or '').strip().rstrip('/')
+        if not raw_frontend or (not settings.DEBUG and 'localhost' in raw_frontend):
+            frontend_url = 'https://www.logivis.com'
+        else:
+            frontend_url = raw_frontend
+
+        encoded_token = quote(str(reset_token.token), safe='')
+        encoded_email = quote(str(reset_token.email), safe='')
+        web_reset_url = f"{frontend_url}/reset-password?token={encoded_token}&email={encoded_email}"
+        app_reset_url = f"logivis://reset-password?token={encoded_token}&email={encoded_email}"
+
+        display_name = (user.first_name or user.username or 'Customer').strip()
+        safe_name = html_escape(display_name)
+        safe_web_url = html_escape(web_reset_url)
+        safe_app_url = html_escape(app_reset_url)
+        safe_token = html_escape(str(reset_token.token))
+
+        html_message = f"""<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;">
+          <tr>
+            <td style="background:#0f172a;padding:24px 28px;text-align:left;">
+              <div style="font-size:20px;font-weight:900;letter-spacing:2px;color:#ffffff;">LOGIVIS</div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;color:#fb923c;margin-top:4px;">AUTOMOTIVE SRI LANKA</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <h2 style="margin:0 0 12px 0;font-size:20px;color:#0f172a;">Reset Your Password</h2>
+              <p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;color:#334155;">
+                Hello {safe_name},<br/><br/>
+                We received a request to reset the password for your Logivis Automotive account. Click the button below to choose a new password:
+              </p>
+              <p style="margin:24px 0;text-align:center;">
+                <a href="{safe_web_url}" style="display:inline-block;background:#C2002F;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:13px 28px;border-radius:10px;">
+                  Reset Password
+                </a>
+              </p>
+              <p style="margin:0 0 12px 0;font-size:13px;color:#475569;text-align:center;">
+                Using the Logivis Android App? <a href="{safe_app_url}" style="color:#C2002F;font-weight:700;">Open directly in App</a> or copy your reset code below:
+              </p>
+              <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-family:monospace;font-size:13px;color:#0f172a;word-break:break-all;text-align:center;margin:14px 0 20px 0;">
+                {safe_token}
+              </div>
+              <p style="margin:0 0 10px 0;font-size:12px;color:#64748b;word-break:break-all;">
+                If the button doesn&rsquo;t work, paste this link in your browser:<br/>
+                <a href="{safe_web_url}" style="color:#2563eb;">{safe_web_url}</a>
+              </p>
+              <p style="margin:18px 0 0 0;font-size:12px;color:#64748b;line-height:1.5;">
+                This link expires in <strong>24 hours</strong>. If you didn&rsquo;t request a password reset, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center;">
+              Logivis Automotive Sri Lanka &bull; www.logivis.com
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
+        plain_message = (
+            f"Hello {display_name},\n\n"
+            f"We received a request to reset the password for your Logivis Automotive account.\n\n"
+            f"Reset link (Web): {web_reset_url}\n"
+            f"Reset code (Mobile App): {reset_token.token}\n\n"
+            f"This link expires in 24 hours. If you did not request this reset, please ignore this email.\n\n"
+            f"Best regards,\nLogivis Automotive Team"
+        )
+
+        # 1. Primary delivery: Zoho Mail OAuth (configured in Admin -> Integrations & Keys)
+        sent_via_zoho = False
         try:
-            html_message = render_to_string('email/password_reset.html', context)
-            plain_message = strip_tags(html_message)
-        except:
-            # Fallback to plain text if template doesn't exist
-            plain_message = f"""
-Hello {user.first_name or user.username},
+            from integrations.zoho_mail import ZohoMailClient
 
-You requested a password reset for your Starbound account.
+            zoho = ZohoMailClient()
+            if zoho.is_configured:
+                zoho.send_email(
+                    to_address=user.email,
+                    subject=subject,
+                    html_content=html_message,
+                    mail_format='html',
+                    allow_dry_run=False,
+                )
+                sent_via_zoho = True
+                logger.info("Sent password reset email via Zoho Mail to user_id=%s", user.id)
+        except Exception as exc:
+            logger.warning("Zoho Mail password reset send failed, falling back to Django SMTP: %s", exc)
 
-Click the link below to reset your password:
-{reset_url}
+        if sent_via_zoho:
+            return
 
-This link will expire in 24 hours.
-
-If you didn't request this reset, please ignore this email.
-
-Best regards,
-The Starbound Team
-            """
-            html_message = None
-        
+        # 2. Fallback delivery: Django configured EMAIL_BACKEND (SMTP / console)
         try:
+            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'Logivis Automotive <info@logivis.com>'
             send_mail(
                 subject=subject,
                 message=plain_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
+                from_email=from_email,
                 recipient_list=[user.email],
                 html_message=html_message,
-                fail_silently=True,  # Changed to True to prevent crashes
+                fail_silently=False,
             )
-        except Exception as e:
-            print(f"Email sending error: {e}")
+            logger.info("Sent password reset email via Django email backend to user_id=%s", user.id)
+        except Exception as exc:
+            logger.error("Fallback Django email send failed for password reset user_id=%s: %s", user.id, exc)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class PasswordResetConfirmView(generics.CreateAPIView):

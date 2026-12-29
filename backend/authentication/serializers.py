@@ -40,71 +40,65 @@ class SignInSerializer(serializers.Serializer):
 
 class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
-    
+
     def validate_email(self, value):
-        """Check if user with this email exists"""
-        try:
-            user = User.objects.get(email=value)
-            return value
-        except User.DoesNotExist:
-            raise serializers.ValidationError("No account found with this email address.")
+        return (value or '').strip().lower()
+
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=100)
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
     confirm_password = serializers.CharField(write_only=True)
-    
+
     def validate(self, attrs):
-        token = attrs.get('token')
-        email = attrs.get('email')
-        password = attrs.get('password')
-        confirm_password = attrs.get('confirm_password')
-        
-        # Check if passwords match
+        token = (attrs.get('token') or '').strip()
+        email = (attrs.get('email') or '').strip().lower()
+        password = attrs.get('password') or ''
+        confirm_password = attrs.get('confirm_password') or ''
+
         if password != confirm_password:
-            raise serializers.ValidationError("Passwords do not match.")
-        
-        # Validate password strength
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+
+        reset_token = (
+            PasswordResetToken.objects.filter(
+                token=token,
+                email__iexact=email,
+                used=False,
+            )
+            .select_related('user')
+            .first()
+        )
+        if not reset_token:
+            raise serializers.ValidationError("Invalid or expired reset token.")
+        if reset_token.is_expired():
+            raise serializers.ValidationError("Reset token has expired.")
+
         try:
-            validate_password(password)
+            validate_password(password, user=reset_token.user)
         except ValidationError as e:
             raise serializers.ValidationError({"password": e.messages})
-        
-        # Check if token exists and is valid
-        try:
-            reset_token = PasswordResetToken.objects.get(
-                token=token,
-                email=email,
-                used=False
-            )
-            if reset_token.is_expired():
-                raise serializers.ValidationError("Reset token has expired.")
-            
-            attrs['reset_token'] = reset_token
-            return attrs
-            
-        except PasswordResetToken.DoesNotExist:
-            raise serializers.ValidationError("Invalid or expired reset token.")
+
+        attrs['reset_token'] = reset_token
+        return attrs
+
 
 class PasswordResetValidateSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=100)
     email = serializers.EmailField()
-    
+
     def validate(self, attrs):
-        token = attrs.get('token')
-        email = attrs.get('email')
-        
-        try:
-            reset_token = PasswordResetToken.objects.get(
-                token=token,
-                email=email,
-                used=False
-            )
-            if reset_token.is_expired():
-                raise serializers.ValidationError("Reset token has expired.")
-            
-            return attrs
-            
-        except PasswordResetToken.DoesNotExist:
+        token = (attrs.get('token') or '').strip()
+        email = (attrs.get('email') or '').strip().lower()
+
+        reset_token = PasswordResetToken.objects.filter(
+            token=token,
+            email__iexact=email,
+            used=False,
+        ).first()
+        if not reset_token:
             raise serializers.ValidationError("Invalid or expired reset token.")
+        if reset_token.is_expired():
+            raise serializers.ValidationError("Reset token has expired.")
+
+        return attrs
