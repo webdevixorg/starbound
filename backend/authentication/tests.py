@@ -29,6 +29,21 @@ class AuthenticationTestCase(APITestCase):
         self.assertIn('access', response.data)
         self.assertIn('refresh', response.data)
 
+    def test_successful_login_with_email_and_case_insensitive_username(self):
+        res_email = self.client.post(self.login_url, {
+            'username': 'TESTUSER@example.com',
+            'password': self.user_data['password'],
+        })
+        self.assertEqual(res_email.status_code, status.HTTP_200_OK)
+        self.assertIn('access', res_email.data)
+
+        res_ci_user = self.client.post(self.login_url, {
+            'username': 'TestUser',
+            'password': self.user_data['password'],
+        })
+        self.assertEqual(res_ci_user.status_code, status.HTTP_200_OK)
+        self.assertIn('access', res_ci_user.data)
+
     def test_failed_login_invalid_credentials(self):
         response = self.client.post(self.login_url, {
             'username': self.user_data['username'],

@@ -32,6 +32,21 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
+        from django.contrib.auth import get_user_model
+
+        UserModel = get_user_model()
+        raw_identifier = (attrs.get(self.username_field) or '').strip()
+        raw_password = attrs.get('password') or ''
+        if raw_identifier and not UserModel.objects.filter(username=raw_identifier).exists():
+            matched = UserModel.objects.filter(username__iexact=raw_identifier, is_active=True).first()
+            if matched is None and '@' in raw_identifier:
+                for candidate in UserModel.objects.filter(email__iexact=raw_identifier, is_active=True).order_by('-date_joined'):
+                    if candidate.check_password(raw_password):
+                        matched = candidate
+                        break
+            if matched is not None:
+                attrs = {**attrs, self.username_field: matched.username}
+
         # Call the base class's validate method to get the default token data
         data = super().validate(attrs)
 

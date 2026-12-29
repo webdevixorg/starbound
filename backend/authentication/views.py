@@ -107,6 +107,36 @@ class SignUpView(generics.CreateAPIView):
         user.groups.add(customer_group)
 
 
+def _authenticate_identifier(request, identifier: str, password: str):
+    """
+    Authenticate by exact username first, then fall back to case-insensitive username
+    and case-insensitive email lookup so users can sign in with either username or email.
+    """
+    cleaned = (identifier or '').strip()
+    if not cleaned or not password:
+        return None
+
+    user = authenticate(request=request, username=cleaned, password=password)
+    if user is not None:
+        return user
+
+    # Case-insensitive username fallback
+    ci_user = User.objects.filter(username__iexact=cleaned, is_active=True).first()
+    if ci_user is not None and ci_user.username != cleaned:
+        user = authenticate(request=request, username=ci_user.username, password=password)
+        if user is not None:
+            return user
+
+    # Case-insensitive email fallback (handles accounts sharing an email safely)
+    if '@' in cleaned:
+        for candidate in User.objects.filter(email__iexact=cleaned, is_active=True).order_by('-date_joined'):
+            user = authenticate(request=request, username=candidate.username, password=password)
+            if user is not None:
+                return user
+
+    return None
+
+
 # Handles user login and returns JWT tokens
 class SignInView(generics.GenericAPIView):
     serializer_class = SignInSerializer  # Serializer for username/password input
@@ -118,10 +148,11 @@ class SignInView(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Authenticate user using Django's auth system
-        user = authenticate(
-            username=serializer.validated_data['username'],
-            password=serializer.validated_data['password']
+        # Authenticate using username or email address
+        user = _authenticate_identifier(
+            request=request,
+            identifier=serializer.validated_data['username'],
+            password=serializer.validated_data['password'],
         )
 
         # If authentication is successful, return JWT tokens and user data
