@@ -1,17 +1,12 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import ProductListSidebar from '@/components/PageComponents/ProductListSidebar';
 import CategoryFilter from './Filters/CategoryFilter';
 import AvailabilityFilter from './Filters/AvailabilityFilter';
 import BrandFilter from './Filters/BrandFilter';
 import PriceFilter from './Filters/PriceFilter';
-import {
-  ACTIVE_CATEGORY_PILLARS,
-  GENUINE_PARTNER_BRANDS,
-  resolveCategoryForPillar,
-} from '@/config/brand';
+import { GENUINE_PARTNER_BRANDS } from '@/config/brand';
 import { Category, SubCategory, Filter } from '@/types/types';
 
 interface ShopSidebarProps {
@@ -51,11 +46,11 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
 
   return (
     <aside className="hidden lg:block">
-      {/* 6 Active Inventory Pillars Block */}
+      {/* Live DB Product Categories Block */}
       <div className="bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl mb-6 overflow-hidden shadow-glass">
         <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE3EC] px-5 py-3.5 font-heading font-bold text-[#0B1320] text-xs uppercase tracking-wider flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-[#ff003eeb]" />
-          <span>6 Active Inventory Pillars</span>
+          <span>Shop By Category</span>
         </div>
         <div className="px-4 py-3">
           {activeCategoryFilter ? (
@@ -70,23 +65,32 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
             />
           ) : (
             <ul className="space-y-1.5">
-              {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
-                const matchedCat = resolveCategoryForPillar(pillar, categories);
-                if (matchedCat) {
+              {categories.length === 0 ? (
+                <li className="text-xs text-[#64748B] px-2 py-2">Loading categories...</li>
+              ) : (
+                categories.map((cat) => {
+                  const subHint =
+                    (cat.description || '').trim() ||
+                    (Array.isArray(cat.children) && cat.children.length > 0
+                      ? cat.children.map((c) => c.name).join(', ')
+                      : '');
+
                   return (
-                    <li key={pillar.id}>
+                    <li key={cat.id}>
                       <button
                         type="button"
-                        onClick={() => onFilterChange('categories', matchedCat.id)}
+                        onClick={() => onFilterChange('categories', cat.id)}
                         className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF0F3] border border-transparent hover:border-[#FF003E]/30 transition-all"
                       >
                         <div className="min-w-0 pr-2">
                           <span className="block text-[13px] font-semibold text-[#0B1320] group-hover:text-[#C2002F] transition-colors">
-                            {pillar.name}
+                            {cat.name}
                           </span>
-                          <span className="block text-[11px] text-[#475569] truncate">
-                            {pillar.shortDesc}
-                          </span>
+                          {subHint ? (
+                            <span className="block text-[11px] text-[#475569] truncate">
+                              {subHint}
+                            </span>
+                          ) : null}
                         </div>
                         <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#ff003eeb] group-hover:text-white transition-colors shrink-0">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,31 +100,8 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                       </button>
                     </li>
                   );
-                }
-
-                return (
-                  <li key={pillar.id}>
-                    <Link
-                      href={`/shop?query=${encodeURIComponent(pillar.searchQuery)}`}
-                      className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF0F3] border border-transparent hover:border-[#FF003E]/30 transition-all"
-                    >
-                      <div className="min-w-0 pr-2">
-                        <span className="block text-[13px] font-semibold text-[#0B1320] group-hover:text-[#C2002F] transition-colors">
-                          {pillar.name}
-                        </span>
-                        <span className="block text-[11px] text-[#475569] truncate">
-                          {pillar.shortDesc}
-                        </span>
-                      </div>
-                      <span className="w-5 h-5 flex items-center justify-center rounded-full bg-[#E8EEF5] text-slate-500 group-hover:bg-[#ff003eeb] group-hover:text-white transition-colors shrink-0">
-                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+                })
+              )}
             </ul>
           )}
         </div>

@@ -45,12 +45,12 @@ export interface ActiveCategoryPillar {
  */
 export const ACTIVE_CATEGORY_PILLARS: ActiveCategoryPillar[] = [
   {
-    id: 'engine-filters',
-    name: 'Engine & Filters',
-    slug: 'engine-filters',
+    id: 'filters',
+    name: 'Filters',
+    slug: 'filters',
     shortDesc: 'Cabin air, engine air & genuine OEM oil filters',
     searchQuery: 'filter',
-    matchKeywords: ['filter', 'cabin', 'engine', 'oil filter', 'air filter', 'intake'],
+    matchKeywords: ['filter', 'cabin', 'oil filter', 'air filter', 'intake'],
     badgeLabel: 'OEM Fitment',
     quickTags: [
       { label: 'Oil Filters', query: 'oil filter' },

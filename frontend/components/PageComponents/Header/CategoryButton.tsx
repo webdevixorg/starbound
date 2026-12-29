@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { fetchCategories } from '@/services/api';
 import { Category } from '@/types/types';
-import { ACTIVE_CATEGORY_PILLARS, resolveCategoryForPillar } from '@/config/brand';
 import MenuIcon2 from '@/components/UI/Icons/Menu2';
 import ArrowRightIcon from '@/components/UI/Icons/ArrowRight';
 
@@ -56,39 +55,53 @@ export default function CategoryButton() {
       >
         <div className="flex items-center">
           <MenuIcon2 />
-          <span className="ml-[10px]">Shop 6 Core Pillars</span>
+          <span className="ml-[10px]">Shop Categories</span>
         </div>
       </button>
 
       {menuOpen && (
         <ul className="absolute top-full left-0 w-full bg-white/95 backdrop-blur-xl border border-[#DCE3EC] rounded-xl shadow-glass overflow-hidden mt-2">
-          {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
-            const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
-            const href = matchedCat?.slug
-              ? `/shop?category=${encodeURIComponent(matchedCat.slug.trim())}`
-              : `/shop?query=${encodeURIComponent(pillar.searchQuery)}`;
+          {apiCategories.length === 0 ? (
+            <li className="py-3 px-4 text-xs text-[#64748B]">Loading categories...</li>
+          ) : (
+            apiCategories.map((cat) => {
+              const catSlug = (cat.slug || '').trim();
+              const href = catSlug
+                ? `/shop?category=${encodeURIComponent(catSlug)}`
+                : `/shop?query=${encodeURIComponent(cat.name)}`;
+              const desc =
+                (cat.description || '').trim() ||
+                (Array.isArray(cat.children) && cat.children.length > 0
+                  ? cat.children
+                      .slice(0, 3)
+                      .map((sub) => sub.name)
+                      .join(', ')
+                  : '');
 
-            return (
-              <li
-                key={pillar.id}
-                className="relative group border-b border-slate-100 last:border-b-0"
-              >
-                <Link
-                  href={href}
-                  className="w-full text-left py-3 px-4 hover:bg-[#FFF0F3] hover:text-[#C2002F] text-[#0B1320] font-semibold text-sm flex justify-between items-center transition-colors"
-                  onClick={() => setMenuOpen(false)}
+              return (
+                <li
+                  key={cat.id}
+                  className="relative group border-b border-slate-100 last:border-b-0"
                 >
-                  <div>
-                    <span className="block leading-tight">{pillar.name}</span>
-                    <span className="block text-[11px] font-normal text-[#475569] mt-0.5">
-                      {pillar.shortDesc}
-                    </span>
-                  </div>
-                  <ArrowRightIcon isOpen={false} />
-                </Link>
-              </li>
-            );
-          })}
+                  <Link
+                    href={href}
+                    className="w-full text-left py-3 px-4 hover:bg-[#FFF0F3] hover:text-[#C2002F] text-[#0B1320] font-semibold text-sm flex justify-between items-center transition-colors"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <div className="min-w-0 pr-2">
+                      <span className="block leading-tight">{cat.name}</span>
+                      {desc ? (
+                        <span className="block text-[11px] font-normal text-[#475569] mt-0.5 line-clamp-1">
+                          {desc}
+                        </span>
+                      ) : null}
+                    </div>
+                    <ArrowRightIcon isOpen={false} />
+                  </Link>
+                </li>
+              );
+            })
+          )}
 
           <li className="border-t border-[#DCE3EC] bg-[#FFF0F3]">
             <Link
@@ -96,7 +109,7 @@ export default function CategoryButton() {
               className="block w-full py-2.5 px-4 text-[#C2002F] hover:text-[#990025] hover:underline text-xs font-bold uppercase tracking-wider text-center"
               onClick={() => setMenuOpen(false)}
             >
-              Browse All 74+ In-Stock Parts →
+              Browse All In-Stock Parts →
             </Link>
           </li>
         </ul>

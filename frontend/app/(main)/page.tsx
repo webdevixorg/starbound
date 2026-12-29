@@ -13,11 +13,6 @@ import { buildHomepageView, getHomepageCustomization } from '@/helpers/homepageC
 import { NEXT_PUBLIC_SUPABASE_STORAGE_BASE_URL } from '@/utils/env';
 import { fetchSiteSettings } from '@/services/apiSiteSettings';
 import { useSelectedVehicle } from '@/context/VehicleContext';
-import {
-  ACTIVE_CATEGORY_PILLARS,
-  LOGIVIS_BRAND,
-  resolveCategoryForPillar,
-} from '@/config/brand';
 
 interface BlogArticle {
   id: number;
@@ -60,45 +55,55 @@ const normalizeBlogText = (value: string, maxLength?: number): string => {
   return `${plainText.slice(0, maxLength).trim()}...`;
 };
 
-const PillarIcon: React.FC<{ id: string }> = ({ id }) => {
-  switch (id) {
-    case 'engine-filters':
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-        </svg>
-      );
-    case 'brake-pads-maintenance':
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-    case 'ignition-electrical':
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      );
-    case 'wipers-visibility':
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      );
-    case 'oils-cvt-coolants':
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-        </svg>
-      );
+const CategoryIcon: React.FC<{ slug?: string; name?: string }> = ({ slug = '', name = '' }) => {
+  const key = `${slug} ${name}`.toLowerCase();
+  if (key.includes('filter')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+      </svg>
+    );
   }
+  if (key.includes('brake')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    );
+  }
+  if (key.includes('ignition') || key.includes('spark') || key.includes('power') || key.includes('electric')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    );
+  }
+  if (key.includes('wiper') || key.includes('visibility') || key.includes('bulb') || key.includes('light')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    );
+  }
+  if (key.includes('oil') || key.includes('cvt') || key.includes('coolant') || key.includes('lubricant')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+      </svg>
+    );
+  }
+  if (key.includes('accessor')) {
+    return (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+    </svg>
+  );
 };
 
 export default function HomePage() {
@@ -110,6 +115,7 @@ export default function HomePage() {
   // Editorial, Categories & Banners states
   const [blogArticles, setBlogArticles] = useState<BlogArticle[]>([]);
   const [apiCategories, setApiCategories] = useState<Category[]>([]);
+  const [totalProductCount, setTotalProductCount] = useState<number | null>(null);
   const [banners, setBanners] = useState<Banner[]>([]);
 
   // Loading states
@@ -229,6 +235,9 @@ export default function HomePage() {
         const rawFallback: Product[] = Array.isArray(fallbackPoolRes?.results)
           ? fallbackPoolRes.results
           : [];
+        if (typeof fallbackPoolRes?.count === 'number' && (!brand && !model)) {
+          setTotalProductCount(fallbackPoolRes.count);
+        }
 
         const pickUnique = (
           primary: Product[],
@@ -339,98 +348,138 @@ export default function HomePage() {
             href="/shop"
             className="inline-flex items-center gap-2 self-start md:self-auto rounded-xl bg-white hover:bg-[#ff003eeb] text-[#0B1320] hover:text-white border border-[#DCE3EC] hover:border-[#ff003eeb] px-4 py-2.5 text-xs font-heading font-bold uppercase tracking-wider shadow-xs transition-all duration-200"
           >
-            <span>Browse All {LOGIVIS_BRAND.skuCount}+ Products</span>
+            <span>
+              {totalProductCount !== null && totalProductCount > 0
+                ? `Browse All ${totalProductCount} Products`
+                : 'Browse All Products'}
+            </span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          {ACTIVE_CATEGORY_PILLARS.map((pillar) => {
-            const matchedCat = resolveCategoryForPillar(pillar, apiCategories);
-            const rawImg = matchedCat?.images?.[0]?.image_path || '';
-            const catImgUrl = rawImg
-              ? rawImg.startsWith('http')
-                ? rawImg
-                : `${baseMediaUrl}/categories/${rawImg}`
-              : '';
-            const baseHref = matchedCat?.slug
-              ? `/shop?category=${encodeURIComponent(matchedCat.slug.trim())}`
-              : `/shop?query=${encodeURIComponent(pillar.searchQuery)}`;
-            const vehicleSuffix = selectedVehicle?.brand
-              ? `&brand=${encodeURIComponent(selectedVehicle.brand)}`
-              : '';
-            const href = `${baseHref}${vehicleSuffix}`;
-
-            return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {loading && apiCategories.length === 0 ? (
+            Array.from({ length: 6 }).map((_, idx) => (
               <div
-                key={pillar.id}
-                className="group relative overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-3 sm:p-3.5"
+                key={`cat-skeleton-${idx}`}
+                className="rounded-2xl bg-white/95 border border-[#DCE3EC] p-3.5 animate-pulse space-y-3"
               >
-                {/* Subtle crimson radial accent glow on hover */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-br from-[#ff003eeb]/10 via-[#ff003eeb]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                />
-
                 <div className="flex items-start gap-3">
-                  {/* Top Row: Framed Icon/Thumb + Badge */}
-                  <div className="shrink-0">
-                    <Link
-                      href={href}
-                      aria-label={`Browse ${pillar.name}`}
-                      className="w-14 h-14 rounded-xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
-                    >
-                      {catImgUrl ? (
-                        <img
-                          loading="lazy"
-                          src={catImgUrl}
-                          alt={pillar.name}
-                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
-                        />
-                      ) : (
-                        <PillarIcon id={pillar.id} />
-                      )}
-                    </Link>
-
-
+                  <div className="w-14 h-14 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-2 pt-1">
+                    <div className="h-4 bg-slate-200 rounded w-2/3" />
+                    <div className="h-3 bg-slate-100 rounded w-full" />
                   </div>
-
-                  {/* Title & Subtitle */}
-                  <Link href={href} className="block min-w-0 flex-1">
-                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#0B1320] group-hover:text-[#C2002F] transition-colors leading-snug">
-                      {pillar.name}
-                    </h2>
-                    <p className="text-xs sm:text-[13px] text-[#475569] mt-1 leading-relaxed">
-                      {pillar.shortDesc}
-                    </p>
-                  </Link>
                 </div>
-
-                {/* Quick Sub-Category Filter Chips + Explore Link */}
-                <div className="mt-2 pt-2 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {pillar.quickTags.map((tag) => (
-                      <Link
-                        key={tag.label}
-                        href={`/shop?query=${encodeURIComponent(tag.query)}${vehicleSuffix}`}
-                        className="rounded-full bg-[#F4F7FB] hover:bg-[#ff003eeb] border border-[#DCE3EC] hover:border-[#ff003eeb] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:text-white transition-colors"
-                      >
-                        {tag.label}
-                      </Link>
-                    ))}
-                  </div>
-
-                  <Link
-                    href={href}
-                    className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#C2002F] group-hover:translate-x-0.5 transition-transform shrink-0"
-                  >
-                    <span>Explore</span>
-                    <span aria-hidden="true">→</span>
-                  </Link>
+                <div className="pt-2 border-t border-slate-100 flex gap-1.5">
+                  <div className="h-6 bg-slate-100 rounded-full w-20" />
+                  <div className="h-6 bg-slate-100 rounded-full w-24" />
                 </div>
               </div>
-            );
-          })}
+            ))
+          ) : (
+            apiCategories.map((cat) => {
+              const rawImg = cat.images?.[0]?.image_path || '';
+              const catImgUrl = rawImg
+                ? rawImg.startsWith('http')
+                  ? rawImg
+                  : `${baseMediaUrl}/categories/${rawImg}`
+                : '';
+              const catSlug = (cat.slug || '').trim();
+              const baseHref = catSlug
+                ? `/shop?category=${encodeURIComponent(catSlug)}`
+                : `/shop?query=${encodeURIComponent(cat.name)}`;
+              const vehicleSuffix = selectedVehicle?.brand
+                ? `&brand=${encodeURIComponent(selectedVehicle.brand)}`
+                : '';
+              const href = `${baseHref}${vehicleSuffix}`;
+              const subCats = Array.isArray(cat.children) ? cat.children : [];
+              const catDescription =
+                (cat.description || '').trim() ||
+                (subCats.length > 0
+                  ? subCats
+                      .slice(0, 3)
+                      .map((sub) => sub.name)
+                      .join(', ')
+                  : 'Genuine OEM parts & automotive essentials');
+
+              return (
+                <div
+                  key={cat.id}
+                  className="group relative overflow-hidden rounded-2xl bg-white/95 backdrop-blur-md border border-[#DCE3EC] hover:border-[#FF003E]/55 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between p-3 sm:p-3.5"
+                >
+                  {/* Subtle crimson radial accent glow on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-br from-[#ff003eeb]/10 via-[#ff003eeb]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  />
+
+                  <div className="flex items-start gap-3">
+                    {/* Top Row: Framed Icon/Thumb */}
+                    <div className="shrink-0">
+                      <Link
+                        href={href}
+                        aria-label={`Browse ${cat.name}`}
+                        className="w-14 h-14 rounded-xl overflow-hidden border border-[#E2E8F0] group-hover:border-[#FF003E]/40 bg-gradient-to-br from-[#F8FAFC] to-[#EEF2F7] group-hover:from-[#FFF0F3] group-hover:to-white flex items-center justify-center p-2 text-[#0B1320] group-hover:text-[#C2002F] transition-all duration-300 shrink-0 shadow-xs"
+                      >
+                        {catImgUrl ? (
+                          <img
+                            loading="lazy"
+                            src={catImgUrl}
+                            alt={cat.name}
+                            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+                          />
+                        ) : (
+                          <CategoryIcon slug={catSlug} name={cat.name} />
+                        )}
+                      </Link>
+                    </div>
+
+                    {/* Title & Subtitle from DB */}
+                    <Link href={href} className="block min-w-0 flex-1">
+                      <h2 className="font-heading text-base sm:text-lg font-bold text-[#0B1320] group-hover:text-[#C2002F] transition-colors leading-snug">
+                        {cat.name}
+                      </h2>
+                      <p className="text-xs sm:text-[13px] text-[#475569] mt-1 leading-relaxed line-clamp-2">
+                        {catDescription}
+                      </p>
+                    </Link>
+                  </div>
+
+                  {/* Live DB Sub-Category Filter Chips + Explore Link */}
+                  <div className="mt-2.5 pt-2 border-t border-[#EDF2F7] flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {subCats.map((sub) => {
+                        const subSlug = (sub.slug || '').trim();
+                        const subHref =
+                          catSlug && subSlug
+                            ? `/shop?category=${encodeURIComponent(catSlug)}&subcategory=${encodeURIComponent(subSlug)}${vehicleSuffix}`
+                            : `/shop?query=${encodeURIComponent(sub.name)}${vehicleSuffix}`;
+
+                        return (
+                          <Link
+                            key={sub.id}
+                            href={subHref}
+                            className="rounded-full bg-[#F4F7FB] hover:bg-[#ff003eeb] border border-[#DCE3EC] hover:border-[#ff003eeb] px-2.5 py-1 text-[11px] font-semibold text-[#334155] hover:text-white transition-colors"
+                          >
+                            {sub.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    <Link
+                      href={href}
+                      className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#C2002F] group-hover:translate-x-0.5 transition-transform shrink-0"
+                    >
+                      <span>Explore</span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
 
