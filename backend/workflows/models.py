@@ -123,6 +123,43 @@ class VehicleObdScanLog(models.Model):
     def __str__(self):
         return f"OBD Scan {self.vehicle.license_plate} ({self.scanned_at})"
 
+
+class ObdDtcDefinition(models.Model):
+    CATEGORY_CHOICES = [
+        ('P', 'Powertrain'),
+        ('C', 'Chassis'),
+        ('B', 'Body'),
+        ('U', 'Network'),
+    ]
+    SEVERITY_CHOICES = [
+        ('critical', 'Critical'),
+        ('warning', 'Warning'),
+        ('info', 'Info'),
+    ]
+
+    code = models.CharField(max_length=12, db_index=True)
+    manufacturer = models.CharField(max_length=40, default='GENERIC', db_index=True)
+    category = models.CharField(max_length=1, choices=CATEGORY_CHOICES, db_index=True)
+    is_generic = models.BooleanField(default=True, db_index=True)
+    title = models.CharField(max_length=255)
+    system = models.CharField(max_length=120, blank=True, default='', db_index=True)
+    severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES, default='warning', db_index=True)
+    description = models.TextField(blank=True, default='')
+    driver_advice = models.TextField(blank=True, default='')
+    part_search_queries = models.JSONField(default=list, blank=True)
+    category_slug = models.CharField(max_length=80, blank=True, default='')
+
+    class Meta:
+        unique_together = [('code', 'manufacturer')]
+        indexes = [
+            models.Index(fields=['code', 'is_generic']),
+            models.Index(fields=['manufacturer', 'category']),
+        ]
+        ordering = ['code', '-is_generic', 'manufacturer']
+
+    def __str__(self):
+        return f"{self.code} ({self.manufacturer}) - {self.title}"
+
 class TechnicianProfile(models.Model):
     service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='technicians')
     full_name = models.CharField(max_length=255)

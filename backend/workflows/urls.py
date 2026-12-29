@@ -8,6 +8,7 @@ from .views import (
     AdminDashboardViewSet,
     AdminStaffViewSet,
     CustomerDashboardViewSet,
+    ObdDtcViewSet,
 )
 
 router = SimpleRouter()
@@ -20,6 +21,26 @@ router.register(r'admin-dashboard', AdminDashboardViewSet, basename='admin-dashb
 router.register(r'customer-dashboard', CustomerDashboardViewSet, basename='customer-dashboard')
 
 urlpatterns = [
+    path(
+        'obd-dtcs/',
+        ObdDtcViewSet.as_view({'get': 'list'}),
+        name='obd-dtc-list',
+    ),
+    path(
+        'obd-dtcs/stats/',
+        ObdDtcViewSet.as_view({'get': 'stats'}),
+        name='obd-dtc-stats',
+    ),
+    path(
+        'obd-dtcs/batch/',
+        ObdDtcViewSet.as_view({'post': 'batch_lookup'}),
+        name='obd-dtc-batch',
+    ),
+    path(
+        'obd-dtcs/<str:code>/',
+        ObdDtcViewSet.as_view({'get': 'retrieve_code'}),
+        name='obd-dtc-detail',
+    ),
     path(
         'admin-dashboard/agents/<int:pk>/',
         AdminStaffViewSet.as_view({'get': 'retrieve', 'put': 'update', 'patch': 'partial_update', 'delete': 'destroy'}),

@@ -456,3 +456,52 @@ export async function deleteVehicleObdLog(
   }
   await api.delete(`/customer-dashboard/vehicles/${vehicleId}/obd-logs/${logId}/`);
 }
+
+export interface ObdDtcRecord {
+  id: number | null;
+  code: string;
+  manufacturer: string;
+  category: 'P' | 'C' | 'B' | 'U';
+  is_generic: boolean;
+  title: string;
+  system: string;
+  severity: 'critical' | 'warning' | 'info';
+  description: string;
+  driver_advice: string;
+  part_search_queries: string[];
+  category_slug: string;
+  found?: boolean;
+}
+
+export async function searchObdDtcs(params: {
+  search?: string;
+  category?: string;
+  make?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<{ count: number; results: ObdDtcRecord[] }> {
+  const res = await api.get<{ count: number; results: ObdDtcRecord[] }>('/obd-dtcs/', {
+    params,
+  });
+  return {
+    count: res.data?.count || 0,
+    results: Array.isArray(res.data?.results) ? res.data.results : [],
+  };
+}
+
+export async function batchLookupObdDtcs(
+  codes: string[],
+  make?: string
+): Promise<Record<string, ObdDtcRecord>> {
+  if (codes.length === 0) return {};
+  try {
+    const res = await api.post<{ count: number; results: Record<string, ObdDtcRecord> }>(
+      '/obd-dtcs/batch/',
+      { codes, make: make || '' }
+    );
+    return res.data?.results || {};
+  } catch {
+    return {};
+  }
+}
+

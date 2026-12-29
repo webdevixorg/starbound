@@ -19,6 +19,7 @@ import {
   MessageCircle,
   Plus,
   RefreshCw,
+  Search,
   ShoppingBag,
   Trash2,
   Wrench,
@@ -35,6 +36,7 @@ import VehiclePickerModal, { type VehicleFormPayload } from '@/components/Profil
 import {
   MAINTENANCE_PARTS,
   addMonthsIso,
+  batchLookupObdDtcs,
   buildVehicleTrackers,
   createVehicleObdLog,
   createVehicleReplacement,
@@ -45,11 +47,13 @@ import {
   formatKm,
   getLocalMileageFallback,
   getTodayIso,
+  searchObdDtcs,
   setLocalMileageFallback,
   type CustomerVehicle,
   type JobCardRecord,
   type MaintenancePartKey,
   type ObdDtcEntry,
+  type ObdDtcRecord,
   type PartReplacementRecord,
   type ReplacementStatus,
   type VehicleObdScanLog,
@@ -167,6 +171,13 @@ export default function VehiclesPage() {
   const [obdDtcInput, setObdDtcInput] = useState('');
   const [obdNotes, setObdNotes] = useState('');
   const [savingObd, setSavingObd] = useState(false);
+
+  // Live OBD-II DTC Database Lookup (18,600+ SAE J2012 + OEM codes)
+  const [dtcSearch, setDtcSearch] = useState('');
+  const [dtcCategory, setDtcCategory] = useState<string>('');
+  const [dtcResults, setDtcResults] = useState<ObdDtcRecord[]>([]);
+  const [dtcTotal, setDtcTotal] = useState<number>(0);
+  const [dtcSearching, setDtcSearching] = useState(false);
 
   const selectedVehicle = useMemo(
     () => vehicles.find((v) => v.id === selectedId) || vehicles[0] || null,
@@ -527,6 +538,34 @@ export default function VehiclesPage() {
     setObdModalOpen(true);
   };
 
+  const handleSearchDtcs = useCallback(
+    async (query: string, category: string) => {
+      const trimmed = query.trim();
+      if (!trimmed && !category) {
+        setDtcResults([]);
+        setDtcTotal(0);
+        return;
+      }
+      setDtcSearching(true);
+      try {
+        const res = await searchObdDtcs({
+          search: trimmed || undefined,
+          category: category || undefined,
+          page: 1,
+          page_size: 12,
+        });
+        setDtcResults(res.results);
+        setDtcTotal(res.count);
+      } catch {
+        setDtcResults([]);
+        setDtcTotal(0);
+      } finally {
+        setDtcSearching(false);
+      }
+    },
+    []
+  );
+
   const handleSaveObdLog = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedVehicle) return;
@@ -536,17 +575,28 @@ export default function VehiclesPage() {
       .map((c) => c.trim().toUpperCase())
       .filter(Boolean);
 
-    const dtcCodes: ObdDtcEntry[] = rawCodes.map((code) => ({
-      code,
-      severity: code.startsWith('P0') || code.startsWith('P2') ? 'warning' : 'info',
-    }));
-
     const parsedKm = obdMileageInput.trim()
       ? Number(obdMileageInput.replace(/,/g, ''))
       : null;
 
     setSavingObd(true);
     try {
+      const resolvedMap =
+        rawCodes.length > 0
+          ? await batchLookupObdDtcs(rawCodes, selectedVehicle.make)
+          : {};
+
+      const dtcCodes: ObdDtcEntry[] = rawCodes.map((code) => {
+        const hit = resolvedMap[code];
+        return {
+          code,
+          description: hit?.title || undefined,
+          severity:
+            hit?.severity ||
+            (code.startsWith('P0') || code.startsWith('P2') ? 'warning' : 'info'),
+        };
+      });
+
       const created = await createVehicleObdLog(selectedVehicle.id, {
         adapter_name: obdAdapter.trim() || 'OBD-II Scanner',
         protocol: obdProtocol.trim(),
@@ -1193,6 +1243,113 @@ export default function VehiclesPage() {
                       <Plus className="w-3.5 h-3.5" />
                       Log OBD-II Scan
                     </button>
+                  </div>
+
+                  {/* Interactive OBD-II DTC Code Lookup (18,600+ SAE J2012 + OEM Codes) */}
+                  <div className="rounded-xl border border-slate-200 p-4 space-y-3 bg-white">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                          <Search className="w-4 h-4 text-[#C2002F]" />
+                          OBD-II DTC Code Lookup
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Search 18,600+ generic SAE J2012 &amp; manufacturer codes (P / C / B / U) — e.g. P0A80, P3000, C1201, U0100.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {[
+                          { id: '', label: 'All' },
+                          { id: 'P', label: 'P · Powertrain' },
+                          { id: 'C', label: 'C · Chassis' },
+                          { id: 'B', label: 'B · Body' },
+                          { id: 'U', label: 'U · Network' },
+                        ].map((cat) => (
+                          <button
+                            key={cat.id || 'all'}
+                            type="button"
+                            onClick={() => {
+                              setDtcCategory(cat.id);
+                              handleSearchDtcs(dtcSearch, cat.id);
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                              dtcCategory === cat.id
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'
+                            }`}
+                          >
+                            {cat.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSearchDtcs(dtcSearch, dtcCategory);
+                      }}
+                      className="flex gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={dtcSearch}
+                        onChange={(e) => setDtcSearch(e.target.value)}
+                        placeholder="Enter DTC code (e.g. P0300, P0A80, C1201, U0100) or keyword (e.g. hybrid, abs, misfire)..."
+                        className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C2002F]/25 focus:border-[#C2002F]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={dtcSearching}
+                        className="px-4 py-2.5 rounded-xl bg-[#C2002F] hover:bg-[#A00027] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                      >
+                        {dtcSearching ? 'Searching...' : 'Look Up'}
+                      </button>
+                    </form>
+
+                    {dtcResults.length > 0 && (
+                      <div className="space-y-2 pt-1">
+                        <p className="text-[11px] font-semibold text-slate-500">
+                          Showing {dtcResults.length} of {dtcTotal.toLocaleString('en-US')} matching definitions
+                        </p>
+                        <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 overflow-hidden">
+                          {dtcResults.map((dtc) => (
+                            <div key={`${dtc.code}-${dtc.manufacturer}`} className="p-3 space-y-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-white">
+                                    {dtc.code}
+                                  </span>
+                                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                                    {dtc.manufacturer}
+                                  </span>
+                                  {dtc.system && (
+                                    <span className="text-[11px] font-semibold text-slate-500">
+                                      {dtc.system}
+                                    </span>
+                                  )}
+                                </div>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
+                                    dtc.severity === 'critical'
+                                      ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                      : dtc.severity === 'info'
+                                        ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                                  }`}
+                                >
+                                  {dtc.severity}
+                                </span>
+                              </div>
+                              <p className="text-sm font-bold text-slate-900">{dtc.title}</p>
+                              {dtc.driver_advice && (
+                                <p className="text-xs text-slate-600">{dtc.driver_advice}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {obdLogs.length === 0 ? (

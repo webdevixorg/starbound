@@ -5,7 +5,7 @@ from .models import (
     SupplierInventory, SupplierWalkinSale, SupplierWalkinSaleItem,
     ServiceCenterRequest, SupplierB2BOrder, StaffProfile, SupplierProfile, ServiceCenterProfile,
     ServiceType, ServiceCenterPricing, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
-    JobCard, JobServiceItem, TransactionLedger
+    ObdDtcDefinition, JobCard, JobServiceItem, TransactionLedger
 )
 
 class ServiceCenterPricingSerializer(serializers.ModelSerializer):
@@ -406,6 +406,25 @@ class VehicleObdScanLogSerializer(serializers.ModelSerializer):
         model = VehicleObdScanLog
         fields = '__all__'
         read_only_fields = ('vehicle', 'scanned_at')
+
+
+class ObdDtcDefinitionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ObdDtcDefinition
+        fields = (
+            'id',
+            'code',
+            'manufacturer',
+            'category',
+            'is_generic',
+            'title',
+            'system',
+            'severity',
+            'description',
+            'driver_advice',
+            'part_search_queries',
+            'category_slug',
+        )
 
 class JobServiceItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source='service.service_type.name', read_only=True)

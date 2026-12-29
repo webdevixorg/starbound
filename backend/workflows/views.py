@@ -9,13 +9,14 @@ from django.db.models import Count, Q
 from .models import (
     SupplierInventory, ServiceCenterRequest, SupplierB2BOrder, SupplierWalkinSale, ServiceType,
     ServiceCenterProfile, StaffProfile, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
-    JobCard, TransactionLedger
+    ObdDtcDefinition, JobCard, TransactionLedger
 )
 from .serializers import (
     SupplierInventorySerializer, WalkinSaleSerializer,
     ServiceCenterRequestSerializer, SupplierB2BOrderSerializer, ServiceTypeSerializer,
     ServiceCenterProfileSerializer, StaffProfileSerializer, VehicleSerializer,
     VehiclePartReplacementSerializer, VehicleObdScanLogSerializer,
+    ObdDtcDefinitionSerializer,
     JobCardSerializer, TransactionLedgerSerializer,
     StaffCreateSerializer, StaffUpdateSerializer, StaffPasswordChangeSerializer, StaffUsernameUpdateSerializer,
     _split_full_name,
@@ -1289,4 +1290,192 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
         transactions = TransactionLedger.objects.filter(customer=customer).order_by('-timestamp')
         serializer = TransactionLedgerSerializer(transactions, many=True)
         return Response(serializer.data)
+
+
+_MAKE_ALIASES = {
+    'MERCEDES-BENZ': 'MERCEDES',
+    'MERCEDES BENZ': 'MERCEDES',
+    'CHEVROLET': 'CHEVY',
+    'VW': 'VOLKSWAGEN',
+    'MICRO / MG': 'GENERIC',
+}
+
+
+def _normalize_dtc_make(raw_make):
+    if not raw_make:
+        return ''
+    cleaned = str(raw_make).strip().upper()
+    return _MAKE_ALIASES.get(cleaned, cleaned)
+
+
+def _fallback_dtc_payload(code):
+    prefix = code[:1] if code else 'P'
+    category = prefix if prefix in ('P', 'C', 'B', 'U') else 'P'
+    system_map = {
+        'P': 'Powertrain (Engine / Transmission)',
+        'C': 'Chassis / ABS / Braking / Steering',
+        'B': 'Body / Restraints / Interior',
+        'U': 'Network / CAN Bus Communication',
+    }
+    system = system_map.get(category, 'Powertrain')
+    if code.startswith(('P07', 'P08', 'P09')):
+        system = 'Transmission / CVT'
+    elif code.startswith(('P0A', 'P0B', 'P0C')):
+        system = 'Hybrid / EV Propulsion & High-Voltage'
+    return {
+        'id': None,
+        'code': code,
+        'manufacturer': 'GENERIC',
+        'category': category,
+        'is_generic': True,
+        'title': f'{system} Diagnostic Trouble Code ({code})',
+        'system': system,
+        'severity': 'warning',
+        'description': 'Standard SAE J2012 diagnostic trouble code reported by the vehicle ECU.',
+        'driver_advice': 'If the Check Engine Light is flashing or drivability is affected, have a qualified technician inspect the vehicle promptly.',
+        'part_search_queries': [],
+        'category_slug': '',
+        'found': False,
+    }
+
+
+def _pick_best_dtc(rows, normalized_make):
+    if not rows:
+        return None
+    if normalized_make:
+        for row in rows:
+            if row.manufacturer == normalized_make:
+                return row
+    for row in rows:
+        if row.manufacturer == 'GENERIC' or row.is_generic:
+            return row
+    return rows[0]
+
+
+class ObdDtcViewSet(viewsets.ViewSet):
+    """Public read-only OBD-II Diagnostic Trouble Code (SAE J2012 + OEM) lookup API."""
+    permission_classes = [permissions.AllowAny]
+
+    def list(self, request):
+        qs = ObdDtcDefinition.objects.all()
+        search = (request.query_params.get('search') or request.query_params.get('q') or '').strip()
+        category = (request.query_params.get('category') or '').strip().upper()
+        manufacturer = _normalize_dtc_make(
+            request.query_params.get('manufacturer') or request.query_params.get('make') or ''
+        )
+        severity = (request.query_params.get('severity') or '').strip().lower()
+        generic_only = (request.query_params.get('generic_only') or '').strip().lower()
+
+        if category in ('P', 'C', 'B', 'U'):
+            qs = qs.filter(category=category)
+        if manufacturer:
+            qs = qs.filter(manufacturer=manufacturer)
+        if severity in ('critical', 'warning', 'info'):
+            qs = qs.filter(severity=severity)
+        if generic_only in ('1', 'true', 'yes'):
+            qs = qs.filter(is_generic=True)
+
+        if search:
+            upper_q = search.upper()
+            qs = qs.filter(
+                Q(code__istartswith=upper_q)
+                | Q(title__icontains=search)
+                | Q(system__icontains=search)
+                | Q(manufacturer__icontains=upper_q)
+            )
+
+        try:
+            page = max(1, int(request.query_params.get('page', 1)))
+        except (TypeError, ValueError):
+            page = 1
+        try:
+            page_size = min(100, max(1, int(request.query_params.get('page_size', 30))))
+        except (TypeError, ValueError):
+            page_size = 30
+
+        total = qs.count()
+        offset = (page - 1) * page_size
+        items = list(qs[offset:offset + page_size])
+        total_pages = (total + page_size - 1) // page_size if total > 0 else 1
+
+        return Response({
+            'count': total,
+            'page': page,
+            'page_size': page_size,
+            'total_pages': total_pages,
+            'results': ObdDtcDefinitionSerializer(items, many=True).data,
+        })
+
+    def stats(self, request):
+        total = ObdDtcDefinition.objects.count()
+        unique_codes = ObdDtcDefinition.objects.values('code').distinct().count()
+        by_cat = {
+            row['category']: row['c']
+            for row in ObdDtcDefinition.objects.values('category').annotate(c=Count('id'))
+        }
+        by_sev = {
+            row['severity']: row['c']
+            for row in ObdDtcDefinition.objects.values('severity').annotate(c=Count('id'))
+        }
+        manufacturers = list(
+            ObdDtcDefinition.objects.values('manufacturer')
+            .annotate(count=Count('id'))
+            .order_by('-count', 'manufacturer')
+        )
+        return Response({
+            'total': total,
+            'unique_codes': unique_codes,
+            'by_category': by_cat,
+            'by_severity': by_sev,
+            'manufacturers': manufacturers,
+        })
+
+    def retrieve_code(self, request, code=None):
+        clean_code = (code or '').strip().upper()
+        if not clean_code:
+            raise ValidationError({'code': 'DTC code is required.'})
+        make = _normalize_dtc_make(request.query_params.get('make') or request.query_params.get('manufacturer') or '')
+        rows = list(ObdDtcDefinition.objects.filter(code=clean_code))
+        best = _pick_best_dtc(rows, make)
+        if best:
+            resolved = ObdDtcDefinitionSerializer(best).data
+            resolved['found'] = True
+        else:
+            resolved = _fallback_dtc_payload(clean_code)
+        return Response({
+            'code': clean_code,
+            'resolved': resolved,
+            'all_definitions': ObdDtcDefinitionSerializer(rows, many=True).data,
+        })
+
+    def batch_lookup(self, request):
+        raw_codes = request.data.get('codes')
+        if not isinstance(raw_codes, list):
+            raise ValidationError({'codes': 'Provide a list of DTC code strings.'})
+        clean_codes = []
+        seen = set()
+        for c in raw_codes[:100]:
+            norm = str(c or '').strip().upper()
+            if norm and norm not in seen:
+                seen.add(norm)
+                clean_codes.append(norm)
+
+        make = _normalize_dtc_make(request.data.get('make') or request.data.get('manufacturer') or '')
+        rows = list(ObdDtcDefinition.objects.filter(code__in=clean_codes))
+        grouped = {}
+        for row in rows:
+            grouped.setdefault(row.code, []).append(row)
+
+        results = {}
+        for code in clean_codes:
+            best = _pick_best_dtc(grouped.get(code, []), make)
+            if best:
+                payload = ObdDtcDefinitionSerializer(best).data
+                payload['found'] = True
+                results[code] = payload
+            else:
+                results[code] = _fallback_dtc_payload(code)
+
+        return Response({'count': len(results), 'results': results})
+
 
