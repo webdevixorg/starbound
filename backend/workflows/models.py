@@ -162,7 +162,7 @@ class ObdDtcDefinition(models.Model):
 
 
 class ExpoPushToken(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='expo_push_tokens')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='expo_push_tokens')
     token = models.CharField(max_length=255, unique=True)
     platform = models.CharField(max_length=20, blank=True, default='android')
     device_name = models.CharField(max_length=120, blank=True, default='')
