@@ -5,18 +5,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
 
   try {
-    // 1. Static Routes
+    // 1. Static Routes + High-Search Sri Lankan OBD-II DTC Reference Pages
+    const topDtcCodes = [
+      'P0300', 'P0301', 'P0302', 'P0303', 'P0304', 'P0171', 'P0172', 'P0101',
+      'P0128', 'P0420', 'P0505', 'P0562', 'P0700', 'P0741', 'P0A80', 'P0A93',
+      'P0AA6', 'P0A7F', 'P0A1F', 'P3000', 'P3190', 'P3191', 'P2711', 'P1890',
+      'P3102', 'P312F', 'P3173', 'P31C2', 'P31E7', 'B29C1', 'C1201', 'C1241',
+      'C1259', 'C1310', 'U0100', 'U0101', 'U0121', 'B0001',
+    ];
     const staticRoutes = [
       '',
       '/about',
       '/shop',
+      '/obd-codes',
       '/posts',
       '/faqs',
+      ...topDtcCodes.map((c) => `/obd-codes/${c}`),
     ].map((route) => ({
       url: `${baseUrl}${route}`,
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
-      priority: route === '' ? 1 : 0.8,
+      priority: route === '' ? 1 : route === '/obd-codes' ? 0.9 : 0.8,
     }));
 
     // 2. Fetch Products

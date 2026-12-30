@@ -160,6 +160,39 @@ class ObdDtcDefinition(models.Model):
     def __str__(self):
         return f"{self.code} ({self.manufacturer}) - {self.title}"
 
+
+class ExpoPushToken(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='expo_push_tokens')
+    token = models.CharField(max_length=255, unique=True)
+    platform = models.CharField(max_length=20, blank=True, default='android')
+    device_name = models.CharField(max_length=120, blank=True, default='')
+    is_active = models.BooleanField(default=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username} ({self.platform})"
+
+
+class MaintenanceReminderLog(models.Model):
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='reminder_logs')
+    replacement = models.ForeignKey(
+        VehiclePartReplacement,
+        on_delete=models.CASCADE,
+        related_name='reminder_logs',
+        null=True,
+        blank=True,
+    )
+    channel = models.CharField(max_length=24, default='expo_push')
+    status = models.CharField(max_length=24, default='sent')
+    message = models.TextField(blank=True, default='')
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-sent_at', '-id']
+
+    def __str__(self):
+        return f"Reminder {self.vehicle.license_plate} ({self.channel}: {self.status})"
+
 class TechnicianProfile(models.Model):
     service_center = models.ForeignKey(ServiceCenterProfile, on_delete=models.CASCADE, related_name='technicians')
     full_name = models.CharField(max_length=255)

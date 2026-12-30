@@ -997,12 +997,19 @@ class DailyOpsCronWebhookAPIView(APIView):
         recovery = recover_stale_jobs()
         drained = drain_due_jobs(max_jobs=25, worker_id="cron-webhook")
         run = run_daily_ops_cron()
+        maintenance_summary = {}
+        try:
+            from workflows.maintenance_reminders import dispatch_daily_maintenance_reminders
+            maintenance_summary = dispatch_daily_maintenance_reminders()
+        except Exception as exc:
+            maintenance_summary = {"error": str(exc)}
         return Response(
             {
                 "recovery": recovery,
                 "drained_jobs": drained["processed_count"],
                 "daily_ops_status": run.status,
                 "daily_ops_steps": run.completed_steps,
+                "maintenance_reminders": maintenance_summary,
             },
             status=status.HTTP_200_OK,
         )

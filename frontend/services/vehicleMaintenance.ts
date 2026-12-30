@@ -505,3 +505,68 @@ export async function batchLookupObdDtcs(
   }
 }
 
+export interface ServiceKitItem {
+  slot: string;
+  id: number;
+  slug: string;
+  title: string;
+  sku: string;
+  price_lkr: number;
+  image: string;
+  stock_quantity: number;
+}
+
+export interface VehicleServiceKit {
+  vehicle_id: number;
+  vehicle_label: string;
+  kit_name: string;
+  promo_code: string;
+  discount_percent: number;
+  regular_total_lkr: number;
+  savings_lkr: number;
+  bundle_total_lkr: number;
+  free_shipping_unlocked: boolean;
+  items: ServiceKitItem[];
+}
+
+export interface VehicleAiDiagnosis {
+  urgency: 'safe_to_drive' | 'service_soon' | 'inspect_immediately' | 'do_not_drive';
+  headline: string;
+  summary: string;
+  likely_causes: string[];
+  recommended_checks: string[];
+  sri_lanka_tips: string[];
+  vehicle_label: string;
+  model_used: string;
+  resolved_dtcs: Array<{
+    code: string;
+    manufacturer: string;
+    title: string;
+    system: string;
+    severity: string;
+  }>;
+}
+
+export async function fetchVehicleServiceKit(vehicleId: number): Promise<VehicleServiceKit | null> {
+  try {
+    const res = await api.get<VehicleServiceKit>(
+      `/customer-dashboard/vehicles/${vehicleId}/service-kit/`
+    );
+    return res.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function runVehicleAiDiagnosis(
+  vehicleId: number,
+  payload?: { dtc_codes?: string[]; notes?: string }
+): Promise<VehicleAiDiagnosis> {
+  const res = await api.post<VehicleAiDiagnosis>(
+    `/customer-dashboard/vehicles/${vehicleId}/ai-diagnose/`,
+    payload || {}
+  );
+  return res.data;
+}
+
+

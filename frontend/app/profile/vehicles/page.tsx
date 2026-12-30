@@ -17,18 +17,22 @@ import {
   ExternalLink,
   Gauge,
   MessageCircle,
+  Package,
   Plus,
   RefreshCw,
   Search,
   ShoppingBag,
+  Sparkles,
   Trash2,
   Wrench,
   X,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 import { LOGIVIS_BRAND } from '@/config/brand';
+import { getPublicImageUrl } from '@/helpers/media';
 import api from '@/services/AxiosInstance';
 import LoadingScreen from '@/components/UI/LoadingScreen';
 import ProfileBreadcrumbs from '@/components/UI/ProfileBreadcrumbs';
@@ -44,9 +48,11 @@ import {
   deleteVehicleReplacement,
   fetchVehicleObdLogs,
   fetchVehicleReplacements,
+  fetchVehicleServiceKit,
   formatKm,
   getLocalMileageFallback,
   getTodayIso,
+  runVehicleAiDiagnosis,
   searchObdDtcs,
   setLocalMileageFallback,
   type CustomerVehicle,
@@ -56,7 +62,9 @@ import {
   type ObdDtcRecord,
   type PartReplacementRecord,
   type ReplacementStatus,
+  type VehicleAiDiagnosis,
   type VehicleObdScanLog,
+  type VehicleServiceKit,
 } from '@/services/vehicleMaintenance';
 
 type HistoryTab = 'service' | 'obd';
@@ -126,6 +134,7 @@ function jobStatusClasses(status: string): string {
 export default function VehiclesPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
+  const { dispatch: cartDispatch } = useCart();
   const { setSelectedVehicle: setShopVehicle } = useSelectedVehicle();
 
   const [vehicles, setVehicles] = useState<CustomerVehicle[]>([]);
@@ -179,6 +188,11 @@ export default function VehiclesPage() {
   const [dtcTotal, setDtcTotal] = useState<number>(0);
   const [dtcSearching, setDtcSearching] = useState(false);
 
+  // Recommended Service Kit & Gemini AI Vehicle Health Assistant
+  const [serviceKit, setServiceKit] = useState<VehicleServiceKit | null>(null);
+  const [aiDiagnosis, setAiDiagnosis] = useState<VehicleAiDiagnosis | null>(null);
+  const [diagnosingAi, setDiagnosingAi] = useState(false);
+
   const selectedVehicle = useMemo(
     () => vehicles.find((v) => v.id === selectedId) || vehicles[0] || null,
     [vehicles, selectedId]
@@ -212,13 +226,15 @@ export default function VehiclesPage() {
 
   const fetchSelectedVehicleData = useCallback(async (vehicleId: number) => {
     setRefreshingDetail(true);
+    setAiDiagnosis(null);
     try {
-      const [repRes, obdRes, histRes] = await Promise.allSettled([
+      const [repRes, obdRes, histRes, kitRes] = await Promise.allSettled([
         fetchVehicleReplacements(vehicleId),
         fetchVehicleObdLogs(vehicleId),
         api.get<{ vehicle: CustomerVehicle; jobs: JobCardRecord[] }>(
           `/customer-dashboard/${vehicleId}/history/`
         ),
+        fetchVehicleServiceKit(vehicleId),
       ]);
 
       setReplacements(repRes.status === 'fulfilled' ? repRes.value : []);
@@ -228,6 +244,7 @@ export default function VehiclesPage() {
           ? histRes.value.data.jobs
           : []
       );
+      setServiceKit(kitRes.status === 'fulfilled' ? kitRes.value : null);
     } finally {
       setRefreshingDetail(false);
     }
@@ -248,6 +265,8 @@ export default function VehiclesPage() {
       setReplacements([]);
       setObdLogs([]);
       setJobCards([]);
+      setServiceKit(null);
+      setAiDiagnosis(null);
     }
   }, [selectedVehicle?.id, fetchSelectedVehicleData]);
 
@@ -644,6 +663,47 @@ export default function VehiclesPage() {
     router.push(`/shop?${params.toString()}`);
   };
 
+  const handleAddServiceKitToCart = () => {
+    if (!serviceKit || serviceKit.items.length === 0) return;
+    for (const item of serviceKit.items) {
+      cartDispatch({
+        type: 'ADD_TO_CART',
+        payload: {
+          id: item.id,
+          name: item.title,
+          slug: item.slug,
+          price: item.price_lkr,
+          quantity: 1,
+          image: getPublicImageUrl('products', item.id, item.image || ''),
+        },
+      });
+    }
+    if (serviceKit.promo_code) {
+      cartDispatch({
+        type: 'SET_PROMO_CODE',
+        payload: { promoCode: serviceKit.promo_code },
+      });
+    }
+    toast.success(
+      `Added ${serviceKit.items.length} service kit parts to cart${
+        serviceKit.promo_code ? ` with ${serviceKit.promo_code} (10% off)` : ''
+      }!`
+    );
+  };
+
+  const handleRunAiDiagnosis = async () => {
+    if (!selectedVehicle) return;
+    setDiagnosingAi(true);
+    try {
+      const result = await runVehicleAiDiagnosis(selectedVehicle.id);
+      setAiDiagnosis(result);
+    } catch {
+      toast.error('Unable to run Logivis AI diagnosis right now. Please try again.');
+    } finally {
+      setDiagnosingAi(false);
+    }
+  };
+
   const whatsappFitmentUrl = useMemo(() => {
     if (!selectedVehicle) return '#';
     const rawNum = LOGIVIS_BRAND.whatsappNumber.replace(/\D/g, '');
@@ -1028,6 +1088,173 @@ export default function VehiclesPage() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+
+          {/* Recommended Vehicle-Specific Service Kit (COMBO10) */}
+          {serviceKit && serviceKit.items.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#C2002F]">
+                    <Package className="w-3.5 h-3.5" />
+                    Smart Courier Maintenance Bundle
+                  </div>
+                  <h2 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                    {serviceKit.kit_name}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    In-stock genuine parts matched to your {serviceKit.vehicle_label}
+                    {serviceKit.free_shipping_unlocked ? ' · Free Island-Wide Courier Unlocked' : ''}.
+                  </p>
+                </div>
+
+                {serviceKit.promo_code && (
+                  <span className="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+                    Save {serviceKit.discount_percent}% ({formatLkr(serviceKit.savings_lkr)}) · {serviceKit.promo_code}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {serviceKit.items.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/shop/${item.slug}`}
+                    className="rounded-xl border border-slate-200 hover:border-[#C2002F] p-3.5 flex flex-col justify-between gap-2 transition-colors"
+                  >
+                    <div>
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                        {item.slot}
+                      </span>
+                      <p className="text-xs font-bold text-slate-900 mt-1.5 line-clamp-2">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] font-mono text-slate-400 mt-0.5">{item.sku}</p>
+                    </div>
+                    <p className="text-sm font-black text-slate-900">
+                      {formatLkr(item.price_lkr)}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-xs font-bold text-slate-500">Kit Total:</span>
+                  <span className="text-xl font-black text-slate-900">
+                    {formatLkr(serviceKit.bundle_total_lkr)}
+                  </span>
+                  {serviceKit.savings_lkr > 0 && (
+                    <span className="text-xs font-semibold text-slate-400 line-through">
+                      {formatLkr(serviceKit.regular_total_lkr)}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddServiceKitToCart}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C2002F] hover:bg-[#A00027] text-white text-sm font-extrabold transition-colors shadow-sm"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  Add Full Service Kit to Cart
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Logivis AI Vehicle Health & DTC Assistant */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5 text-amber-300" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                    Logivis AI Vehicle Health &amp; DTC Advisor
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Analyzes your {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}, odometer, replacement history, and latest OBD-II DTC scan with Sri Lankan road &amp; hybrid context.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={diagnosingAi}
+                onClick={handleRunAiDiagnosis}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                {diagnosingAi ? 'Analyzing Vehicle...' : 'Diagnose with Logivis AI'}
+              </button>
+            </div>
+
+            {aiDiagnosis && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    {aiDiagnosis.headline}
+                  </h3>
+                  <span
+                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold uppercase border ${
+                      aiDiagnosis.urgency === 'do_not_drive' ||
+                      aiDiagnosis.urgency === 'inspect_immediately'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : aiDiagnosis.urgency === 'service_soon'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    }`}
+                  >
+                    {aiDiagnosis.urgency.replace(/_/g, ' ')}
+                  </span>
+                </div>
+
+                <p className="text-sm text-slate-700 leading-relaxed">{aiDiagnosis.summary}</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {aiDiagnosis.likely_causes.length > 0 && (
+                    <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 space-y-1.5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Key Findings / Likely Causes
+                      </p>
+                      <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700">
+                        {aiDiagnosis.likely_causes.map((c, idx) => (
+                          <li key={idx}>{c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {aiDiagnosis.recommended_checks.length > 0 && (
+                    <div className="bg-white rounded-xl border border-slate-200/80 p-3.5 space-y-1.5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Recommended Checks
+                      </p>
+                      <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700">
+                        {aiDiagnosis.recommended_checks.map((c, idx) => (
+                          <li key={idx}>{c}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {aiDiagnosis.sri_lanka_tips.length > 0 && (
+                  <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">
+                      Sri Lanka Driving &amp; Maintenance Tips
+                    </p>
+                    <ul className="list-disc pl-4 space-y-1 text-xs text-amber-900/90">
+                      {aiDiagnosis.sri_lanka_tips.map((t, idx) => (
+                        <li key={idx}>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
           </div>

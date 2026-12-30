@@ -86,5 +86,34 @@ urlpatterns = [
         }),
         name='customer-dashboard-vehicle-obd-log-detail',
     ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/ai-diagnose/',
+        CustomerDashboardViewSet.as_view({
+            'post': 'vehicle_ai_diagnose',
+        }),
+        name='customer-dashboard-vehicle-ai-diagnose',
+    ),
+    path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/service-kit/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'vehicle_service_kit',
+        }),
+        name='customer-dashboard-vehicle-service-kit',
+    ),
+    path(
+        'customer-dashboard/push-token/',
+        CustomerDashboardViewSet.as_view({
+            'post': 'register_push_token',
+            'delete': 'register_push_token',
+        }),
+        name='customer-dashboard-push-token',
+    ),
+    path(
+        'customer-dashboard/maintenance-reminders/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'maintenance_reminders',
+        }),
+        name='customer-dashboard-maintenance-reminders',
+    ),
     path('', include(router.urls)),
 ]

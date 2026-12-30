@@ -1236,6 +1236,58 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
         log.delete()
         return Response(status=204)
 
+    def vehicle_ai_diagnose(self, request, vehicle_id=None):
+        from .models import CustomerProfile
+        from .ai_diagnostics import diagnose_vehicle_with_ai
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        dtc_codes = request.data.get('dtc_codes') if isinstance(request.data, dict) else None
+        telemetry = request.data.get('telemetry') if isinstance(request.data, dict) else None
+        notes = str(request.data.get('notes') or '').strip() if isinstance(request.data, dict) else ''
+        result = diagnose_vehicle_with_ai(
+            vehicle=vehicle,
+            dtc_codes=dtc_codes if isinstance(dtc_codes, list) else None,
+            telemetry=telemetry if isinstance(telemetry, dict) else None,
+            notes=notes,
+        )
+        return Response(result)
+
+    def vehicle_service_kit(self, request, vehicle_id=None):
+        from .models import CustomerProfile
+        from .ai_diagnostics import build_vehicle_service_kit
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        kit = build_vehicle_service_kit(vehicle)
+        return Response(kit)
+
+    def register_push_token(self, request):
+        from .models import ExpoPushToken
+        token = str(request.data.get('token') or '').strip()
+        if not token:
+            raise ValidationError({'token': 'Push token is required.'})
+        if request.method == 'DELETE':
+            ExpoPushToken.objects.filter(user=request.user, token=token).update(is_active=False)
+            return Response(status=204)
+        platform_name = str(request.data.get('platform') or 'android').strip()[:20]
+        device_name = str(request.data.get('device_name') or '').strip()[:120]
+        obj, _ = ExpoPushToken.objects.update_or_create(
+            token=token,
+            defaults={
+                'user': request.user,
+                'platform': platform_name,
+                'device_name': device_name,
+                'is_active': True,
+            },
+        )
+        return Response({'id': obj.id, 'token': obj.token, 'is_active': obj.is_active}, status=201)
+
+    def maintenance_reminders(self, request):
+        from .models import CustomerProfile
+        from .maintenance_reminders import compute_due_reminders_for_customer
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        alerts = compute_due_reminders_for_customer(customer)
+        return Response({'count': len(alerts), 'reminders': alerts})
+
     @action(detail=True, methods=['get'], url_path='history')
     def vehicle_history(self, request, pk=None):
         from .models import CustomerProfile
