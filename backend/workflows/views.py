@@ -1125,11 +1125,39 @@ class AdminDashboardViewSet(viewsets.ViewSet):
 class CustomerDashboardViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
+    @staticmethod
+    def _get_or_create_customer(user):
+        from django.db import ProgrammingError, connection
+        from .models import CustomerProfile
+        try:
+            customer, _ = CustomerProfile.objects.get_or_create(user=user)
+            return customer
+        except ProgrammingError as exc:
+            if 'last_selected_vehicle_id' not in str(exc):
+                raise
+            with connection.cursor() as cursor:
+                if connection.vendor == 'postgresql':
+                    cursor.execute(
+                        "ALTER TABLE workflows_customerprofile "
+                        "ADD COLUMN IF NOT EXISTS last_selected_vehicle_id bigint NULL "
+                        "REFERENCES workflows_vehicle(id) ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED;"
+                    )
+                    cursor.execute(
+                        "CREATE INDEX IF NOT EXISTS workflows_customerprofile_last_selected_vehicle_id_idx "
+                        "ON workflows_customerprofile (last_selected_vehicle_id);"
+                    )
+                else:
+                    cursor.execute(
+                        "ALTER TABLE workflows_customerprofile "
+                        "ADD COLUMN last_selected_vehicle_id integer NULL;"
+                    )
+            customer, _ = CustomerProfile.objects.get_or_create(user=user)
+            return customer
+
     @action(detail=False, methods=['get', 'post'], url_path='vehicles')
     def my_vehicles(self, request):
         from django.utils import timezone
-        from .models import CustomerProfile
-        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        customer = self._get_or_create_customer(request.user)
         if request.method == 'POST':
             serializer = VehicleSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
@@ -1154,8 +1182,7 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['post'], url_path=r'vehicles/(?P<vehicle_id>\d+)/select')
     def select_vehicle(self, request, vehicle_id=None):
-        from .models import CustomerProfile
-        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        customer = self._get_or_create_customer(request.user)
         vehicle = get_object_or_404(Vehicle.objects.select_related('owner'), pk=vehicle_id, owner=customer)
         if customer.last_selected_vehicle_id != vehicle.id:
             customer.last_selected_vehicle = vehicle
@@ -1169,8 +1196,7 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get', 'put', 'patch', 'delete'], url_path=r'vehicles/(?P<vehicle_id>\d+)')
     def vehicle_detail(self, request, vehicle_id=None):
         from django.utils import timezone
-        from .models import CustomerProfile
-        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        customer = self._get_or_create_customer(request.user)
         vehicle = get_object_or_404(Vehicle.objects.select_related('owner'), pk=vehicle_id, owner=customer)
         if request.method == 'DELETE':
             was_selected = customer.last_selected_vehicle_id == vehicle.id
