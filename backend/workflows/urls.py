@@ -47,6 +47,13 @@ urlpatterns = [
         name='admin-dashboard-agent-detail-compat',
     ),
     path(
+        'customer-dashboard/vehicles/<int:vehicle_id>/select/',
+        CustomerDashboardViewSet.as_view({
+            'post': 'select_vehicle',
+        }),
+        name='customer-dashboard-vehicle-select',
+    ),
+    path(
         'customer-dashboard/vehicles/<int:vehicle_id>/',
         CustomerDashboardViewSet.as_view({
             'get': 'vehicle_detail',

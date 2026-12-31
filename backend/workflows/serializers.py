@@ -388,10 +388,18 @@ class SupplierB2BOrderSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class VehicleSerializer(serializers.ModelSerializer):
+    is_selected = serializers.SerializerMethodField()
+
     class Meta:
         model = Vehicle
         fields = '__all__'
         read_only_fields = ('owner',)
+
+    def get_is_selected(self, obj):
+        owner = getattr(obj, 'owner', None)
+        if not owner:
+            return False
+        return getattr(owner, 'last_selected_vehicle_id', None) == obj.id
 
 
 class VehiclePartReplacementSerializer(serializers.ModelSerializer):

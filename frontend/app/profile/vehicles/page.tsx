@@ -26,6 +26,7 @@ import {
   Trash2,
   Wrench,
   X,
+  Zap,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuth } from '@/context/AuthContext';
@@ -53,8 +54,10 @@ import {
   getLocalMileageFallback,
   getMaintenancePartsForVehicle,
   getTodayIso,
+  isPureEvVehicle,
   runVehicleAiDiagnosis,
   searchObdDtcs,
+  selectCustomerVehicle,
   setLocalMileageFallback,
   type CustomerVehicle,
   type JobCardRecord,
@@ -169,6 +172,8 @@ export default function VehiclesPage() {
 
   const [vehicles, setVehicles] = useState<CustomerVehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [vehicleDropdownOpen, setVehicleDropdownOpen] = useState(false);
+  const vehicleDropdownRef = React.useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshingDetail, setRefreshingDetail] = useState(false);
 
@@ -228,7 +233,29 @@ export default function VehiclesPage() {
     [vehicles, selectedId]
   );
 
-  // Always remember the last selected vehicle in localStorage
+  // Close custom vehicle dropdown on outside click or Escape key
+  useEffect(() => {
+    if (!vehicleDropdownOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        vehicleDropdownRef.current &&
+        !vehicleDropdownRef.current.contains(e.target as Node)
+      ) {
+        setVehicleDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVehicleDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [vehicleDropdownOpen]);
+
+  // Keep localStorage mirrored as an instant fallback alongside the database
   useEffect(() => {
     if (selectedId !== null) {
       writeLastSelectedVehicleId(selectedId);
@@ -236,6 +263,17 @@ export default function VehiclesPage() {
       writeLastSelectedVehicleId(null);
     }
   }, [selectedId, loading, vehicles.length]);
+
+  const handleSelectVehicle = useCallback((vehicleId: number) => {
+    setSelectedId(vehicleId);
+    setVehicleDropdownOpen(false);
+    writeLastSelectedVehicleId(vehicleId);
+    setVehicles((prev) =>
+      prev.map((v) => ({ ...v, is_selected: v.id === vehicleId }))
+    );
+    // Persist active vehicle selection to Postgres so it syncs across devices
+    selectCustomerVehicle(vehicleId).catch(() => {});
+  }, []);
 
   const hydrateMileage = useCallback((v: CustomerVehicle): CustomerVehicle => {
     const fallback = getLocalMileageFallback(v.id);
@@ -251,10 +289,11 @@ export default function VehiclesPage() {
       const response = await api.get<CustomerVehicle[]>('/customer-dashboard/vehicles/');
       const list = (Array.isArray(response.data) ? response.data : []).map(hydrateMileage);
       setVehicles(list);
+      const dbSelectedId = list.find((v) => v.is_selected)?.id ?? null;
       const savedId = readLastSelectedVehicleId();
       const activeShopVeh = shopVehicleRef.current;
       setSelectedId((prev) => {
-        const candidates = [preserveId, prev, savedId];
+        const candidates = [preserveId, prev, dbSelectedId, savedId];
         for (const candidate of candidates) {
           if (candidate && list.some((v) => v.id === candidate)) {
             return candidate;
@@ -810,24 +849,164 @@ export default function VehiclesPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {vehicles.length > 0 && (
-              <div className="relative min-w-[240px] sm:min-w-[280px]">
-                <label htmlFor="vehicle-selector" className="sr-only">
-                  Select Vehicle
-                </label>
-                <select
+            {vehicles.length > 0 && selectedVehicle && (
+              <div
+                ref={vehicleDropdownRef}
+                className="relative min-w-[270px] sm:min-w-[320px]"
+              >
+                <button
+                  type="button"
                   id="vehicle-selector"
-                  value={selectedVehicle?.id ?? ''}
-                  onChange={(e) => setSelectedId(Number(e.target.value))}
-                  className="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-900 font-bold text-sm rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#C2002F]/25 focus:border-[#C2002F] transition-colors cursor-pointer"
+                  aria-haspopup="listbox"
+                  aria-expanded={vehicleDropdownOpen}
+                  onClick={() => setVehicleDropdownOpen((prev) => !prev)}
+                  className={`w-full flex items-center gap-3 rounded-2xl border bg-white px-3.5 py-2.5 text-left transition-all shadow-sm ${
+                    vehicleDropdownOpen
+                      ? 'border-[#C2002F] ring-4 ring-[#C2002F]/10 shadow-md'
+                      : 'border-slate-200/90 hover:border-slate-300 hover:shadow-md'
+                  }`}
                 >
-                  {vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.license_plate} — {v.year} {v.make} {v.model}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-500 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                      isPureEvVehicle(selectedVehicle)
+                        ? 'bg-emerald-50 border-emerald-200/80 text-emerald-600'
+                        : 'bg-rose-50/80 border-rose-200/70 text-[#C2002F]'
+                    }`}
+                  >
+                    {isPureEvVehicle(selectedVehicle) ? (
+                      <Zap className="w-5 h-5" />
+                    ) : (
+                      <Car className="w-5 h-5" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[13.5px] font-extrabold text-slate-900 truncate">
+                        {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold tracking-wider">
+                        {selectedVehicle.license_plate}
+                      </span>
+                      {isPureEvVehicle(selectedVehicle) && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                          EV
+                        </span>
+                      )}
+                      {selectedVehicle.current_mileage_km !== null &&
+                        selectedVehicle.current_mileage_km !== undefined && (
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            {formatKm(selectedVehicle.current_mileage_km)}
+                          </span>
+                        )}
+                    </div>
+                  </div>
+
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                      vehicleDropdownOpen ? 'rotate-180 text-[#C2002F]' : ''
+                    }`}
+                  />
+                </button>
+
+                {vehicleDropdownOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Select Vehicle"
+                    className="absolute right-0 left-0 sm:left-auto sm:min-w-[340px] mt-2 z-50 rounded-2xl bg-white border border-slate-200/90 shadow-2xl shadow-slate-900/15 overflow-hidden"
+                  >
+                    <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                        My Garage · {vehicles.length} {vehicles.length === 1 ? 'Vehicle' : 'Vehicles'}
+                      </span>
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Synced to account
+                      </span>
+                    </div>
+
+                    <div className="max-h-72 overflow-y-auto p-2 space-y-1">
+                      {vehicles.map((v) => {
+                        const isActive = v.id === selectedVehicle.id;
+                        const vIsEv = isPureEvVehicle(v);
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            onClick={() => handleSelectVehicle(v.id)}
+                            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all border ${
+                              isActive
+                                ? 'bg-rose-50/75 border-rose-200/90 shadow-sm'
+                                : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200/70'
+                            }`}
+                          >
+                            <div
+                              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
+                                isActive
+                                  ? 'bg-[#C2002F] border-[#C2002F] text-white'
+                                  : vIsEv
+                                    ? 'bg-emerald-50 border-emerald-200/80 text-emerald-600'
+                                    : 'bg-slate-100 border-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {vIsEv ? <Zap className="w-4 h-4" /> : <Car className="w-4 h-4" />}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`text-sm font-extrabold truncate ${
+                                    isActive ? 'text-slate-900' : 'text-slate-800'
+                                  }`}
+                                >
+                                  {v.year} {v.make} {v.model}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px] font-bold tracking-wider">
+                                  {v.license_plate}
+                                </span>
+                                {vIsEv && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">
+                                    EV
+                                  </span>
+                                )}
+                                {v.current_mileage_km !== null &&
+                                  v.current_mileage_km !== undefined && (
+                                    <span className="text-[11px] font-semibold text-slate-500">
+                                      {formatKm(v.current_mileage_km)}
+                                    </span>
+                                  )}
+                              </div>
+                            </div>
+
+                            {isActive && (
+                              <CheckCircle2 className="w-5 h-5 text-[#C2002F] shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="p-2 border-t border-slate-100 bg-slate-50/70">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVehicleDropdownOpen(false);
+                          setEditingVehicle(null);
+                          setPickerOpen(true);
+                        }}
+                        className="w-full flex items-center justify-center gap-1.5 rounded-xl py-2 px-3 text-xs font-extrabold text-[#C2002F] hover:bg-rose-50 transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Another Vehicle
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

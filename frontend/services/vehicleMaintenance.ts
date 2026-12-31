@@ -11,6 +11,7 @@ export interface CustomerVehicle {
   initial_mileage_km?: number | null;
   current_mileage_km?: number | null;
   mileage_updated_at?: string | null;
+  is_selected?: boolean;
 }
 
 export interface JobServiceItem {
@@ -626,5 +627,10 @@ export async function runVehicleAiDiagnosis(
   );
   return res.data;
 }
+
+export async function selectCustomerVehicle(vehicleId: number): Promise<void> {
+  await api.post(`/customer-dashboard/vehicles/${vehicleId}/select/`);
+}
+
 
 

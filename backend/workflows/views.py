@@ -1143,20 +1143,42 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
                 if init_km is None:
                     extra['initial_mileage_km'] = curr_km
                 extra['mileage_updated_at'] = timezone.now()
-            serializer.save(**extra)
-            return Response(serializer.data, status=201)
-        vehicles = Vehicle.objects.filter(owner=customer).order_by('-id')
+            created = serializer.save(**extra)
+            customer.last_selected_vehicle = created
+            customer.save(update_fields=['last_selected_vehicle'])
+            created.owner = customer
+            return Response(VehicleSerializer(created).data, status=201)
+        vehicles = Vehicle.objects.select_related('owner').filter(owner=customer).order_by('-id')
         serializer = VehicleSerializer(vehicles, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['post'], url_path=r'vehicles/(?P<vehicle_id>\d+)/select')
+    def select_vehicle(self, request, vehicle_id=None):
+        from .models import CustomerProfile
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        vehicle = get_object_or_404(Vehicle.objects.select_related('owner'), pk=vehicle_id, owner=customer)
+        if customer.last_selected_vehicle_id != vehicle.id:
+            customer.last_selected_vehicle = vehicle
+            customer.save(update_fields=['last_selected_vehicle'])
+        vehicle.owner = customer
+        return Response({
+            'selected_vehicle_id': vehicle.id,
+            'vehicle': VehicleSerializer(vehicle).data,
+        })
 
     @action(detail=False, methods=['get', 'put', 'patch', 'delete'], url_path=r'vehicles/(?P<vehicle_id>\d+)')
     def vehicle_detail(self, request, vehicle_id=None):
         from django.utils import timezone
         from .models import CustomerProfile
         customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
-        vehicle = get_object_or_404(Vehicle, pk=vehicle_id, owner=customer)
+        vehicle = get_object_or_404(Vehicle.objects.select_related('owner'), pk=vehicle_id, owner=customer)
         if request.method == 'DELETE':
+            was_selected = customer.last_selected_vehicle_id == vehicle.id
             vehicle.delete()
+            if was_selected:
+                next_vehicle = Vehicle.objects.filter(owner=customer).order_by('-id').first()
+                customer.last_selected_vehicle = next_vehicle
+                customer.save(update_fields=['last_selected_vehicle'])
             return Response(status=204)
         if request.method in ('PUT', 'PATCH'):
             serializer = VehicleSerializer(
@@ -1177,8 +1199,8 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
                     and serializer.validated_data.get('current_mileage_km') is not None
                 ):
                     extra['initial_mileage_km'] = serializer.validated_data['current_mileage_km']
-            serializer.save(**extra)
-            return Response(serializer.data)
+            updated = serializer.save(**extra)
+            return Response(VehicleSerializer(updated).data)
         return Response(VehicleSerializer(vehicle).data)
 
     def vehicle_replacements(self, request, vehicle_id=None):
