@@ -83,6 +83,73 @@ const Footer: React.FC = () => {
               <span className="w-2 h-2 rounded-full bg-[#5CAA2E] shrink-0" />
               <span>100% Genuine OEM • Island-Wide Sri Lanka</span>
             </div>
+
+            {/* Mobile App Download Badges (Google Play & iOS App Store) */}
+            <div className="mt-2 flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B1320]">
+                Get the Mobile App
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={LOGIVIS_BRAND.apps.androidUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Get Logivis Automotive on Google Play"
+                  className="inline-flex items-center gap-2.5 rounded-lg bg-[#0B1320] hover:bg-[#1E293B] border border-slate-700/80 hover:border-[#C2002F]/60 text-white px-3 py-1.5 transition-all shadow-xs"
+                >
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M17.207 8.586L13.793 12 3.61 1.814a1.02 1.02 0 0 1 1.138-.154l12.459 6.926z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M20.39 10.354c.813.452.813 1.64 0 2.092l-3.183 1.768L13.793 12l3.414-3.414 3.183 1.768z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M13.793 12l3.414 3.414-12.459 6.926a1.02 1.02 0 0 1-1.138-.154L13.793 12z"
+                    />
+                  </svg>
+                  <span className="flex flex-col leading-tight text-left">
+                    <span className="text-[9px] uppercase tracking-wider text-slate-300 font-medium">
+                      Get it on
+                    </span>
+                    <span className="text-[12.5px] font-bold tracking-tight text-white">
+                      Google Play
+                    </span>
+                  </span>
+                </a>
+
+                <a
+                  href={LOGIVIS_BRAND.apps.iosUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Download Logivis Automotive on the App Store"
+                  className="inline-flex items-center gap-2.5 rounded-lg bg-[#0B1320] hover:bg-[#1E293B] border border-slate-700/80 hover:border-[#C2002F]/60 text-white px-3 py-1.5 transition-all shadow-xs"
+                >
+                  <svg
+                    className="w-5 h-5 shrink-0 fill-current text-white"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.62.72-1.16 1.87-1.02 2.98 1.08.08 2.17-.55 2.84-1.36z" />
+                  </svg>
+                  <span className="flex flex-col leading-tight text-left">
+                    <span className="text-[9px] tracking-wide text-slate-300 font-medium">
+                      Download on the
+                    </span>
+                    <span className="text-[12.5px] font-bold tracking-tight text-white">
+                      App Store
+                    </span>
+                  </span>
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Column 2: Quick Links */}

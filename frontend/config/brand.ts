@@ -26,6 +26,14 @@ export const LOGIVIS_BRAND = {
     youtube: 'https://www.youtube.com/@LogivisAutomotive',
     tiktok: 'https://www.tiktok.com/@LogivisAutomotive',
   },
+  apps: {
+    androidUrl:
+      process.env.NEXT_PUBLIC_ANDROID_APP_URL ||
+      'https://play.google.com/store/apps/details?id=com.logivis.customer',
+    iosUrl:
+      process.env.NEXT_PUBLIC_IOS_APP_URL ||
+      'https://apps.apple.com/search?term=Logivis%20Automotive',
+  },
 } as const;
 
 export interface ActiveCategoryPillar {
