@@ -192,15 +192,81 @@ class FrontendProductView(viewsets.ReadOnlyModelViewSet):
             except ValueError:
                 raise ValidationError({"content_type_id": "Invalid content type ID. Must be an integer."})
         
-        # Brand filtering
-        brand_name = self.request.GET.get('brand', '')
-        if brand_name:
-            queryset = queryset.filter(brand__name__iexact=brand_name)
-                
-        # Model filtering
-        model_name = self.request.GET.get('model', '')
-        if model_name:
-            queryset = queryset.filter(model__name__iexact=model_name)
+        # Vehicle Fitment Filtering (brand / model):
+        # Match products linked to this vehicle (brand/model FK, compatible_vehicles M2M, or title)
+        # AND always include universal Car Care & Detailing items since they fit every vehicle.
+        brand_name = self.request.GET.get('brand', '').strip()
+        model_name = self.request.GET.get('model', '').strip()
+        if brand_name or model_name:
+            clean_model = model_name.split('(')[0].strip() if model_name else ''
+
+            vehicle_q = Q()
+            if brand_name:
+                vehicle_q &= (
+                    Q(brand__name__iexact=brand_name) |
+                    Q(compatible_vehicles__name__icontains=brand_name) |
+                    Q(compatible_vehicles__parent__name__icontains=brand_name) |
+                    Q(compatible_vehicles__parent__parent__name__icontains=brand_name) |
+                    Q(title__icontains=brand_name)
+                )
+            if clean_model:
+                vehicle_q &= (
+                    Q(model__name__iexact=model_name) |
+                    Q(model__name__icontains=clean_model) |
+                    Q(compatible_vehicles__name__icontains=clean_model) |
+                    Q(compatible_vehicles__parent__name__icontains=clean_model) |
+                    Q(title__icontains=clean_model)
+                )
+
+            # Resolve all Car Care & Detailing category IDs (including children/grandchildren)
+            car_care_cat_q = (
+                Q(slug__icontains='car-care') |
+                Q(slug__icontains='detailing') |
+                Q(slug__icontains='ceramic-coating') |
+                Q(slug__icontains='interior-care') |
+                Q(slug__icontains='microfiber') |
+                Q(slug__icontains='wash-wax') |
+                Q(slug__icontains='air-freshener') |
+                Q(slug__icontains='glass-headlight') |
+                Q(slug__icontains='brake-cleaner') |
+                Q(slug__icontains='jump-starter') |
+                Q(slug__icontains='in-car-tech') |
+                Q(slug__icontains='mats-steering') |
+                Q(name__icontains='car care') |
+                Q(name__icontains='detailing')
+            )
+            car_care_root_ids = set(Category.objects.filter(car_care_cat_q).values_list('id', flat=True))
+            car_care_child_ids = set(Category.objects.filter(parent_id__in=car_care_root_ids).values_list('id', flat=True)) if car_care_root_ids else set()
+            car_care_grand_ids = set(Category.objects.filter(parent_id__in=car_care_child_ids).values_list('id', flat=True)) if car_care_child_ids else set()
+            all_car_care_ids = car_care_root_ids | car_care_child_ids | car_care_grand_ids
+
+            universal_q = Q()
+            if all_car_care_ids:
+                universal_q |= Q(categories__id__in=all_car_care_ids)
+            title_care_q = Q()
+            for kw in (
+                'car care', 'detailing', 'shampoo', 'snow foam', 'car wax',
+                'wash & wax', 'ceramic coating', 'microfiber', 'interior cleaner',
+                'tyre shine', 'tire shine', 'wheel cleaner', 'glass cleaner',
+                'air freshener', 'dashboard polish', 'leather care',
+                'rain repellent', 'headlight restorer', 'universal',
+            ):
+                title_care_q |= Q(title__icontains=kw)
+            # Never treat explicit vehicle-specific replacement parts as universal via title keyword alone
+            non_universal_part_q = (
+                Q(title__icontains='brake pad') |
+                Q(title__icontains='oil filter') |
+                Q(title__icontains='air filter') |
+                Q(title__icontains='cabin filter') |
+                Q(title__icontains='spark plug') |
+                Q(title__icontains='ignition coil') |
+                Q(title__icontains='wiper') |
+                Q(title__icontains='door visor') |
+                Q(title__icontains='fog lamp')
+            )
+            universal_q |= (title_care_q & ~non_universal_part_q)
+
+            queryset = queryset.filter(vehicle_q | universal_q)
 
         # Pre-set filters (on_sale, featured, new_arrivals)
         filter_param = self.request.GET.get('filter', '').strip().lower()

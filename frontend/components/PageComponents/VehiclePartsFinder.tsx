@@ -287,11 +287,6 @@ export default function VehiclePartsFinder({
     if (selectedEngine && !selectedEngine.startsWith('All Engine')) {
       queryParams.set('engine', selectedEngine);
     }
-    const shortModel = selectedModel ? selectedModel.split('(')[0].trim() : '';
-    const searchKeyword = [selectedBrand, shortModel].filter(Boolean).join(' ');
-    if (searchKeyword) {
-      queryParams.set('query', searchKeyword);
-    }
     router.push(`/shop?${queryParams.toString()}`);
     onClose?.();
   };

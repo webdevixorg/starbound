@@ -401,18 +401,31 @@ const ShopClient: React.FC = () => {
   }, []);
 
   const { selectedVehicle } = useSelectedVehicle();
+  const urlBrand = searchParams?.get('brand')?.trim() || '';
+  const urlModel = searchParams?.get('model')?.trim() || '';
 
   // Trigger fetch when filters, orderBy, page, or vehicle selection changes
   useEffect(() => {
     const allFilters = [...filters];
-    if (selectedVehicle?.brand) {
-      allFilters.push({ type: 'brand', id: 0, name: selectedVehicle.brand });
+    const effectiveBrand = selectedVehicle?.brand || urlBrand;
+    const effectiveModel = selectedVehicle?.model || urlModel;
+    if (effectiveBrand) {
+      allFilters.push({ type: 'brand', id: 0, name: effectiveBrand });
     }
-    if (selectedVehicle?.model) {
-      allFilters.push({ type: 'model', id: 0, name: selectedVehicle.model });
+    if (effectiveModel) {
+      allFilters.push({ type: 'model', id: 0, name: effectiveModel });
     }
     debouncedFetchData(orderBy, page, allFilters);
-  }, [orderBy, page, filters, selectedVehicle?.brand, selectedVehicle?.model, debouncedFetchData]);
+  }, [
+    orderBy,
+    page,
+    filters,
+    selectedVehicle?.brand,
+    selectedVehicle?.model,
+    urlBrand,
+    urlModel,
+    debouncedFetchData,
+  ]);
 
   // Handle URL pathname for category routing
   useEffect(() => {

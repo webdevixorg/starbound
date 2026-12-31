@@ -244,7 +244,92 @@ export function evaluateProductFitment(
     .split(/[\s/,|-]+/)
     .filter((t) => t.length >= 2 && !['hybrid', 'petrol', 'diesel', 'all', 'engine'].includes(t));
 
-  // 1. Check structured compatible_vehicles_detail array
+  // 1. Check universal Car Care & Detailing items first (always fit every vehicle)
+  const categorySlugs = (product.categories || []).map((c) => (c.slug || '').trim().toLowerCase());
+  const categoryText = (product.categories || [])
+    .map((c) => `${c.name} ${c.slug}`)
+    .join(' ')
+    .toLowerCase();
+  const titleText = `${product.title || ''} ${product.brand_name || ''} ${product.model_name || ''} ${product.full_model_name || ''} ${product.short_description || ''}`.toLowerCase();
+  const titleLower = (product.title || '').toLowerCase();
+
+  const isExplicitModelPart =
+    /\b(door visor|fog lamp|fog light|reflector|wiper|brake pad|oil filter|air filter|cabin filter|fuel filter|spark plug|ignition coil|cvt|atf|coolant|0w-?20|5w-?30|5w-?40|10w-?30|10w-?40|20w-?50|engine oil|motor oil)\b/.test(
+      titleLower
+    );
+
+  const universalCareSlugs = [
+    'car-care',
+    'car-care-detailing',
+    'ceramic-coatings',
+    'interior-care-polish',
+    'microfiber-towels',
+    'wash-wax-wheel-care',
+    'air-fresheners',
+    'glass-headlight-care',
+    'brake-cleaners',
+    'jump-starters-power',
+    'in-car-tech',
+    'mats-steering-covers',
+  ];
+
+  const isCarCareCategory =
+    categorySlugs.some(
+      (slug) =>
+        universalCareSlugs.includes(slug) ||
+        slug.includes('car-care') ||
+        slug.includes('detailing')
+    ) ||
+    categoryText.includes('car care') ||
+    categoryText.includes('detailing');
+
+  const isUniversalCare =
+    !isExplicitModelPart &&
+    (isCarCareCategory ||
+      [
+        'car care',
+        'detailing',
+        'detailer',
+        'wax',
+        'shampoo',
+        'snow foam',
+        'polish',
+        'interior cleaner',
+        'microfiber',
+        'tyre shine',
+        'tire shine',
+        'tyre cleaner',
+        'wheel cleaner',
+        'glass cleaner',
+        'windscreen cleaner',
+        'rain repellent',
+        'headlight restorer',
+        'air freshener',
+        'ceramic',
+        'clay bar',
+        'fallout remover',
+        'leather care',
+        'degreaser',
+        'protectant',
+        'sealant',
+        'dashboard',
+        'dash',
+        'wash mitt',
+        'scratch remover',
+        'tar remover',
+        'water spot',
+        'universal',
+      ].some((kw) => categoryText.includes(kw) || titleText.includes(kw)));
+
+  if (isUniversalCare) {
+    return {
+      status: 'fits',
+      vehicleShortLabel,
+      badgeText: `✓ Universal — Fits Your ${vehicleShortLabel}`,
+    };
+  }
+
+  // 2. Check structured compatible_vehicles_detail array
   if (Array.isArray(product.compatible_vehicles_detail) && product.compatible_vehicles_detail.length > 0) {
     const matched = product.compatible_vehicles_detail.some((v) => {
       const make = (v.grandparent_name || '').toLowerCase();
@@ -268,26 +353,6 @@ export function evaluateProductFitment(
         badgeText: `✓ Fits Your ${vehicleShortLabel}`,
       };
     }
-  }
-
-  // 2. Check universal car care items (fit all vehicles)
-  const categoryText = (product.categories || [])
-    .map((c) => `${c.name} ${c.slug}`)
-    .join(' ')
-    .toLowerCase();
-  const titleText = `${product.title || ''} ${product.brand_name || ''} ${product.model_name || ''} ${product.full_model_name || ''} ${product.short_description || ''}`.toLowerCase();
-
-  const isUniversalCare =
-    ['car care', 'detailing', 'wax', 'shampoo', 'polish', 'interior cleaner', 'microfiber', 'tyre shine', 'dash'].some(
-      (kw) => categoryText.includes(kw) || titleText.includes(kw)
-    ) || titleText.includes('universal');
-
-  if (isUniversalCare) {
-    return {
-      status: 'fits',
-      vehicleShortLabel,
-      badgeText: `✓ Fits Your ${vehicleShortLabel}`,
-    };
   }
 
   // 3. Fallback text match against product title, model_name, and specs
