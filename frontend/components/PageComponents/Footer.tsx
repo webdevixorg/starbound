@@ -79,10 +79,6 @@ const Footer: React.FC = () => {
             <p className="text-[13px] leading-relaxed text-[#475569] mt-1">
               {siteSettings.company.description}
             </p>
-            <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-white/80 backdrop-blur-md border border-[#DCE3EC] px-3 py-2 text-xs text-[#047857] font-semibold w-fit shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[#5CAA2E] shrink-0" />
-              <span>100% Genuine OEM • Island-Wide Sri Lanka</span>
-            </div>
 
             {/* Mobile App Download Badges (Google Play & iOS App Store) */}
             <div className="mt-2 flex flex-col gap-2">
