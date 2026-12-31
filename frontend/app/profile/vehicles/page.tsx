@@ -51,6 +51,7 @@ import {
   fetchVehicleServiceKit,
   formatKm,
   getLocalMileageFallback,
+  getMaintenancePartsForVehicle,
   getTodayIso,
   runVehicleAiDiagnosis,
   searchObdDtcs,
@@ -429,9 +430,19 @@ export default function VehiclesPage() {
     }
   };
 
+  const vehicleMaintenanceParts = useMemo(
+    () => getMaintenancePartsForVehicle(selectedVehicle),
+    [selectedVehicle]
+  );
+
   // Open Log Part Replacement modal
-  const openReplacementModal = (presetPartKey: MaintenancePartKey = 'engine_oil') => {
-    const spec = MAINTENANCE_PARTS.find((p) => p.key === presetPartKey) || MAINTENANCE_PARTS[0];
+  const openReplacementModal = (presetPartKey?: MaintenancePartKey) => {
+    const defaultPart = vehicleMaintenanceParts[0] || MAINTENANCE_PARTS[0];
+    const spec =
+      (presetPartKey
+        ? vehicleMaintenanceParts.find((p) => p.key === presetPartKey) ||
+          MAINTENANCE_PARTS.find((p) => p.key === presetPartKey)
+        : defaultPart) || defaultPart;
     setPartKey(spec.key);
     setIntervalKmInput(String(spec.defaultIntervalKm));
     setReplacedKmInput(currentKm !== null ? String(currentKm) : '');
@@ -441,7 +452,9 @@ export default function VehiclesPage() {
   };
 
   const handleSelectReplacementPart = (nextKey: MaintenancePartKey) => {
-    const spec = MAINTENANCE_PARTS.find((p) => p.key === nextKey);
+    const spec =
+      vehicleMaintenanceParts.find((p) => p.key === nextKey) ||
+      MAINTENANCE_PARTS.find((p) => p.key === nextKey);
     setPartKey(nextKey);
     if (spec) {
       setIntervalKmInput(String(spec.defaultIntervalKm));
@@ -449,8 +462,12 @@ export default function VehiclesPage() {
   };
 
   const activePartSpec = useMemo(
-    () => MAINTENANCE_PARTS.find((p) => p.key === partKey) || MAINTENANCE_PARTS[0],
-    [partKey]
+    () =>
+      vehicleMaintenanceParts.find((p) => p.key === partKey) ||
+      MAINTENANCE_PARTS.find((p) => p.key === partKey) ||
+      vehicleMaintenanceParts[0] ||
+      MAINTENANCE_PARTS[0],
+    [partKey, vehicleMaintenanceParts]
   );
 
   const previewNextDueKm = useMemo(() => {
@@ -989,7 +1006,7 @@ export default function VehiclesPage() {
                   No part replacements recorded for this vehicle yet. Select a part below to log its last replacement mileage and start tracking:
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {MAINTENANCE_PARTS.map((part) => (
+                  {vehicleMaintenanceParts.map((part) => (
                     <button
                       key={part.key}
                       type="button"
@@ -1798,7 +1815,7 @@ export default function VehiclesPage() {
                   Replaced Part *
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {MAINTENANCE_PARTS.map((part) => {
+                  {vehicleMaintenanceParts.map((part) => {
                     const active = part.key === partKey;
                     return (
                       <button

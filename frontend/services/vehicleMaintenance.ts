@@ -147,6 +147,64 @@ export const MAINTENANCE_PARTS: MaintenancePartSpec[] = [
   },
 ];
 
+const PURE_EV_TOKENS = [
+  'leaf',
+  'aze0',
+  'ze0',
+  'ze1',
+  'atto 3',
+  'dolphin',
+  'byd seal',
+  'yuan plus',
+  'mg4',
+  'zs ev',
+  'ioniq 5',
+  'ioniq 6',
+  'kona ev',
+  'ev6',
+  'ev9',
+  'bz4x',
+  'model 3',
+  'model y',
+  'omoda e5',
+  'ariya',
+  'id.3',
+  'id.4',
+  'ora good cat',
+  'binguo',
+  'air ev',
+  'electric',
+  'bev',
+];
+
+const ICE_ONLY_PART_KEYS: MaintenancePartKey[] = [
+  'engine_oil',
+  'oil_filter',
+  'engine_air_filter',
+  'cvt_fluid',
+  'spark_plugs',
+];
+
+export function isPureEvVehicle(
+  vehicle?: { make?: string | null; model?: string | null; vin_number?: string | null } | null
+): boolean {
+  if (!vehicle) return false;
+  const combined = `${vehicle.make || ''} ${vehicle.model || ''} ${vehicle.vin_number || ''}`.toLowerCase();
+  if (/\b(hybrid|phev|plug-in|e-power|e:hev)\b/.test(combined)) return false;
+  return PURE_EV_TOKENS.some((tok) => combined.includes(tok)) || /\bev\b/.test(combined);
+}
+
+export function getMaintenancePartsForVehicle(
+  vehicle?: { make?: string | null; model?: string | null; vin_number?: string | null } | null
+): MaintenancePartSpec[] {
+  if (isPureEvVehicle(vehicle)) {
+    return MAINTENANCE_PARTS.filter((p) => !ICE_ONLY_PART_KEYS.includes(p.key)).map((p) =>
+      p.key === 'coolant' ? { ...p, label: 'EV Inverter / Battery Coolant', shortLabel: 'EV Coolant' } : p
+    );
+  }
+  return MAINTENANCE_PARTS;
+}
+
 export interface PartReplacementRecord {
   id: number | string;
   vehicle: number;

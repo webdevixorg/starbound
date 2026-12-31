@@ -37,16 +37,125 @@ DIAGNOSIS_RESPONSE_SCHEMA: Dict[str, Any] = {
 }
 
 DIAGNOSIS_SYSTEM_PROMPT = """You are the Senior Automotive Diagnostic Engineer at Logivis Automotive Sri Lanka.
-Analyze the customer's exact vehicle, mileage, maintenance history, live OBD-II telemetry, and resolved SAE J2012/OEM Diagnostic Trouble Codes (DTCs).
+Analyze the customer's exact vehicle, powertrain (ev, hybrid, diesel, or petrol), mileage, maintenance history, live OBD-II telemetry, and resolved SAE J2012/OEM Diagnostic Trouble Codes (DTCs).
 Rules:
 - Be accurate, calm, practical, and honest. Never invent fault codes or claim a part fixes something unrelated.
-- Tailor advice to Sri Lankan driving conditions (tropical heat, hill-country climbs, dusty roads, RON 92/95 fuel quality, hybrid inverter cooling, authentic OEM CVT/HCF-2/SLLC fluids).
+- Respect `vehicle.powertrain` strictly:
+  - For pure Battery Electric Vehicles ("ev", e.g., Nissan LEAF, BYD Atto 3/Dolphin, MG4/ZS EV, Tesla, Hyundai Ioniq 5), NEVER mention or recommend engine oil, oil filters, engine air filters, spark plugs, petrol/fuel additives, or CVT/combustion transmissions. Focus on HV traction battery SOH & cell balance, 12V auxiliary battery health, inverter/battery coolant, cabin air filter, DOT 4 brake fluid, wiper blades, and tyres.
+  - For diesel vehicles ("diesel"), never recommend spark plugs or 0W-20 petrol hybrid oils.
+- Tailor advice to Sri Lankan driving conditions (tropical heat, hill-country climbs, dusty roads, RON 92/95 fuel quality for petrol/hybrid, thermal battery care for EVs, authentic OEM fluids).
 - Choose urgency strictly:
   - "do_not_drive": flashing MIL / severe misfire, brake/ABS failure, overheating (>108C), HV isolation fault, or loss of oil pressure.
   - "inspect_immediately": critical fault codes (active misfires, HV battery/inverter cooling, transmission MIL, low 12V <11.8V).
   - "service_soon": warning DTCs (O2/catalyst/air-fuel/EVAP) or overdue maintenance items.
   - "safe_to_drive": 0 DTCs and healthy telemetry/maintenance.
 - Keep headline under 90 characters, summary 2-4 crisp sentences, likely_causes 2-5 bullets, recommended_checks 2-5 actionable steps, sri_lanka_tips 1-3 practical local notes."""
+
+
+_PURE_EV_TOKENS = (
+    "leaf",
+    "aze0",
+    "ze0",
+    "ze1",
+    "atto 3",
+    "dolphin",
+    "byd seal",
+    "yuan plus",
+    "mg4",
+    "zs ev",
+    "ioniq 5",
+    "ioniq 6",
+    "kona ev",
+    "ev6",
+    "ev9",
+    "bz4x",
+    "model 3",
+    "model y",
+    "model s",
+    "model x",
+    "omoda e5",
+    "ariya",
+    "id.3",
+    "id.4",
+    "taycan",
+    "ora good cat",
+    "binguo",
+    "air ev",
+    "electric",
+    "bev",
+)
+
+_HYBRID_EXCLUSION_TOKENS = ("hybrid", "phev", "plug-in", "e-power", "e:hev")
+
+_DIESEL_TOKENS = (
+    "diesel",
+    "kdh",
+    "hiace",
+    "hilux",
+    "land cruiser",
+    "prado",
+    "montero",
+    "pajero",
+    "l200",
+    "triton",
+    "caravan",
+    "navara",
+    "bongo",
+    "canter",
+    "elf",
+    "d-max",
+    "bolero",
+    "commuter",
+)
+
+_HYBRID_TOKENS = (
+    "hybrid",
+    "phev",
+    "aqua",
+    "prius",
+    "vezel",
+    "fit gp",
+    "grace",
+    "insight",
+    "e-power",
+    "e:hev",
+    "c-hr",
+    "nke165",
+)
+
+_OEM_MAKE_TOKENS = (
+    "toyota",
+    "honda",
+    "suzuki",
+    "nissan",
+    "mitsubishi",
+    "mazda",
+    "subaru",
+    "daihatsu",
+    "hyundai",
+    "kia",
+    "bmw",
+    "mercedes",
+    "audi",
+    "volkswagen",
+)
+
+
+def _classify_powertrain(vehicle: Vehicle) -> str:
+    """Returns 'ev', 'diesel', 'hybrid', or 'petrol' for the given vehicle."""
+    combined = f"{vehicle.make or ''} {vehicle.model or ''} {vehicle.vin_number or ''}".lower()
+    is_hybrid_tagged = any(tok in combined for tok in _HYBRID_EXCLUSION_TOKENS)
+    if not is_hybrid_tagged and (
+        any(tok in combined for tok in _PURE_EV_TOKENS)
+        or " ev" in combined
+        or combined.endswith(" ev")
+    ):
+        return "ev"
+    if any(tok in combined for tok in _DIESEL_TOKENS):
+        return "diesel"
+    if is_hybrid_tagged or any(tok in combined for tok in _HYBRID_TOKENS):
+        return "hybrid"
+    return "petrol"
 
 
 def _resolve_codes(codes: List[str], make: str) -> List[Dict[str, Any]]:
@@ -108,6 +217,7 @@ def _deterministic_diagnosis(
     resolved_dtcs: List[Dict[str, Any]],
     telemetry: Dict[str, Any],
 ) -> Dict[str, Any]:
+    powertrain = _classify_powertrain(vehicle)
     has_critical = any(d.get("severity") == "critical" for d in resolved_dtcs)
     coolant = telemetry.get("coolantTempC")
     volt = telemetry.get("batteryVoltage")
@@ -125,15 +235,25 @@ def _deterministic_diagnosis(
 
     if not resolved_dtcs:
         headline = f"{vehicle.year} {vehicle.make} {vehicle.model} — No Active Fault Codes"
-        summary = (
-            f"Your {vehicle.year} {vehicle.make} {vehicle.model} ({vehicle.license_plate}) shows no stored OBD-II trouble codes. "
-            f"Continue regular oil, filter, and fluid replacement intervals to keep the engine and transmission healthy."
-        )
+        if powertrain == "ev":
+            summary = (
+                f"Your {vehicle.year} {vehicle.make} {vehicle.model} ({vehicle.license_plate}) shows no stored OBD-II/EV trouble codes. "
+                f"Keep up with regular EV checks—cabin air filter, DOT 4 brake fluid, wiper blades, 12V auxiliary battery voltage, and HV battery cell balance."
+            )
+            checks = [
+                "Monitor HV battery SOH and cell voltage delta periodically, especially after long trips or fast charging.",
+                "Keep 12V auxiliary battery healthy (12.4V–12.7V resting; 13.4V–14.4V in READY mode) to prevent false EV CAN errors.",
+            ]
+        else:
+            summary = (
+                f"Your {vehicle.year} {vehicle.make} {vehicle.model} ({vehicle.license_plate}) shows no stored OBD-II trouble codes. "
+                f"Continue regular oil, filter, and fluid replacement intervals to keep the engine and transmission healthy."
+            )
+            checks = [
+                "Keep odometer mileage updated in Logivis Garage for automatic next-service alerts.",
+                "Check 12V battery voltage periodically (healthy resting voltage is 12.4V–12.7V; engine running 13.8V–14.4V).",
+            ]
         causes = ["No active ECU malfunctions detected in this diagnostic snapshot."]
-        checks = [
-            "Keep odometer mileage updated in Logivis Garage for automatic next-service alerts.",
-            "Check 12V battery voltage periodically (healthy resting voltage is 12.4V–12.7V; engine running 13.8V–14.4V).",
-        ]
     else:
         codes_str = ", ".join(d["code"] for d in resolved_dtcs[:4])
         headline = f"{len(resolved_dtcs)} Fault Code(s) Detected ({codes_str})"
@@ -153,10 +273,16 @@ def _deterministic_diagnosis(
             "Have a qualified technician inspect freeze-frame data before clearing trouble codes.",
         ]
 
-    tips = [
-        "In Sri Lanka's tropical heat & dusty traffic, inspect engine & cabin air filters every 10,000–15,000 km.",
-        "Always use manufacturer-specified OEM fluids (e.g. Toyota SLLC/CVT FE, Honda HCF-2, Suzuki ECSTAR) rather than universal substitutes.",
-    ]
+    if powertrain == "ev":
+        tips = [
+            "In Sri Lanka's tropical heat, avoid back-to-back DC fast charging when the HV battery pack is hot (>40°C) and keep daily AC charging around 20%–80%.",
+            "Replace the cabin air filter every 10,000–15,000 km and flush DOT 4 brake fluid every 2 years to keep regenerative/hydraulic braking crisp.",
+        ]
+    else:
+        tips = [
+            "In Sri Lanka's tropical heat & dusty traffic, inspect engine & cabin air filters every 10,000–15,000 km.",
+            "Always use manufacturer-specified OEM fluids (e.g. Toyota SLLC/CVT FE, Honda HCF-2, Suzuki ECSTAR) rather than universal substitutes.",
+        ]
 
     return {
         "urgency": urgency,
@@ -176,6 +302,7 @@ def diagnose_vehicle_with_ai(
 ) -> Dict[str, Any]:
     telemetry = telemetry or {}
     codes = list(dtc_codes or [])
+    powertrain = _classify_powertrain(vehicle)
 
     # If caller didn't pass explicit DTC codes, pull from the vehicle's latest OBD scan log
     latest_scan = VehicleObdScanLog.objects.filter(vehicle=vehicle).first()
@@ -200,6 +327,7 @@ def diagnose_vehicle_with_ai(
             "year": vehicle.year,
             "make": vehicle.make,
             "model": vehicle.model,
+            "powertrain": powertrain,
             "license_plate": vehicle.license_plate,
             "vin_number": vehicle.vin_number,
             "current_mileage_km": vehicle.current_mileage_km,
@@ -260,13 +388,32 @@ def diagnose_vehicle_with_ai(
     }
 
 
+def _exclude_terms_q(terms: tuple[str, ...]) -> Q:
+    q = Q()
+    for term in terms:
+        q |= Q(title__icontains=term) | Q(categories__name__icontains=term)
+    return q
+
+
+def _exclude_wrong_oem_makes_q(vehicle_make: str) -> Q:
+    make_low = (vehicle_make or "").strip().lower()
+    q = Q()
+    for oem in _OEM_MAKE_TOKENS:
+        if oem not in make_low:
+            q |= Q(title__icontains=oem)
+    return q
+
+
 def build_vehicle_service_kit(vehicle: Vehicle) -> Dict[str, Any]:
     """
-    Build a real, in-stock Service Maintenance Kit tailored to the customer's vehicle
-    from live Logivis catalog products with genuine 10% COMBO10 Smart Bundle pricing.
+    Build a real, in-stock Service Maintenance Kit tailored to the customer's exact vehicle
+    and powertrain (EV, Diesel, Hybrid, or Petrol) from live Logivis catalog products
+    with genuine 10% COMBO10 Smart Bundle pricing.
     """
     make_token = (vehicle.make or "").strip()
     model_token = (vehicle.model or "").split("(")[0].strip()
+    powertrain = _classify_powertrain(vehicle)
+    vehicle_year = int(vehicle.year) if getattr(vehicle, "year", None) else None
 
     base_qs = (
         Product.objects.filter(status=Product.StatusChoices.PUBLISHED, stock_quantity__gt=0)
@@ -274,40 +421,138 @@ def build_vehicle_service_kit(vehicle: Vehicle) -> Dict[str, Any]:
         .order_by("-is_featured", "-id")
     )
 
-    slots = [
-        ("Oil Filter", ["oil filter"]),
-        ("Engine Oil", ["0w-20", "5w-30", "engine oil"]),
-        ("Cabin Air Filter", ["cabin filter", "cabin air"]),
-        ("Engine Air Filter", ["air filter"]),
-        ("Spark Plugs / CVT", ["spark plug", "cvt", "hcf-2"]),
-    ]
+    # Always exclude 4T motorcycle / scooter oils from passenger car maintenance bundles
+    motorcycle_excl = _exclude_terms_q(("4t", "motorcycle", "scooter", "20w-50"))
+    base_qs = base_qs.exclude(motorcycle_excl)
 
+    # Each slot: (slot_label, model_match_keywords, universal_fallback_keywords)
+    # - model_match_keywords are matched strictly to this vehicle's model/make (no cross-make leak)
+    # - universal_fallback_keywords (if non-empty) allow safe universal items (e.g. DOT 4 brake fluid,
+    #   windscreen rain repellent, 12V jump starter, car care, or viscosity-matched synthetic oil).
+    if powertrain == "ev":
+        # Pure Battery Electric Vehicles NEVER need engine oil, oil filters, engine air filters, or spark plugs
+        ev_ice_excl = _exclude_terms_q(
+            (
+                "engine oil",
+                "motor oil",
+                "0w-20",
+                "0w20",
+                "5w-30",
+                "5w30",
+                "5w-40",
+                "10w-30",
+                "10w-40",
+                "oil filter",
+                "engine air filter",
+                "spark plug",
+                "ignition coil",
+                "fuel filter",
+                "injection cleaner",
+                "throttle body",
+                "cvt",
+                "hcf-2",
+            )
+        )
+        base_qs = base_qs.exclude(ev_ice_excl)
+        slots = [
+            ("Cabin Air Filter", ["cabin filter", "cabin air"], []),
+            (
+                "Brake Fluid & Care",
+                ["brake pad"],
+                ["dot 4", "bf4", "brake fluid", "brake cleaner"],
+            ),
+            (
+                "Wipers & Glass Visibility",
+                ["wiper"],
+                ["rain repellent", "windscreen cleaner", "glass cleaner"],
+            ),
+            ("EV Inverter Coolant", ["coolant", "sllc"], []),
+            (
+                "12V Roadside & EV Care",
+                [],
+                ["jump starter", "tyre inflator", "car shampoo", "wash & wax", "interior cleaner", "microfiber", "ceramic"],
+            ),
+        ]
+    elif powertrain == "diesel":
+        diesel_excl = _exclude_terms_q(("0w-20", "0w20", "spark plug", "ignition coil", "hybrid", "hcf-2"))
+        base_qs = base_qs.exclude(diesel_excl)
+        slots = [
+            ("Oil Filter", ["oil filter"], []),
+            (
+                "Diesel Engine Oil",
+                ["diesel", "ck-4", "dl-1", "acea c3", "15w-40", "10w-30", "5w-30"],
+                ["diesel", "ck-4", "dl-1", "15w-40"],
+            ),
+            ("Cabin Air Filter", ["cabin filter", "cabin air"], []),
+            ("Engine Air Filter", ["air filter"], []),
+            ("Brake Fluid & Care", ["brake pad"], ["dot 4", "bf4", "brake fluid", "brake cleaner"]),
+        ]
+    else:
+        # Petrol & Hybrid vehicles
+        oil_keywords = (
+            ["5w-30", "10w-30", "10w-40", "engine oil"]
+            if (vehicle_year is not None and vehicle_year < 2007)
+            else ["0w-20", "5w-30", "engine oil"]
+        )
+        oil_fallback_keywords = (
+            ["5w-30", "10w-30", "10w-40"]
+            if (vehicle_year is not None and vehicle_year < 2007)
+            else ["0w-20", "5w-30"]
+        )
+        slots = [
+            ("Oil Filter", ["oil filter"], []),
+            ("Engine Oil", oil_keywords, oil_fallback_keywords),
+            ("Cabin Air Filter", ["cabin filter", "cabin air"], []),
+            ("Engine Air Filter", ["air filter"], []),
+            ("Spark Plugs / CVT", ["spark plug", "cvt", "hcf-2"], []),
+        ]
+
+    wrong_make_excl = _exclude_wrong_oem_makes_q(make_token)
     picked_items: List[Dict[str, Any]] = []
     picked_ids = set()
 
-    for slot_label, keywords in slots:
-        kw_q = Q()
-        for kw in keywords:
-            kw_q |= Q(title__icontains=kw) | Q(categories__name__icontains=kw)
-
-        slot_qs = base_qs.filter(kw_q).exclude(id__in=picked_ids).distinct()
+    for slot_label, model_keywords, universal_keywords in slots:
         chosen = None
 
-        # Priority 1: matches BOTH make and model
-        if make_token and model_token:
-            chosen = slot_qs.filter(
-                Q(title__icontains=model_token)
-                | Q(compatible_vehicles__name__icontains=model_token)
-            ).first()
-        # Priority 2: matches make
-        if chosen is None and make_token:
-            chosen = slot_qs.filter(
-                Q(title__icontains=make_token)
-                | Q(compatible_vehicles__name__icontains=make_token)
-            ).first()
-        # Priority 3: universal / top featured in-stock item in that service slot (e.g. 0W-20 synthetic oil)
-        if chosen is None and slot_label == "Engine Oil":
-            chosen = slot_qs.first()
+        if model_keywords:
+            kw_q = Q()
+            for kw in model_keywords:
+                kw_q |= Q(title__icontains=kw) | Q(categories__name__icontains=kw)
+            slot_qs = base_qs.filter(kw_q).exclude(id__in=picked_ids).distinct()
+            if slot_label == "Engine Air Filter":
+                slot_qs = slot_qs.exclude(Q(title__icontains="cabin") | Q(categories__name__icontains="cabin"))
+
+            # Priority 1: matches BOTH make and model (or compatible_vehicles)
+            if make_token and model_token:
+                chosen = slot_qs.filter(
+                    Q(title__icontains=model_token)
+                    | Q(compatible_vehicles__name__icontains=model_token)
+                    | Q(compatible_vehicles__parent__name__icontains=model_token)
+                ).exclude(wrong_make_excl).first()
+
+            # Priority 2: matches make (for make-specific OEM oils/coolants/filters)
+            if chosen is None and make_token and slot_label in ("Engine Oil", "Diesel Engine Oil", "EV Inverter Coolant"):
+                chosen = slot_qs.filter(
+                    Q(title__icontains=make_token)
+                    | Q(compatible_vehicles__name__icontains=make_token)
+                    | Q(compatible_vehicles__parent__parent__name__icontains=make_token)
+                ).first()
+
+        # Priority 3: safe universal / cross-brand fallback ONLY from explicitly approved universal keywords
+        # and excluding other manufacturers' OEM-branded parts/fluids.
+        if chosen is None and universal_keywords:
+            uni_q = Q()
+            for kw in universal_keywords:
+                uni_q |= Q(title__icontains=kw) | Q(categories__name__icontains=kw)
+            uni_qs = (
+                base_qs.filter(uni_q)
+                .exclude(id__in=picked_ids)
+                .exclude(wrong_make_excl)
+                .distinct()
+            )
+            if vehicle_year is not None and vehicle_year < 2007 and slot_label == "Engine Oil":
+                uni_qs = uni_qs.exclude(Q(title__icontains="0w-20") | Q(title__icontains="0w20"))
+            chosen = uni_qs.first()
 
         if chosen is not None:
             picked_ids.add(chosen.id)
@@ -338,10 +583,12 @@ def build_vehicle_service_kit(vehicle: Vehicle) -> Dict[str, Any]:
     savings_lkr = round(regular_total * (discount_pct / 100.0), 2)
     bundle_total = round(max(0.0, regular_total - savings_lkr), 2)
 
+    kit_prefix = "EV Maintenance Kit" if powertrain == "ev" else "Recommended Service Kit"
     return {
         "vehicle_id": vehicle.id,
         "vehicle_label": f"{vehicle.year} {vehicle.make} {vehicle.model}",
-        "kit_name": f"Recommended Service Kit — {vehicle.make} {model_token or vehicle.model}",
+        "powertrain": powertrain,
+        "kit_name": f"{kit_prefix} — {vehicle.make} {model_token or vehicle.model}",
         "promo_code": "COMBO10" if discount_pct > 0 else "",
         "discount_percent": discount_pct,
         "regular_total_lkr": regular_total,
