@@ -132,11 +132,40 @@ function jobStatusClasses(status: string): string {
   return 'bg-amber-50 text-amber-800 border-amber-200';
 }
 
+const LAST_SELECTED_VEHICLE_KEY = 'logivis_profile_last_vehicle_id_v1';
+
+function readLastSelectedVehicleId(): number | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_SELECTED_VEHICLE_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastSelectedVehicleId(id: number | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (id !== null && Number.isInteger(id) && id > 0) {
+      window.localStorage.setItem(LAST_SELECTED_VEHICLE_KEY, String(id));
+    } else {
+      window.localStorage.removeItem(LAST_SELECTED_VEHICLE_KEY);
+    }
+  } catch {
+    // Ignore storage errors (private browsing / quota)
+  }
+}
+
 export default function VehiclesPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { dispatch: cartDispatch } = useCart();
-  const { setSelectedVehicle: setShopVehicle } = useSelectedVehicle();
+  const { selectedVehicle: shopVehicle, setSelectedVehicle: setShopVehicle } = useSelectedVehicle();
+  const shopVehicleRef = React.useRef(shopVehicle);
+  shopVehicleRef.current = shopVehicle;
 
   const [vehicles, setVehicles] = useState<CustomerVehicle[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -199,6 +228,15 @@ export default function VehiclesPage() {
     [vehicles, selectedId]
   );
 
+  // Always remember the last selected vehicle in localStorage
+  useEffect(() => {
+    if (selectedId !== null) {
+      writeLastSelectedVehicleId(selectedId);
+    } else if (!loading && vehicles.length === 0) {
+      writeLastSelectedVehicleId(null);
+    }
+  }, [selectedId, loading, vehicles.length]);
+
   const hydrateMileage = useCallback((v: CustomerVehicle): CustomerVehicle => {
     const fallback = getLocalMileageFallback(v.id);
     return {
@@ -213,9 +251,26 @@ export default function VehiclesPage() {
       const response = await api.get<CustomerVehicle[]>('/customer-dashboard/vehicles/');
       const list = (Array.isArray(response.data) ? response.data : []).map(hydrateMileage);
       setVehicles(list);
+      const savedId = readLastSelectedVehicleId();
+      const activeShopVeh = shopVehicleRef.current;
       setSelectedId((prev) => {
-        const target = preserveId ?? prev;
-        if (target && list.some((v) => v.id === target)) return target;
+        const candidates = [preserveId, prev, savedId];
+        for (const candidate of candidates) {
+          if (candidate && list.some((v) => v.id === candidate)) {
+            return candidate;
+          }
+        }
+        // Fallback: if a vehicle is active in Fitment Finder context, match it
+        if (activeShopVeh?.brand) {
+          const bLow = activeShopVeh.brand.toLowerCase();
+          const mLow = (activeShopVeh.model || '').split('(')[0].trim().toLowerCase();
+          const matched = list.find(
+            (v) =>
+              v.make.toLowerCase() === bLow &&
+              (!mLow || v.model.toLowerCase().includes(mLow))
+          );
+          if (matched) return matched.id;
+        }
         return list[0]?.id ?? null;
       });
     } catch {
