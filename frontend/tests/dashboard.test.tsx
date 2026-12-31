@@ -76,7 +76,17 @@ jest.mock('@/services/api', () => ({
   fetchVisitHistory: jest.fn(async () => [
     {
       item_id: 55,
-      product: { title: 'Denso Iridium Spark Plugs', slug: 'denso-iridium', price: 6400, image: '' },
+      timestamp: '2026-12-20T10:00:00Z',
+      product: {
+        title: 'Denso Iridium Spark Plugs',
+        slug: 'denso-iridium',
+        price: 6400,
+        image: '',
+        category: 'Ignition & Spark Plugs',
+        brand: 'Denso',
+        sku: 'SPK-DEN-IR4',
+        stock_quantity: 12,
+      },
     },
   ]),
   fetchConversations: jest.fn(async () => []),
@@ -108,9 +118,12 @@ describe('Customer Profile Dashboard (/profile/dashboard)', () => {
     expect(screen.getByText('Honda HCF-2 CVT Fluid')).toBeInTheDocument();
     expect(screen.getAllByText('Rs. 17,000').length).toBeGreaterThanOrEqual(1);
 
-    // Visited product in LKR (not hardcoded $)
+    // Visited product in LKR with meaningful catalog metadata (not repeated static text)
     expect(screen.getByText('Denso Iridium Spark Plugs')).toBeInTheDocument();
+    expect(screen.getByText('Ignition & Spark Plugs')).toBeInTheDocument();
+    expect(screen.getByText('In Stock')).toBeInTheDocument();
     expect(screen.getByText('Rs. 6,400')).toBeInTheDocument();
+    expect(screen.queryByText(/Genuine Catalog Part/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/\$6400/)).not.toBeInTheDocument();
 
     // Switch activity tab to Reviews & Forum

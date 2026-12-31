@@ -66,6 +66,12 @@ interface VisitedProduct {
   slug?: string;
   image?: string;
   price: number;
+  originalPrice?: number;
+  category?: string | null;
+  brand?: string | null;
+  sku?: string | null;
+  stockQuantity?: number | null;
+  viewedAt?: string;
 }
 
 type ActivityTab = 'messages' | 'reviews' | 'forum';
@@ -90,6 +96,22 @@ function formatShortDate(raw?: string): string {
     month: 'short',
     day: 'numeric',
   }).format(d);
+}
+
+function formatRelativeViewed(raw?: string): string {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return '';
+  const diffMs = Date.now() - d.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return 'Viewed just now';
+  if (diffMins < 60) return `Viewed ${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `Viewed ${diffHours}h ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return 'Viewed yesterday';
+  if (diffDays < 7) return `Viewed ${diffDays}d ago`;
+  return `Viewed ${formatShortDate(raw)}`;
 }
 
 function getOrderBadge(order: DashboardOrder): { label: string; style: string } {
@@ -271,26 +293,54 @@ export default function CustomerProfileDashboard() {
         setRecentMessages([]);
       }
 
-      // Recently Visited Products
+      // Recently Visited Products (skip deleted/orphaned items without live catalog data)
       if (historyRes.status === 'fulfilled' && Array.isArray(historyRes.value)) {
         const list: VisitedProduct[] = historyRes.value
+          .filter(
+            (v: {
+              item_id: number;
+              product?: { title?: string } | null;
+            }) => Boolean(v.product?.title)
+          )
           .slice(0, 5)
           .map(
             (v: {
               item_id: number;
+              timestamp?: string;
               product?: {
                 price?: number | string;
+                sale_price?: number | string | null;
                 title?: string;
                 slug?: string;
                 image?: string;
+                category?: string | null;
+                brand?: string | null;
+                sku?: string | null;
+                part_number?: string | null;
+                stock_quantity?: number | null;
               };
-            }) => ({
-              id: v.item_id,
-              title: v.product?.title || `Product #${v.item_id}`,
-              slug: v.product?.slug,
-              image: v.product?.image,
-              price: Number(v.product?.price) || 0,
-            })
+            }) => {
+              const regularPrice = Number(v.product?.price) || 0;
+              const salePrice = Number(v.product?.sale_price) || 0;
+              const hasSale =
+                salePrice > 0 && (regularPrice === 0 || salePrice < regularPrice);
+              return {
+                id: v.item_id,
+                title: v.product?.title || `Product #${v.item_id}`,
+                slug: v.product?.slug,
+                image: v.product?.image,
+                price: hasSale ? salePrice : regularPrice,
+                originalPrice: hasSale && regularPrice > salePrice ? regularPrice : undefined,
+                category: v.product?.category || null,
+                brand: v.product?.brand || null,
+                sku: v.product?.sku || v.product?.part_number || null,
+                stockQuantity:
+                  typeof v.product?.stock_quantity === 'number'
+                    ? v.product.stock_quantity
+                    : null,
+                viewedAt: v.timestamp,
+              };
+            }
           );
         setVisited(list);
       } else {
@@ -644,47 +694,115 @@ export default function CustomerProfileDashboard() {
               </div>
             ) : (
               <ul className="divide-y divide-slate-100">
-                {visited.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={item.slug ? `/shop/${item.slug}` : `/shop/${item.id}`}
-                      className="group flex items-center gap-4 px-5 sm:px-6 py-3.5 hover:bg-slate-50/80 transition-colors"
-                    >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50">
-                        {item.image ? (
-                          <SafeImage
-                            alt={item.title}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            images={[
-                              {
-                                image_path: getPublicImageUrl('products', item.id, item.image),
-                              },
-                            ]}
-                            width={48}
-                            height={48}
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-slate-300">
-                            <Package className="h-5 w-5" aria-hidden="true" />
+                {visited.map((item) => {
+                  const metaParts: string[] = [];
+                  if (item.category) metaParts.push(item.category);
+                  if (
+                    item.brand &&
+                    item.brand.toLowerCase() !== (item.category || '').toLowerCase()
+                  ) {
+                    metaParts.push(item.brand);
+                  } else if (item.sku && metaParts.length < 2) {
+                    metaParts.push(item.sku);
+                  }
+                  const viewedLabel = formatRelativeViewed(item.viewedAt);
+                  if (viewedLabel) metaParts.push(viewedLabel);
+
+                  return (
+                    <li key={item.id}>
+                      <Link
+                        href={item.slug ? `/shop/${item.slug}` : `/shop/${item.id}`}
+                        className="group flex items-center gap-4 px-5 sm:px-6 py-3.5 hover:bg-slate-50/80 transition-colors"
+                      >
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50">
+                          {item.image ? (
+                            <SafeImage
+                              alt={item.title}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              images={[
+                                {
+                                  image_path: getPublicImageUrl('products', item.id, item.image),
+                                },
+                              ]}
+                              width={48}
+                              height={48}
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-slate-300">
+                              <Package className="h-5 w-5" aria-hidden="true" />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[#0B1320] group-hover:text-[#C2002F] truncate transition-colors">
+                            {item.title}
+                          </p>
+                          {metaParts.length > 0 && (
+                            <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 min-w-0 truncate">
+                              {metaParts.map((part, idx) => (
+                                <React.Fragment key={`${item.id}-meta-${idx}`}>
+                                  {idx > 0 && (
+                                    <span aria-hidden="true" className="text-slate-300">
+                                      •
+                                    </span>
+                                  )}
+                                  <span
+                                    className={
+                                      idx === 0 && item.category
+                                        ? 'font-medium text-slate-600 truncate'
+                                        : part === item.sku
+                                          ? 'font-mono text-[11px] text-slate-500 truncate'
+                                          : 'truncate'
+                                    }
+                                  >
+                                    {part}
+                                  </span>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="text-right">
+                            {item.price > 0 ? (
+                              <div className="flex items-baseline justify-end gap-1.5">
+                                {item.originalPrice && (
+                                  <span className="font-mono text-[11px] text-slate-400 line-through tabular-nums">
+                                    {convertPrice(item.originalPrice).formatted}
+                                  </span>
+                                )}
+                                <span className="font-mono text-sm font-bold text-[#0B1320] tabular-nums">
+                                  {convertPrice(item.price).formatted}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-xs font-semibold text-[#C2002F]">
+                                View Part
+                              </span>
+                            )}
+                            {item.stockQuantity !== null && item.stockQuantity !== undefined && (
+                              <p
+                                className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                                  item.stockQuantity > 0
+                                    ? 'text-[#3F7D1E]'
+                                    : 'text-slate-400'
+                                }`}
+                              >
+                                {item.stockQuantity > 0 ? 'In Stock' : 'Out of Stock'}
+                              </p>
+                            )}
                           </div>
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-[#0B1320] group-hover:text-[#C2002F] truncate transition-colors">
-                          {item.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-500">Genuine Catalog Part</p>
-                      </div>
-
-                      {item.price > 0 && (
-                        <span className="font-mono text-sm font-bold text-[#0B1320] tabular-nums shrink-0">
-                          {convertPrice(item.price).formatted}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
+                          <ArrowUpRight
+                            className="h-4 w-4 text-slate-300 group-hover:text-[#C2002F] transition-colors hidden sm:block"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

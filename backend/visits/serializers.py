@@ -38,16 +38,33 @@ class VisitSerializer(serializers.ModelSerializer):
             return None
 
         try:
-            product = ProductModel.objects.get(id=obj.item_id)
+            product = (
+                ProductModel.objects.select_related('brand')
+                .prefetch_related('categories')
+                .get(id=obj.item_id)
+            )
         except ProductModel.DoesNotExist:
             return None
+
+        first_category = product.categories.first()
+        sale_price_val = (
+            str(product.sale_price)
+            if product.sale_price is not None and product.sale_price > 0
+            else None
+        )
 
         # Build a minimal dict of pure primitives:
         result = {
             'title': str(product.title),               # ensure it's a string
             'price': str(product.price),               # convert Decimal to str
+            'sale_price': sale_price_val,
             'image': None,
-            'slug': str(product.slug)
+            'slug': str(product.slug),
+            'category': str(first_category.name) if first_category else None,
+            'brand': str(product.brand.name) if product.brand else None,
+            'sku': str(product.sku) if product.sku else None,
+            'part_number': str(product.part_number) if product.part_number else None,
+            'stock_quantity': int(product.stock_quantity or 0),
         }
 
         # If your Product has a direct ImageField called `image`
