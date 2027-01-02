@@ -21,6 +21,22 @@ def trigger_accounting_on_order_lifecycle(sender, instance: Order, created: bool
     order_id = instance.id
     fulfillment = (instance.fulfillment or "").strip().lower()
 
+    if created:
+        def _send_order_placed():
+            try:
+                from accounting.services.order_notifications import send_order_placed_notifications
+
+                order_obj = Order.objects.select_related("user").filter(pk=order_id).first()
+                if order_obj:
+                    send_order_placed_notifications(order_obj)
+            except Exception:
+                logger.exception("Could not send order placed notifications for Order #%s", order_id)
+
+        try:
+            transaction.on_commit(_send_order_placed)
+        except Exception:
+            logger.exception("Could not register order placed notification hook for Order #%s", order_id)
+
     if fulfillment == "confirmed":
         def _enqueue_fulfillment():
             try:
@@ -39,6 +55,22 @@ def trigger_accounting_on_order_lifecycle(sender, instance: Order, created: bool
             transaction.on_commit(_enqueue_fulfillment)
         except Exception:
             logger.exception("Could not register on_commit hook for Order #%s", order_id)
+
+    elif fulfillment in ("shipped", "delivered"):
+        def _send_status_update():
+            try:
+                from accounting.services.order_notifications import send_order_status_notifications
+
+                order_obj = Order.objects.select_related("user").filter(pk=order_id).first()
+                if order_obj:
+                    send_order_status_notifications(order_obj, fulfillment)
+            except Exception:
+                logger.exception("Could not send %s notifications for Order #%s", fulfillment, order_id)
+
+        try:
+            transaction.on_commit(_send_status_update)
+        except Exception:
+            logger.exception("Could not register %s notification hook for Order #%s", fulfillment, order_id)
 
     elif fulfillment == "cancelled":
         def _maybe_queue_refund():
