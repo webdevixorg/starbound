@@ -347,12 +347,6 @@ const CheckoutPage: React.FC = () => {
         'Pay securely in LKR via PayHere (Sri Lanka Central Bank approved). Supports Visa, Mastercard, Amex, LankaQR, Frimi, Genie, and eZ Cash.',
     },
     {
-      id: 'koko',
-      label: 'Koko — Pay in 3 Interest-Free Installments',
-      details:
-        'Split your auto parts order into 3 easy interest-free monthly installments with Koko BNPL.',
-    },
-    {
       id: 'mintpay',
       label: 'Mintpay — 3 Monthly Installments',
       details:
@@ -437,7 +431,6 @@ const CheckoutPage: React.FC = () => {
       // Redirect to live Sri Lankan payment gateway when selected
       if (
         selectedPaymentMethod === 'payhere' ||
-        selectedPaymentMethod === 'koko' ||
         selectedPaymentMethod === 'mintpay'
       ) {
         try {
