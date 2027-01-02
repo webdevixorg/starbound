@@ -10,7 +10,8 @@ from django.db import connection
 from django.db.utils import OperationalError, ProgrammingError
 from django.utils import timezone
 
-from .models import GarageVehicleIntake, Vehicle, VehiclePartReplacement
+from decimal import Decimal
+from .models import GaragePartnerInvoice, GarageVehicleIntake, Vehicle, VehiclePartReplacement
 
 logger = logging.getLogger(__name__)
 
@@ -287,3 +288,130 @@ def serialize_garage_intake(intake: GarageVehicleIntake, include_private: bool =
         data["customer_whatsapp_url"] = _build_whatsapp_url(intake.customer_phone, checkin_msg)
         data["whatsapp_update_url"] = _build_whatsapp_url(intake.customer_phone, update_msg)
     return data
+
+
+def ensure_garage_invoice_table() -> None:
+    """Self-heal workflows_garagepartnerinvoice table on unmigrated databases."""
+    try:
+        GaragePartnerInvoice.objects.exists()
+        return
+    except (OperationalError, ProgrammingError):
+        pass
+
+    with connection.cursor() as cursor:
+        if connection.vendor == "postgresql":
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS workflows_garagepartnerinvoice (
+                    id uuid PRIMARY KEY,
+                    invoice_number varchar(40) NOT NULL UNIQUE,
+                    service_center_id integer NOT NULL REFERENCES workflows_servicecenterprofile(id) ON DELETE CASCADE,
+                    intake_id uuid NULL REFERENCES workflows_garagevehicleintake(id) ON DELETE SET NULL,
+                    license_plate varchar(32) NOT NULL,
+                    vehicle_label varchar(160) NOT NULL DEFAULT '',
+                    customer_name varchar(120) NOT NULL DEFAULT '',
+                    customer_phone varchar(32) NOT NULL DEFAULT '',
+                    items jsonb NOT NULL DEFAULT '[]'::jsonb,
+                    labor_total numeric(12,2) NOT NULL DEFAULT 0.00,
+                    parts_total numeric(12,2) NOT NULL DEFAULT 0.00,
+                    discount_lkr numeric(12,2) NOT NULL DEFAULT 0.00,
+                    grand_total_lkr numeric(12,2) NOT NULL DEFAULT 0.00,
+                    payment_status varchar(16) NOT NULL DEFAULT 'unpaid',
+                    payment_method varchar(24) NOT NULL DEFAULT 'cash',
+                    notes text NOT NULL DEFAULT '',
+                    paid_at timestamptz NULL,
+                    created_at timestamptz NOT NULL DEFAULT NOW(),
+                    updated_at timestamptz NOT NULL DEFAULT NOW()
+                )
+                """
+            )
+        else:
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS workflows_garagepartnerinvoice (
+                    id char(32) PRIMARY KEY,
+                    invoice_number varchar(40) NOT NULL UNIQUE,
+                    service_center_id integer NOT NULL,
+                    intake_id char(32) NULL,
+                    license_plate varchar(32) NOT NULL,
+                    vehicle_label varchar(160) NOT NULL DEFAULT '',
+                    customer_name varchar(120) NOT NULL DEFAULT '',
+                    customer_phone varchar(32) NOT NULL DEFAULT '',
+                    items text NOT NULL DEFAULT '[]',
+                    labor_total decimal(12,2) NOT NULL DEFAULT 0.00,
+                    parts_total decimal(12,2) NOT NULL DEFAULT 0.00,
+                    discount_lkr decimal(12,2) NOT NULL DEFAULT 0.00,
+                    grand_total_lkr decimal(12,2) NOT NULL DEFAULT 0.00,
+                    payment_status varchar(16) NOT NULL DEFAULT 'unpaid',
+                    payment_method varchar(24) NOT NULL DEFAULT 'cash',
+                    notes text NOT NULL DEFAULT '',
+                    paid_at datetime NULL,
+                    created_at datetime NOT NULL,
+                    updated_at datetime NOT NULL
+                )
+                """
+            )
+
+
+def normalize_invoice_items(raw_items: Any):
+    cleaned = []
+    labor_total = Decimal("0.00")
+    parts_total = Decimal("0.00")
+    if not isinstance(raw_items, list):
+        return cleaned, labor_total, parts_total
+    for row in raw_items:
+        if not isinstance(row, dict):
+            continue
+        desc = str(row.get("description") or "").strip()
+        if not desc:
+            continue
+        item_type = str(row.get("type") or "labor").strip().lower()
+        if item_type not in ("labor", "part"):
+            item_type = "labor"
+        qty = max(1, int(float(row.get("qty") or 1)))
+        unit_price = max(Decimal("0.00"), Decimal(str(row.get("unit_price") or "0")).quantize(Decimal("0.01")))
+        line_total = (unit_price * qty).quantize(Decimal("0.01"))
+        if item_type == "part":
+            parts_total += line_total
+        else:
+            labor_total += line_total
+        cleaned.append({
+            "type": item_type,
+            "description": desc[:200],
+            "qty": qty,
+            "unit_price": float(unit_price),
+            "line_total": float(line_total),
+        })
+    return cleaned, labor_total, parts_total
+
+
+def serialize_garage_invoice(inv: GaragePartnerInvoice) -> Dict[str, Any]:
+    bill_msg = (
+        f"Invoice {inv.invoice_number} — {inv.service_center.center_name}\n"
+        f"Vehicle: {inv.license_plate} ({inv.vehicle_label})\n"
+        f"Labor: Rs. {float(inv.labor_total):,.2f} | Parts: Rs. {float(inv.parts_total):,.2f}\n"
+        + (f"Discount: -Rs. {float(inv.discount_lkr):,.2f}\n" if inv.discount_lkr > 0 else "")
+        + f"Total: Rs. {float(inv.grand_total_lkr):,.2f} ({inv.payment_status.upper()})"
+    )
+    return {
+        "id": str(inv.id),
+        "invoice_number": inv.invoice_number,
+        "intake_id": str(inv.intake_id) if inv.intake_id else None,
+        "service_center_name": inv.service_center.center_name,
+        "license_plate": inv.license_plate,
+        "vehicle_label": inv.vehicle_label,
+        "customer_name": inv.customer_name,
+        "customer_phone": inv.customer_phone,
+        "items": inv.items or [],
+        "labor_total": float(inv.labor_total or 0),
+        "parts_total": float(inv.parts_total or 0),
+        "discount_lkr": float(inv.discount_lkr or 0),
+        "grand_total_lkr": float(inv.grand_total_lkr or 0),
+        "payment_status": inv.payment_status,
+        "payment_method": inv.payment_method,
+        "notes": inv.notes,
+        "whatsapp_bill_url": _build_whatsapp_url(inv.customer_phone, bill_msg),
+        "paid_at": inv.paid_at.isoformat() if inv.paid_at else None,
+        "created_at": inv.created_at.isoformat() if inv.created_at else None,
+    }
+

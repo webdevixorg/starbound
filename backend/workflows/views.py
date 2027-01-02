@@ -9,7 +9,7 @@ from django.db.models import Count, Q
 from .models import (
     SupplierInventory, ServiceCenterRequest, SupplierB2BOrder, SupplierWalkinSale, ServiceType,
     ServiceCenterProfile, StaffProfile, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
-    ObdDtcDefinition, JobCard, TransactionLedger, GarageVehicleIntake
+    ObdDtcDefinition, JobCard, TransactionLedger, GarageVehicleIntake, GaragePartnerInvoice
 )
 from .serializers import (
     SupplierInventorySerializer, WalkinSaleSerializer,
@@ -573,6 +573,133 @@ class ServiceCenterRequestViewSet(viewsets.ModelViewSet):
                 ],
             })
         return Response(out)
+
+    @action(detail=False, methods=['get', 'post'], url_path='invoices')
+    def invoices(self, request):
+        import secrets as _secrets
+        from decimal import Decimal
+        from django.utils import timezone
+        from .garage_intake_service import (
+            dispatch_garage_sms_link,
+            ensure_garage_intake_table,
+            ensure_garage_invoice_table,
+            get_public_tracking_url,
+            normalize_invoice_items,
+            serialize_garage_invoice,
+        )
+
+        ensure_garage_intake_table()
+        ensure_garage_invoice_table()
+        sc = getattr(request.user, 'service_center_profile', None)
+        if not sc:
+            return Response({'detail': 'Service center profile not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if request.method == 'GET':
+            qs = GaragePartnerInvoice.objects.filter(service_center=sc).select_related('service_center', 'intake')
+            pay_status = (request.query_params.get('status') or '').strip().lower()
+            if pay_status in ('paid', 'unpaid'):
+                qs = qs.filter(payment_status=pay_status)
+            rows = list(qs[:100])
+            all_rows = list(GaragePartnerInvoice.objects.filter(service_center=sc).only('grand_total_lkr', 'payment_status'))
+            total_billed = sum(float(r.grand_total_lkr or 0) for r in all_rows)
+            total_collected = sum(float(r.grand_total_lkr or 0) for r in all_rows if r.payment_status == 'paid')
+            total_unpaid = sum(float(r.grand_total_lkr or 0) for r in all_rows if r.payment_status != 'paid')
+            return Response({
+                'summary': {
+                    'invoice_count': len(all_rows),
+                    'total_billed_lkr': round(total_billed, 2),
+                    'total_collected_lkr': round(total_collected, 2),
+                    'total_unpaid_lkr': round(total_unpaid, 2),
+                },
+                'invoices': [serialize_garage_invoice(r) for r in rows],
+            })
+
+        data = request.data if isinstance(request.data, dict) else {}
+        plate = str(data.get('license_plate') or '').strip().upper()
+        if not plate:
+            return Response({'detail': 'license_plate is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        items, labor_total, parts_total = normalize_invoice_items(data.get('items'))
+        if not items:
+            return Response({'detail': 'Add at least one labor or part line item.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            discount = max(Decimal('0.00'), Decimal(str(data.get('discount_lkr') or '0')).quantize(Decimal('0.01')))
+        except Exception:
+            discount = Decimal('0.00')
+
+        grand_total = max(Decimal('0.00'), (labor_total + parts_total - discount).quantize(Decimal('0.01')))
+        payment_status = str(data.get('payment_status') or 'unpaid').strip().lower()
+        if payment_status not in ('unpaid', 'paid'):
+            payment_status = 'unpaid'
+        payment_method = str(data.get('payment_method') or 'cash').strip().lower()
+        if payment_method not in ('cash', 'card', 'lankaqr', 'bank_transfer'):
+            payment_method = 'cash'
+
+        intake_obj = None
+        raw_intake_id = str(data.get('intake_id') or '').strip()
+        if raw_intake_id:
+            intake_obj = GarageVehicleIntake.objects.filter(id=raw_intake_id, service_center=sc).first()
+
+        inv_number = f"GRG-{timezone.now().strftime('%Y%m%d')}-{_secrets.token_hex(2).upper()}"
+        inv = GaragePartnerInvoice.objects.create(
+            invoice_number=inv_number,
+            service_center=sc,
+            intake=intake_obj,
+            license_plate=plate,
+            vehicle_label=str(data.get('vehicle_label') or '').strip()[:160],
+            customer_name=str(data.get('customer_name') or '').strip()[:120],
+            customer_phone=str(data.get('customer_phone') or '').strip()[:32],
+            items=items,
+            labor_total=labor_total,
+            parts_total=parts_total,
+            discount_lkr=discount,
+            grand_total_lkr=grand_total,
+            payment_status=payment_status,
+            payment_method=payment_method,
+            notes=str(data.get('notes') or '').strip(),
+            paid_at=timezone.now() if payment_status == 'paid' else None,
+        )
+
+        if inv.customer_phone and bool(data.get('notify_customer', True)):
+            link_part = (
+                f" View service details: {get_public_tracking_url(intake_obj.public_token)}"
+                if intake_obj
+                else ""
+            )
+            sms_text = (
+                f"{sc.center_name} Invoice {inv.invoice_number} ({plate}): "
+                f"Total Rs. {float(grand_total):,.2f} ({payment_status.upper()}).{link_part}"
+            )
+            dispatch_garage_sms_link(inv.customer_phone, sms_text)
+
+        return Response(serialize_garage_invoice(inv), status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get', 'patch'], url_path=r'invoices/(?P<invoice_id>[^/.]+)')
+    def invoice_detail(self, request, invoice_id=None):
+        from django.utils import timezone
+        from .garage_intake_service import ensure_garage_invoice_table, serialize_garage_invoice
+
+        ensure_garage_invoice_table()
+        sc = getattr(request.user, 'service_center_profile', None)
+        inv = get_object_or_404(
+            GaragePartnerInvoice.objects.select_related('service_center', 'intake'),
+            id=invoice_id,
+            service_center=sc,
+        )
+        if request.method == 'PATCH':
+            data = request.data if isinstance(request.data, dict) else {}
+            new_status = str(data.get('payment_status') or '').strip().lower()
+            if new_status in ('unpaid', 'paid'):
+                inv.payment_status = new_status
+                inv.paid_at = timezone.now() if new_status == 'paid' else None
+            new_method = str(data.get('payment_method') or '').strip().lower()
+            if new_method in ('cash', 'card', 'lankaqr', 'bank_transfer'):
+                inv.payment_method = new_method
+            if 'notes' in data and data['notes'] is not None:
+                inv.notes = str(data['notes']).strip()
+            inv.save()
+        return Response(serialize_garage_invoice(inv))
 
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel_request(self, request, pk=None):

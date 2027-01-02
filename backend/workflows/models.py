@@ -427,3 +427,57 @@ class GarageVehicleIntake(models.Model):
     def __str__(self):
         return f"{self.license_plate} ({self.make} {self.model}) - {self.bay_status}"
 
+
+class GaragePartnerInvoice(models.Model):
+    """
+    Tenant-isolated partner garage customer billing & invoicing.
+    Strictly scoped to ServiceCenterProfile — never mixed into Logivis platform
+    accounting journals or e-commerce order revenue.
+    """
+
+    PAYMENT_STATUS_CHOICES = [
+        ('unpaid', 'Unpaid'),
+        ('paid', 'Paid'),
+    ]
+    PAYMENT_METHOD_CHOICES = [
+        ('cash', 'Cash'),
+        ('card', 'Card'),
+        ('lankaqr', 'LankaQR'),
+        ('bank_transfer', 'Bank Transfer'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice_number = models.CharField(max_length=40, unique=True, db_index=True)
+    service_center = models.ForeignKey(
+        ServiceCenterProfile, on_delete=models.CASCADE, related_name='garage_invoices'
+    )
+    intake = models.ForeignKey(
+        GarageVehicleIntake, on_delete=models.SET_NULL, null=True, blank=True, related_name='invoices'
+    )
+    license_plate = models.CharField(max_length=32, db_index=True)
+    vehicle_label = models.CharField(max_length=160, blank=True, default='')
+    customer_name = models.CharField(max_length=120, blank=True, default='')
+    customer_phone = models.CharField(max_length=32, blank=True, default='')
+    items = models.JSONField(default=list, blank=True)
+    labor_total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    parts_total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    discount_lkr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    grand_total_lkr = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    payment_status = models.CharField(
+        max_length=16, choices=PAYMENT_STATUS_CHOICES, default='unpaid'
+    )
+    payment_method = models.CharField(
+        max_length=24, choices=PAYMENT_METHOD_CHOICES, default='cash'
+    )
+    notes = models.TextField(blank=True, default='')
+    paid_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.invoice_number} ({self.service_center.center_name}) - Rs. {self.grand_total_lkr}"
+
+

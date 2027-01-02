@@ -12,7 +12,8 @@ import {
   LogOut, 
   Store, 
   User, 
-  ChevronRight
+  ChevronRight,
+  Receipt
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,6 +27,7 @@ export default function ServiceCenterLayout({ children }: { children: React.Reac
   const navItems = [
     { id: 'requisitions', label: 'Requisitions', icon: ClipboardList, href: '/portal/service-center', badge: 'Live' },
     { id: 'jobs', label: 'Workshop Jobs', icon: Wrench, href: '/portal/service-center/jobs' },
+    { id: 'billing', label: 'Garage Billing', icon: Receipt, href: '/portal/service-center/billing' },
     { id: 'catalog', label: 'Parts Catalog', icon: PackageSearch, href: '/portal/service-center/catalog' },
     { id: 'settings', label: 'Center Settings', icon: Settings, href: '/portal/service-center/settings' },
   ];
