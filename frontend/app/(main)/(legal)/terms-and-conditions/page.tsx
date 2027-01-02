@@ -168,16 +168,21 @@ export default function TermsAndConditionsPage() {
                       </p>
                       <ul className="space-y-2 text-gray-700 list-disc pl-6">
                         <li>
-                          <strong>Currency &amp; Pricing:</strong> All product
-                          prices, courier fees, and checkout totals are
-                          displayed and billed in{' '}
-                          <strong>Sri Lankan Rupees (LKR)</strong>. If you pay
-                          using an international card or foreign-currency
-                          account, your card issuer or bank handles the
-                          currency conversion at its prevailing exchange rate
-                          and any applicable bank conversion fees. Prices are
-                          subject to change without prior notice prior to order
-                          confirmation.
+                          <strong>Currency, Base Pricing &amp; Conversion:</strong>{' '}
+                          Our store&apos;s base pricing currency is{' '}
+                          <strong>Sri Lankan Rupees (LKR)</strong> (or the base
+                          currency configured on the platform). For your
+                          convenience, you may switch the display currency
+                          (such as USD, EUR, GBP, AUD, CAD, or INR) using the
+                          site&apos;s currency switcher, which converts prices
+                          using live indicative exchange rates. Final payment
+                          settlement is processed via the selected payment
+                          gateway in the store&apos;s base currency (or
+                          supported settlement currency), and any foreign
+                          exchange rate differences or international card fees
+                          are determined by your card issuer or bank. Prices
+                          are subject to change without prior notice prior to
+                          order confirmation.
                         </li>
                         <li>
                           <strong>Stock Availability:</strong> Inventory is

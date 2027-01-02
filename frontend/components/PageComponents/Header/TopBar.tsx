@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { SUPPORTED_CURRENCIES, useSiteSettings } from '@/context/SiteSettingsContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
 import { LOGIVIS_BRAND, buildWhatsAppFitmentUrl } from '@/config/brand';
 import { sanitizeInlineHtml } from '@/utils/sanitizeHtml';
 
 const TopBar = () => {
-  const { topBarAnnouncement } = useSiteSettings();
+  const { topBarAnnouncement, selectedCurrency, setSelectedCurrency } = useSiteSettings();
   const { selectedVehicle, clearSelectedVehicle } = useSelectedVehicle();
 
   return (
@@ -50,7 +50,7 @@ const TopBar = () => {
           )}
         </div>
 
-        {/* Right / Verified Contact, Help & Unified LKR Locale */}
+        {/* Right / Verified Contact, Help & Currency Switcher */}
         <div className="flex items-center space-x-5 shrink-0">
           <div className="flex items-center space-x-4">
             <Link href="/help-center" className="text-[#334155] hover:text-[#C2002F] font-medium transition-colors">
@@ -72,14 +72,21 @@ const TopBar = () => {
             </a>
           </div>
           <span className="h-3.5 w-px bg-slate-300" aria-hidden="true" />
-          <span
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0B1320] bg-white/80 border border-[#DCE3EC] px-2 py-0.5 rounded-md shadow-2xs"
-            title="All prices in Sri Lankan Rupees (LKR)"
-          >
-            <span>LK</span>
-            <span className="text-slate-400">•</span>
-            <span>LKR (Rs.)</span>
-          </span>
+          <label className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0B1320] bg-white/85 border border-[#DCE3EC] px-2 py-0.5 rounded-md shadow-2xs">
+            <span className="sr-only">Display Currency</span>
+            <select
+              aria-label="Select display currency"
+              value={selectedCurrency}
+              onChange={(e) => setSelectedCurrency(e.target.value)}
+              className="bg-transparent text-[#0B1320] font-mono text-[11px] font-semibold outline-none cursor-pointer pr-1"
+            >
+              {SUPPORTED_CURRENCIES.map((cur) => (
+                <option key={cur.code} value={cur.code}>
+                  {cur.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
     </nav>
