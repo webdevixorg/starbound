@@ -168,8 +168,14 @@ export default function TermsAndConditionsPage() {
                       </p>
                       <ul className="space-y-2 text-gray-700 list-disc pl-6">
                         <li>
-                          <strong>Currency &amp; Pricing:</strong> All prices
-                          are displayed in Sri Lankan Rupees (LKR) and are
+                          <strong>Currency &amp; Pricing:</strong> All product
+                          prices, courier fees, and checkout totals are
+                          displayed and billed in{' '}
+                          <strong>Sri Lankan Rupees (LKR)</strong>. If you pay
+                          using an international card or foreign-currency
+                          account, your card issuer or bank handles the
+                          currency conversion at its prevailing exchange rate
+                          and any applicable bank conversion fees. Prices are
                           subject to change without prior notice prior to order
                           confirmation.
                         </li>
