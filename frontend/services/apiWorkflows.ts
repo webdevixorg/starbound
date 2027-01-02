@@ -150,6 +150,22 @@ export interface IntegrationCredentialsResponse {
       has_api_key: boolean;
       api_key_hint: string;
     };
+    templates?: Record<
+      'placed' | 'shipped' | 'delivered',
+      {
+        email_subject: string;
+        email_body: string;
+        messaging_body: string;
+      }
+    >;
+    default_templates?: Record<
+      'placed' | 'shipped' | 'delivered',
+      {
+        email_subject: string;
+        email_body: string;
+        messaging_body: string;
+      }
+    >;
   };
   google_oauth?: {
     configured: boolean;
@@ -347,7 +363,7 @@ export async function fetchIntegrationCredentials(): Promise<IntegrationCredenti
 }
 
 export async function saveIntegrationCredentials(
-  payload: Record<string, string | boolean | undefined>,
+  payload: Record<string, unknown>,
 ): Promise<{ saved: boolean; credentials: IntegrationCredentialsResponse }> {
   const { data } = await axiosInstance.put('/admin/integrations/credentials/', payload);
   return data;

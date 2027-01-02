@@ -250,6 +250,19 @@ def get_public_integration_config() -> Dict[str, Any]:
     }
 
 
+def _load_order_notification_templates() -> Dict[str, Dict[str, str]]:
+    from accounting.services.order_notifications import get_order_notification_templates
+
+    return get_order_notification_templates()
+
+
+def _load_default_order_notification_templates() -> Dict[str, Dict[str, str]]:
+    import copy
+    from accounting.services.order_notifications import DEFAULT_ORDER_NOTIFICATION_TEMPLATES
+
+    return copy.deepcopy(DEFAULT_ORDER_NOTIFICATION_TEMPLATES)
+
+
 def get_masked_integration_settings() -> Dict[str, Any]:
     """Return safe masked hints and configuration flags for the Admin UI (never raw secrets)."""
     db = _load_db_settings()
@@ -353,6 +366,8 @@ def get_masked_integration_settings() -> Dict[str, Any]:
                 "has_api_key": bool(sms["api_key"]),
                 "api_key_hint": mask_api_key(sms["api_key"]),
             },
+            "templates": _load_order_notification_templates(),
+            "default_templates": _load_default_order_notification_templates(),
         },
         "google_oauth": {
             "configured": bool(google["client_id"]),

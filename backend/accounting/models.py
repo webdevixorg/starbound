@@ -695,6 +695,9 @@ class IntegrationSettings(models.Model):
     sentry_dsn_frontend = models.CharField(max_length=255, blank=True, default="")
     sentry_environment = models.CharField(max_length=40, blank=True, default="production")
 
+    # Customizable Automated Order Notification Templates (Zoho Mail + WhatsApp/Dialog eSMS)
+    order_notification_templates = models.JSONField(default=dict, blank=True)
+
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -711,8 +714,28 @@ class IntegrationSettings(models.Model):
 
     @classmethod
     def get_solo(cls) -> "IntegrationSettings":
-        obj, _ = cls.objects.get_or_create(singleton_key="default")
-        return obj
+        from django.db import connection
+        from django.db.utils import OperationalError, ProgrammingError
+
+        try:
+            obj, _ = cls.objects.get_or_create(singleton_key="default")
+            return obj
+        except (OperationalError, ProgrammingError) as exc:
+            if "order_notification_templates" not in str(exc):
+                raise
+            with connection.cursor() as cursor:
+                if connection.vendor == "postgresql":
+                    cursor.execute(
+                        "ALTER TABLE accounting_integrationsettings "
+                        "ADD COLUMN IF NOT EXISTS order_notification_templates jsonb NOT NULL DEFAULT '{}'::jsonb"
+                    )
+                else:
+                    cursor.execute(
+                        "ALTER TABLE accounting_integrationsettings "
+                        "ADD COLUMN order_notification_templates TEXT NOT NULL DEFAULT '{}'"
+                    )
+            obj, _ = cls.objects.get_or_create(singleton_key="default")
+            return obj
 
     def __str__(self):
         return f"Logivis Integration Settings ({self.zoho_region})"

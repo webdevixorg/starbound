@@ -787,6 +787,13 @@ class IntegrationCredentialsAPIView(APIView):
             if isinstance(incoming, str) and incoming.strip():
                 setattr(settings_obj, secret_field, incoming.strip())
 
+        if "order_notification_templates" in data and isinstance(data["order_notification_templates"], dict):
+            from accounting.services.order_notifications import sanitize_notification_templates
+
+            settings_obj.order_notification_templates = sanitize_notification_templates(
+                data["order_notification_templates"]
+            )
+
         settings_obj.updated_by = request.user
         settings_obj.save()
         return Response(

@@ -20,6 +20,7 @@ import {
   saveIntegrationCredentials,
   ZohoStatusResponse,
 } from '@/services/apiWorkflows';
+import OrderNotificationTemplatesEditor from './OrderNotificationTemplatesEditor';
 import {
   createWhatsAppUtilityTemplate,
   fetchWhatsAppTemplates,
@@ -691,6 +692,13 @@ export default function MessagingTab({ zohoStatus, onRefresh, onNotify }: Props)
           )}
         </form>
       </div>
+
+      {/* Editable Automated Order Notification Templates */}
+      <OrderNotificationTemplatesEditor
+        credentials={zohoStatus?.credentials || null}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
+      />
     </div>
   );
 }
