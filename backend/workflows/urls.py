@@ -9,6 +9,7 @@ from .views import (
     AdminStaffViewSet,
     CustomerDashboardViewSet,
     ObdDtcViewSet,
+    PublicServiceTrackView,
 )
 
 router = SimpleRouter()
@@ -121,6 +122,18 @@ urlpatterns = [
             'get': 'maintenance_reminders',
         }),
         name='customer-dashboard-maintenance-reminders',
+    ),
+    path(
+        'customer-dashboard/service-history/',
+        CustomerDashboardViewSet.as_view({
+            'get': 'service_history',
+        }),
+        name='customer-dashboard-service-history',
+    ),
+    path(
+        'service-track/<str:token>/',
+        PublicServiceTrackView.as_view(),
+        name='public-service-track',
     ),
     path('', include(router.urls)),
 ]

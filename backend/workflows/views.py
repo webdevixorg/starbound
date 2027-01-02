@@ -9,7 +9,7 @@ from django.db.models import Count, Q
 from .models import (
     SupplierInventory, ServiceCenterRequest, SupplierB2BOrder, SupplierWalkinSale, ServiceType,
     ServiceCenterProfile, StaffProfile, Vehicle, VehiclePartReplacement, VehicleObdScanLog,
-    ObdDtcDefinition, JobCard, TransactionLedger
+    ObdDtcDefinition, JobCard, TransactionLedger, GarageVehicleIntake
 )
 from .serializers import (
     SupplierInventorySerializer, WalkinSaleSerializer,
@@ -350,6 +350,229 @@ class ServiceCenterRequestViewSet(viewsets.ModelViewSet):
                     first_service.save(update_fields=['mechanic_notes'])
         serializer = JobCardSerializer(job)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['post'], url_path='upload-media')
+    def upload_media(self, request):
+        from .garage_intake_service import save_garage_media_file
+
+        uploaded = request.FILES.get('file')
+        if not uploaded:
+            return Response({'detail': 'Provide a photo or video file in the "file" field.'}, status=status.HTTP_400_BAD_REQUEST)
+        result = save_garage_media_file(uploaded, request)
+        return Response(result, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get', 'post'], url_path='intakes')
+    def intakes(self, request):
+        from .garage_intake_service import (
+            dispatch_garage_sms_link,
+            ensure_garage_intake_table,
+            get_public_tracking_url,
+            match_and_sync_customer_vehicle,
+            serialize_garage_intake,
+        )
+
+        ensure_garage_intake_table()
+        sc = getattr(request.user, 'service_center_profile', None)
+        if not sc:
+            return Response({'detail': 'Service center profile not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if request.method == 'GET':
+            qs = GarageVehicleIntake.objects.filter(service_center=sc).select_related('service_center', 'vehicle')
+            bay_status = (request.query_params.get('status') or '').strip()
+            if bay_status and bay_status != 'all':
+                qs = qs.filter(bay_status=bay_status)
+            q = (request.query_params.get('q') or '').strip()
+            if q:
+                qs = qs.filter(
+                    Q(license_plate__icontains=q)
+                    | Q(make__icontains=q)
+                    | Q(model__icontains=q)
+                    | Q(customer_name__icontains=q)
+                    | Q(customer_phone__icontains=q)
+                )
+            return Response([serialize_garage_intake(i) for i in qs[:100]])
+
+        data = request.data if isinstance(request.data, dict) else {}
+        plate = str(data.get('license_plate') or '').strip().upper()
+        make = str(data.get('make') or '').strip()
+        model_name = str(data.get('model') or '').strip()
+        if not plate or not make or not model_name:
+            return Response(
+                {'detail': 'license_plate, make, and model are required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_year = data.get('year')
+        year_val = int(raw_year) if str(raw_year or '').strip().isdigit() else None
+        raw_odo = data.get('odometer_km')
+        odo_val = int(raw_odo) if str(raw_odo or '').strip().isdigit() else None
+        photos = data.get('photos') if isinstance(data.get('photos'), list) else []
+        customer_phone = str(data.get('customer_phone') or '').strip()
+        customer_name = str(data.get('customer_name') or '').strip()
+
+        matched_vehicle = match_and_sync_customer_vehicle(plate, odo_val)
+
+        intake = GarageVehicleIntake.objects.create(
+            service_center=sc,
+            vehicle=matched_vehicle,
+            license_plate=plate,
+            make=make,
+            model=model_name,
+            year=year_val,
+            odometer_km=odo_val,
+            fuel_level=str(data.get('fuel_level') or '1/2').strip()[:16],
+            customer_name=customer_name[:120],
+            customer_phone=customer_phone[:32],
+            service_notes=str(data.get('service_notes') or '').strip(),
+            bay_status='checked_in',
+            photos=photos,
+            workflow_events=[],
+        )
+
+        if customer_phone:
+            tracking_url = get_public_tracking_url(intake.public_token)
+            sms_text = (
+                f"Logivis Garage ({sc.center_name}): Your {plate} ({make} {model_name}) is checked in"
+                + (f" at {odo_val:,} km" if odo_val else "")
+                + f". Track live arrival photos & service video clips: {tracking_url}"
+            )
+            dispatch_garage_sms_link(customer_phone, sms_text)
+
+        return Response(serialize_garage_intake(intake), status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get', 'patch'], url_path=r'intakes/(?P<intake_id>[^/.]+)')
+    def intake_detail(self, request, intake_id=None):
+        from .garage_intake_service import (
+            ensure_garage_intake_table,
+            match_and_sync_customer_vehicle,
+            serialize_garage_intake,
+        )
+
+        ensure_garage_intake_table()
+        sc = getattr(request.user, 'service_center_profile', None)
+        intake = get_object_or_404(
+            GarageVehicleIntake.objects.select_related('service_center', 'vehicle'),
+            id=intake_id,
+            service_center=sc,
+        )
+        if request.method == 'PATCH':
+            data = request.data if isinstance(request.data, dict) else {}
+            valid_stages = {c[0] for c in GarageVehicleIntake.BAY_STATUS_CHOICES}
+            if data.get('bay_status') in valid_stages:
+                intake.bay_status = data['bay_status']
+            if 'odometer_km' in data and str(data.get('odometer_km') or '').strip().isdigit():
+                intake.odometer_km = int(data['odometer_km'])
+                match_and_sync_customer_vehicle(intake.license_plate, intake.odometer_km)
+            if 'service_notes' in data and data['service_notes'] is not None:
+                intake.service_notes = str(data['service_notes']).strip()
+            if isinstance(data.get('photos'), list):
+                intake.photos = data['photos']
+            intake.save()
+        return Response(serialize_garage_intake(intake))
+
+    @action(detail=False, methods=['post'], url_path=r'intakes/(?P<intake_id>[^/.]+)/updates')
+    def intake_updates(self, request, intake_id=None):
+        import uuid as _uuid
+        from django.utils import timezone
+        from .garage_intake_service import (
+            dispatch_garage_sms_link,
+            ensure_garage_intake_table,
+            get_public_tracking_url,
+            maybe_log_vehicle_part_replacement,
+            serialize_garage_intake,
+        )
+
+        ensure_garage_intake_table()
+        sc = getattr(request.user, 'service_center_profile', None)
+        intake = get_object_or_404(
+            GarageVehicleIntake.objects.select_related('service_center', 'vehicle'),
+            id=intake_id,
+            service_center=sc,
+        )
+        data = request.data if isinstance(request.data, dict) else {}
+        stage = str(data.get('stage') or intake.bay_status or 'in_bay').strip()
+        valid_stages = {c[0] for c in GarageVehicleIntake.BAY_STATUS_CHOICES}
+        if stage not in valid_stages:
+            stage = intake.bay_status or 'in_bay'
+
+        title = str(data.get('title') or 'Service Bay Update').strip()
+        note = str(data.get('note') or '').strip()
+        media_url = str(data.get('media_url') or '').strip()
+        media_type = str(data.get('media_type') or '').strip()
+        if media_url and media_type not in ('image', 'video'):
+            media_type = 'video' if any(media_url.lower().endswith(ext) for ext in ('.mp4', '.mov', '.m4v', '.3gp', '.webm')) else 'image'
+
+        customer_notified = False
+        if intake.customer_phone:
+            tracking_url = get_public_tracking_url(intake.public_token)
+            media_hint = ' Watch video clip & photos:' if media_type == 'video' else ' View live update & photos:'
+            sms_text = (
+                f"Logivis Service ({intake.license_plate}): {title}."
+                + (f" {note[:100]}" if note else "")
+                + f"{media_hint} {tracking_url}"
+            )
+            dispatch_res = dispatch_garage_sms_link(intake.customer_phone, sms_text)
+            customer_notified = bool(
+                (isinstance(dispatch_res.get('sms'), dict) and not dispatch_res['sms'].get('skipped'))
+                or dispatch_res.get('whatsapp')
+            )
+
+        event_entry = {
+            'id': str(_uuid.uuid4()),
+            'stage': stage,
+            'title': title,
+            'note': note,
+            'media_url': media_url,
+            'media_type': media_type,
+            'created_at': timezone.now().isoformat(),
+            'customer_notified': customer_notified,
+        }
+        events = list(intake.workflow_events or [])
+        events.insert(0, event_entry)
+        intake.workflow_events = events
+        intake.bay_status = stage
+        intake.save(update_fields=['workflow_events', 'bay_status', 'updated_at'])
+
+        maybe_log_vehicle_part_replacement(intake, stage, title, note)
+        return Response(serialize_garage_intake(intake), status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=['get'], url_path='jobs')
+    def jobs(self, request):
+        sc = getattr(request.user, 'service_center_profile', None)
+        if not sc:
+            return Response([], status=status.HTTP_200_OK)
+        qs = (
+            JobCard.objects.filter(service_center=sc)
+            .select_related('vehicle', 'vehicle__customer', 'vehicle__customer__user')
+            .prefetch_related('services__service__service_type')
+            .order_by('-created_at')
+        )
+        out = []
+        for j in qs[:50]:
+            v = j.vehicle
+            cust = getattr(v, 'customer', None)
+            user = getattr(cust, 'user', None)
+            out.append({
+                'id': str(j.id),
+                'job_ref': f"JOB-{str(j.id)[:8].upper()}",
+                'status': j.status,
+                'vehicle_label': f"{v.year} {v.make} {v.model}".strip() if v else 'Vehicle',
+                'license_plate': v.license_plate if v else '',
+                'customer_name': (f"{user.first_name} {user.last_name}".strip() or user.username) if user else '',
+                'customer_phone': getattr(cust, 'phone', '') or '',
+                'total_labor_cost': float(j.total_labor_cost or 0),
+                'scheduled_for': j.scheduled_for.isoformat() if j.scheduled_for else None,
+                'created_at': j.created_at.isoformat() if j.created_at else None,
+                'services': [
+                    {
+                        'service_name': s.service.service_type.name,
+                        'notes': s.mechanic_notes,
+                        'price_lkr': float(s.price_charged or 0),
+                    }
+                    for s in j.services.all()
+                ],
+            })
+        return Response(out)
 
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel_request(self, request, pk=None):
@@ -1393,6 +1616,38 @@ class CustomerDashboardViewSet(viewsets.ViewSet):
         alerts = compute_due_reminders_for_customer(customer)
         return Response({'count': len(alerts), 'reminders': alerts})
 
+    @action(detail=False, methods=['get'], url_path='service-history')
+    def service_history(self, request):
+        import re as _re
+        from .models import CustomerProfile
+        from .garage_intake_service import ensure_garage_intake_table, serialize_garage_intake
+
+        ensure_garage_intake_table()
+        customer, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        user_vehicles = list(Vehicle.objects.filter(owner=customer).only('id', 'license_plate'))
+        vehicle_ids = [v.id for v in user_vehicles]
+        plate_norms = {
+            _re.sub(r'[^A-Z0-9]', '', (v.license_plate or '').upper())
+            for v in user_vehicles
+            if v.license_plate
+        }
+        raw_phone = getattr(customer, 'phone', '') or getattr(getattr(request.user, 'profile', None), 'phone', '') or ''
+        phone_digits = _re.sub(r'\D+', '', str(raw_phone))[-9:]
+
+        qs = GarageVehicleIntake.objects.select_related('service_center', 'vehicle').order_by('-created_at')[:200]
+        matched = []
+        for intake in qs:
+            i_plate = _re.sub(r'[^A-Z0-9]', '', (intake.license_plate or '').upper())
+            i_phone = _re.sub(r'\D+', '', (intake.customer_phone or ''))[-9:]
+            if (
+                (intake.vehicle_id and intake.vehicle_id in vehicle_ids)
+                or (i_plate and i_plate in plate_norms)
+                or (phone_digits and len(phone_digits) == 9 and i_phone == phone_digits)
+            ):
+                matched.append(serialize_garage_intake(intake, include_private=False))
+
+        return Response({'count': len(matched), 'intakes': matched})
+
     @action(detail=True, methods=['get'], url_path='history')
     def vehicle_history(self, request, pk=None):
         from .models import CustomerProfile
@@ -1634,5 +1889,22 @@ class ObdDtcViewSet(viewsets.ViewSet):
                 results[code] = _fallback_dtc_payload(code)
 
         return Response({'count': len(results), 'results': results})
+
+
+class PublicServiceTrackView(viewsets.views.APIView):
+    """Public unauthenticated endpoint opened by customers from the SMS web link."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, token: str):
+        from .garage_intake_service import ensure_garage_intake_table, serialize_garage_intake
+
+        ensure_garage_intake_table()
+        intake = get_object_or_404(
+            GarageVehicleIntake.objects.select_related('service_center', 'vehicle'),
+            public_token=token,
+        )
+        return Response(serialize_garage_intake(intake, include_private=False))
+
 
 

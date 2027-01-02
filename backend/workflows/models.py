@@ -372,3 +372,58 @@ class TransactionLedger(models.Model):
 
     def __str__(self):
         return f"{self.transaction_type.capitalize()} - {self.total_amount} ({self.customer.user.username})"
+
+
+def _generate_intake_public_token() -> str:
+    import secrets
+    return secrets.token_urlsafe(16)
+
+
+class GarageVehicleIntake(models.Model):
+    """
+    Partner garage vehicle arrival check-in, condition photos, live bay progress,
+    and customer-facing service photo/video clip timeline accessible via SMS link.
+    """
+
+    BAY_STATUS_CHOICES = [
+        ('checked_in', 'Checked In'),
+        ('in_bay', 'In Service Bay'),
+        ('oil_and_filters', 'Oil & Filters'),
+        ('inspection_qc', 'Inspection & QC'),
+        ('ready_for_pickup', 'Ready for Pickup'),
+        ('delivered', 'Delivered'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    public_token = models.CharField(
+        max_length=48, unique=True, db_index=True, default=_generate_intake_public_token
+    )
+    service_center = models.ForeignKey(
+        ServiceCenterProfile, on_delete=models.CASCADE, related_name='vehicle_intakes'
+    )
+    vehicle = models.ForeignKey(
+        Vehicle, on_delete=models.SET_NULL, null=True, blank=True, related_name='garage_intakes'
+    )
+    license_plate = models.CharField(max_length=32, db_index=True)
+    make = models.CharField(max_length=80)
+    model = models.CharField(max_length=100)
+    year = models.IntegerField(null=True, blank=True)
+    odometer_km = models.IntegerField(null=True, blank=True)
+    fuel_level = models.CharField(max_length=16, blank=True, default='1/2')
+    customer_name = models.CharField(max_length=120, blank=True, default='')
+    customer_phone = models.CharField(max_length=32, blank=True, default='')
+    service_notes = models.TextField(blank=True, default='')
+    bay_status = models.CharField(
+        max_length=32, choices=BAY_STATUS_CHOICES, default='checked_in'
+    )
+    photos = models.JSONField(default=list, blank=True)
+    workflow_events = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.license_plate} ({self.make} {self.model}) - {self.bay_status}"
+
