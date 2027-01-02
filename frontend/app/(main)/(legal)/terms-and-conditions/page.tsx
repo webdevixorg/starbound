@@ -13,10 +13,9 @@ import {
 export const metadata: Metadata = {
   title: `Terms & Conditions | ${NEXT_PUBLIC_COMPANY_NAME}`,
   description:
-    'Read the Terms & Conditions (Terms of Use) for Logivis Automotive Sri Lanka — covering online auto parts orders, PayHere & Mintpay payments, island-wide courier delivery, returns, partner garage bookings, and OBD-II diagnostic services.',
+    'Read the Terms & Conditions for Logivis Automotive Sri Lanka — covering online auto parts orders, PayHere & Mintpay payments, island-wide courier delivery, returns, partner garage bookings, and OBD-II diagnostic services.',
   keywords: [
     'terms and conditions',
-    'terms of use',
     'user agreement',
     'logivis automotive',
     'sri lanka auto parts terms',
@@ -24,14 +23,14 @@ export const metadata: Metadata = {
   ],
   robots: 'index, follow',
   openGraph: {
-    title: 'Terms & Conditions (Terms of Use)',
+    title: 'Terms & Conditions',
     description:
       'Terms & Conditions governing online auto parts orders, payments, delivery, and partner garage services on Logivis Automotive Sri Lanka.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Terms & Conditions (Terms of Use)',
+    title: 'Terms & Conditions',
     description:
       'Terms & Conditions governing online auto parts orders, payments, delivery, and partner garage services on Logivis Automotive Sri Lanka.',
   },
@@ -40,7 +39,7 @@ export const metadata: Metadata = {
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: 'Terms & Conditions (Terms of Use)',
+  name: 'Terms & Conditions',
   description:
     'Terms & Conditions governing online auto parts purchases, payments, shipping, returns, and partner garage services on Logivis Automotive.',
   publisher: {
@@ -49,7 +48,7 @@ const structuredData = {
   },
 };
 
-export default function TermsOfUsePage() {
+export default function TermsAndConditionsPage() {
   const companyName = NEXT_PUBLIC_COMPANY_NAME || LOGIVIS_BRAND.name;
   const companyEmail = NEXT_PUBLIC_COMPANY_GENERAL_EMAIL || LOGIVIS_BRAND.email;
   const websiteName = NEXT_PUBLIC_WEBSITE_NAME || LOGIVIS_BRAND.name;
@@ -72,7 +71,7 @@ export default function TermsOfUsePage() {
         {/* Page Header */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-left my-2">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Terms &amp; Conditions (Terms of Use)
+            Terms &amp; Conditions
           </h1>
           <p className="text-lg text-gray-600">
             Welcome to {companyName}. These Terms &amp; Conditions govern your

@@ -119,13 +119,13 @@ const nextConfig: NextConfig = {
       permanent: true,
     },
     {
-      source: '/terms-and-conditions',
-      destination: '/terms-of-use',
+      source: '/terms-of-use',
+      destination: '/terms-and-conditions',
       permanent: true,
     },
     {
       source: '/terms',
-      destination: '/terms-of-use',
+      destination: '/terms-and-conditions',
       permanent: true,
     },
   ],

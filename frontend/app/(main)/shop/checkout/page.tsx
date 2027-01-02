@@ -1232,7 +1232,7 @@ const CheckoutPage: React.FC = () => {
                 <label htmlFor="terms" className="text-xs text-gray-600">
                   I accept the{' '}
                   <a
-                    href="/terms-of-use"
+                    href="/terms-and-conditions"
                     className="text-blue-500 hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"

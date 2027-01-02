@@ -506,7 +506,7 @@ export default function WarrantyPage() {
                   { title: 'Book Service', href: '/book-service' },
                   { title: 'User Manuals', href: '/user-manuals' },
                   { title: 'FAQ & Help Center', href: '/help-center' },
-                  { title: 'Terms & Conditions', href: '/terms-of-use' },
+                  { title: 'Terms & Conditions', href: '/terms-and-conditions' },
                 ].map((link) => (
                   <Link
                     key={link.title}

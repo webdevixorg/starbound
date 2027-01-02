@@ -176,7 +176,7 @@ const AuthShell: React.FC<AuthShellProps> = ({
             <span>Encrypted session</span>
           </span>
           <span aria-hidden="true" className="text-slate-300">·</span>
-          <Link href="/terms-of-use" className="hover:text-[#0B1320] transition-colors">
+          <Link href="/terms-and-conditions" className="hover:text-[#0B1320] transition-colors">
             Terms
           </Link>
           <span aria-hidden="true" className="text-slate-300">·</span>

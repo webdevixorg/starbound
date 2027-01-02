@@ -52,7 +52,7 @@ export const siteSettings: SiteSettingsShape = {
       { label: 'Shipping Policy', href: '/shipping-policy' },
       { label: 'Warranty', href: '/warranty' },
       { label: 'Privacy Policy', href: '/privacy-policy' },
-      { label: 'Terms & Conditions', href: '/terms-of-use' },
+      { label: 'Terms & Conditions', href: '/terms-and-conditions' },
     ],
     services: [
       { label: 'Filters', href: '/shop?category=filters' },
