@@ -481,3 +481,54 @@ class GaragePartnerInvoice(models.Model):
         return f"{self.invoice_number} ({self.service_center.center_name}) - Rs. {self.grand_total_lkr}"
 
 
+class DiagnosticEscalation(models.Model):
+    """
+    Tenant-isolated DTC diagnostic escalation from a customer or partner garage
+    to Logivis central technical advisory. Submitters only ever see their own
+    escalations; only central staff/admins can view all and post advisory resolutions.
+    """
+
+    SOURCE_CHOICES = [
+        ('customer', 'Customer'),
+        ('partner_garage', 'Partner Garage'),
+    ]
+    STATUS_CHOICES = [
+        ('open', 'Open — Awaiting Advisory'),
+        ('advised', 'Advisory Sent'),
+        ('resolved', 'Resolved'),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reference_code = models.CharField(max_length=32, unique=True, db_index=True)
+    source_type = models.CharField(max_length=24, choices=SOURCE_CHOICES, default='customer')
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='diagnostic_escalations'
+    )
+    service_center = models.ForeignKey(
+        ServiceCenterProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='diagnostic_escalations'
+    )
+    license_plate = models.CharField(max_length=32, blank=True, default='')
+    vehicle_label = models.CharField(max_length=160, blank=True, default='')
+    odometer_km = models.IntegerField(null=True, blank=True)
+    contact_phone = models.CharField(max_length=32, blank=True, default='')
+    dtc_codes = models.JSONField(default=list, blank=True)
+    telemetry = models.JSONField(default=dict, blank=True)
+    symptoms_note = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=24, choices=STATUS_CHOICES, default='open')
+    advisor_response = models.TextField(blank=True, default='')
+    recommended_parts = models.JSONField(default=list, blank=True)
+    advised_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='advised_escalations'
+    )
+    advised_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.reference_code} ({self.source_type}) - {self.status}"
+
+
+

@@ -11,6 +11,10 @@ from .views import (
     ObdDtcViewSet,
     PublicServiceTrackView,
 )
+from .diagnostic_escalation_views import (
+    DiagnosticEscalationListCreateView,
+    DiagnosticEscalationDetailView,
+)
 
 router = SimpleRouter()
 router.register(r'supplier', SupplierViewSet, basename='supplier')
@@ -134,6 +138,16 @@ urlpatterns = [
         'service-track/<str:token>/',
         PublicServiceTrackView.as_view(),
         name='public-service-track',
+    ),
+    path(
+        'diagnostic-escalations/',
+        DiagnosticEscalationListCreateView.as_view(),
+        name='diagnostic-escalation-list',
+    ),
+    path(
+        'diagnostic-escalations/<str:escalation_id>/',
+        DiagnosticEscalationDetailView.as_view(),
+        name='diagnostic-escalation-detail',
     ),
     path('', include(router.urls)),
 ]
