@@ -194,10 +194,6 @@ export default function PrivacyPolicyPage() {
                             </li>
                             <li className="flex items-start">
                               <span className="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Professional information (resume, work experience)
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
                               Communications you send to us
                             </li>
                           </ul>
