@@ -363,12 +363,6 @@ const CheckoutPage: React.FC = () => {
       label: 'Cash on delivery (Island-Wide)',
       details: 'Pay in cash when your order arrives at your doorstep anywhere in Sri Lanka.',
     },
-    {
-      id: 'bank',
-      label: 'Direct bank transfer',
-      details:
-        'Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account.',
-    },
   ];
 
   const handlePlaceOrder = async (e: React.MouseEvent<HTMLButtonElement>) => {

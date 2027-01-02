@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       '/privacy-policy',
       '/terms-of-use',
       '/warranty',
+      '/return-refund-policy',
+      '/shipping-policy',
       ...topDtcCodes.map((c) => `/obd-codes/${c}`),
     ].map((route) => ({
       url: `${baseUrl}${route}`,

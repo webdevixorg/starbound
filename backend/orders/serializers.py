@@ -220,11 +220,44 @@ class OrderSerializer(serializers.ModelSerializer):
             note=f"Order placed via {validated_data.get('selected_payment_method', 'checkout')}",
             status_val=validated_data.get('fulfillment', 'pending'),
         )
-        billing_data['_oms'] = oms
-        validated_data['billing_data'] = billing_data
-        validated_data['order_data'] = order_data_with_prices
+        from django.db import transaction
 
-        order = Order.objects.create(**validated_data)
+        with transaction.atomic():
+            requested_qty_by_id = {}
+            for item in order_data_with_prices:
+                pid = item.get('id')
+                qty = int(item.get('quantity') or 1)
+                if pid is not None and qty > 0:
+                    requested_qty_by_id[pid] = requested_qty_by_id.get(pid, 0) + qty
+
+            locked_products = {
+                p.id: p
+                for p in Product.objects.select_for_update().filter(id__in=requested_qty_by_id.keys())
+            }
+            for pid, qty in requested_qty_by_id.items():
+                product = locked_products.get(pid)
+                if product is not None:
+                    available = int(product.stock_quantity or 0)
+                    if available < qty:
+                        raise serializers.ValidationError({
+                            'order_data': (
+                                f"Insufficient stock for '{product.title}': "
+                                f"requested {qty}, only {available} available."
+                            ),
+                        })
+
+            for pid, qty in requested_qty_by_id.items():
+                product = locked_products.get(pid)
+                if product is not None:
+                    product.stock_quantity = max(0, int(product.stock_quantity or 0) - qty)
+                    product.save(update_fields=['stock_quantity'])
+
+            oms['inventory_reserved'] = True
+            billing_data['_oms'] = oms
+            validated_data['billing_data'] = billing_data
+            validated_data['order_data'] = order_data_with_prices
+
+            order = Order.objects.create(**validated_data)
         return order
 
     def update(self, instance, validated_data):
@@ -267,6 +300,22 @@ class OrderSerializer(serializers.ModelSerializer):
             )
             if new_f == 'cancelled' and payment_status is None and oms.get('payment_status') != 'refunded':
                 oms['payment_status'] = 'cancelled'
+            if (
+                new_f == 'cancelled'
+                and oms.get('inventory_reserved')
+                and not oms.get('inventory_restocked')
+            ):
+                from django.db import transaction
+                with transaction.atomic():
+                    for item in (instance.order_data or []):
+                        if isinstance(item, dict) and item.get('id') is not None:
+                            qty = int(item.get('quantity') or 0)
+                            if qty > 0:
+                                prod = Product.objects.select_for_update().filter(id=item['id']).first()
+                                if prod is not None:
+                                    prod.stock_quantity = int(prod.stock_quantity or 0) + qty
+                                    prod.save(update_fields=['stock_quantity'])
+                oms['inventory_restocked'] = True
             oms_changed = True
 
         if payment_status is not None and payment_status != oms.get('payment_status'):

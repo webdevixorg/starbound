@@ -111,32 +111,36 @@ def run_order_fulfillment_workflow(order_id: int, *, actor=None) -> WorkflowRun:
         order = Order.objects.select_related("user").get(id=order_id)
         fin = extract_order_financials(order)
 
-        # Step 1: Reserve / deduct product stock once
+        # Step 1: Reserve / deduct product stock once (skip if already reserved atomically at checkout)
         if "reserve_inventory" not in (run.completed_steps or []):
+            oms_meta = (order.billing_data or {}).get("_oms") if isinstance(order.billing_data, dict) else {}
+            already_reserved = bool(isinstance(oms_meta, dict) and oms_meta.get("inventory_reserved"))
             reserved_summary = []
-            with transaction.atomic():
-                for item in fin["items"]:
-                    pid = item.get("product_id")
-                    qty = int(item.get("qty") or 1)
-                    if pid:
-                        product = Product.objects.select_for_update().filter(id=pid).first()
-                        if product is not None:
-                            previous_stock = product.stock_quantity or 0
-                            product.stock_quantity = max(0, previous_stock - qty)
-                            product.save(update_fields=["stock_quantity"])
-                            reserved_summary.append(
-                                {
-                                    "product_id": product.id,
-                                    "sku": product.sku,
-                                    "qty": qty,
-                                    "remaining_stock": product.stock_quantity,
-                                }
-                            )
+            if not already_reserved:
+                with transaction.atomic():
+                    for item in fin["items"]:
+                        pid = item.get("product_id")
+                        qty = int(item.get("qty") or 1)
+                        if pid:
+                            product = Product.objects.select_for_update().filter(id=pid).first()
+                            if product is not None:
+                                previous_stock = product.stock_quantity or 0
+                                product.stock_quantity = max(0, previous_stock - qty)
+                                product.save(update_fields=["stock_quantity"])
+                                reserved_summary.append(
+                                    {
+                                        "product_id": product.id,
+                                        "sku": product.sku,
+                                        "qty": qty,
+                                        "remaining_stock": product.stock_quantity,
+                                    }
+                                )
             _mark_step_complete(
                 run,
                 "reserve_inventory",
                 {
                     "order_number": fin["order_number"],
+                    "already_reserved_at_checkout": already_reserved,
                     "reserved_items": reserved_summary,
                 },
             )

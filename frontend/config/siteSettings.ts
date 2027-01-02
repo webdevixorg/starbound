@@ -48,7 +48,9 @@ export const siteSettings: SiteSettingsShape = {
     support: [
       { label: 'Contact Us', href: '/contact-us' },
       { label: 'Help Center', href: '/help-center' },
-      { label: 'Warranty & Returns', href: '/warranty' },
+      { label: 'Return & Refund Policy', href: '/return-refund-policy' },
+      { label: 'Shipping Policy', href: '/shipping-policy' },
+      { label: 'Warranty', href: '/warranty' },
       { label: 'Privacy Policy', href: '/privacy-policy' },
       { label: 'Terms of Use', href: '/terms-of-use' },
     ],
