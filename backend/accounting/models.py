@@ -640,8 +640,6 @@ class IntegrationSettings(models.Model):
     courier_webhook_secret = EncryptedCharField(blank=True, default="")
 
     class SmsProvider(models.TextChoices):
-        NOTIFY_LK = "notify_lk", "Notify.lk (Sri Lanka)"
-        TEXT_LK = "text_lk", "Text.lk (Sri Lanka)"
         DIALOG_ESMS = "dialog_esms", "Dialog eSMS (Sri Lanka)"
 
     # HITL & Scheduled Cron Settings
@@ -672,7 +670,7 @@ class IntegrationSettings(models.Model):
     whatsapp_verify_token = EncryptedCharField(blank=True, default="")
 
     sms_provider = models.CharField(
-        max_length=24, choices=SmsProvider.choices, default=SmsProvider.NOTIFY_LK
+        max_length=24, choices=SmsProvider.choices, default=SmsProvider.DIALOG_ESMS
     )
     sms_user_id = models.CharField(max_length=80, blank=True, default="")
     sms_api_key = EncryptedCharField(blank=True, default="")

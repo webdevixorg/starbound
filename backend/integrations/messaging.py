@@ -299,27 +299,22 @@ DIALOG_ESMS_STATUS_CODES: Dict[str, str] = {
 
 class SriLankaSMSClient:
     """
-    Unified Sri Lankan SMS Gateway Client supporting:
-      - Notify.lk   (https://app.notify.lk/api/v1/send)
-      - Text.lk     (https://app.text.lk/api/v3/sms/send)
-      - Dialog eSMS:
-          * URL Message Key mode (when user_id is blank):
-            GET https://e-sms.dialog.lk/api/v1/message-via-url/create/url-campaign
-          * API Username + Password Token mode (when user_id is provided):
-            POST https://e-sms.dialog.lk/api/v1/login -> POST https://e-sms.dialog.lk/api/v2/sms
+    Dialog Axiata eSMS Gateway Client (Sri Lanka):
+      * URL Message Key mode (when user_id is blank):
+        GET https://e-sms.dialog.lk/api/v1/message-via-url/create/url-campaign
+      * API Username + Password Token mode (when user_id is provided):
+        POST https://e-sms.dialog.lk/api/v1/login -> POST https://e-sms.dialog.lk/api/v2/sms
     """
 
     def __init__(self):
         creds = get_messaging_credentials()["sms"]
-        self.provider = creds["provider"] or "notify_lk"
+        self.provider = "dialog_esms"
         self.user_id = (creds["user_id"] or "").strip()
         self.api_key = (creds["api_key"] or "").strip()
         self.sender_id = (creds["sender_id"] or "").strip() or "Logivis"
 
     @property
     def is_configured(self) -> bool:
-        if self.provider == "notify_lk":
-            return bool(self.user_id and self.api_key)
         return bool(self.api_key)
 
     def _get_dialog_bearer_token(self, *, force_refresh: bool = False) -> str:
@@ -452,56 +447,10 @@ class SriLankaSMSClient:
                     "status": "simulated",
                 }
             raise RuntimeError(
-                f"SMS gateway ({self.provider}) credentials are not configured in Admin → Integrations & Keys."
+                "Dialog eSMS credentials are not configured in Admin → Integrations & Keys."
             )
 
-        if self.provider == "dialog_esms":
-            body = self._send_dialog_esms(msisdn, message)
-            return {
-                "dry_run": False,
-                "provider": self.provider,
-                "to": msisdn,
-                "response": body,
-            }
-
-        if self.provider == "text_lk":
-            resp = requests.post(
-                "https://app.text.lk/api/v3/sms/send",
-                json={
-                    "recipient": msisdn,
-                    "sender_id": self.sender_id,
-                    "type": "plain",
-                    "message": message[:612],
-                },
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Accept": "application/json",
-                    "Content-Type": "application/json",
-                },
-                timeout=15,
-            )
-        else:
-            # Default: Notify.lk
-            resp = requests.post(
-                "https://app.notify.lk/api/v1/send",
-                data={
-                    "user_id": self.user_id,
-                    "api_key": self.api_key,
-                    "sender_id": self.sender_id,
-                    "to": msisdn,
-                    "message": message[:612],
-                },
-                timeout=15,
-            )
-
-        if not resp.ok:
-            raise RuntimeError(f"SMS ({self.provider}) HTTP {resp.status_code}: {resp.text[:240]}")
-
-        try:
-            body = resp.json()
-        except ValueError:
-            body = {"raw_text": resp.text[:240]}
-
+        body = self._send_dialog_esms(msisdn, message)
         return {
             "dry_run": False,
             "provider": self.provider,

@@ -144,7 +144,7 @@ export interface IntegrationCredentialsResponse {
     };
     sms: {
       configured: boolean;
-      provider: 'notify_lk' | 'text_lk' | 'dialog_esms';
+      provider: 'dialog_esms';
       user_id: string;
       sender_id: string;
       has_api_key: boolean;

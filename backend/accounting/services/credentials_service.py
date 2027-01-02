@@ -147,7 +147,7 @@ def get_messaging_credentials() -> Dict[str, Any]:
             ),
         },
         "sms": {
-            "provider": _pick(getattr(db, "sms_provider", ""), "SMS_PROVIDER", "notify_lk").lower(),
+            "provider": "dialog_esms",
             "user_id": _pick(getattr(db, "sms_user_id", ""), "SMS_USER_ID"),
             "api_key": _pick(getattr(db, "sms_api_key", ""), "SMS_API_KEY"),
             "sender_id": _pick(getattr(db, "sms_sender_id", ""), "SMS_SENDER_ID", "Logivis"),
