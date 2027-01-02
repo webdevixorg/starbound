@@ -159,12 +159,13 @@ export default function TermsAndConditionsPage() {
                         2. Products, Pricing &amp; Payments
                       </h2>
                       <p className="text-gray-700 leading-relaxed mb-4">
-                        {companyName} retails genuine and OEM fast-moving
-                        automotive maintenance parts and accessories—including
-                        filters, brake pads and fluids, engine oils, CVT fluids,
-                        coolants, spark plugs, roadside tech (jump starters,
-                        tyre inflators, dash cams), wipers, LED bulbs, and car
-                        care products.
+                        {companyName} engages in the physical and online selling
+                        of genuine and OEM vehicle spare parts, lubricants
+                        (engine oils, CVT fluids, coolants, and brake fluids),
+                        filters, brake pads, spark plugs, roadside tech, wipers,
+                        LED bulbs, and car care products, as well as operating
+                        auto services and partner garage maintenance support
+                        across Sri Lanka.
                       </p>
                       <ul className="space-y-2 text-gray-700 list-disc pl-6">
                         <li>

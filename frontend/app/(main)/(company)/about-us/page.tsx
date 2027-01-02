@@ -34,7 +34,7 @@ export default function AboutUsPage() {
     name: `About ${LOGIVIS_BRAND.name}`,
     description: LOGIVIS_BRAND.description,
     publisher: {
-      '@type': 'AutoPartsStore',
+      '@type': ['AutoPartsStore', 'AutoRepair'],
       name: LOGIVIS_BRAND.name,
       url: LOGIVIS_BRAND.domain,
       telephone: '+94773700121',
@@ -67,17 +67,17 @@ export default function AboutUsPage() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/85 backdrop-blur-md border border-[#DCE4EE] px-3.5 py-1 text-xs font-semibold text-[#C2002F] mb-4 shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#06B6D4]" />
-              <span>Island-Wide Sri Lanka • Direct-to-Consumer Auto Parts Specialist</span>
+              <span>{LOGIVIS_BRAND.businessCategory}</span>
             </span>
             <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0F172A] mb-4 max-w-3xl">
               Built for Sri Lankan Motorists Who Refuse Counterfeit Parts
             </h1>
             <p className="text-base sm:text-lg text-[#334155] max-w-3xl leading-relaxed">
-              {LOGIVIS_BRAND.name} is a specialist Sri Lankan online automotive retailer holding{' '}
+              {LOGIVIS_BRAND.name} operates in the physical and online selling of genuine vehicle
+              spare parts, lubricants, and Tier-1 car care essentials—as well as operating auto
+              services and vehicle maintenance support—holding{' '}
               <span className="font-mono text-[#C2002F] font-semibold">{LOGIVIS_BRAND.skuCount}</span>{' '}
-              curated, courier-friendly (&lt; 2.00 kg) fast-moving maintenance components and
-              Tier-1 car care essentials engineered for Toyota, Honda, Nissan, and Suzuki vehicles —
-              serving vehicle owners and workshops island-wide.
+              curated fast-moving SKUs for Toyota, Honda, Nissan, and Suzuki vehicles across Sri Lanka.
             </p>
           </div>
         </section>

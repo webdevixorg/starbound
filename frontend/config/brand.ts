@@ -17,9 +17,10 @@ export const LOGIVIS_BRAND = {
   dispatchSummary: '1–2 Business Days Island-Wide Courier Across Sri Lanka',
   skuCount: 82,
   freeShippingThresholdLkr: 5000,
-  tagline: '100% Genuine Fast-Moving Parts & Tier-1 Car Care for Sri Lankan Motorists',
+  tagline: '100% Genuine Vehicle Spare Parts, Lubricants & Auto Services in Sri Lanka',
+  businessCategory: 'Automotive — Vehicle Spare Parts, Lubricants & Auto Services',
   description:
-    'Specialist Sri Lankan online automotive retailer holding 82 curated, courier-friendly fast-moving maintenance parts, roadside tech, and Tier-1 car care essentials for Toyota, Honda, Nissan, and Suzuki — backed by 100% genuine guarantees and 1–2 business day island-wide courier delivery across Sri Lanka.',
+    'Logivis Automotive operates in the physical and online selling of genuine vehicle spare parts, lubricants, and car care essentials, alongside operating auto services and diagnostic support across Sri Lanka — backed by 100% genuine guarantees and 1–2 business day island-wide courier delivery.',
   socials: {
     facebook: 'https://www.facebook.com/LogivisAutomotive',
     instagram: 'https://www.instagram.com/LogivisAutomotive',
