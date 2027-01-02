@@ -118,6 +118,16 @@ const nextConfig: NextConfig = {
       destination: '/help-center',
       permanent: true,
     },
+    {
+      source: '/terms-and-conditions',
+      destination: '/terms-of-use',
+      permanent: true,
+    },
+    {
+      source: '/terms',
+      destination: '/terms-of-use',
+      permanent: true,
+    },
   ],
 
   // Security headers

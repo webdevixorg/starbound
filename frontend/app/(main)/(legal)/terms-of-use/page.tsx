@@ -1,63 +1,66 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
-import { NEXT_PUBLIC_COMPANY_GENERAL_EMAIL, NEXT_PUBLIC_COMPANY_NAME, NEXT_PUBLIC_WEBSITE_NAME } from '@/utils/env';
+import { LOGIVIS_BRAND } from '@/config/brand';
+import {
+  NEXT_PUBLIC_COMPANY_GENERAL_EMAIL,
+  NEXT_PUBLIC_COMPANY_NAME,
+  NEXT_PUBLIC_WEBSITE_NAME,
+} from '@/utils/env';
 
 // SEO Metadata
 export const metadata: Metadata = {
-  title: `Terms of Use | ${NEXT_PUBLIC_COMPANY_NAME}`,
+  title: `Terms & Conditions | ${NEXT_PUBLIC_COMPANY_NAME}`,
   description:
-    'Read our terms of use, user agreements, and conditions for using Logivis Automotive services. Learn about your rights and responsibilities.',
+    'Read the Terms & Conditions (Terms of Use) for Logivis Automotive Sri Lanka — covering online auto parts orders, PayHere & Mintpay payments, island-wide courier delivery, returns, partner garage bookings, and OBD-II diagnostic services.',
   keywords: [
+    'terms and conditions',
     'terms of use',
     'user agreement',
-    'terms and conditions',
-    'legal',
     'logivis automotive',
+    'sri lanka auto parts terms',
     'service terms',
   ],
   robots: 'index, follow',
   openGraph: {
-    title: 'Terms of Use',
+    title: 'Terms & Conditions (Terms of Use)',
     description:
-      'Read our terms of use and user agreements for Logivis Automotive services.',
+      'Terms & Conditions governing online auto parts orders, payments, delivery, and partner garage services on Logivis Automotive Sri Lanka.',
     type: 'website',
   },
   twitter: {
     card: 'summary',
-    title: 'Terms of Use',
+    title: 'Terms & Conditions (Terms of Use)',
     description:
-      'Read our terms of use and user agreements for Logivis Automotive services.',
+      'Terms & Conditions governing online auto parts orders, payments, delivery, and partner garage services on Logivis Automotive Sri Lanka.',
   },
 };
 
-// JSON-LD structured data for better SEO
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  name: 'Terms of Use',
-  description: 'Terms of use and user agreements for Logivis Automotive services',
+  name: 'Terms & Conditions (Terms of Use)',
+  description:
+    'Terms & Conditions governing online auto parts purchases, payments, shipping, returns, and partner garage services on Logivis Automotive.',
   publisher: {
     '@type': 'Organization',
-    name: 'Logivis Automotive',
+    name: LOGIVIS_BRAND.name,
   },
 };
 
 export default function TermsOfUsePage() {
-  const companyName = NEXT_PUBLIC_COMPANY_NAME;
-  const companyEmail =
-    NEXT_PUBLIC_COMPANY_GENERAL_EMAIL;
-  const websiteName = NEXT_PUBLIC_WEBSITE_NAME;
+  const companyName = NEXT_PUBLIC_COMPANY_NAME || LOGIVIS_BRAND.name;
+  const companyEmail = NEXT_PUBLIC_COMPANY_GENERAL_EMAIL || LOGIVIS_BRAND.email;
+  const websiteName = NEXT_PUBLIC_WEBSITE_NAME || LOGIVIS_BRAND.name;
 
   return (
     <>
-      {/* Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* Full Width Layout */}
       <div className="w-full bg-white min-h-screen">
         {/* Breadcrumbs Section */}
         <div className="w-full bg-white border-b border-gray-200">
@@ -69,15 +72,16 @@ export default function TermsOfUsePage() {
         {/* Page Header */}
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-left my-2">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Terms of Use
+            Terms &amp; Conditions (Terms of Use)
           </h1>
           <p className="text-lg text-gray-600">
-            Welcome to Logivis Automotive. These terms govern your use of our services
-            and establish our mutual rights and responsibilities.
+            Welcome to {companyName}. These Terms &amp; Conditions govern your
+            access to our website, mobile apps, online auto parts store, and
+            partner garage service platform in Sri Lanka.
           </p>
         </div>
 
-        {/* Main Content - Full Width */}
+        {/* Main Content */}
         <div className="w-full">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -88,566 +92,300 @@ export default function TermsOfUsePage() {
                     Table of Contents
                   </h3>
                   <nav className="space-y-2">
-                    <a
-                      href="#acceptance"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Acceptance of Terms
-                    </a>
-                    <a
-                      href="#use-of-service"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Use of Service
-                    </a>
-                    <a
-                      href="#user-accounts"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      User Accounts
-                    </a>
-                    <a
-                      href="#prohibited-uses"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Prohibited Uses
-                    </a>
-                    <a
-                      href="#intellectual-property"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Intellectual Property
-                    </a>
-                    <a
-                      href="#user-content"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      User Content
-                    </a>
-                    <a
-                      href="#disclaimers"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Disclaimers
-                    </a>
-                    <a
-                      href="#limitation-liability"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Limitation of Liability
-                    </a>
-                    <a
-                      href="#termination"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Termination
-                    </a>
-                    <a
-                      href="#changes-terms"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Changes to Terms
-                    </a>
-                    <a
-                      href="#contact"
-                      className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
-                    >
-                      Contact Us
-                    </a>
+                    {[
+                      { href: '#acceptance', label: '1. Acceptance of Terms' },
+                      { href: '#orders-payments', label: '2. Products, Pricing & Payments' },
+                      { href: '#shipping-returns', label: '3. Delivery, Cancellations & Refunds' },
+                      { href: '#garage-diagnostics', label: '4. Partner Garages & Diagnostics' },
+                      { href: '#user-accounts', label: '5. User Accounts & Conduct' },
+                      { href: '#intellectual-property', label: '6. Intellectual Property' },
+                      { href: '#warranty-liability', label: '7. Warranty & Liability' },
+                      { href: '#governing-law', label: '8. Termination & Governing Law' },
+                      { href: '#contact', label: '9. Contact Us' },
+                    ].map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        className="block text-sm text-gray-600 hover:text-blue-600 transition-colors"
+                      >
+                        {item.label}
+                      </a>
+                    ))}
                   </nav>
                 </div>
               </div>
 
-              {/* Main Content */}
+              {/* Main Article */}
               <div className="lg:col-span-3">
                 <article className="bg-white rounded-lg border border-gray-200 p-8">
-                  <div className="prose prose-lg max-w-none">
-                    {/* Acceptance of Terms */}
-                    <section id="acceptance" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Acceptance of Terms
+                  <div className="prose prose-lg max-w-none space-y-12">
+                    {/* 1. Acceptance */}
+                    <section id="acceptance">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        1. Acceptance of Terms
                       </h2>
-                      <p className="text-gray-700 leading-relaxed text-lg mb-6">
-                        By accessing and using <strong>{websiteName}</strong>,
-                        you accept and agree to be bound by the terms and
-                        provision of this agreement. If you do not agree to
-                        abide by the above, please do not use this service.
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        By accessing or using <strong>{websiteName}</strong>{' '}
+                        (<code>logivis.com</code>) or our mobile applications,
+                        you agree to be bound by these Terms &amp; Conditions,
+                        our{' '}
+                        <Link href="/privacy-policy" className="text-blue-600 hover:underline">
+                          Privacy Policy
+                        </Link>
+                        ,{' '}
+                        <Link href="/shipping-policy" className="text-blue-600 hover:underline">
+                          Shipping Policy
+                        </Link>
+                        , and{' '}
+                        <Link href="/return-refund-policy" className="text-blue-600 hover:underline">
+                          Return &amp; Refund Policy
+                        </Link>
+                        . If you do not agree, please discontinue use of our
+                        platform.
                       </p>
-
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                        <div className="flex items-start">
-                          <svg
-                            className="w-6 h-6 text-blue-600 mt-1 mr-3 flex-shrink-0"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          <div>
-                            <h3 className="text-lg font-semibold text-blue-900 mb-2">
-                              Important Notice
-                            </h3>
-                            <p className="text-blue-800">
-                              By using our services, you confirm that you are at
-                              least 18 years old or have parental consent, and
-                              you have the legal capacity to enter into this
-                              agreement.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* Use of Service */}
-                    <section id="use-of-service" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Use of Service
-                      </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        You agree to use our service for lawful purposes only
-                        and in accordance with these Terms of Use.
-                      </p>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                        <div className="bg-green-50 rounded-lg p-6 border border-green-200">
-                          <h3 className="text-xl font-semibold text-green-900 mb-4">
-                            ✅ Permitted Uses
-                          </h3>
-                          <ul className="space-y-2 text-green-800">
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-green-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Browse and search products
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-green-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Create user accounts
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-green-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Post legitimate content
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-green-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Communicate with other users
-                            </li>
-                          </ul>
-                        </div>
-
-                        <div className="bg-red-50 rounded-lg p-6 border border-red-200">
-                          <h3 className="text-xl font-semibold text-red-900 mb-4">
-                            ❌ Prohibited Uses
-                          </h3>
-                          <ul className="space-y-2 text-red-800">
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-red-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Spam or unsolicited messages
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-red-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Fraudulent activities
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-red-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Harassment or abuse
-                            </li>
-                            <li className="flex items-start">
-                              <span className="w-2 h-2 bg-red-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                              Violating laws or regulations
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* User Accounts */}
-                    <section id="user-accounts" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        User Accounts
-                      </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        When you create an account with us, you must provide
-                        information that is accurate, complete, and current at
-                        all times.
-                      </p>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {[
-                          {
-                            title: 'Account Security',
-                            desc: 'You are responsible for safeguarding your password',
-                            icon: '🔐',
-                          },
-                          {
-                            title: 'Accurate Information',
-                            desc: 'Provide truthful and up-to-date details',
-                            icon: '✅',
-                          },
-                          {
-                            title: 'Single Account',
-                            desc: 'One account per person unless authorized',
-                            icon: '👤',
-                          },
-                        ].map((item, index) => (
-                          <div
-                            key={index}
-                            className="bg-gray-50 rounded-lg p-4 border border-gray-200"
-                          >
-                            <div className="text-2xl mb-3">{item.icon}</div>
-                            <h4 className="font-semibold text-gray-900 mb-2">
-                              {item.title}
-                            </h4>
-                            <p className="text-gray-600 text-sm">{item.desc}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-
-                    {/* Prohibited Uses */}
-                    <section id="prohibited-uses" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Prohibited Uses
-                      </h2>
-                      <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
-                        <div className="flex items-start">
-                          <svg
-                            className="w-6 h-6 text-red-600 mt-1 mr-3 flex-shrink-0"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          <div>
-                            <h3 className="text-lg font-semibold text-red-800 mb-2">
-                              Strictly Prohibited Activities
-                            </h3>
-                            <p className="text-red-700">
-                              The following activities may result in immediate
-                              account suspension or termination.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {[
-                          {
-                            category: 'Illegal Content',
-                            items: [
-                              'Child exploitation',
-                              'Terrorism support',
-                              'Drug trafficking',
-                              'Money laundering',
-                            ],
-                            icon: '⚖️',
-                          },
-                          {
-                            category: 'Harmful Behavior',
-                            items: [
-                              'Harassment',
-                              'Hate speech',
-                              'Bullying',
-                              'Threats',
-                            ],
-                            icon: '🚫',
-                          },
-                          {
-                            category: 'Technical Violations',
-                            items: [
-                              'Hacking attempts',
-                              'Malware distribution',
-                              'System manipulation',
-                              'Data scraping',
-                            ],
-                            icon: '💻',
-                          },
-                          {
-                            category: 'Commercial Abuse',
-                            items: [
-                              'Spam posting',
-                              'Fake reviews',
-                              'Price manipulation',
-                              'Unauthorized sales',
-                            ],
-                            icon: '💰',
-                          },
-                        ].map((item, index) => (
-                          <div
-                            key={index}
-                            className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
-                          >
-                            <div className="text-2xl mb-3">{item.icon}</div>
-                            <h4 className="font-semibold text-gray-900 mb-3">
-                              {item.category}
-                            </h4>
-                            <ul className="space-y-1">
-                              {item.items.map((subItem, subIndex) => (
-                                <li
-                                  key={subIndex}
-                                  className="text-gray-600 text-sm flex items-center"
-                                >
-                                  <span className="w-1.5 h-1.5 bg-red-400 rounded-full mr-2"></span>
-                                  {subItem}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-
-                    {/* Intellectual Property */}
-                    <section id="intellectual-property" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Intellectual Property Rights
-                      </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        The service and its original content, features, and
-                        functionality are and will remain the exclusive property
-                        of {companyName} and its licensors.
-                      </p>
-
-                      <div className="bg-purple-50 border border-purple-200 rounded-lg p-6">
-                        <h4 className="font-semibold text-purple-900 mb-4 text-lg">
-                          Protected Elements:
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                          {[
-                            'Trademarks',
-                            'Copyrights',
-                            'Trade Secrets',
-                            'Patents',
-                          ].map((item, index) => (
-                            <div
-                              key={index}
-                              className="bg-white rounded-lg p-4 border border-purple-200 text-center"
-                            >
-                              <h5 className="font-medium text-purple-900 mb-2">
-                                {item}
-                              </h5>
-                              <div className="text-purple-600 text-2xl">©</div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* User Content */}
-                    <section id="user-content" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        User-Generated Content
-                      </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        By posting content on our platform, you grant us certain
-                        rights while retaining ownership of your content.
-                      </p>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-                          <h4 className="font-semibold text-blue-900 mb-4">
-                            Your Rights
-                          </h4>
-                          <ul className="space-y-2 text-blue-800">
-                            <li>• Retain ownership of your content</li>
-                            <li>• Control privacy settings</li>
-                            <li>• Delete your content anytime</li>
-                            <li>• Report inappropriate content</li>
-                          </ul>
-                        </div>
-                        <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
-                          <h4 className="font-semibold text-orange-900 mb-4">
-                            Your Responsibilities
-                          </h4>
-                          <ul className="space-y-2 text-orange-800">
-                            <li>• Ensure content legality</li>
-                            <li>• Respect others&apos; rights</li>
-                            <li>• Provide accurate information</li>
-                            <li>• Follow community guidelines</li>
-                          </ul>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* Disclaimers */}
-                    <section id="disclaimers" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Disclaimers and Warranties
-                      </h2>
-                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-                        <div className="flex items-start">
-                          <svg
-                            className="w-8 h-8 text-yellow-600 mt-1 mr-4 flex-shrink-0"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          <div>
-                            <h3 className="text-lg font-semibold text-yellow-900 mb-2">
-                              &apos;As Is&apos; Service
-                            </h3>
-                            <p className="text-yellow-800 text-lg">
-                              Our service is provided &apos;as is&apos; without
-                              warranties of any kind, either express or implied.
-                              We do not warrant that the service will be
-                              uninterrupted, secure, or error-free.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* Limitation of Liability */}
-                    <section id="limitation-liability" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Limitation of Liability
-                      </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        In no event shall {companyName} be liable for any
-                        indirect, incidental, special, consequential, or
-                        punitive damages.
-                      </p>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {[
-                          {
-                            type: 'Direct Damages',
-                            limit: 'Limited',
-                            color: 'blue',
-                          },
-                          {
-                            type: 'Indirect Damages',
-                            limit: 'Excluded',
-                            color: 'red',
-                          },
-                          {
-                            type: 'Loss of Profits',
-                            limit: 'Excluded',
-                            color: 'red',
-                          },
-                          {
-                            type: 'Data Loss',
-                            limit: 'Limited',
-                            color: 'yellow',
-                          },
-                        ].map((item, index) => (
-                          <div
-                            key={index}
-                            className={`bg-${item.color}-50 border border-${item.color}-200 rounded-lg p-4`}
-                          >
-                            <h4
-                              className={`font-semibold text-${item.color}-900 mb-2 text-sm`}
-                            >
-                              {item.type}
-                            </h4>
-                            <p className={`text-${item.color}-700 font-medium`}>
-                              {item.limit}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-
-                    {/* Termination */}
-                    <section id="termination" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Termination
-                      </h2>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-                          <h4 className="font-semibold text-gray-900 mb-4">
-                            You May Terminate
-                          </h4>
-                          <ul className="space-y-2 text-gray-700">
-                            <li>• Close your account anytime</li>
-                            <li>• Stop using our services</li>
-                            <li>• Request data deletion</li>
-                          </ul>
-                        </div>
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-                          <h4 className="font-semibold text-red-900 mb-4">
-                            We May Terminate
-                          </h4>
-                          <ul className="space-y-2 text-red-800">
-                            <li>• For violation of terms</li>
-                            <li>• For illegal activities</li>
-                            <li>• At our discretion with notice</li>
-                          </ul>
-                        </div>
-                      </div>
-                    </section>
-
-                    {/* Changes to Terms */}
-                    <section id="changes-terms" className="mb-12">
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Changes to These Terms
-                      </h2>
-                      <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
-                        <p className="text-gray-700 leading-relaxed text-lg">
-                          We reserve the right to modify these terms at any
-                          time. We will notify users of any material changes via
-                          email or prominent notice on our website. Continued
-                          use after changes constitutes acceptance of the
-                          modified terms.
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-5">
+                        <p className="text-blue-900 text-base m-0">
+                          <strong>Eligibility:</strong> By placing an order or
+                          creating an account, you confirm that you are at least
+                          18 years old (or using the platform with parental or
+                          guardian consent) and have legal capacity to enter
+                          into binding transactions in Sri Lanka.
                         </p>
                       </div>
                     </section>
 
-                    {/* Contact Information */}
+                    {/* 2. Products, Pricing & Payments */}
+                    <section id="orders-payments">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        2. Products, Pricing &amp; Payments
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        {companyName} retails genuine and OEM fast-moving
+                        automotive maintenance parts and accessories—including
+                        filters, brake pads and fluids, engine oils, CVT fluids,
+                        coolants, spark plugs, roadside tech (jump starters,
+                        tyre inflators, dash cams), wipers, LED bulbs, and car
+                        care products.
+                      </p>
+                      <ul className="space-y-2 text-gray-700 list-disc pl-6">
+                        <li>
+                          <strong>Currency &amp; Pricing:</strong> All prices
+                          are displayed in Sri Lankan Rupees (LKR) and are
+                          subject to change without prior notice prior to order
+                          confirmation.
+                        </li>
+                        <li>
+                          <strong>Stock Availability:</strong> Inventory is
+                          reserved when an order is placed. If an item becomes
+                          unavailable due to an unforeseen inventory discrepancy,
+                          we will notify you promptly and issue a full refund
+                          for any amount paid.
+                        </li>
+                        <li>
+                          <strong>Accepted Payment Methods:</strong> Online
+                          payments are securely processed via Central Bank of
+                          Sri Lanka–approved gateways including{' '}
+                          <strong>PayHere</strong> (Visa, Mastercard, Amex,
+                          LankaQR, Frimi, Genie, eZ Cash), installment gateways
+                          such as <strong>Mintpay</strong> (and{' '}
+                          <strong>Koko</strong> where enabled), as well as{' '}
+                          <strong>Cash on Delivery (COD)</strong> where
+                          eligible.
+                        </li>
+                        <li>
+                          <strong>Payment Security:</strong> We do not store
+                          your full credit/debit card details on our servers.
+                          All online card and wallet transactions are encrypted
+                          and processed directly by the respective payment
+                          gateway.
+                        </li>
+                      </ul>
+                    </section>
+
+                    {/* 3. Delivery, Cancellations & Refunds */}
+                    <section id="shipping-returns">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        3. Delivery, Cancellations &amp; Refunds
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        We provide island-wide courier delivery across Sri
+                        Lanka, typically within 1–2 business days after order
+                        confirmation. Orders above Rs.{' '}
+                        {LOGIVIS_BRAND.freeShippingThresholdLkr.toLocaleString()}{' '}
+                        qualify for free island-wide courier shipping as
+                        detailed in our{' '}
+                        <Link href="/shipping-policy" className="text-blue-600 hover:underline">
+                          Shipping Policy
+                        </Link>
+                        .
+                      </p>
+                      <p className="text-gray-700 leading-relaxed">
+                        Orders may be cancelled prior to courier dispatch.
+                        Eligible returns, exchanges, and refunds for defective,
+                        damaged, or incorrect parts are processed in accordance
+                        with our{' '}
+                        <Link href="/return-refund-policy" className="text-blue-600 hover:underline">
+                          Return &amp; Refund Policy
+                        </Link>
+                        . Approved online-payment refunds are returned to the
+                        original payment method within 5–10 business days
+                        depending on your issuing bank or payment provider.
+                      </p>
+                    </section>
+
+                    {/* 4. Partner Garage Services & Diagnostics */}
+                    <section id="garage-diagnostics">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        4. Partner Garage Services &amp; OBD-II Diagnostics
+                      </h2>
+                      <ul className="space-y-2 text-gray-700 list-disc pl-6">
+                        <li>
+                          <strong>Independent Partner Garages:</strong> Vehicle
+                          servicing, mechanical repairs, and in-bay maintenance
+                          booked through our platform are performed by
+                          independent partner garages. Workshop labor charges
+                          and garage invoices are managed directly by the
+                          respective partner garage.
+                        </li>
+                        <li>
+                          <strong>Service Updates &amp; Media Links:</strong>{' '}
+                          Partner garages may share vehicle check-in photos,
+                          service status updates, and maintenance video clips
+                          with vehicle owners via secure web links sent by SMS
+                          or inside the customer dashboard.
+                        </li>
+                        <li>
+                          <strong>OBD-II &amp; Technical Advisories:</strong>{' '}
+                          Diagnostic trouble code (DTC) scans and remote
+                          technical advisories provided by our team are for
+                          informational and troubleshooting guidance only and do
+                          not replace a physical mechanical safety inspection by
+                          a qualified technician.
+                        </li>
+                      </ul>
+                    </section>
+
+                    {/* 5. User Accounts & Conduct */}
+                    <section id="user-accounts">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        5. User Accounts &amp; Acceptable Use
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        You are responsible for maintaining the confidentiality
+                        of your account credentials and for all activity under
+                        your account. You agree not to misuse the platform,
+                        attempt unauthorized access to other customers&apos; or
+                        partner garages&apos; records, submit fraudulent orders,
+                        or disrupt platform operations.
+                      </p>
+                    </section>
+
+                    {/* 6. Intellectual Property */}
+                    <section id="intellectual-property">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        6. Intellectual Property
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed">
+                        All branding, logos, software, product descriptions,
+                        maintenance guides, and platform interfaces on{' '}
+                        {websiteName} are owned by or licensed to {companyName}{' '}
+                        and protected under applicable intellectual property
+                        laws. Vehicle manufacturer names and OEM part numbers
+                        are used strictly for fitment and compatibility
+                        identification.
+                      </p>
+                    </section>
+
+                    {/* 7. Warranty & Liability */}
+                    <section id="warranty-liability">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        7. Warranty &amp; Limitation of Liability
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        All spare parts sold by {companyName} are guaranteed to
+                        be genuine as listed and carry the applicable
+                        manufacturer or distributor warranty outlined on our{' '}
+                        <Link href="/warranty" className="text-blue-600 hover:underline">
+                          Warranty
+                        </Link>{' '}
+                        page. Customers are responsible for verifying vehicle
+                        fitment (make, model, year, and chassis/VIN) and
+                        ensuring parts are installed by a qualified technician.
+                      </p>
+                      <p className="text-gray-700 leading-relaxed">
+                        To the maximum extent permitted by Sri Lankan law,{' '}
+                        {companyName} shall not be liable for indirect,
+                        incidental, or consequential damages arising from
+                        improper installation, misuse of products, or courier
+                        delays beyond our reasonable control. Our total
+                        liability for any order shall not exceed the purchase
+                        price paid for that order.
+                      </p>
+                    </section>
+
+                    {/* 8. Termination & Governing Law */}
+                    <section id="governing-law">
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        8. Termination, Updates &amp; Governing Law
+                      </h2>
+                      <p className="text-gray-700 leading-relaxed mb-4">
+                        We may suspend or terminate accounts that violate these
+                        Terms or engage in fraudulent activity. We may update
+                        these Terms from time to time; continued use of the
+                        platform after updates are posted constitutes acceptance
+                        of the revised Terms.
+                      </p>
+                      <p className="text-gray-700 leading-relaxed">
+                        These Terms &amp; Conditions are governed by and
+                        construed in accordance with the laws of the Democratic
+                        Socialist Republic of Sri Lanka, and any disputes shall
+                        be subject to the jurisdiction of the courts of Sri
+                        Lanka.
+                      </p>
+                    </section>
+
+                    {/* 9. Contact Us */}
                     <section
                       id="contact"
-                      className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-8 border border-blue-200"
+                      className="bg-gradient-to-r from-blue-50 to-slate-50 rounded-lg p-8 border border-blue-200"
                     >
-                      <h2 className="text-3xl font-bold text-gray-900 mb-6">
-                        Contact Us
+                      <h2 className="text-3xl font-bold text-gray-900 mb-4">
+                        9. Contact Us
                       </h2>
-                      <p className="text-gray-700 leading-relaxed mb-6 text-lg">
-                        If you have questions about these Terms of Use, please
-                        contact us:
+                      <p className="text-gray-700 leading-relaxed mb-6">
+                        If you have any questions about these Terms &amp;
+                        Conditions, please contact us:
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="bg-white rounded-lg p-6 border border-gray-200">
-                          <div className="text-center">
-                            <div className="text-3xl mb-3">📧</div>
-                            <h4 className="font-semibold text-gray-900 mb-2">
-                              Email
-                            </h4>
-                            <a
-                              href={`mailto:${companyEmail}`}
-                              className="text-blue-600 hover:text-blue-800 transition-colors font-medium"
-                            >
-                              {companyEmail}
-                            </a>
-                          </div>
+                        <div className="bg-white rounded-lg p-5 border border-gray-200 text-center">
+                          <h4 className="font-semibold text-gray-900 mb-1">
+                            Email
+                          </h4>
+                          <a
+                            href={`mailto:${companyEmail}`}
+                            className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                          >
+                            {companyEmail}
+                          </a>
                         </div>
-                        <div className="bg-white rounded-lg p-6 border border-gray-200">
-                          <div className="text-center">
-                            <div className="text-3xl mb-3">🏢</div>
-                            <h4 className="font-semibold text-gray-900 mb-2">
-                              Company
-                            </h4>
-                            <p className="text-gray-700">{companyName}</p>
-                          </div>
+                        <div className="bg-white rounded-lg p-5 border border-gray-200 text-center">
+                          <h4 className="font-semibold text-gray-900 mb-1">
+                            Phone / WhatsApp
+                          </h4>
+                          <a
+                            href={LOGIVIS_BRAND.phoneHref}
+                            className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+                          >
+                            {LOGIVIS_BRAND.phoneDisplay}
+                          </a>
                         </div>
-                        <div className="bg-white rounded-lg p-6 border border-gray-200">
-                          <div className="text-center">
-                            <div className="text-3xl mb-3">🌐</div>
-                            <h4 className="font-semibold text-gray-900 mb-2">
-                              Website
-                            </h4>
-                            <p className="text-gray-700">{websiteName}</p>
-                          </div>
+                        <div className="bg-white rounded-lg p-5 border border-gray-200 text-center">
+                          <h4 className="font-semibold text-gray-900 mb-1">
+                            Business
+                          </h4>
+                          <p className="text-gray-700 text-sm m-0">
+                            {companyName} ({LOGIVIS_BRAND.serviceArea})
+                          </p>
                         </div>
                       </div>
                     </section>
@@ -661,7 +399,3 @@ export default function TermsOfUsePage() {
     </>
   );
 }
-
-
-
-
