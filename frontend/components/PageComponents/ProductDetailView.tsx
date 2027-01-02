@@ -9,7 +9,7 @@ import useToast from '@/hooks/useToast';
 import dynamic from 'next/dynamic';
 import ProductGallery from './ProductGallery';
 import ProductShippingEstimator from './ProductShippingEstimator';
-import ProductCardGrid from '@/components/PageComponents/ProductCardGrid';
+import ProductCardGrid, { ProductCardGridSkeleton } from '@/components/PageComponents/ProductCardGrid';
 import BreadcrumbsComponent from '@/components/Common/Breadcrumbs';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { useSelectedVehicle } from '@/context/VehicleContext';
@@ -45,9 +45,14 @@ const HIGHLIGHT_GRID_COLS: Record<number, string> = {
 interface ProductDetailViewProps {
   product: Product | null;
   relatedProducts: Product[];
+  loadingRelated?: boolean;
 }
 
-const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedProducts }) => {
+const ProductDetailView: React.FC<ProductDetailViewProps> = ({
+  product,
+  relatedProducts,
+  loadingRelated = false,
+}) => {
   const { state: cartState, dispatch } = useCart();
   const { showToast } = useToast();
   const { role } = useAuth();
@@ -791,7 +796,7 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
         </div>
 
         {/* Related Products Section */}
-        {relatedProducts && relatedProducts.length > 0 && (
+        {(loadingRelated || (relatedProducts && relatedProducts.length > 0)) && (
           <div id="related-maintenance-parts" className="w-full scroll-mt-24">
             <div className="flex items-center gap-2 mb-6">
               <h2 className="font-heading text-xl md:text-2xl font-bold uppercase text-[#0F172A] tracking-tight">
@@ -799,14 +804,18 @@ const ProductDetailView: React.FC<ProductDetailViewProps> = ({ product, relatedP
               </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {relatedProducts.slice(0, 4).map((relatedProd, idx) => (
-                <ProductCardGrid
-                  key={relatedProd.id}
-                  product={relatedProd}
-                  imageHeight="aspect-square"
-                  index={idx}
-                />
-              ))}
+              {loadingRelated ? (
+                <ProductCardGridSkeleton count={4} itemClassName="" />
+              ) : (
+                relatedProducts.slice(0, 4).map((relatedProd, idx) => (
+                  <ProductCardGrid
+                    key={relatedProd.id}
+                    product={relatedProd}
+                    imageHeight="aspect-square"
+                    index={idx}
+                  />
+                ))
+              )}
             </div>
           </div>
         )}

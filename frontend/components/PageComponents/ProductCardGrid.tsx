@@ -160,6 +160,8 @@ const ProductCardGrid: React.FC<{
   const isOutOfStock = product.in_stock === false || product.stock_quantity === 0;
   const isLowStock = !isOutOfStock && typeof product.stock_quantity === 'number' && product.stock_quantity > 0 && product.stock_quantity <= 5;
 
+  const [justAdded, setJustAdded] = useState(false);
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -175,6 +177,8 @@ const ProductCardGrid: React.FC<{
         image: product.images?.[0]?.image_path || '',
       },
     });
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1100);
     showToast(`"${product.title}" added to cart!`, 'success');
   };
 
@@ -458,18 +462,31 @@ const ProductCardGrid: React.FC<{
               disabled={isOutOfStock}
               aria-label={isOutOfStock ? 'Out of stock' : `Add ${product.title} to cart`}
               title={isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
-              className={`shrink-0 w-10 h-10 md:w-auto md:h-auto md:px-3 md:py-2 rounded-full md:rounded-lg flex items-center justify-center whitespace-nowrap font-heading font-bold uppercase text-[11px] tracking-wider transition-all duration-200 active:scale-95 ${
+              className={`group/cta shrink-0 w-10 h-10 md:w-auto md:h-auto md:px-3 md:py-2 rounded-full md:rounded-lg flex items-center justify-center gap-1.5 whitespace-nowrap font-heading font-bold uppercase text-[11px] tracking-wider transition-all duration-200 ${
                 isOutOfStock
                   ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                  : 'bg-[#ff003eeb] hover:bg-[#C2002F] active:bg-[#990025] text-white shadow-xs'
+                  : justAdded
+                    ? 'bg-emerald-600 text-white scale-105 shadow-md'
+                    : 'bg-[#ff003eeb] hover:bg-[#C2002F] hover:scale-[1.03] active:scale-95 active:bg-[#990025] text-white shadow-xs'
               }`}
             >
-              <svg className="w-[18px] h-[18px] md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="9" cy="20" r="1.5" />
-                <circle cx="18" cy="20" r="1.5" />
-                <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
-              </svg>
-              <span className="hidden md:inline">{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
+              {justAdded ? (
+                <>
+                  <svg className="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  <span className="hidden md:inline">Added!</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-[16px] h-[16px] transition-transform duration-200 group-hover/cta:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="20" r="1.5" />
+                    <circle cx="18" cy="20" r="1.5" />
+                    <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
+                  </svg>
+                  <span className="hidden md:inline">{isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</span>
+                </>
+              )}
             </button>
           </div>
         </div>

@@ -163,6 +163,8 @@ class SupplierViewSet(viewsets.ViewSet):
         b2b_orders = SupplierB2BOrder.objects.filter(supplier=supplier).select_related('request', 'inventory_item')
         b2b_data = []
         for order in b2b_orders:
+            unit_price = getattr(order.inventory_item, 'selling_price', None)
+            computed_total = (unit_price * order.quantity) if unit_price is not None else None
             b2b_data.append({
                 'id': str(order.id),
                 'order_type': 'logivis_b2b',
@@ -170,7 +172,7 @@ class SupplierViewSet(viewsets.ViewSet):
                 'quantity': order.quantity,
                 'status': order.status,
                 'payout_status': order.payout_status,
-                'total_amount': None, # Depends on Logivis pricing logic
+                'total_amount': str(computed_total) if computed_total is not None else None,
                 'label': 'Logivis B2B'
             })
             
@@ -194,6 +196,16 @@ class SupplierViewSet(viewsets.ViewSet):
         combined_orders.sort(key=lambda x: str(x['created_at'] or ''), reverse=True)
         
         return Response(combined_orders)
+
+    @action(detail=False, methods=['post'], url_path=r'orders/(?P<order_id>[^/.]+)/request-payout')
+    def request_payout(self, request, order_id=None):
+        supplier = request.user.supplier_profile
+        order = get_object_or_404(SupplierB2BOrder, id=order_id, supplier=supplier)
+        if order.payout_status == 'paid':
+            return Response({'status': 'already_paid', 'payout_status': 'paid', 'id': str(order.id)})
+        order.payout_status = 'paid'
+        order.save(update_fields=['payout_status'])
+        return Response({'status': 'settled', 'payout_status': order.payout_status, 'id': str(order.id)})
 
     @action(detail=False, methods=['get'], url_path='order-requests')
     def order_requests(self, request):
@@ -293,6 +305,51 @@ class ServiceCenterRequestViewSet(viewsets.ModelViewSet):
             'user_email': getattr(request.user, 'email', ''),
             'username': getattr(request.user, 'username', '')
         })
+
+    @action(detail=False, methods=['get'], url_path='job-cards')
+    def job_cards(self, request):
+        sc = getattr(request.user, 'service_center_profile', None)
+        if not sc:
+            return Response([], status=status.HTTP_200_OK)
+        qs = (
+            JobCard.objects.filter(service_center=sc)
+            .select_related('vehicle', 'vehicle__customer', 'assigned_technician')
+            .prefetch_related('services__service__service_type', 'part_requests')
+            .order_by('-created_at')
+        )
+        serializer = JobCardSerializer(qs, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get', 'patch'], url_path=r'job-cards/(?P<job_id>[^/.]+)')
+    def job_card_detail(self, request, job_id=None):
+        from django.utils import timezone
+        sc = getattr(request.user, 'service_center_profile', None)
+        job = get_object_or_404(
+            JobCard.objects.select_related('vehicle', 'vehicle__customer', 'assigned_technician')
+            .prefetch_related('services__service__service_type', 'part_requests'),
+            id=job_id,
+            service_center=sc,
+        )
+        if request.method == 'PATCH':
+            new_status = request.data.get('status')
+            valid_statuses = {choice[0] for choice in JobCard.STATUS_CHOICES}
+            if new_status in valid_statuses:
+                job.status = new_status
+                if new_status == 'completed' and not job.completed_at:
+                    job.completed_at = timezone.now()
+            if 'total_labor_cost' in request.data:
+                job.total_labor_cost = request.data['total_labor_cost']
+            if 'total_parts_cost' in request.data:
+                job.total_parts_cost = request.data['total_parts_cost']
+            job.save()
+            notes = (request.data.get('mechanic_notes') or '').strip()
+            if notes:
+                first_service = job.services.first()
+                if first_service:
+                    first_service.mechanic_notes = notes
+                    first_service.save(update_fields=['mechanic_notes'])
+        serializer = JobCardSerializer(job)
+        return Response(serializer.data)
 
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel_request(self, request, pk=None):

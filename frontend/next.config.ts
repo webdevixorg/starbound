@@ -106,6 +106,20 @@ const nextConfig: NextConfig = {
   // Bundle analyzer
 // Removed custom webpack config to avoid Turbopack warning
 
+  // Legacy route redirects
+  redirects: async () => [
+    {
+      source: '/about',
+      destination: '/about-us',
+      permanent: true,
+    },
+    {
+      source: '/faqs',
+      destination: '/help-center',
+      permanent: true,
+    },
+  ],
+
   // Security headers
   headers: async () => {
     const isProd = process.env.NODE_ENV === 'production';

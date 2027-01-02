@@ -1,161 +1,122 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import axiosInstanceNoAuth from '@/services/AxiosInstanceNoAuth';
+import { getPublicImageUrl } from '@/helpers/media';
 
 interface ProductReview {
   id: number;
   product: {
     id: number;
     title: string;
-    image: string;
+    slug?: string;
+    image?: string | null;
     category: string;
   };
   rating: number;
   comment: string;
   author: string;
   created_at: string;
-  helpful_count: number;
   verified_purchase: boolean;
 }
 
 const ProductReviewsPage: React.FC = () => {
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
 
   useEffect(() => {
-    // Simulate API call - replace with actual API
+    let active = true;
     const fetchReviews = async () => {
       try {
-        // Mock data - replace with actual API call
-        const mockReviews: ProductReview[] = [
-          {
-            id: 1,
-            product: {
-              id: 101,
-              title: 'High-Performance Car Audio System',
-              image: '/images/audio-system.jpg',
-              category: 'Audio Systems',
-            },
-            rating: 5,
-            comment:
-              'Exceptional sound quality and easy installation. The bass response is incredible and the highs are crystal clear. Worth every penny!',
-            author: 'Mike Thompson',
-            created_at: '2024-01-15',
-            helpful_count: 24,
-            verified_purchase: true,
-          },
-          {
-            id: 2,
-            product: {
-              id: 102,
-              title: 'LED Headlight Conversion Kit',
-              image: '/images/led-headlights.jpg',
-              category: 'Lighting',
-            },
-            rating: 4,
-            comment:
-              'Great brightness improvement over stock halogen bulbs. Installation was straightforward with the included instructions.',
-            author: 'Sarah Rodriguez',
-            created_at: '2024-01-12',
-            helpful_count: 18,
-            verified_purchase: true,
-          },
-          {
-            id: 3,
-            product: {
-              id: 103,
-              title: 'Performance Cold Air Intake',
-              image: '/images/cold-air-intake.jpg',
-              category: 'Performance Parts',
-            },
-            rating: 5,
-            comment:
-              'Noticeable improvement in throttle response and engine sound. Quality construction and perfect fit for my vehicle.',
-            author: 'David Chen',
-            created_at: '2024-01-10',
-            helpful_count: 31,
-            verified_purchase: true,
-          },
-          {
-            id: 4,
-            product: {
-              id: 104,
-              title: 'Premium Floor Mats Set',
-              image: '/images/floor-mats.jpg',
-              category: 'Interior',
-            },
-            rating: 4,
-            comment:
-              'High quality materials and perfect fit. Easy to clean and they look great in my car.',
-            author: 'Jennifer Wilson',
-            created_at: '2024-01-08',
-            helpful_count: 12,
-            verified_purchase: true,
-          },
-          {
-            id: 5,
-            product: {
-              id: 105,
-              title: 'Carbon Fiber Spoiler',
-              image: '/images/spoiler.jpg',
-              category: 'Exterior',
-            },
-            rating: 5,
-            comment:
-              'Beautiful finish and really enhances the look of my vehicle. Installation was professional grade.',
-            author: 'Alex Kim',
-            created_at: '2024-01-05',
-            helpful_count: 27,
-            verified_purchase: true,
-          },
-        ];
+        setLoading(true);
+        setError(null);
+        const res = await axiosInstanceNoAuth.get('/reviews/public/', {
+          params: { page_size: 50 },
+        });
+        const rawList = Array.isArray(res.data)
+          ? res.data
+          : Array.isArray(res.data?.results)
+            ? res.data.results
+            : [];
 
-        setReviews(mockReviews);
-      } catch (error) {
-        console.error('Error fetching reviews:', error);
+        const mapped: ProductReview[] = rawList
+          .filter((item: any) => item && item.product)
+          .map((item: any) => ({
+            id: item.id,
+            product: {
+              id: item.product.id,
+              title: item.product.title || 'Automotive Part',
+              slug: item.product.slug || '',
+              image: item.product.image
+                ? getPublicImageUrl('products', item.product.id, item.product.image)
+                : null,
+              category: item.product.category || 'Auto Parts',
+            },
+            rating: Number(item.rating) || 5,
+            comment: item.comment || '',
+            author: item.Name || 'Verified Customer',
+            created_at: item.created_at || '',
+            verified_purchase: true,
+          }));
+
+        if (active) setReviews(mapped);
+      } catch (err) {
+        console.error('Error fetching product reviews:', err);
+        if (active) setError('Unable to load product reviews right now.');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchReviews();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const categories = [
-    'all',
-    'Audio Systems',
-    'Lighting',
-    'Performance Parts',
-    'Interior',
-    'Exterior',
-  ];
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(reviews.map((r) => r.product.category).filter(Boolean)));
+    return ['all', ...unique.sort()];
+  }, [reviews]);
 
-  const filteredReviews = reviews.filter(
-    (review) =>
-      selectedCategory === 'all' || review.product.category === selectedCategory
-  );
-
-  const renderStars = (rating: number) => {
-    return (
-      <div className="flex items-center">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <svg
-            key={star}
-            className={`w-5 h-5 ${
-              star <= rating ? 'text-yellow-400' : 'text-gray-300'
-            }`}
-            fill="currentColor"
-            viewBox="0 0 20 20"
-          >
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-        ))}
-        <span className="ml-2 text-sm text-gray-600">({rating}/5)</span>
-      </div>
+  const filteredReviews = useMemo(() => {
+    const base = reviews.filter(
+      (review) =>
+        selectedCategory === 'all' || review.product.category === selectedCategory
     );
-  };
+    return [...base].sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      }
+      if (sortBy === 'highest') {
+        return b.rating - a.rating;
+      }
+      if (sortBy === 'lowest') {
+        return a.rating - b.rating;
+      }
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  }, [reviews, selectedCategory, sortBy]);
+
+  const renderStars = (rating: number) => (
+    <div className="flex items-center">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <svg
+          key={star}
+          className={`w-5 h-5 ${star <= rating ? 'text-yellow-400' : 'text-gray-300'}`}
+          fill="currentColor"
+          viewBox="0 0 20 20"
+        >
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+      ))}
+      <span className="ml-2 text-sm text-gray-600">({rating}/5)</span>
+    </div>
+  );
 
   if (loading) {
     return (
@@ -163,10 +124,8 @@ const ProductReviewsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-lg text-gray-600">
-                Loading product reviews...
-              </p>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
+              <p className="text-lg text-gray-600">Loading product reviews...</p>
             </div>
           </div>
         </div>
@@ -177,16 +136,10 @@ const ProductReviewsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
         <div className="mb-10">
           <div className="flex items-center space-x-3 mb-4">
             <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
-              <svg
-                className="w-6 h-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -200,12 +153,16 @@ const ProductReviewsPage: React.FC = () => {
             </h1>
           </div>
           <p className="text-lg text-gray-600 ml-11">
-            Read authentic reviews from verified customers to make informed
-            purchasing decisions
+            Read authentic reviews from verified customers to make informed purchasing decisions
           </p>
         </div>
 
-        {/* Filters */}
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
         <div className="bg-white/70 backdrop-blur-sm rounded-2xl border border-white/20 shadow-lg p-6 mb-8">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <div className="flex flex-wrap gap-2">
@@ -232,12 +189,10 @@ const ProductReviewsPage: React.FC = () => {
               <option value="oldest">Oldest First</option>
               <option value="highest">Highest Rated</option>
               <option value="lowest">Lowest Rated</option>
-              <option value="helpful">Most Helpful</option>
             </select>
           </div>
         </div>
 
-        {/* Reviews Grid */}
         <div className="grid gap-6">
           {filteredReviews.map((review) => (
             <div
@@ -245,86 +200,78 @@ const ProductReviewsPage: React.FC = () => {
               className="bg-white/70 backdrop-blur-sm rounded-2xl border border-white/20 shadow-lg p-6 hover:shadow-xl transition-all duration-300"
             >
               <div className="flex flex-col lg:flex-row gap-6">
-                {/* Product Info */}
                 <div className="lg:w-1/3">
                   <div className="flex items-center space-x-4 mb-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
-                      <svg
-                        className="w-8 h-8 text-gray-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg overflow-hidden flex items-center justify-center shrink-0">
+                      {review.product.image ? (
+                        <img
+                          src={review.product.image}
+                          alt={review.product.title}
+                          className="w-full h-full object-cover"
                         />
-                      </svg>
+                      ) : (
+                        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                          />
+                        </svg>
+                      )}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
-                        {review.product.title}
-                      </h3>
-                      <p className="text-sm text-gray-500">
-                        {review.product.category}
-                      </p>
+                      {review.product.slug ? (
+                        <Link
+                          href={`/shop/${review.product.slug}`}
+                          className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+                        >
+                          {review.product.title}
+                        </Link>
+                      ) : (
+                        <h3 className="font-semibold text-gray-900">{review.product.title}</h3>
+                      )}
+                      <p className="text-sm text-gray-500">{review.product.category}</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Review Content */}
                 <div className="lg:w-2/3">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center space-x-3">
                       {renderStars(review.rating)}
                       {review.verified_purchase && (
                         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          <svg
-                            className="w-3 h-3 mr-1"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
+                          <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fillRule="evenodd"
                               d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
                               clipRule="evenodd"
                             />
                           </svg>
-                          Verified Purchase
+                          Verified Review
                         </span>
                       )}
                     </div>
                     <span className="text-sm text-gray-500">
-                      {review.created_at}
+                      {review.created_at
+                        ? new Date(review.created_at).toLocaleDateString()
+                        : ''}
                     </span>
                   </div>
 
-                  <p className="text-gray-700 mb-4 leading-relaxed">
-                    {review.comment}
-                  </p>
+                  <p className="text-gray-700 mb-4 leading-relaxed">{review.comment}</p>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-900">
-                      — {review.author}
-                    </span>
-                    <div className="flex items-center space-x-1 text-sm text-gray-500">
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
+                    <span className="text-sm font-medium text-gray-900">— {review.author}</span>
+                    {review.product.slug && (
+                      <Link
+                        href={`/shop/${review.product.slug}`}
+                        className="text-sm font-medium text-blue-600 hover:underline"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V18m-7-8a2 2 0 01-2-2V6a2 2 0 012-2h2.343M11 7L9 5l2-2m0 0l2 2-2 2m0-2V3"
-                        />
-                      </svg>
-                      <span>{review.helpful_count} found this helpful</span>
-                    </div>
+                        View Product →
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
@@ -332,15 +279,10 @@ const ProductReviewsPage: React.FC = () => {
           ))}
         </div>
 
-        {filteredReviews.length === 0 && (
+        {filteredReviews.length === 0 && !error && (
           <div className="text-center py-12">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg
-                className="w-8 h-8 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -349,12 +291,16 @@ const ProductReviewsPage: React.FC = () => {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              No reviews found
-            </h3>
-            <p className="text-gray-500">
-              Try adjusting your filters to see more results.
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No reviews found</h3>
+            <p className="text-gray-500 mb-4">
+              Be the first to review a part after exploring our catalog.
             </p>
+            <Link
+              href="/shop"
+              className="inline-flex items-center px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
+            >
+              Browse Shop
+            </Link>
           </div>
         )}
       </div>

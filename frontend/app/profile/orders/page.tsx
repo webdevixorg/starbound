@@ -15,6 +15,7 @@ import ModalAlert from '@/components/Modals/ModalAlert';
 import SafeImage from '@/components/UI/SafeImage';
 import { getPublicImageUrl } from '@/helpers/media';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import { useCart } from '@/context/CartContext';
 import { openBrandedInvoicePrintWindow } from '@/utils/printInvoice';
 
 interface OrderItem {
@@ -146,6 +147,7 @@ export default function OrdersPage() {
   const router = useRouter();
   const { user, role } = useAuth();
   const { companyName, logoUrl, convertPrice } = useSiteSettings();
+  const { dispatch: cartDispatch, setAlert: setCartAlert } = useCart();
   const isClientRole = role === 'client';
   const contentRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
@@ -487,16 +489,30 @@ export default function OrdersPage() {
     async (orderId: number) => {
       try {
         const order = state.orders.find((o) => o.id === orderId);
-        if (!order) {
-          console.error('Order not found');
+        if (!order || !Array.isArray(order.items) || order.items.length === 0) {
+          setState((prev) => ({
+            ...prev,
+            error: 'No items found in this order to reorder.',
+            showErrorModal: true,
+          }));
           return;
         }
 
-        console.log(`🔄 Reordering items from order ${orderId}`);
+        order.items.forEach((item) => {
+          cartDispatch({
+            type: 'ADD_TO_CART',
+            payload: {
+              id: item.id,
+              name: item.name,
+              price: Number(item.price) || 0,
+              quantity: Math.max(1, Number(item.quantity) || 1),
+              image: item.image_url ? getPublicImageUrl('products', item.id, item.image_url) : '',
+            },
+          });
+        });
 
-        // TODO: Implement reorder functionality
-        // This could add items back to cart or create a new order
-        alert('Reorder functionality will be implemented soon!');
+        setCartAlert(`Added ${order.items.length} item(s) from Order #${orderId} to your cart.`);
+        router.push('/shop/cart');
       } catch (error) {
         console.error('❌ Error reordering:', error);
         setState((prev) => ({
@@ -506,7 +522,7 @@ export default function OrdersPage() {
         }));
       }
     },
-    [state.orders]
+    [state.orders, cartDispatch, setCartAlert, router]
   );
 
   // Handle invoice printing/downloading

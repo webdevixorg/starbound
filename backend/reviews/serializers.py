@@ -23,9 +23,15 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     def get_product(self, obj):
         if obj.product:
+            first_cat = obj.product.categories.first()
+            first_img = obj.product.images.first() if hasattr(obj.product, 'images') else None
+            image_url = getattr(first_img, 'image_path', None) if first_img else None
             return {
                 "id": obj.product.id,
-                "title": obj.product.title
+                "title": obj.product.title,
+                "slug": obj.product.slug,
+                "category": first_cat.name if first_cat else "Auto Parts",
+                "image": image_url,
             }
         return None
 

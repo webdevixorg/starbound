@@ -15,11 +15,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
     const staticRoutes = [
       '',
-      '/about',
+      '/about-us',
       '/shop',
       '/obd-codes',
       '/posts',
-      '/faqs',
+      '/help-center',
+      '/contact-us',
+      '/services',
+      '/book-service',
+      '/forum',
+      '/how-to-videos',
+      '/user-manuals',
+      '/product-reviews',
+      '/privacy-policy',
+      '/terms-of-use',
+      '/warranty',
       ...topDtcCodes.map((c) => `/obd-codes/${c}`),
     ].map((route) => ({
       url: `${baseUrl}${route}`,

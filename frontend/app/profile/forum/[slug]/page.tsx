@@ -591,30 +591,36 @@ const ThreadPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Related Threads */}
+          {/* Forum Navigation */}
           <div className="bg-white/80 backdrop-blur-xl rounded-2xl border border-gray-200/50 shadow-sm overflow-hidden">
             <div className="px-6 py-4 bg-gradient-to-r from-gray-50/50 to-gray-100/30 border-b border-gray-200/50">
               <h3 className="text-lg font-semibold text-gray-900">
-                Related Discussions
+                Explore Community
               </h3>
             </div>
             <div className="divide-y divide-gray-100/70">
-              {[1, 2, 3].map((item) => (
-                <Link
-                  key={item}
-                  href="#"
-                  className="block p-4 hover:bg-gray-50/60 transition-colors duration-200"
-                >
-                  <h4 className="text-sm font-medium text-gray-900 line-clamp-2 mb-1">
-                    Turbo lag diagnosis and solutions
-                  </h4>
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span>12 replies</span>
-                    <span>•</span>
-                    <span>2 hours ago</span>
-                  </div>
-                </Link>
-              ))}
+              <Link
+                href="/profile/forum"
+                className="block p-4 hover:bg-gray-50/60 transition-colors duration-200"
+              >
+                <h4 className="text-sm font-medium text-gray-900 mb-1">
+                  All Community Discussions
+                </h4>
+                <p className="text-xs text-gray-500">
+                  Browse diagnostics, fitment advice, and member threads
+                </p>
+              </Link>
+              <Link
+                href="/profile/forum/create"
+                className="block p-4 hover:bg-gray-50/60 transition-colors duration-200"
+              >
+                <h4 className="text-sm font-medium text-gray-900 mb-1">
+                  Start a New Discussion
+                </h4>
+                <p className="text-xs text-gray-500">
+                  Post a question or share a technical solution
+                </p>
+              </Link>
             </div>
           </div>
         </aside>

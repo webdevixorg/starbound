@@ -42,10 +42,11 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
   onBack,
   onPriceFilter,
 }) => {
+  const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
   const activeCategoryFilter = filters.find((f) => f.type === 'categories');
 
-  return (
-    <aside className="hidden lg:block">
+  const renderFilterSections = (onAfterSelect?: () => void) => (
+    <>
       {/* Live DB Product Categories Block */}
       <div className="bg-white/90 backdrop-blur-md border border-[#DCE3EC] rounded-2xl mb-6 overflow-hidden shadow-glass">
         <div className="bg-gradient-to-r from-[#E8EEF5] to-[#F4F7FB] border-b border-[#DCE3EC] px-5 py-3.5 font-heading font-bold text-[#0B1320] text-xs uppercase tracking-wider flex items-center gap-2">
@@ -60,7 +61,10 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
               filters={filters}
               isOpen={categoryOpen}
               onToggle={onCategoryToggle}
-              onFilterChange={onFilterChange}
+              onFilterChange={(type, id) => {
+                onFilterChange(type, id);
+                onAfterSelect?.();
+              }}
               onBack={onBack}
             />
           ) : (
@@ -79,7 +83,10 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
                     <li key={cat.id}>
                       <button
                         type="button"
-                        onClick={() => onFilterChange('categories', cat.id)}
+                        onClick={() => {
+                          onFilterChange('categories', cat.id);
+                          onAfterSelect?.();
+                        }}
                         className="w-full text-left group flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF0F3] border border-transparent hover:border-[#FF003E]/30 transition-all"
                       >
                         <div className="min-w-0 pr-2">
@@ -135,11 +142,102 @@ const ShopSidebar: React.FC<ShopSidebarProps> = ({
           />
         </div>
       </div>
+    </>
+  );
 
-      <div className="product-sidebar-items mt-5">
-        <ProductListSidebar filter="latest" count={4} />
+  return (
+    <>
+      {/* Mobile Filter Drawer Trigger */}
+      <div className="lg:hidden mb-4">
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(true)}
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-[#DCE3EC] shadow-xs text-sm font-heading font-bold text-[#0B1320] hover:border-[#FF003E]/50 transition-colors"
+        >
+          <svg className="w-4 h-4 text-[#C2002F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <span>Filter &amp; Categories</span>
+          {filters.length > 0 && (
+            <span className="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-[#ff003eeb] text-white">
+              {filters.length}
+            </span>
+          )}
+        </button>
       </div>
-    </aside>
+
+      {/* Animated Mobile Slide-Over Filter Drawer */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
+          mobileDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        aria-hidden={!mobileDrawerOpen}
+      >
+        <div
+          className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setMobileDrawerOpen(false)}
+        />
+        <div
+          className={`absolute inset-y-0 left-0 w-[86%] max-w-sm bg-[#F4F7FB] shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+            mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#DCE3EC] shrink-0">
+            <h2 className="font-heading font-bold text-sm uppercase tracking-wider text-[#0B1320]">
+              Filters &amp; Categories
+            </h2>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(false)}
+              aria-label="Close filters"
+              className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4">
+            {renderFilterSections()}
+          </div>
+
+          {/* Sticky Footer */}
+          <div className="p-4 bg-white border-t border-[#DCE3EC] flex items-center gap-3 shrink-0 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeCategoryFilter) onBack('categories');
+                onMinPriceChange(0);
+                onMaxPriceChange(100000);
+                onPriceFilter(0, 100000);
+              }}
+              className="flex-1 py-2.5 px-4 rounded-xl border border-[#DCE3EC] bg-white text-slate-700 font-heading font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-colors"
+            >
+              Clear All
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onPriceFilter(minPrice, maxPrice);
+                setMobileDrawerOpen(false);
+              }}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[#ff003eeb] hover:bg-[#C2002F] text-white font-heading font-bold text-xs uppercase tracking-wider shadow-sm transition-colors"
+            >
+              Apply Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block">
+        {renderFilterSections()}
+        <div className="product-sidebar-items mt-5">
+          <ProductListSidebar filter="latest" count={4} />
+        </div>
+      </aside>
+    </>
   );
 };
 

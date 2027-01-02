@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Car, 
   Wrench,
@@ -13,6 +13,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
+import axiosInstance from '@/services/AxiosInstance';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { formatCurrency } from '@/helpers/common';
@@ -22,19 +23,55 @@ export default function JobEstimationPage() {
   const router = useRouter();
   const jobId = params.id as string;
   
+  const [job, setJob] = useState<any>(null);
+  const [loadingJob, setLoadingJob] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mechanicNotes, setMechanicNotes] = useState('');
   
   const [laborItems, setLaborItems] = useState([
-    { id: 1, description: 'Diagnostic Scan', hours: 1, rate: 85 }
+    { id: 1, description: 'Diagnostic & Inspection', hours: 1, rate: 2500 }
   ]);
   
-  const [partItems, setPartItems] = useState([
-    { id: 1, description: 'Brake Pads (Front)', quantity: 1, price: 65 }
-  ]);
+  const [partItems, setPartItems] = useState<Array<{ id: number; description: string; quantity: number; price: number }>>([]);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let active = true;
+    const loadJob = async () => {
+      try {
+        setLoadingJob(true);
+        const res = await axiosInstance.get(`/service-center/request/job-cards/${jobId}/`);
+        if (!active) return;
+        const data = res.data;
+        setJob(data);
+        if (Array.isArray(data?.part_requests) && data.part_requests.length > 0) {
+          setPartItems(
+            data.part_requests.map((pr: any, idx: number) => ({
+              id: idx + 1,
+              description: pr.part_name || pr.oem_or_sku || 'Part',
+              quantity: Number(pr.quantity) || 1,
+              price: 0,
+            }))
+          );
+        }
+        if (Array.isArray(data?.services) && data.services[0]?.mechanic_notes) {
+          setMechanicNotes(data.services[0].mechanic_notes);
+        }
+      } catch (err) {
+        console.error('Failed to load job card:', err);
+        toast.error('Failed to load job card details.');
+      } finally {
+        if (active) setLoadingJob(false);
+      }
+    };
+    loadJob();
+    return () => {
+      active = false;
+    };
+  }, [jobId]);
 
   const addLaborItem = () => {
-    setLaborItems([...laborItems, { id: Date.now(), description: '', hours: 0, rate: 85 }]);
+    setLaborItems([...laborItems, { id: Date.now(), description: '', hours: 0, rate: 2500 }]);
   };
 
   const addPartItem = () => {
@@ -54,16 +91,29 @@ export default function JobEstimationPage() {
   const totalEstimate = totalLabor + totalParts;
 
   const submitEstimate = async () => {
-    setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      toast.success('Estimate approved and job status updated to In Progress!');
+    try {
+      setIsSubmitting(true);
+      await axiosInstance.patch(`/service-center/request/job-cards/${jobId}/`, {
+        status: 'in_progress',
+        total_labor_cost: totalLabor.toFixed(2),
+        total_parts_cost: totalParts.toFixed(2),
+        mechanic_notes: mechanicNotes.trim(),
+      });
+      toast.success('Estimate saved and job status updated to In Progress!');
+      router.push('/portal/service-center/jobs');
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.detail || 'Failed to save job estimate.');
+    } finally {
       setIsSubmitting(false);
-      setTimeout(() => {
-        router.push('/portal/service-center/jobs');
-      }, 1500);
-    }, 1000);
+    }
   };
+
+  const vehicleInfo = job?.vehicle_details || job?.vehicle || {};
+  const vehicleTitle =
+    [vehicleInfo.year, vehicleInfo.make, vehicleInfo.model].filter(Boolean).join(' ') ||
+    (loadingJob ? 'Loading vehicle...' : 'Vehicle');
+  const licensePlate = vehicleInfo.license_plate || 'N/A';
 
   return (
     <div className="space-y-6 pb-20">
@@ -78,13 +128,13 @@ export default function JobEstimationPage() {
             <div className="flex items-center gap-3">
               <h1 className="text-2xl lg:text-3xl font-black tracking-tight">Job Estimation</h1>
               <span className="bg-amber-500/20 text-amber-400 font-bold text-[10px] uppercase tracking-wider px-2 py-1 rounded-md border border-amber-500/30">
-                Awaiting Approval
+                {(job?.status || 'estimating').replace('_', ' ')}
               </span>
             </div>
             <p className="text-slate-400 text-sm mt-1 flex items-center gap-2">
-              <span className="font-mono bg-slate-800 px-2 py-0.5 rounded">#{jobId?.toUpperCase() || 'JOB-982'}</span>
+              <span className="font-mono bg-slate-800 px-2 py-0.5 rounded">#{jobId?.slice(0, 8).toUpperCase()}</span>
               <span>•</span>
-              Honda Civic (CAS-9842)
+              {vehicleTitle} ({licensePlate})
             </p>
           </div>
         </div>
@@ -98,7 +148,7 @@ export default function JobEstimationPage() {
           </button>
           <button 
             onClick={submitEstimate}
-            disabled={isSubmitting}
+            disabled={isSubmitting || loadingJob}
             className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition-all flex items-center gap-2 flex-1 md:flex-none justify-center disabled:opacity-70"
           >
             {isSubmitting ? 'Saving...' : 'Approve & Start Work'}
@@ -118,20 +168,24 @@ export default function JobEstimationPage() {
             </h2>
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                <span className="text-sm font-bold text-slate-500">Customer</span>
-                <span className="text-sm font-black text-slate-900">Alex Johnson</span>
+                <span className="text-sm font-bold text-slate-500">Vehicle</span>
+                <span className="text-sm font-black text-slate-900">{vehicleTitle}</span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                <span className="text-sm font-bold text-slate-500">Service Type</span>
-                <span className="text-sm font-black text-slate-900">Brake Inspection</span>
+                <span className="text-sm font-bold text-slate-500">License Plate</span>
+                <span className="text-sm font-black text-slate-900">{licensePlate}</span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                <span className="text-sm font-bold text-slate-500">Mileage</span>
-                <span className="text-sm font-black text-slate-900">45,210 km</span>
+                <span className="text-sm font-bold text-slate-500">Current Mileage</span>
+                <span className="text-sm font-black text-slate-900">
+                  {vehicleInfo.current_mileage ? `${Number(vehicleInfo.current_mileage).toLocaleString()} km` : 'N/A'}
+                </span>
               </div>
               <div className="flex justify-between items-center py-2">
-                <span className="text-sm font-bold text-slate-500">Assigned Tech</span>
-                <span className="text-sm font-black text-indigo-600">Mike Smith</span>
+                <span className="text-sm font-bold text-slate-500">Status</span>
+                <span className="text-sm font-black text-indigo-600 uppercase">
+                  {(job?.status || 'estimating').replace('_', ' ')}
+                </span>
               </div>
             </div>
           </div>

@@ -104,3 +104,21 @@ class TestimonialList(APIView):
         serializer = ReviewSerializer(testimonials, many=True)
         return Response(serializer.data)
 
+
+# ✅ Public Product Reviews View: returns all approved product reviews for /product-reviews
+class PublicProductReviewList(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        reviews = (
+            Review.objects.filter(status=1, product__isnull=False)
+            .select_related('product', 'user', 'user__profile', 'user__profile__image')
+            .prefetch_related('product__categories', 'product__images')
+            .order_by('-created_at')
+        )
+        paginator = ReviewPagination()
+        paginator.page_size = 24
+        result_page = paginator.paginate_queryset(reviews, request)
+        serializer = ReviewSerializer(result_page, many=True, context={'request': request})
+        return paginator.get_paginated_response(serializer.data)
+

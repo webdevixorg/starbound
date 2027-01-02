@@ -9,6 +9,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 export default function SupplierBillingPage() {
   const [orders, setOrders] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [processingPayout, setProcessingPayout] = useState<string | null>(null);
 
@@ -19,8 +20,12 @@ export default function SupplierBillingPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.get('/supplier/orders/');
-      setOrders(res.data);
+      const [ordersRes, profileRes] = await Promise.all([
+        axiosInstance.get('/supplier/orders/'),
+        axiosInstance.get('/supplier/profile/').catch(() => ({ data: null })),
+      ]);
+      setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
+      if (profileRes.data) setProfile(profileRes.data);
     } catch (err) {
       console.error(err);
       toast.error('Failed to load billing data');
@@ -30,14 +35,17 @@ export default function SupplierBillingPage() {
   };
 
   const handleEarlyPayout = async (orderId: string) => {
-    setProcessingPayout(orderId);
-    // Simulate Stripe/Gateway processing delay
-    setTimeout(() => {
-      setProcessingPayout(null);
-      toast.success('Early payout processed successfully! Funds will arrive in 24 hours.');
-      // Locally update the status
+    try {
+      setProcessingPayout(orderId);
+      await axiosInstance.post(`/supplier/orders/${orderId}/request-payout/`);
+      toast.success('Payout settled successfully.');
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, payout_status: 'paid' } : o));
-    }, 1500);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.detail || err.response?.data?.error || 'Failed to process payout request');
+    } finally {
+      setProcessingPayout(null);
+    }
   };
 
   const financials = useMemo(() => {
@@ -46,13 +54,7 @@ export default function SupplierBillingPage() {
     let completed = 0;
 
     orders.forEach(order => {
-      // Parse float safely
-      const amount = parseFloat(order.total_amount) || 0;
-      
-      // If amount is 0 and it's a logivis B2B, we might need a fallback, but for now we trust the amount if provided.
-      // Wait, b2b orders return total_amount: null currently. We'll use a placeholder value (e.g. 100 * qty) if null.
-      const actualAmount = amount || (order.quantity * 125); 
-
+      const actualAmount = parseFloat(order.total_amount) || 0;
       gross += actualAmount;
 
       if (order.payout_status === 'paid') {
@@ -130,14 +132,21 @@ export default function SupplierBillingPage() {
                 <Building2 className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 block">PRIMARY SETTLEMENT BANK</span>
-                <h3 className="font-bold text-base text-white mt-0.5">First National Commercial Bank</h3>
-                <p className="text-xs text-slate-400 font-mono mt-0.5">Account: **** **** **** 8842 | Routing: 122000049</p>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 block">PRIMARY SETTLEMENT ACCOUNT</span>
+                <h3 className="font-bold text-base text-white mt-0.5">
+                  {profile?.company_name || 'Verified Supplier Account'}
+                </h3>
+                <p className="text-xs text-slate-400 font-mono mt-0.5">
+                  {profile?.user_email || profile?.phone || 'Configure settlement preferences in Supplier Settings'}
+                </p>
               </div>
             </div>
-            <button className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-colors border border-slate-700">
-              Update Bank Details
-            </button>
+            <a
+              href="/portal/supplier/settings"
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl transition-colors border border-slate-700"
+            >
+              Update Account Details
+            </a>
           </div>
 
           {/* Transaction Ledger Table */}
@@ -153,7 +162,7 @@ export default function SupplierBillingPage() {
                 <div className="p-8 text-center text-slate-400">No transactions found.</div>
               ) : (
                 orders.map((order, idx) => {
-                  const actualAmount = parseFloat(order.total_amount) || (order.quantity * 125);
+                  const actualAmount = parseFloat(order.total_amount) || 0;
                   const isPaid = order.payout_status === 'paid';
 
                   return (

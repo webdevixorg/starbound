@@ -120,12 +120,75 @@ export default function SupplierInventoryPage() {
     if (!file) return;
 
     setIsBulkUploading(true);
-    // Simulate upload delay
-    setTimeout(() => {
+    try {
+      const text = await file.text();
+      const lines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (lines.length < 2) {
+        toast.error('CSV must contain a header row and at least one product row (product_id,quantity_on_hand,selling_price).');
+        return;
+      }
+
+      const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+      const productIdIdx = headers.findIndex((h) => h === 'product_id' || h === 'id');
+      const skuIdx = headers.findIndex((h) => h === 'sku');
+      const qtyIdx = headers.findIndex((h) => h === 'quantity_on_hand' || h === 'quantity' || h === 'qty');
+      const priceIdx = headers.findIndex((h) => h === 'selling_price' || h === 'price');
+
+      if ((productIdIdx === -1 && skuIdx === -1) || qtyIdx === -1) {
+        toast.error('CSV headers must include product_id (or sku) and quantity_on_hand.');
+        return;
+      }
+
+      let imported = 0;
+      let failed = 0;
+
+      for (const row of lines.slice(1)) {
+        const cols = row.split(',').map((c) => c.trim());
+        const qty = parseInt(cols[qtyIdx] || '0', 10);
+        const price = priceIdx !== -1 ? parseFloat(cols[priceIdx] || '0') : 0;
+        let productId = productIdIdx !== -1 ? parseInt(cols[productIdIdx] || '', 10) : NaN;
+
+        try {
+          if (Number.isNaN(productId) && skuIdx !== -1 && cols[skuIdx]) {
+            const lookup = await axiosInstance.get('/products/f/', { params: { search: cols[skuIdx] } });
+            const matches = Array.isArray(lookup.data) ? lookup.data : lookup.data?.results || [];
+            const exact = matches.find((p: any) => String(p.sku || '').toLowerCase() === cols[skuIdx].toLowerCase()) || matches[0];
+            if (exact?.id) productId = exact.id;
+          }
+
+          if (Number.isNaN(productId) || qty <= 0) {
+            failed += 1;
+            continue;
+          }
+
+          await axiosInstance.post('/supplier/inventory/', {
+            product: productId,
+            selling_price: Number.isNaN(price) ? 0 : price,
+            quantity_on_hand: qty,
+          });
+          imported += 1;
+        } catch {
+          failed += 1;
+        }
+      }
+
+      if (imported > 0) {
+        toast.success(`Imported ${imported} item(s) from ${file.name}${failed ? ` (${failed} skipped)` : ''}.`);
+        fetchInventory();
+      } else {
+        toast.error(`No rows were imported from ${file.name}. Verify product_id/sku and quantities.`);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to read or upload CSV file.');
+    } finally {
       setIsBulkUploading(false);
-      toast.success(`Successfully processed ${file.name}. Added 14 new products to inventory.`);
       if (fileInputRef.current) fileInputRef.current.value = '';
-    }, 2000);
+    }
   };
 
   return (
